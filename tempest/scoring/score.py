@@ -223,6 +223,8 @@ def main():
     if a.first_test_year:  # an explicit test window is used as given (walk-forward folds earlier than the last val_years); same result when it lies inside them
         held = (year >= a.first_test_year) & (year <= (a.last_test_year or 9999))
     cal = spread.load(a.calib, a.model)
+    if cal and "fit_year" in cal and int(cal["fit_year"]) >= int(year[held].min() if held.any() else 9999):  # audit #18: fit rows run through fit_year inclusive
+        print(f"WARNING: calibration fitted through {int(cal['fit_year'])} overlaps the scored years", flush=True)
     a.m = a.m or (int(cal["m"]) if cal else 50)
     sampler.qmc_m = a.m if a.qmc else 0
     keys = group_keys(cond)
@@ -446,7 +448,9 @@ def main():
             tw = lambda ens: crps_ensemble(np.maximum(ens, t_)[..., None], np.maximum(ft[k_], t_)[:, None])[:, 0].mean()
             m_, c_ = tw(fx[k_]), tw(fc[k_])
             trow.append(dict(field=k_, threshold=t_, twcrps_model=m_, twcrps_clim=c_, tw_skill=1 - m_ / c_ if c_ > 0 else np.nan,
-                             exceed_truth=float((ft[k_] > t_).mean()), exceed_model=float((fx[k_] > t_).mean())))
+                             exceed_truth=float((ft[k_] > t_).mean()), exceed_model=float((fx[k_] > t_).mean()),
+                             q99_truth=float(np.quantile(ft[k_], 0.99)), q99_model=float(np.quantile(fx[k_], 0.99)),          # G2-G4 shear gates (GLOBAL_PLAN): tail quantiles of model vs truth
+                             q999_truth=float(np.quantile(ft[k_], 0.999)), q999_model=float(np.quantile(fx[k_], 0.999))))
         pd.DataFrame(trow).to_csv(stem + "_tail.csv", index=False)
         print(pd.DataFrame(trow).round(4).to_string(index=False), flush=True)
     if a.mc:

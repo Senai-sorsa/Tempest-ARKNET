@@ -52,6 +52,8 @@ def fill_invalid(x, phys, pool, rng):
     ok = np.isfinite(phys[pool])
     for j in np.flatnonzero(bad.any((0, 1))):
         pj, b = pool[ok[:, j]], bad[..., j]
+        if not len(pj):  # audit #19: no pool sounding valid there -> any sounding valid there, so no NaN reaches the score
+            pj = np.flatnonzero(np.isfinite(phys[:, j]))
         if len(pj):
             x[..., j][b] = phys[pj[rng.integers(0, len(pj), int(b.sum()))], j]
     return x
@@ -73,6 +75,7 @@ def main():
     ap.add_argument("--last-test-year", type=int, help="score only up to this year")
     ap.add_argument("--hour", type=int, default=0, choices=[0, 12], help="A24 (2026-11-10): launch hour of the scored AND climatology soundings, 0 = 00Z (about 17 h solar, the default) or 12 = 12Z (about 05 h solar, night; outputs get a _12z suffix)")
     ap.add_argument("--first-test-month", type=int, help="with --first-test-year: score only soundings from this month of the first test year on (the 2026 July-October final window; 2026 January-June was already used)")
+    ap.add_argument("--last-test-month", type=int, help="with --last-test-year: score only soundings up to this month of the last test year (2026H2 final window ends in October)")
     ap.add_argument("--station-calib-year", type=int, help="also fit a balloon range calibration (pooled per variable x "
                     "height band) on this year's soundings and apply it on top; must be before --first-test-year")
     ap.add_argument("--station-calib-from-year", type=int, help="fit the balloon calibration on from-year..station-calib-year "
@@ -114,6 +117,8 @@ def main():
     held_from = a.first_test_year or (last - ckpt.get("members", [ckpt])[0]["cfg"]["val_years"] + 1)  # an explicit first test year is used as given
     last = min(last, a.last_test_year or last)
     cal = spread.load(a.calib, a.model)
+    if cal and "fit_year" in cal and int(cal["fit_year"]) >= held_from:  # audit #18: fit rows run through fit_year inclusive
+        print(f"WARNING: calibration fitted through {int(cal['fit_year'])} overlaps the scored years from {held_from}", flush=True)
     a.m = a.m or (int(cal["m"]) if cal else 50)
     scal = a.station_calib_year
     if scal and scal >= held_from:
@@ -137,7 +142,7 @@ def main():
         if a.shift:
             from tempest.calibrate import shift as shift_mod
             _sh = dict(np.load(a.shift))
-            post.append(lambda x, mo: shift_mod.apply(_sh, x))
+            post.append(lambda x, mo: shift_mod.apply(_sh, x, np.full(len(x), mo) if mo is not None else None))  # audit #19: --by-month tables need the month
         if a.shear_tail:
             from tempest.calibrate import shear_tail as st_mod
             _st, _prng = dict(np.load(a.shear_tail)), np.random.default_rng(12345)
@@ -173,7 +178,9 @@ def main():
         t, phys = t[ok], phys[ok]
         tr, va = np.flatnonzero(t.year < held_from), np.flatnonzero(t.year >= start)
         if a.first_test_month:                                                         # only the months from first_test_month of the first test year on (later years whole)
-            va = va[(t.year[va] > held_from) | (t.month[va] >= a.first_test_month)]
+            va = va[(t.year[va] != held_from) | (t.month[va] >= a.first_test_month)]  # audit #19: calibration years before held_from stay whole
+        if a.last_test_month:                                                          # final-test 28.14 mistake hunt: November soundings fell outside the July-October window
+            va = va[(t.year[va] != last) | (t.month[va] <= a.last_test_month)]
         print(f"{sid}: {len(va):,} complete held-out {a.hour:02d}Z soundings {held_from}-{last}, {len(tr):,} training-year", flush=True)
         p = nearest_point(ds, slat, slon)
         lat, lon, z = (float(ds[k].values[p]) for k in ("lat", "lon", "z_sfc"))
