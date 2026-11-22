@@ -1,0 +1,69 @@
+# Notes for code reviewers (read before reporting bugs)
+
+Every item below has been reported before, checked against the code (and usually a test), and found to be a
+**deliberate choice or a known, documented limit, not a bug**. Please do not report these again. Spend the review
+on finding *other*, real bugs. If you think one of them is still wrong, give a concrete input that produces a
+wrong output or a crash. Restating the general concern is not enough.
+
+## Global mode (G stages, `scripts/global`, `tempest/geo`, `tempest/scoring/spatial.py`)
+1. **Holdout lock.** `tempest.geo.holdout.check` refuses locked places and valid times >= 2026-07-01. It is
+   switched off only when `TEMPEST_FINAL_GLOBAL=1`, which is for stage G6 alone. That switch is the design,
+   not a bypass. Every G-stage reader runs `check` (`global_store.points/month/extra/hres`, `balloon_cov.pairs`).
+2. **Training years end in 2023; 2024-25 are the test years.** `tropo_clim.fit` refuses `last > 2023` on purpose.
+   `score.py --first-test-year` overrides `val_years` on purpose (walk-forward windows).
+3. **The global store is daily (one UTC hour per day).** This was measured. It is a broad prior and a RAM limit;
+   the regional boxes stay hourly. It is not a sampling bug.
+4. **`train.py` `store_dtype = "cpu" / "cpu_fp16"` does not pin memory.** Pinning a whole multi-GB host store
+   doubles RAM or fails, so batches go host -> GPU per step on purpose.
+5. **`scripts/concat_npz.py` drops `fill_top_idx`.** Only `fill_mask` reads it. That flag was tested and dropped
+   (L3-43, neutral), and no global config turns it on.
+6. **`spatial.subset` / `regroup` use `dict(np.load(...))`.** Their inputs are always full files, never overlay
+   files. This is a known shortcut, not a live bug.
+7. **`statics.py` uses the nearest 0.25 deg cell and has no Koppen class.** This is a documented shortcut in the
+   docstring.
+8. **`tropo_clim.tropopause_rows` falls back to the coldest level in 5-20 km** when no level meets the WMO 2 K/km rule.
+   That fallback is intended.
+9. **Launcher `DRY=1` runs print commands and write only done-files or seeded configs.** `g5.sh` uses G4's
+   default model name in a dry run before G4 exists.
+
+## Model and calibration
+10. **`Sampler._activate` skips `set_active` for overlay / residual checkpoints.** Those networks have their own
+    inputs. A mismatch crashes on shape at normalisation, which is the guard; it never fails silently.
+11. **The w head runs before `to_site`.** It was trained on grid-elevation profiles, so it must see them.
+12. **`clim_u_d5000` is the absolute wind at 5 km AGL.** `l3_overlay._cols` sums the steps.
+13. **`l3_overlay` slope_ew has no cos(lat).** It is left that way so loop-3 results stay comparable. The global
+    `statics.py` uses metric slopes.
+14. **The calibration stack order is fixed and non-commutative.** Every map is fitted in that order.
+15. **p, rho and a are recomputed from the final T, RH and surface pressure** (`api.atmosphere_set`, `engine.py`,
+    `_core.thermo_column`). Post-hoc calibration does not break the gas law or hydrostatic balance in the tool.
+16. **The default pool's joint structure comes from the Schaake shuffle, not a Gaussian copula.**
+    `couple(method='gaussian_copula')` is opt-in and documents that it loses tail dependence. The low
+    co-extreme rate is a known limit (plan item G3b), not a code bug.
+17. **Zero surface-pressure spread is a known modelling limit.** It is not a code bug.
+18. **Off-by-default flags are rejected experiments kept as opt-ins.** Do not recommend turning them on:
+    trust blend, PIT recal alone, shear patches / shear losses, seasonal widths beyond RH and surface, median
+    shifts, 8-seed ensembles, token generator, driver interactions, Chronos-2 indices, Student-t noise, ctx_sep,
+    SIREN w0 = 15, w768, terrain overlay, fill_mask, Sobol noise.
+
+## Package layout and runtime
+19. **Three packages on purpose:** `tempest` (training), `tempest_weather` (numpy-only runtime) and
+    `tempest_weather_v2` (user API). The copied numerics are parity-tested (`tests/test_tool_parity.py`), and the
+    shared sites are guarded by `tests/test_sites_agree.py`.
+20. **`tempest/output/atmosphere.py` is a scripts-only dev copy.** The shipped path is `api._cut`.
+21. **Python >= 3.12 is required** (`pyproject.toml`), so newer f-string syntax is valid.
+
+## Geometry and flight
+22. **Dryden turbulence is built on an altitude grid.** There is no airspeed division, altitude is clamped to
+    >= 2 m, and the 10 m wind is floored at 0.5 m/s.
+23. **Winds are handled as u, v everywhere.** No raw wind angle is interpolated across 360/0, and the roughness
+    sector lookup is `((deg + 15) % 360) // 30`.
+24. **METAR VRB keeps the speed out on purpose,** because a speed with no direction cannot condition a vector
+    wind. dddVddd is parsed. Karman steps are speed only.
+25. **These are all correct:** the terrain weight `cos(radians(90 - i*0.25))` is cos(lat); the store grid indices
+    equal the point coordinates; `arccos` distances are fine at a 1 deg radius in float64; `gc_deg` is periodic
+    in longitude; the int16 `sp` range covers every surface, and encoding raises when a value is out of range.
+26. **The acoustic tracer is flat-Earth by default.** Curvature is the opt-in
+    `AcousticRayTracer(earth_flattening=True)`.
+
+Full verdict tables are in the main branch: `docs/reviews/triage/*.md`, `docs/GEMINI_BUGS_2026-11-09.md`,
+and `New_Plan.md` sections 28.12-28.13.
