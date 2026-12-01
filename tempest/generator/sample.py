@@ -148,9 +148,9 @@ class Sampler:
                     raise ValueError(f"checkpoint feature list {self.cond_names} is neither the base nor the P2 schema in its exact order")
                 features.set_active(self.cond_names)
             else:                                                                                      # global generator: an exact schema + build_global extras; w head / mode F nets keep their own inputs
-                from tempest.generator.build_global import STATICS
+                from tempest.generator.build_global import CLIM_INPUTS, SFC_INPUTS, STATICS
                 base = next((b for b in (features.P2_FEATURES, features.BASE_FEATURES) if self.cond_names[:len(b)] == b), None)
-                if base is not None and set(self.cond_names[len(base):]) <= set(STATICS) | {"ztrop_clim"}:
+                if base is not None and set(self.cond_names[len(base):]) <= set(STATICS) | {"ztrop_clim"} | set(CLIM_INPUTS) | set(SFC_INPUTS):
                     features.set_active(self.cond_names)
 
     @torch.inference_mode()

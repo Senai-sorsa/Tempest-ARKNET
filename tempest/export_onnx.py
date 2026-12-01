@@ -143,6 +143,8 @@ def gates(paths, w, cond, y, m=100, seed=0, threads=4):
                 continue
             raise
         s[k] = sess.run(None, feed)[0].reshape(n, m, -1)
+        if k == "fp32":                                                           # before the sp offset: the torch graph leaves it out too
+            res["fp32_vs_torch_maxabs"] = float(np.abs(s[k].reshape(len(c), -1) - ref_torch).max())
         if w.sp_offset is not None:                                               # y holds the full sp; the graph leaves the offset out (as Sampler adds it)
             from tempest.generator.sample import standard_pressure
             j, ec = w.sp_offset
@@ -157,7 +159,6 @@ def gates(paths, w, cond, y, m=100, seed=0, threads=4):
             sess.run(None, one)
         res[f"{k}_ms_per_{m}"] = (time.perf_counter() - t) / 20 * 1000
         res[f"{k}_mb"] = os.path.getsize(p) / 1e6
-    res["fp32_vs_torch_maxabs"] = float(np.abs(s["fp32"].reshape(len(c), -1) - ref_torch).max())
     res["int8_crps_rel"] = float(np.nanmean(cc["int8"] / cc["fp32"] - 1))           # mean over columns of the relative change
     res["int8_crps_rel_worst_col"] = float(np.nanmax(np.abs(cc["int8"] / cc["fp32"] - 1)))
     res["int8_tail_rel"] = res["int8_shear999"] / res["fp32_shear999"] - 1

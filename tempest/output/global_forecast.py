@@ -1,0 +1,163 @@
+"""Global corrected forecast (handover 2026-12-01 global mode F, R5-R8): live deterministic IFS -> corrected whole profiles.
+
+    gf = GlobalForecast("models/global/modeF_v1")
+    x, info = gf.sample(lat, lon, "2026-12-03T18", n=200, seed=1)       # (n, 179): u, v, T, RH x 44 heights, t2m, sp, rh2m
+
+1. Fetch Open-Meteo `ecmwf_ifs025` (the deterministic IFS, what training saw: M = 1) for the valid day, with the surface
+   fields at the grid orography height (`elevation=`), cached per 6-hour cycle; a failed fetch falls back to the newest
+   cached copy for the place, flagged with its age (the tempest_arknet.nearterm pattern).
+2. Build the profile with the training-row conversion (modeF_global.levels_to_store -> global_store.profiles): the same
+   13 levels, 100 m = 1.4 x 10 m, 2 m dew point rule, grid orography as the surface (R7). Open-Meteo serves RH (over water)
+   where the archive has q (q_to_rh, over water): the same definition, a small skew is possible.
+3. Lead = valid time - the model run start (Open-Meteo's ecmwf_ifs025 metadata), as in training.
+4. Corrector (ONNX, no torch) -> Gaussian per column; whole profiles from a Gaussian copula (residual correlation per lead
+   bin, train years), deterministic for a seed.
+5. Surface: t2m and rh2m from the forecast shifted by the corrected change of the lowest height (tempest_weather.api rule),
+   rh clipped to 0-100; sp from the forecast.
+The bundle is refused when its gates.json status is "fail", unless override=True.
+"""
+import gzip
+import json
+import os
+import tempfile
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+from tempest.forecast import modeF_global as mf
+from tempest.profiles.to_heights import HEIGHTS, PROFILE
+
+NH = len(HEIGHTS)
+D = mf.D
+CACHE = Path(tempfile.gettempdir()) / "tempest_arknet_cache"
+META_URL = "https://api.open-meteo.com/data/ecmwf_ifs025/static/meta.json"
+SOURCE = "ECMWF IFS (deterministic, Open-Meteo ecmwf_ifs025) + Tempest global mode F corrector"
+
+
+def _utc(t):
+    if isinstance(t, str):
+        t = datetime.fromisoformat(t)
+    return t.astimezone(timezone.utc).replace(tzinfo=None) if t.tzinfo else t
+
+
+def _slot(now):
+    return f"{now:%Y%m%d}_{now.hour // 6 * 6:02d}z"
+
+
+def _live_fetch(lat, lon, day, elevation):
+    """Network: the Open-Meteo doc of that day plus the run start (unix s) from the model metadata."""
+    from tempest_weather.sources import openmeteo
+    doc = openmeteo.fetch(lat, lon, day, elevation=elevation, timeout=60)
+    with urllib.request.urlopen(META_URL, timeout=30) as r:
+        doc["tempest_run_start"] = int(json.loads(r.read().decode("utf-8"))["last_run_initialisation_time"])
+    return doc
+
+
+def _cached(lat, lon, day, elevation, now, fetch):
+    """-> (doc, note): cached per 6-h cycle; a failed fetch uses the newest cached copy for this place and day."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    key = f"gfc_{lat:.3f}_{lon:.3f}_{day}"
+    path = CACHE / f"{key}_{_slot(now)}.json.gz"
+    if path.exists():
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            return json.load(f), None
+    try:
+        doc = fetch(lat, lon, day, elevation)
+        if "hourly" not in doc:
+            raise RuntimeError(f"no hourly block: {str(doc)[:200]}")
+        tmp = path.with_suffix(".tmp")
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            json.dump(doc, f)
+        tmp.replace(path)
+        return doc, None
+    except Exception as e:  # noqa: BLE001  (network or bad response: the most recent forecast we have)
+        old = sorted(CACHE.glob(f"{key}_*.json.gz"))
+        if not old:
+            raise RuntimeError(f"ecmwf_ifs025: fetch failed ({type(e).__name__}: {e}) and no earlier download is cached") from e
+        with gzip.open(old[-1], "rt", encoding="utf-8") as f:
+            return json.load(f), f"fetch-failed-using-cached-run-{old[-1].stem.split('_')[-2]}_{old[-1].stem.split('_')[-1].replace('.json', '')}"
+
+
+def profile_from_doc(doc, i, lat, lon, oro):
+    """Open-Meteo hourly doc, hour index i -> (fc (176,), t2m, sp, rh2m) through the training-row conversion (R7)."""
+    from tempest.geo import global_store as gs
+    from tempest_weather.forecast import fields_from_openmeteo
+    f = fields_from_openmeteo(doc, i)
+    col = lambda a: np.asarray(a, np.float32)[None, :, None]                     # (time 1, level, point 1)
+    one = lambda a: np.asarray([[a]], np.float32)
+    m = mf.levels_to_store(f["level_hpa"], col(f["u"]), col(f["v"]), col(f["t"]), col(f["r"]), col(f["z"]),
+                           dict(u10=one(f["u10"]), v10=one(f["v10"]), t2m=one(f["t2m"]), sp=one(f["sp"])), np.array([oro], float))
+    p, rh2m = gs.profiles(m, dict(lat=np.array([lat]), lon=np.array([lon])), np.array([0]), slice(0, 1), oro_m=np.array([oro]))
+    fc = np.concatenate([p[v][0, 0] for v in PROFILE]).astype(np.float32)
+    return fc, float(f["t2m"]), float(f["sp"]), float(np.asarray(rh2m)[0, 0])
+
+
+class GlobalForecast:
+    def __init__(self, bundle="models/global/modeF_v1", override=False):
+        import onnxruntime as ort
+        j = lambda f: os.path.join(bundle, f)
+        self.manifest = json.load(open(j("manifest.json")))
+        self.gates = json.load(open(j("gates.json")))
+        self.status = self.gates.get("status", "fail")
+        if self.status == "fail" and not override:
+            raise SystemExit(f"{bundle}: the fit gate failed; not a usable bundle (override=True to load it anyway)")
+        with np.load(j("tables.npz")) as t:
+            self.xm, self.xs, self.ys, self.C = t["xm"], t["xs"], t["ys"], t["C"]
+        self.chol = np.linalg.cholesky(self.C.astype(np.float64))
+        o = ort.SessionOptions()
+        o.intra_op_num_threads = 2
+        self.sess = ort.InferenceSession(j("corrector.onnx"), o, providers=["CPUExecutionProvider"])
+        self.lead_max_h = float(self.manifest["lead_h"][1])
+        self.served = self.gates.get("served_lead_h", [0, self.lead_max_h])
+
+    def correct(self, fc, lat, lon, oro, valid, lead_h):
+        """fc (D,) -> mu, sd (D,) of the residual (truth - forecast), the training input recipe."""
+        r = dict(fc=fc[None], lat=np.array([lat]), lon=np.array([lon]), oro=np.array([oro]),
+                 valid=np.array([np.datetime64(valid, "h")]), lead_h=np.array([lead_h]))
+        X = mf.inputs(r)
+        o = self.sess.run(None, {"x": ((X - self.xm) / self.xs).astype(np.float32)})[0]
+        return o[0, :D] * self.ys, np.exp(np.clip(o[0, D:], -7, 5)) * self.ys
+
+    def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None):
+        from tempest.geo.statics import statics
+        from tempest.forecast.modeF_global_eval import lead_bin_index
+        t = _utc(when)
+        now = _utc(now) if now else datetime.now(timezone.utc).replace(tzinfo=None)
+        t_hr = t.replace(minute=0, second=0, microsecond=0) if t.minute < 30 else \
+            (np.datetime64(t.replace(minute=0, second=0, microsecond=0), "h") + 1).astype(datetime)
+        day = t_hr.strftime("%Y-%m-%d")
+        oro = float(statics(np.array([lat]), np.array([lon]))["oro_m"][0])
+        doc, note = _cached(float(lat), float(lon), day, oro, now, fetch or _live_fetch)
+        flags = [note] if note else []
+        times = list(doc["hourly"]["time"])
+        key = t_hr.strftime("%Y-%m-%dT%H:00")
+        if key not in times:
+            raise LookupError(f"the forecast does not cover {key} UTC")
+        start = datetime.fromtimestamp(int(doc["tempest_run_start"]), timezone.utc).replace(tzinfo=None)
+        lead_h = (t_hr - start).total_seconds() / 3600.0
+        if not self.served[0] <= lead_h <= self.served[1]:
+            raise LookupError(f"lead {lead_h:.0f} h outside the served range {self.served} h (run {start:%Y-%m-%d %H}Z)")
+        fc, t2m, sp, rh2m = profile_from_doc(doc, times.index(key), lat, lon, oro)
+        if not np.isfinite(fc).all():
+            raise ValueError(f"the forecast profile has missing values (usual cause: high ground, {oro:.0f} m here; the IFS "
+                             "levels stop at 50 hPa, below the profile top 18 km above ground, so training had no rows "
+                             "above ~3 km ground)")
+        mu, sd = self.correct(fc, lat, lon, oro, np.datetime64(t_hr, "h"), lead_h)
+        rng = np.random.default_rng(seed)
+        b = int(lead_bin_index(np.array([round(lead_h / 24)]))[0])
+        z = rng.standard_normal((n, D)) @ self.chol[b].T
+        x = (fc + mu + sd * z).astype(np.float32)
+        rh = slice(PROFILE.index("RH") * NH, (PROFILE.index("RH") + 1) * NH)
+        x[:, rh] = np.clip(x[:, rh], 0, 100)
+        iT, iR = PROFILE.index("T") * NH, PROFILE.index("RH") * NH
+        s_t2m = t2m + (x[:, iT] - fc[iT])
+        s_rh = np.clip(rh2m + (x[:, iR] - fc[iR]), 0, 100)
+        out = np.concatenate([x, s_t2m[:, None], np.full((n, 1), sp, np.float32), s_rh[:, None]], 1).astype(np.float32)
+        if self.status != "pass":
+            flags.append(f"gate-{self.status}")
+        info = dict(mode="forecast", source=SOURCE, start_utc=f"{start:%Y-%m-%dT%H:%M}", lead_h=round(lead_h, 1),
+                    valid_utc=key, model_version=self.manifest.get("version"), gate_status=self.status,
+                    ground_m=round(oro, 1), n=n, quality=["deterministic-ifs-input", *flags])
+        return out, info

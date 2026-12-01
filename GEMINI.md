@@ -65,5 +65,12 @@ wrong output or a crash. Restating the general concern is not enough.
 26. **The acoustic tracer is flat-Earth by default.** Curvature is the opt-in
     `AcousticRayTracer(earth_flattening=True)`.
 
+## Versions and recent additions
+27. **`tempest_arknet.MODEL_VERSION = "1.001"` is a model release label, not the pip version.** PEP 440 would
+    normalise "1.001" to "1.1", so `pyproject.toml` keeps its own version. `tempest_arknet` is not on this branch.
+28. **`train.py` `derived_weight` defaults to 0.** It is an opt-in loss term under test, so the default
+    training is unchanged.
+29. **`ROADMAP.md` is the plan this code is built towards.** Results and experiment logs are private on purpose.
+
 Full verdict tables are in the main branch: `docs/reviews/triage/*.md`, `docs/GEMINI_BUGS_2026-11-09.md`,
 and `New_Plan.md` sections 28.12-28.13.

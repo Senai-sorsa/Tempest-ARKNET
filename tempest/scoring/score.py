@@ -20,11 +20,13 @@ phase 6 correction. Writes <model>.score.csv (every column), prints a summary by
 charts + tables in <model>_report/ (see scoring.report).
 """
 import argparse
+import os
 
 import numpy as np
 import pandas as pd
 import torch
 
+from tempest import par
 from tempest.calibrate import spread, trust
 from tempest.generator.features import FEATURES, drivers
 from tempest.generator.sample import SURFACE, Sampler, clip_ranges, to_physical
@@ -59,7 +61,8 @@ def pool_scores(target, pools, keys_va, truth, conv=None):
     pools: key -> target row indices of that group's pool; conv turns rows into physical units (default to_physical;
     sonde passes rows that already are). Returns (crps (N, D), mae (N, D), pool size R (N,))."""
     crps, mae, R = np.empty_like(truth, dtype=np.float64), np.empty_like(truth, dtype=np.float64), np.empty(len(truth), np.int64)
-    for k in np.unique(keys_va):
+
+    def one(k):  # groups are independent: threaded over groups (par), each writes only its own rows
         sel = np.flatnonzero(keys_va == k)
         P = np.sort((conv or to_physical)(target[pools[k]]).astype(np.float64), axis=0)  # (R, D)
         r = len(P)
@@ -68,6 +71,8 @@ def pool_scores(target, pools, keys_va, truth, conv=None):
         crps[sel] = np.stack([np.abs(P - yy).mean(0) for yy in y]) - spread_term
         mae[sel] = np.abs(np.median(P, 0) - y)
         R[sel] = r
+    ks = np.unique(keys_va)
+    par.blocks(lambda i, j: [one(k) for k in ks[i:j]], len(ks), 1)
     return crps, mae, R
 
 
@@ -84,18 +89,26 @@ def coverage90(x, y, p=0.9):
     m = 199 for 90 % and 99 %); interpolated quantiles undercount (a perfect m = 100 ensemble scores 0.97 at 99 %)."""
     m = x.shape[1]
     k = max(1, int(round((1 - p) / 2 * (m + 1))))
-    s = np.partition(x, [k - 1, m - k], axis=1)
-    return (y >= s[:, k - 1]) & (y <= s[:, m - k])
+    out = np.empty(np.shape(y), bool)
+
+    def blk(i, j):  # row blocks in threads (par): same order statistics per row
+        s = np.partition(x[i:j], [k - 1, m - k], axis=1)
+        out[i:j] = (y[i:j] >= s[:, k - 1]) & (y[i:j] <= s[:, m - k])
+    par.blocks(blk, len(y), 64)
+    return out
 
 
-def variogram_score(x, y, p=0.5, chunk=200):
-    """x (N, m, H) samples, y (N, H) truth -> (N,) variogram score over all height pairs. Lower is better."""
+def variogram_score(x, y, p=0.5, chunk=25):
+    """x (N, m, H) samples, y (N, H) truth -> (N,) variogram score over all height pairs. Lower is better.
+    Row chunks run in threads (par); each row's score is computed as before."""
     out = np.empty(len(y))
-    for i in range(0, len(y), chunk):
-        xs, ys = x[i:i + chunk], y[i:i + chunk]
+
+    def blk(i, j):
+        xs, ys = x[i:j], y[i:j]
         vy = np.abs(ys[:, :, None] - ys[:, None, :]) ** p
         vx = (np.abs(xs[:, :, :, None] - xs[:, :, None, :]) ** p).mean(1)
-        out[i:i + chunk] = ((vy - vx) ** 2).sum((1, 2)) / 2
+        out[i:j] = ((vy - vx) ** 2).sum((1, 2)) / 2
+    par.blocks(blk, len(y), chunk)
     return out
 
 
@@ -209,6 +222,9 @@ def main():
     ap.add_argument("--daily", action="store_true", help="AU-4 step 0: also write <stem>_daily.csv: per day and headline band the row count and the summed CRPS of every set (for the day-to-day autocorrelation of the skill)")
     ap.add_argument("--joint", help="joint-band widths from tempest.calibrate.joint (needs --calib): also reports the "
                     "whole-profile coverage of the simultaneous 99 %% band (output only; samples are not changed)")
+    ap.add_argument("--blend-dump", help="GLOBAL_PLAN §7 idea 3 (opt-in): write per-row DI / thr and band CRPS of the climatology rank blend at w = 0..1 to this .npz (tempest.scoring.clim_blend fit) and stop; no score files are written")
+    ap.add_argument("--blend-aoa", help="with --blend-dump: AOA of the model's training rows (clim_blend aoa)")
+    ap.add_argument("--clim-table", help="with --blend-dump: tempest.geo.clim_global table (training years only)")
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     torch.manual_seed(a.seed)  # the generator draws its noise with torch; unseeded, reruns differ by ~0.001 skill
@@ -218,7 +234,7 @@ def main():
     histories = [c.get("history") for c in ckpt.get("members", [ckpt])]
     ckpt = ckpt.get("members", [ckpt])[0]
     d = load_npz(a.data)
-    cond, year = d["cond"], d["year"]
+    cond, year = np.array(d["cond"]), np.array(d["year"])  # into RAM: ~1M random row reads from a memmap crawl on the cluster file system (hours vs minutes), same numbers
     held = (year > year.max() - ckpt["cfg"]["val_years"]) & (year >= (a.first_test_year or 0)) & (year <= (a.last_test_year or 9999))
     if a.first_test_year:  # an explicit test window is used as given (walk-forward folds earlier than the last val_years); same result when it lies inside them
         held = (year >= a.first_test_year) & (year <= (a.last_test_year or 9999))
@@ -239,23 +255,28 @@ def main():
     print(f"{len(va):,} held-out rows ({int((~ok).sum())} without a climatology group dropped), m = {a.m}", flush=True)
 
     draws = tr[lo[:, None] + (rng.random((len(va), a.m)) * (hi - lo)[:, None]).astype(np.int64)]  # (N, m)
-    target = d["target"]
+    target = np.array(d["target"])
     truth = to_physical(target[va])
-    clim = to_physical(target[draws.ravel()].reshape(*draws.shape, -1))
+    clim = par.rows(to_physical, target[draws.ravel()], 4096).reshape(*draws.shape, -1)
     # fair baseline with warming: same groups, only the last 15 years before the test (all years if a group is empty)
     first = a.first_test_year or int(year[va].min())
     rec = tr[year[tr] >= first - 15]  # tr is sorted by key, so the subset is too
     lo2, hi2 = np.searchsorted(keys[rec], keys[va], "left"), np.searchsorted(keys[rec], keys[va], "right")
-    d2 = rec[np.minimum(lo2[:, None] + (rng.random((len(va), a.m)) * (hi2 - lo2)[:, None]).astype(np.int64), len(rec) - 1)]
-    d2 = np.where((hi2 > lo2)[:, None], d2, draws)
-    clim15 = to_physical(target[d2.ravel()].reshape(*d2.shape, -1))
-    print(f"recent climatology {first - 15}-{first - 1}: {int((hi2 > lo2).mean() * 100)} % of rows have a group", flush=True)
+    dump = bool(a.blend_dump)  # the dump needs only the unknown members and the whole-pool climatology: skip the rest (CPU time)
+    if dump and (a.blend_wind or a.trust or a.shuffle or a.seasonal or a.debias or a.pit_recal or a.shear_map or a.lapse_map
+                 or a.shift or a.shear_tail or a.year_shift or a.gauss15 or a.driver_mode == "ridge"):
+        raise SystemExit("--blend-dump takes --calib only (no other post-processing flags)")
+    if not dump:
+        d2 = rec[np.minimum(lo2[:, None] + (rng.random((len(va), a.m)) * (hi2 - lo2)[:, None]).astype(np.int64), len(rec) - 1)]
+        d2 = np.where((hi2 > lo2)[:, None], d2, draws)
+        clim15 = par.rows(to_physical, target[d2.ravel()], 4096).reshape(*d2.shape, -1)
+        print(f"recent climatology {first - 15}-{first - 1}: {int((hi2 > lo2).mean() * 100)} % of rows have a group", flush=True)
 
     # grid point x month x 2-hour bin: a reference atmosphere also knows the hour; month only if the bin is thin
     gk = np.where(np.bincount(keys[tr], minlength=keys.max() + 1)[keys] >= 600, keys, -1 - keys // 12)
     trg = tr[np.argsort(gk[tr], kind="stable")]
     gauss = np.empty_like(clim)
-    for g in np.unique(gk[va]):
+    for g in ([] if dump else np.unique(gk[va])):
         rows = (trg[np.searchsorted(gk[trg], g, "left"):np.searchsorted(gk[trg], g, "right")] if g >= 0
                 else tr[keys[tr] // 12 == -1 - g])
         rows = np.sort(rng.choice(rows, min(len(rows), 3000), replace=False))
@@ -267,8 +288,8 @@ def main():
     if a.year_clamp:   # L14e: the year slope is learned per place, season, hour and height; beyond the clamp year the feature stays at the clamp (optionally plus a pooled warming shift below)
         iy = FEATURES.index("year")
         rep[:, iy] = np.minimum(rep[:, iy], float(a.year_clamp))
-    known = sampler.profiles(rep).reshape(len(va), a.m, -1)
-    if cal:
+    known = None if dump else sampler.profiles(rep).reshape(len(va), a.m, -1)  # dump: unknown only (torch noise then differs from the gate run by ~0.001 skill)
+    if cal and not dump:
         known = spread.apply(cal, known)
     if a.blend_wind:                                                                 # IL-167: wind columns from a second model, same inputs, its own range calibration
         from tempest.generator.sample import HEIGHTS as _HB
@@ -360,12 +381,42 @@ def main():
         kv = keys[va]
         p_all = {k: tr[l:h] for k, l, h in zip(kv, lo, hi)}
         p_15 = {k: (rec[l:h] if h - l >= 20 else p_all[k]) for k, l, h in zip(kv, lo2, hi2)}
-        for name, pools in (("clim", p_all), ("clim15", p_15)):
+        for name, pools in (("clim", p_all),) + ((() if dump else (("clim15", p_15),))):
             fair[f"crps_{name}"], fair[f"mae_{name}"], R = pool_scores(target, pools, kv, truth)
             print(f"AU-1 fair baseline {name}: whole-pool size R median {int(np.median(R))} (10-90 % {int(np.percentile(R, 10))}-{int(np.percentile(R, 90))})"
                   + (f"; {int(np.sum(hi2 - lo2 < 20))} rows with under 20 recent rows use the all-years pool" if name == "clim15" else ""), flush=True)
-        for name, x in (("gauss", gauss), ("known", known), ("unknown", unknown)) + ((("gauss15", gauss15),) if a.gauss15 else ()):
+        for name, x in (() if dump else (("gauss", gauss), ("known", known), ("unknown", unknown)) + ((("gauss15", gauss15),) if a.gauss15 else ())):
             fair[f"crps_{name}"] = crps_fair(x, truth)
+    if a.blend_dump:  # GLOBAL_PLAN §7 idea 3: per-row data for clim_blend fit; stops before any score file is written
+        from tempest.scoring import clim_blend as cb
+        from tempest.scoring.spatial import aoa_di
+        if not (fair and a.blend_aoa and a.clim_table):
+            raise SystemExit("--blend-dump needs --blend-aoa, --clim-table and the fair baseline")
+        af, ctab = dict(np.load(a.blend_aoa)), dict(np.load(a.clim_table))
+        if [str(x) for x in af["cond_names"]] != [str(x) for x in d["cond_names"]]:
+            raise SystemExit(f"{a.blend_aoa}: input columns differ from {a.data}")
+        sp0, oro_g = cb.grids(ctab)
+        cv = {k: cond[va, FEATURES.index(k)] for k in ("lat", "lon", "elev_site")}
+        q = cb.table_quantiles(ctab, sp0, oro_g, cv["lat"], cv["lon"], cv["elev_site"], np.asarray(d["row_time"])[va], a.m)
+        bm = band_masks()
+        M = cb.band_matrix(bm)
+        os.makedirs(os.path.dirname(a.blend_dump) or ".", exist_ok=True)
+        r = aoa_di(af, cond[va]) / float(af["thr"])
+        med = lambda x: par.rows(lambda b: np.median(b, 1), x, 64)
+        f32 = lambda x: np.asarray(x, np.float32)
+        from tempest.geo.clim_global import _bilinear
+        tmp = a.blend_dump.removesuffix(".npz") + ".tmp.npz"                         # renamed when complete: a job killed mid-write leaves no dump that looks done
+        np.savez(tmp, r=r, crps=cb.blend_crps(unknown, q, truth, M).astype(np.float32),
+                 crps_clim=(fair["crps_clim"] @ M).astype(np.float32), var=np.array([v for v, _, _ in bm]),
+                 band=np.array([b for _, b, _ in bm]), fold=os.path.basename(a.blend_dump).removesuffix(".npz"),
+                 # diagnostics (band means per row): median error of the model / station climatology / table, model spread
+                 err_model=f32((med(unknown) - truth) @ M), sd_model=f32(par.rows(lambda b: b.std(1), unknown, 64) @ M),
+                 err_clim=f32((med(clim) - truth) @ M), err_table=f32((q[:, a.m // 2] - truth) @ M),
+                 lat=f32(cv["lat"]), lon=f32(cv["lon"]), elev=f32(cv["elev_site"]), year=np.asarray(year[va], np.int16),  # year: lets the rule be checked fit-2024 / test-2025
+                 dz=f32(cv["elev_site"] - _bilinear(ctab, oro_g, cv["lat"], cv["lon"])))
+        os.replace(tmp, a.blend_dump)
+        print(f"wrote {a.blend_dump}: {len(va):,} rows, {float((r > 1).mean()):.1%} outside the AOA")
+        return
     res = pd.DataFrame({"column": physical_names()})
     sets = [("clim", clim), ("gauss", gauss), ("known", known), ("unknown", unknown)]
     n = len(HEIGHTS)
@@ -377,7 +428,7 @@ def main():
         res[f"crps_{name}"] = (fair[f"crps_{name}"] if fair else crps_ensemble(x, truth)).mean(0)
         res[f"cov90_{name}"] = coverage90(x, truth).mean(0)
         res[f"cov99_{name}"] = coverage90(x, truth, 0.99).mean(0)
-        med = np.median(x, 1)
+        med = par.rows(lambda b: np.median(b, 1), x, 64)
         res[f"mae_{name}"] = fair[f"mae_{name}"].mean(0) if f"mae_{name}" in fair else np.abs(med - truth).mean(0)
         res[f"rmse_{name}"] = np.sqrt(((med - truth) ** 2).mean(0))
     for name in ("gauss", "known", "unknown"):

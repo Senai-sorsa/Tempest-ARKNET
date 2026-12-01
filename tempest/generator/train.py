@@ -72,6 +72,7 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 # New_Plan section 25 keys, all off by default (tempest/generator/s25_losses.py, s25_models.py):
                 es_beta=1.0,                # GF1b: energy-score exponent; 1 = the shipped energy_score
                 vario_weight=0.0, vario_p=0.5,   # GF1c: vertical variogram score, pair weight 1 / separation
+                derived_weight=0.0,         # REBUILD_PLAN T1: CRPS of the cold-point T (min T 5-18 km) and the jet maximum (max speed 5-16 km), each over its training-row sd
                 shear_vec_es_weight=0.0,    # GF1d / IL-62: energy score on each layer's (du, dv) shear vector
                 twes_weight=0.0, twes_q=0.9, twes_top_m=18000.0, twes_tau=0.1,   # GX2: threshold-weighted ES on the 0-18 km (u, v) profile
                 sig_weight=0.0, sig_stride=1,     # GX1: energy score on depth-2 height-path signatures
@@ -278,6 +279,20 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
     if n_prof and any(cfg[k] for k in ("vario_weight", "shear_vec_es_weight", "twes_weight", "sig_weight")):   # New_Plan 25 GF1 / GX2 / GX1
         from tempest.generator import s25_losses
         s25_terms = s25_losses.make_terms(cfg, tref, norm, device)
+    if cfg["derived_weight"] and n_prof:   # T1: the two profile extremes the Earth-GRAM comparison found weak
+        _H = np.asarray(HEIGHTS)
+        trop_np = PROFILE.index("T") * len(HEIGHTS) + np.flatnonzero((_H >= 5000) & (_H <= 18000))
+        jet_h = np.flatnonzero((_H >= 5000) & (_H <= 16000))
+        ju_np, jv_np = (PROFILE.index(k) * len(HEIGHTS) + jet_h for k in ("u", "v"))
+        trop_i, ju_i, jv_i = (torch.tensor(i, device=device) for i in (trop_np, ju_np, jv_np))
+        der_sd = [float(safe(np.atleast_1d(ph[:, trop_np].min(-1).std()))[0]), float(safe(np.atleast_1d(np.hypot(ph[:, ju_np], ph[:, jv_np]).max(-1).std()))[0])]
+
+        def derived_loss(samples, t):
+            def ext(x):
+                p = physical(x * ts_d + tm_d)
+                return p[..., trop_i].amin(-1, keepdim=True) / der_sd[0], torch.hypot(p[..., ju_i], p[..., jv_i]).amax(-1, keepdim=True) / der_sd[1]
+            return sum(afcrps(a_, b_, cfg["crps_alpha"]) for a_, b_ in zip(ext(samples), ext(t))) / 2
+
     del ph, tref
     tm_d, ts_d = norm["tm"].to(device), norm["ts"].to(device)
     phys_std = lambda x: (physical(x * ts_d + tm_d) - pm) / ps  # normalised diffs -> standardised profiles
@@ -366,6 +381,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             loss = loss + cfg["superadiabatic_weight"] * superadiabatic(samples)
         if cfg["shear_tail_weight"] and n_prof:
             loss = loss + cfg["shear_tail_weight"] * shear_tail_loss(samples, t)
+        if cfg["derived_weight"] and n_prof:
+            loss = loss + cfg["derived_weight"] * derived_loss(samples, t)
         if s25_terms is not None:
             loss = loss + s25_terms(samples, t, s, y)
         return loss

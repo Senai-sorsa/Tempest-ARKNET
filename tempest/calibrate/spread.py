@@ -16,6 +16,7 @@ import argparse
 import numpy as np
 import torch
 
+from tempest import par
 from tempest.generator.sample import Sampler, clip_ranges, to_physical
 from tempest.generator.train import load_npz
 
@@ -25,7 +26,8 @@ LEVELS = np.r_[0.0005, 0.001, 0.0025, 0.005, 0.0075, np.linspace(0.01, 0.99, 99)
 
 def _standardise(x):
     """x (N, m, D) -> z (N, m, D), median (N, 1, D), halfwidth (N, 1, D)."""
-    lo, med, hi = np.quantile(x, [0.05, 0.5, 0.95], axis=1, keepdims=True)
+    q = par.rows(lambda b: np.moveaxis(np.quantile(b, [0.05, 0.5, 0.95], axis=1, keepdims=True), 0, 1), x, 64)  # row blocks in threads
+    lo, med, hi = q[:, 0], q[:, 1], q[:, 2]
     hw = (hi - lo) / 2
     hw = np.maximum(hw, 0.1 * np.median(hw, axis=0, keepdims=True) + 1e-6)  # RH clipped at 0/100 can have ~zero width
     return (x - med) / hw, med, hw
@@ -66,7 +68,8 @@ def apply(table, samples, clip=True):
     z, med, hw = _standardise(samples.astype(np.float64))
     qz, qu = table["qz"], table["qu"]
     out = np.empty_like(z)
-    for j in range(z.shape[-1]):
+
+    def col(j):  # columns are independent: threaded (par)
         a, b, zj = qz[:, j], qu[:, j], z[..., j]
         a = np.maximum.accumulate(a + np.arange(len(a)) * 1e-9)  # strictly increasing knots for interp
         y = np.interp(zj, a, b)
@@ -74,6 +77,7 @@ def apply(table, samples, clip=True):
         hi_s = (b[-1] - b[-5]) / max(a[-1] - a[-5], 1e-9)
         y = np.where(zj < a[0], b[0] + (zj - a[0]) * lo_s, y)
         out[..., j] = np.where(zj > a[-1], b[-1] + (zj - a[-1]) * hi_s, y)
+    par.blocks(lambda i, k: [col(j) for j in range(i, k)], z.shape[-1], 1)
     res = (med + out * hw).astype(samples.dtype)
     return clip_ranges(res) if clip else res
 

@@ -26,13 +26,77 @@ def test_clim_global_solve_compress_grid():
     xtx, xty = np.einsum("pnb,pnc->pbc", X, X), np.einsum("pnb,pnk->pbk", X, X @ c)
     assert np.allclose(cg.solve(xtx, xty), c, atol=1e-4)
     low = rng.normal(size=(30, 6, 2)) @ rng.normal(size=(2, 7))          # rank 2 over the 7 columns
+    low[:, 0] = rng.normal(size=(30, 7)) * 100 + 1e5                      # time-mean term: full rank, sp-sized; kept exactly
     e = cg.compress(low, n_eof=2)
-    assert e["load"].shape == (30, 6, 2) and e["explained"] > 0.999
+    assert e["load"].shape == (30, 5, 2) and e["explained"] > 0.999 and e["m0_eof"].shape == (2, 7)
     rec = (e["load"] @ e["eof"]) * e["scale"] + e["mean"]
-    assert np.allclose(rec, low, atol=1e-6)
+    assert np.allclose(rec, low[:, 1:], atol=1e-6)
+    assert np.allclose(e["m0"] * e["m0_scale"] + e["m0_mean"], low[:, 0], rtol=1e-9) and np.abs(e["m0"]).max() < 10  # float16-safe
     lat, lon = np.array([10.0, -40.0, 60.0, 0.0]), np.array([20.0, 100.0, -150.0, 0.0])
     glat, glon, g = cg.to_grid(lat, lon, np.array([1.0, 2.0, 3.0, 4.0]), res=10.0)
     assert g.shape == (len(glat), len(glon)) and abs(g[list(glat).index(10.0), list(glon).index(20.0)] - 1.0) < 1e-6
+
+
+def test_clim_inputs_are_the_scores_predict_expands():
+    """Version 2 inputs: predict() == time-mean profile + h scores @ eof * scale + (sum of the harmonic basis) * mean, so
+    the h inputs carry the seasonal / diurnal part exactly; a grid cell's own values come back at the cell centre."""
+    from tempest.geo import clim_global as cg
+    from tempest.geo.clim import basis
+    rng = np.random.default_rng(3)
+    E, K, B = cg.N_EOF, 5, basis(np.array(["2000-01-01"], "datetime64[h]"), 0.0).shape[1]
+    glat, glon = np.arange(-90, 91, 30.0), np.arange(-180, 180, 30.0)
+    tab = dict(lat=glat, lon=glon, n_eof=E)
+    for k in ("mu", "logvar"):
+        tab |= {f"{k}_grid": rng.normal(size=(len(glat), len(glon), B - 1, E)).astype(np.float16), f"{k}_eof": rng.normal(size=(E, K)),
+                f"{k}_scale": rng.uniform(0.5, 2, K), f"{k}_mean": rng.normal(size=K) * 0.1,
+                f"{k}_m0_grid": rng.normal(size=(len(glat), len(glon), K)).astype(np.float16),
+                f"{k}_m0_mean": rng.normal(size=K), f"{k}_m0_scale": rng.uniform(0.5, 2, K),
+                f"{k}_m0_eof": np.linalg.qr(rng.normal(size=(K, K)))[0][:min(E, K)]}
+    lat, lon = np.array([12.3, -47.0, 60.0]), np.array([-170.0, 33.0, 120.0])          # the last one: a grid node
+    t = np.array(["2003-02-01T06", "2011-07-15T18", "2020-12-31T00"], "datetime64[h]")
+    x = cg.inputs(tab, lat, lon, t)
+    n_m = min(E, K)
+    assert x.shape == (3, 2 * (n_m + E)) and np.isfinite(x).all()
+    mu, sd = cg.predict(tab, lat, lon, t)
+    X = basis(t, lon)
+    z0 = cg._bilinear(tab, tab["mu_m0_grid"], lat, lon)
+    h = x[:, n_m:n_m + E]
+    assert np.allclose(mu, z0 * tab["mu_m0_scale"] + tab["mu_m0_mean"] + (h @ tab["mu_eof"]) * tab["mu_scale"]
+                       + X[:, 1:].sum(1, keepdims=True) * tab["mu_mean"], rtol=1e-4, atol=1e-3)
+    assert np.allclose(z0[2], tab["mu_m0_grid"][list(glat).index(60.0), list(glon).index(120.0)].astype(np.float32))
+    assert np.allclose(x[:, :n_m], z0 @ tab["mu_m0_eof"].T, atol=1e-5)
+    hl = x[:, -E:]
+    lv = cg._bilinear(tab, tab["logvar_m0_grid"], lat, lon) * tab["logvar_m0_scale"] + tab["logvar_m0_mean"] \
+        + (hl @ tab["logvar_eof"]) * tab["logvar_scale"] + X[:, 1:].sum(1, keepdims=True) * tab["logvar_mean"]
+    assert np.allclose(sd, np.exp(0.5 * lv), rtol=1e-3)
+    assert len(cg.input_names()) == 4 * E
+    from tempest.generator.build_global import CLIM_INPUTS
+    assert CLIM_INPUTS == cg.input_names()
+    from tempest.generator.build_global import sfc_inputs                          # version 3: the surface means, sp as the target's offset form
+    from tempest.generator.sample import standard_pressure
+    oro = np.array([0.0, 1500.0, 3000.0])
+    x3 = sfc_inputs(tab, lat, lon, t, oro)
+    assert x3.shape == (3, 3) and np.allclose(x3[:, [0, 2]], mu[:, -3::2], atol=1e-3)
+    assert np.allclose(x3[:, 1], mu[:, -2] - standard_pressure(oro), atol=1e-2)
+
+
+def test_sp0_grid_cancels_neighbour_heights():
+    # store points with rough terrain and sp = standard pressure + a smooth offset: the gridded sp minus sp0 is the offset
+    from tempest.generator.build_global import sp0_grid
+    from tempest.generator.sample import standard_pressure
+    from tempest.geo.clim_global import _bilinear, to_grid
+    rng = np.random.default_rng(0)
+    plat, plon = rng.uniform(-60, 60, 3000), rng.uniform(-180, 180, 3000)
+    poro = rng.uniform(0, 4000, 3000)
+    off = 300.0 * np.cos(np.radians(plat))
+    glat, glon, gsp = to_grid(plat, plon, standard_pressure(poro) + off, 2.0)
+    tab = dict(lat=glat, lon=glon)
+    q = rng.integers(0, 3000, 200)
+    sp0 = sp0_grid(tab, plat, plon, poro)
+    got = _bilinear(tab, gsp, plat[q], plon[q]) - _bilinear(tab, sp0, plat[q], plon[q])
+    assert np.abs(got - 300.0 * np.cos(np.radians(plat[q]))).max() < 50          # smooth offset survives, heights cancel
+    naive = _bilinear(tab, gsp, plat[q], plon[q]) - standard_pressure(poro[q])
+    assert np.abs(naive - off[q]).max() > 5000                                     # the old form: neighbour heights leak in
 
 
 def test_modef_crps_gauss_and_summary():
@@ -98,6 +162,32 @@ def test_spatial_gates(tmp_path):
     assert g4.verdict.tolist() == ["FAIL", "PASS", "PASS"] and "no tail quantiles" in g4.why[0]
     lo, hi = sp.bootstrap_ci(np.r_[np.ones(50), 3 * np.ones(50)], np.repeat(np.arange(10), 10))
     assert 1.0 <= lo < 2.0 < hi <= 3.0
+
+
+def test_seam_cancels_geography(monkeypatch):
+    """A step the truth has too (geography) passes; a step only the model has (a seam) fails."""
+    from tempest.generator import sample
+    from tempest.profiles.to_heights import HEIGHTS, PROFILE
+    from tempest.scoring import spatial as sp
+    rng = np.random.default_rng(0)
+    n, it2 = 2000, len(PROFILE) * len(HEIGHTS)
+    x = rng.uniform(0, 20, n)
+    truth = rng.normal(0, 1, (n, it2 + 3))
+    truth[:, it2] += 280 + 3.0 * (x >= 10)                                               # a 3 K coast in the truth
+    cond = np.c_[np.arange(n), x].astype(np.float32)
+
+    class Fake:                                                                          # "model" = truth row + member noise
+        def __init__(self, p):
+            self.seam = "seam" in p
+        def __call__(self, c):
+            r = truth[c[:, 0].astype(int)] + rng.normal(0, 0.3, (len(c), truth.shape[1]))
+            r[:, it2] += 1.0 * (self.seam & (c[:, 1] >= 10))
+            return r
+    monkeypatch.setattr(sample, "Sampler", Fake)
+    ok = sp.seam(["a", "b"], cond, x, truth, m=10, boot=20)
+    bad = sp.seam(["seam_a", "seam_b"], cond, x, truth, m=10, boot=20)
+    assert ok.ok.all(), ok
+    assert not bad.set_index("stat").ok["median_t2m"] and bad.set_index("stat")["at"]["median_t2m"] in (9.0, 11.0)
 
 
 def test_generator_chi_input_matches_internal_draw():
@@ -175,3 +265,198 @@ def test_bilinear_wraps_query_into_0_360_grid():
     lat, lon = np.meshgrid([30.0, 31.0], [0.0, 90.0, 180.0, 259.0, 260.0, 270.0], indexing="ij")
     i, w = bilinear(lat.ravel(), lon.ravel(), 30.0, -100.0)
     assert lon.ravel()[i[np.argmax(w)]] == 260.0 and np.isclose(w.max(), 1.0)
+
+
+def test_gate_g2_tolerance_and_gap(tmp_path):
+    from tempest.scoring import spatial as sp
+    d = str(tmp_path)
+    _summary_file(tmp_path, d + "/pool_a_c_s0_cal2021_fair", dict(T=1.0, u=1.0), skill=0.0)   # in-sample: at climatology
+    _summary_file(tmp_path, d + "/lobo_a_c_s0_cal2021_fair", dict(T=1.0, u=1.0), skill=-0.01)  # left out: 1 % worse
+    _summary_file(tmp_path, d + "/lobo_b_c_s0_cal2021_fair", dict(T=1.0, u=1.0), skill=-0.3)   # left out, no pooled score
+    v = sp.gate_g2([dict(box="a", stem=d + "/lobo_a_c_s0_cal2021_fair"), dict(box="b", stem=d + "/lobo_b_c_s0_cal2021_fair")])
+    a, b = v.iloc[0], v.iloc[1]
+    assert a.verdict == "FAIL" and "CRPSS T all" in a.why                         # the original "> 0" bar is unchanged
+    assert a.verdict_tol == "FAIL" and "CRPSS" not in a.why_tol and "no tail" in a.why_tol   # only the shared tail check fails
+    assert a.verdict_gap == "PASS" and a.worst_gap_vs_pool == pytest.approx(-0.01)
+    assert "CRPSS T all -0.300" in b.why_tol and b.verdict_gap == "MISSING"
+    assert sp._pool_stem("x/pool_a") is None
+
+
+def test_clim_blend_crps_and_curve(tmp_path):
+    from tempest.scoring import clim_blend as cb
+    from tempest.scoring.score import crps_fair
+    rng = np.random.default_rng(0)
+    N, m, D = 40, 9, 5
+    x, y = rng.normal(size=(N, m, D)), rng.normal(size=(N, D))
+    q = np.sort(rng.normal(0.3, 2.0, size=(N, m, D)), 1)
+    M = cb.band_matrix([("a", "b", np.r_[True, True, False, False, False]), ("c", "d", ~np.r_[True, True, False, False, False])])
+    got = cb.blend_crps(x, q, y, M, chunk=7)
+    for k, w in enumerate(cb.W_GRID):                                               # same as scoring the explicit rank blend
+        ref = crps_fair(cb.blend(x, q, np.full((N, D), w)), y) @ M
+        np.testing.assert_allclose(got[k], ref, atol=1e-9)
+    # far rows: clim perfect (CRPS falls with w); near rows: model perfect -> w 1 out there, 0 inside the AOA
+    r = np.r_[np.full(50, 0.5), np.full(50, 4.0)]
+    crps = np.where((r > 1)[None, :, None], 1 - cb.W_GRID[:, None, None], cb.W_GRID[:, None, None]) * np.ones((1, 100, 2))
+    rule = cb.fit_rule([(dict(r=r, crps=crps), slice(None))], ["a", "c"])
+    assert rule == {"a": (0.0, 1.5), "c": (0.0, 1.5)}
+    w = cb.weights(rule, r, ["a", "c"])
+    assert (w[r < 1] == 0).all() and (w[r > 1] == 1).all()
+    assert np.allclose(cb.rule_w(np.r_[0.5, 1.0, 1.5, 2.0, 9.0], 0.2, 2.0), [0.2, 0.2, 0.6, 1.0, 1.0])
+    for coords in (False, True):   # same-partition fallback (no coordinates) and station-excluding fit
+        paths = []
+        for f, name in enumerate(("k0", "k1", "c0")):
+            p = tmp_path / f"{name}_{coords}.npz"
+            extra = dict(lat=np.full(100, 10.0 * (f % 2), np.float32), lon=np.arange(100, dtype=np.float32)) if coords else {}
+            np.savez(p, r=r, crps=crps, crps_clim=np.ones((100, 2)), var=np.array(["a", "c"]), band=np.array(["b", "d"]), fold=name, **extra)
+            paths.append(str(p))
+        if not coords:
+            with pytest.raises(SystemExit):   # c0 has no other continent fold
+                cb.fit(paths)
+            paths = paths[:2]
+        t, rule, labels = cb.fit(paths)
+        assert len(t) == 2 * len(paths) and (t.skill_blend >= t.skill_off).all() and labels == ["a|b", "c|d"]
+        assert set(rule) == {"a|b", "c|d"}   # one rule per band label
+        assert np.allclose(t.blend_vs_table, 1 - t.eval("(1 - skill_blend) / (1 - skill_table)"))
+    # diagnostics: a fixed +2 per-station offset is all station share, with no spread error
+    st = np.repeat(np.arange(10), 10).astype(np.float32)
+    e = np.where(st % 2 == 0, 2.0, -2.0)[:, None] * np.ones((1, 2))
+    p = tmp_path / "dg.npz"
+    np.savez(p, r=r, crps=crps, crps_clim=np.ones((100, 2)), var=np.array(["a", "c"]), band=np.array(["b", "d"]), fold="k0",
+             err_model=e, sd_model=np.full((100, 2), 2.0), err_clim=0 * e, err_table=e, lat=st, lon=st, elev=st, dz=st)
+    dg = cb.diag([str(p)])
+    assert np.allclose(dg.station_share, 1) and np.allclose(dg.spread_ratio, 1) and np.allclose(dg.bias_model, 0)
+
+
+def test_clim_blend_table_quantiles():
+    from tempest.geo import clim_global as cg
+    from tempest.geo.clim import basis
+    from tempest.generator.sample import standard_pressure
+    from tempest.scoring.clim_blend import table_quantiles
+    rng = np.random.default_rng(1)
+    E, K, B = cg.N_EOF, len(cg.columns()), basis(np.array(["2000-01-01"], "datetime64[h]"), 0.0).shape[1]
+    glat, glon = np.arange(-90, 91, 30.0), np.arange(-180, 180, 30.0)
+    tab = dict(lat=glat, lon=glon, n_eof=E)
+    for k in ("mu", "logvar"):
+        tab |= {f"{k}_grid": (rng.normal(size=(len(glat), len(glon), B - 1, E)) * 0.01).astype(np.float16), f"{k}_eof": rng.normal(size=(E, K)),
+                f"{k}_scale": np.ones(K), f"{k}_mean": np.zeros(K), f"{k}_m0_grid": np.zeros((len(glat), len(glon), K), np.float16),
+                f"{k}_m0_mean": np.full(K, 280.0 if k == "mu" else 0.0), f"{k}_m0_scale": np.ones(K)}
+    lat, lon, t = np.array([10.0, -50.0]), np.array([20.0, 140.0]), np.array(["2003-02-01T06", "2011-07-15T18"], "datetime64[h]")
+    mu, sd = cg.predict(tab, lat, lon, t)
+    flat = np.zeros((len(glat), len(glon)))
+    elev = np.array([0.0, 1000.0])
+    q = table_quantiles(tab, flat + 1e5, flat, lat, lon, elev, t, 21)                # table at 0 m, sp0 = 100 kPa everywhere
+    assert q.shape == (2, 21, K) and (np.diff(q, axis=1) >= 0).all()
+    med = q[:, 10]
+    assert np.allclose(med[:, -3], mu[:, -3] - 0.0065 * elev, atol=1e-2)            # t2m: lapse to the row's height
+    assert np.allclose(med[:, -2], mu[:, -2] + standard_pressure(elev) - 1e5, rtol=1e-5)
+    assert np.allclose(med[:, 0], mu[:, 0], atol=1e-3) and q[..., -1].max() <= 100   # u untouched; rh2m clipped
+
+
+def test_global_atmosphere_blend_and_drivers():
+    import pandas as pd
+    from tempest.output.global_atmosphere import GlobalAtmosphere, band_columns, blend_block
+    from tempest.scoring.score import band_masks
+    labels = [f"{v}|{b}" for v, b, _ in band_masks()]
+    cb_ = band_columns(labels)
+    assert cb_.shape == (179,) and set(cb_) == set(range(len(labels)))                # every column in one band, every band used
+    rng = np.random.default_rng(0)
+    x, q = rng.normal(size=(50, 179)), np.sort(rng.normal(5, 1, (50, 179)), 0)
+    fl, en = np.full(len(labels), 0.3), np.full(len(labels), 2.0)
+    y, w = blend_block(x, q, 0.5, fl, en, cb_)                                        # inside the AOA: the floor
+    assert np.allclose(w, 0.3) and np.allclose(np.sort(y, 0), 0.7 * np.sort(x, 0) + 0.3 * q)   # rank-preserving
+    y, w = blend_block(x, q, 2.5, fl, en, cb_)                                        # beyond end: the table
+    assert np.allclose(w, 1) and np.allclose(np.sort(y, 0), q)
+    ga = GlobalAtmosphere.__new__(GlobalAtmosphere)                                   # drivers only: no bundle needed
+    ga.table = pd.DataFrame(dict(oni=[0.5, -0.2], wwv=[1.0, 2.0], qbo30=[3.0, 4.0], qbo50=[5.0, 6.0]),
+                            index=pd.to_datetime(["2025-11-01", "2025-12-01"]))
+    d, note = ga.drivers(pd.Timestamp("2025-12-20"), 3, rng)
+    assert note == "observed" and np.allclose(d, [[-0.2, 2.0, 4.0, 6.0]] * 3)
+    from tempest.ingest import indices
+    if os.path.exists("data/raw/indices/oni.txt"):                                    # forecast path from records cut at 2025-12
+        t = indices.load().dropna()
+        ga.table = t[t.index < "2026-01-01"]
+        d, note = ga.drivers(pd.Timestamp("2027-01-15"), 199, rng)
+        assert note == "ridge forecast, 13 months ahead" and d.shape == (199, 4) and np.isfinite(d).all() and d[:, 0].std() > 0
+
+
+def test_site_shift_pure():
+    """tempest.output.site_shift: fade1500 = the regional _core.site_shift; direction, bounds and aloft behaviour of both methods."""
+    from tempest.output import site_shift as ss
+    from tempest_weather import _core
+    assert np.array_equal(ss.H.astype(np.float32), _core.HEIGHTS)                    # the same 44 levels
+    rng = np.random.default_rng(3)
+    n, H = 40, ss.H
+    x = np.zeros((n, 179))
+    x[:, :88] = rng.normal(0, 8, (n, 88))
+    x[:, 88:132] = 290 - 0.0065 * H + rng.normal(0, 2, (n, 1)) + rng.normal(0, 0.1, (n, 44))
+    x[:, 132:176] = rng.uniform(1, 100, (n, 44))
+    x[:, 176], x[:, 177], x[:, 178] = x[:, 88] + 0.5, 95000.0, 60.0
+    dzr = rng.uniform(-700, 700, n)
+    for dz in (-500.0, dzr):                                                          # V1 pinned to the regional maths
+        assert np.abs(ss.apply(x.copy(), dz, "fade1500") - _core.site_shift(x.copy(), dz)).max() < 1e-5
+    aloft = H >= 12000
+    for m in ss.METHODS:
+        lo, hi = ss.apply(x.copy(), -500.0, m), ss.apply(x.copy(), 500.0, m)          # site 500 m below / above the grid
+        assert abs((lo[:, 176] - x[:, 176]).mean() - 3.25) < 0.05 and (lo[:, 177] > x[:, 177]).all()
+        assert (hi[:, 176] < x[:, 176]).all() and (hi[:, 177] < x[:, 177]).all()
+        assert (lo[:, 88:96] > x[:, 88:96]).mean() > 0.9 and (hi[:, 88:96] < x[:, 88:96]).mean() > 0.9
+        for dz in (-1500.0, -700.0, 0.0, 700.0, 1500.0):
+            y = ss.apply(x.copy(), dz, m)
+            assert np.isfinite(y).all() and (y[:, 132:176] >= 0).all() and (y[:, 132:176] <= 100).all() and (y[:, 177] > 0).all()
+            assert (y[:, 178] >= 0).all() and (y[:, 178] <= 100).all()
+    v1 = ss.apply(x.copy(), -500.0, "fade1500")
+    assert np.allclose(v1[:, 88:132][:, aloft], x[:, 88:132][:, aloft], atol=0.01)    # V1: the fade is gone by 12 km
+    assert np.array_equal(v1[:, :88], x[:, :88])                                      # V1: winds unchanged
+    v4 = ss.apply(x.copy(), -500.0, "reindex")                                        # V4 (default): T re-read, winds untouched
+    assert np.array_equal(v4[:, :88], x[:, :88])
+    v3 = ss.apply(x.copy(), -500.0, "reindex_all")                                    # V3 aloft: the same air 500 m lower
+    k = int(np.flatnonzero(H == 15000)[0])
+    assert np.allclose(v3[:, 88 + k], x[:, 88 + k - 1])                             # 15 km above the site = 14.5 km above the grid
+    assert np.allclose(v3[:, k], x[:, k - 1]) and np.allclose(v3[:, 0], x[:, 0])      # wind re-read; held at 10 m below the grid ground
+    assert np.array_equal(v3[:, 88:], v4[:, 88:])                                     # T / RH / surface identical in both
+    for bad in (dict(t_below="x"), dict(wind_below="x")):
+        with pytest.raises(ValueError):
+            ss.reindex(x.copy(), -500.0, **bad)
+    with pytest.raises(ValueError):
+        ss.apply(x.copy(), 1.0, "nope")
+
+
+GLOBAL_READY = os.path.isdir("models/global/bundle_v3") and os.path.isdir("data/raw/era5_static")
+
+
+@pytest.mark.skipif(not GLOBAL_READY, reason="needs models/global/bundle_v3 and data/raw/era5_static")
+def test_global_atmosphere_elevation(tmp_path):
+    """Opt-in site elevation: None and elevation = grid ground give today's numbers; the shift moves t2m / sp the right way;
+    new info keys; bad elevations refused; the CLI option writes the info into the npz."""
+    import json
+    from tempest.output import global_atmosphere as gm
+    ga = gm.GlobalAtmosphere("models/global/bundle_v3")
+    q = (28.32, -16.38, "2024-03-01 12:00", 60, 3)
+    x0, i0 = ga.sample(*q)
+    x1, i1 = ga.sample(*q, elevation=None)
+    assert x0.tobytes() == x1.tobytes() and i0 == i1
+    assert i0["elevation_m"] is None and i0["dz_m"] is None and i0["heights_above"] == "grid" and i0["site_shift"] is None
+    assert i0["grid_elevation_m"] == i0["ground_m"]
+    x2, i2 = ga.sample(*q, elevation=i0["ground_m"])                                  # dz = 0: nothing moves
+    assert x2.tobytes() == x0.tobytes() and i2["dz_m"] == 0 and i2["heights_above"] == "site" and i2["site_shift"] is None
+    x3, i3 = ga.sample(*q, elevation=117.0)                                           # Tenerife: the site ~690 m under the grid
+    assert i3["ground_m"] == i0["ground_m"] and abs(i3["dz_m"] - (117.0 - i0["ground_m"])) < 1e-9
+    from tempest.output.site_shift import DEFAULT
+    assert i3["site_shift"] == DEFAULT
+    assert (x3[:, 176] > x0[:, 176]).all() and (x3[:, 177] > x0[:, 177]).all() and "site_shift_note" not in i3
+    assert np.isfinite(x3).all() and x3.dtype == np.float32 and x3.shape == x0.shape
+    xf, _ = ga.sample(*q, elevation=117.0, site_shift="fade1500")
+    assert np.array_equal(xf[:, :88], x0[:, :88])                                     # fade1500: winds untouched
+    _, i4 = ga.sample(q[0], q[1], q[2], 5, 0, elevation=2200.0)
+    assert "site_shift_note" in i4                                                    # |dz| > 1 km: flagged, not refused
+    for bad in (float("nan"), float("inf"), -1000.0, 12000.0):
+        with pytest.raises(ValueError):
+            ga.sample(*q, elevation=bad)
+    with pytest.raises(ValueError):
+        ga.sample(*q, elevation=117.0, site_shift="nope")
+    out = tmp_path / "g.npz"
+    gm.main(["--lat", "28.32", "--lon", "-16.38", "--when", "2024-03-01 12:00", "--n", "60", "--seed", "3", "--elevation", "117", "--out", str(out)])
+    z = np.load(out)
+    assert json.loads(str(z["info"]))["elevation_m"] == 117.0 and np.array_equal(z["samples"], x3)
+    cli = pytest.importorskip("tempest_arknet.__main__")   # the package is not on every branch
+    assert cli.main(["global", "--lat", "28.32", "--lon", "-16.38", "--when", "2024-03-01 12:00", "--n", "5", "--elevation", "nan"]) == 2

@@ -221,6 +221,8 @@ def igra_shear99(lat0, lat1, lon0, lon1, years=(2024, 2025), store="data/igra_he
     vals = []
     for p in sorted(glob.glob(os.path.join(store, "*.npz"))):
         d = load(p)
+        if not len(d["time"]):                                   # station file with no soundings (12 in the store)
+            continue
         la, lo = float(np.asarray(d["lat"]).ravel()[0]), (float(np.asarray(d["lon"]).ravel()[0]) + 180) % 360 - 180
         if not (lat0 <= la <= lat1 and lon0 <= lo <= lon1):
             continue
@@ -233,10 +235,24 @@ def igra_shear99(lat0, lat1, lon0, lon1, years=(2024, 2025), store="data/igra_he
     return float(np.quantile(v, q)) if len(v) > 50 else np.nan
 
 
+# Reachable CRPSS bars, reported next to the original "> 0" verdicts (user, 2026-11-27): a climate generator's ceiling is the
+# local climatology (CRPSS ~ 0), and G2 showed "> 0 in every band" fails even in-sample (pooled model, all 8 boxes).
+CRPSS_TOL = -0.02  # every band at most 2 % worse than the local climatology
+MODEF_TOL = 1.01   # continental Mode F at most 1 % worse than per-box at any lead / variable (a tie at 5-7 d, where HRES skill fades)
+GAP_TOL = 0.05     # left-out band CRPSS at most this far below the pooled (in-sample) model's at the same place
+
+
+def _pool_stem(stem):  # results/G2/lobo_<box>_<T>_cal2021_fair -> results/G2/pool_<box>_<T>_cal2021_fair (g2.sh names)
+    d, b = os.path.split(stem)
+    return os.path.join(d, "pool_" + b[5:]) if b.startswith("lobo_") else None
+
+
 def gate_g2(rows):
     """rows: list of dict(box, stem, igra_q99) for each leave-one-box-out score (stem = score output stem).
     Gates (GLOBAL_PLAN G2): CRPSS > 0 vs the box's ERA5 climatology in every band; cov90 in 87-93 % in every band;
-    shear99 (10 m - 1 km) within +-12 % of ERA5 and +-15 % of IGRA."""
+    shear99 (10 m - 1 km) within +-12 % of ERA5 and +-15 % of IGRA.
+    Also reported, not replacing it: verdict_tol (the same checks with CRPSS >= CRPSS_TOL) and verdict_gap (every band's
+    left-out CRPSS within GAP_TOL of the pooled model's score at the same box, read from the pool_ stem)."""
     out = []
     for r in rows:
         s = _summary(r["stem"])
@@ -244,26 +260,39 @@ def gate_g2(rows):
         if s is None:
             out.append(dict(box=r["box"], verdict="MISSING", why=f"no {r['stem']}_report/summary.csv"))
             continue
-        why = []
+        why, other = [], []  # CRPSS reasons; coverage / shear reasons (shared by verdict and verdict_tol)
         bad = s[s.skill_unknown <= 0]
         why += [f"CRPSS {v} {b} {x:+.3f}" for v, b, x in zip(bad["var"], bad.band, bad.skill_unknown)]
+        bad = s[s.skill_unknown < CRPSS_TOL]
+        why_tol = [f"CRPSS {v} {b} {x:+.3f}" for v, b, x in zip(bad["var"], bad.band, bad.skill_unknown)]
+        ps = _summary(_pool_stem(r["stem"])) if _pool_stem(r["stem"]) else None
+        if ps is None:
+            gap, verdict_gap, why_gap = np.nan, "MISSING", "no pooled score"
+        else:
+            j = s.merge(ps[["var", "band", "skill_unknown"]], on=["var", "band"], suffixes=("", "_pool"))
+            dg = j.skill_unknown - j.skill_unknown_pool
+            gap, bad = float(dg.min()), j[dg < -GAP_TOL]
+            verdict_gap = "PASS" if bad.empty else "FAIL"
+            why_gap = "; ".join(f"{v} {b} {x:+.3f}" for v, b, x in zip(bad["var"], bad.band, dg[dg < -GAP_TOL]))
         bad = s[(s.cov90_unknown < 0.87) | (s.cov90_unknown > 0.93)]
-        why += [f"cov90 {v} {b} {x:.3f}" for v, b, x in zip(bad["var"], bad.band, bad.cov90_unknown)]
+        other += [f"cov90 {v} {b} {x:.3f}" for v, b, x in zip(bad["var"], bad.band, bad.cov90_unknown)]
         sh = np.nan
         if t is not None and "q99_model" in t and (t.field == "shear_10m_1km").any():
             row = t[t.field == "shear_10m_1km"].iloc[0]
             sh = row.q99_model / row.q99_truth - 1
             if abs(sh) > 0.12:
-                why.append(f"shear99 vs ERA5 {sh:+.1%}")
+                other.append(f"shear99 vs ERA5 {sh:+.1%}")
             if np.isfinite(r.get("igra_q99", np.nan)):
                 si = row.q99_model / r["igra_q99"] - 1
                 if abs(si) > 0.15:
-                    why.append(f"shear99 vs IGRA {si:+.1%}")
+                    other.append(f"shear99 vs IGRA {si:+.1%}")
         else:
-            why.append("no tail quantiles (score with --tail)")
+            other.append("no tail quantiles (score with --tail)")
+        why, why_tol = why + other, why_tol + other
         out.append(dict(box=r["box"], min_crpss=float(s.skill_unknown.min()), cov90_lo=float(s.cov90_unknown.min()),
                         cov90_hi=float(s.cov90_unknown.max()), shear99_vs_era5=sh, verdict="PASS" if not why else "FAIL",
-                        why="; ".join(why)))
+                        why="; ".join(why), verdict_tol="PASS" if not why_tol else "FAIL", why_tol="; ".join(why_tol),
+                        worst_gap_vs_pool=gap, verdict_gap=verdict_gap, why_gap=why_gap))
     return pd.DataFrame(out)
 
 
@@ -355,33 +384,44 @@ def _shear_t2m(raw):
     return np.hypot(du, dv), raw[:, len(PROFILE) * nh]
 
 
-def transect_stats(model, cond, x, m=50, bin_w=2.0, seed=0):
-    """Model draws at every row -> per x bin (bin_w wide): median t2m, mean member spread of t2m, 99th shear 10 m - 1 km."""
-    import torch
-    from tempest.generator.sample import Sampler
-    smp = Sampler(model)
-    torch.manual_seed(seed)
-    out = smp(np.repeat(np.asarray(cond, np.float32), m, 0))
-    sh, t2 = (v.reshape(len(cond), m) for v in _shear_t2m(out))
-    b = np.floor(np.asarray(x, float) / bin_w)
-    rows = []
-    for u in np.unique(b):
-        j = b == u
-        rows.append(dict(x=(u + 0.5) * bin_w, n=int(j.sum()), median_t2m=float(np.median(t2[j])),
-                         spread_t2m=float(t2[j].std(1).mean()), shear99=float(np.quantile(sh[j], 0.99))))
-    return pd.DataFrame(rows)
+def _bin_stats(t2, sh, b, u):
+    """Per x bin u (b = bin of each row): median t2m, t2m spread, 99th shear over every value of the bin's rows
+    (members pooled when t2 / sh are (n, m)) -> (bins, 3)."""
+    return np.array([[np.median(t2[b == q]), t2[b == q].std(), np.quantile(sh[b == q], 0.99)] for q in u])
 
 
-def seam(models, cond, x, m=50, bin_w=2.0):
-    """Seam test (G3): stats per x bin for every seed model; step of the seed mean vs the seed tolerance (the largest
-    seed-to-seed difference of that statistic over the bins)."""
+def seam(models, cond, x, truth, m=50, bin_w=2.0, boot=100, seed=0):
+    """Seam test (G3): per x bin (bin_w wide) the model's median t2m, t2m spread and 99th 10 m - 1 km shear (members and
+    rows pooled) minus the ERA5 truth's on the same rows, so real geography (coast, Sierra, Rockies: ~3 K steps in the
+    truth itself) cancels and a seam is a step in the difference. Tolerance = the seed spread of the difference (largest
+    seed-to-seed gap over the bins) + 2 x the largest paired-bootstrap sd of the step (rows resampled within bins)."""
     if len(models) < 2:
         raise SystemExit("seam needs two or more seed models: the tolerance is the seed spread")
-    tabs = [transect_stats(p, cond, x, m, bin_w) for p in models]
+    import torch
+    from tempest.generator.sample import Sampler
+    b = np.floor(np.asarray(x, float) / bin_w)
+    u = np.unique(b)
+    sh_t, t2_t = _shear_t2m(np.asarray(truth, np.float64))
+    dr = []
+    for p in models:
+        torch.manual_seed(seed)
+        out = Sampler(p)(np.repeat(np.asarray(cond, np.float32), m, 0))
+        dr.append([v.reshape(len(cond), m) for v in _shear_t2m(out)])                    # [shear, t2m] (n, m)
+
+    def diff(r):                                                                         # rows -> (seeds, bins, 3)
+        tr = _bin_stats(t2_t[r], sh_t[r], b[r], u)
+        return np.stack([_bin_stats(t2[r], sh[r], b[r], u) - tr for sh, t2 in dr])
+
+    def step(d):                                                                         # signed, as in seam_check
+        return np.diff(d, 2, axis=0) / 2 if len(u) > 2 else np.diff(d, axis=0)
+    st = diff(np.arange(len(b)))
+    tol_seed = (st.max(0) - st.min(0)).max(0)
+    rng, by_bin = np.random.default_rng(seed), [np.flatnonzero(b == q) for q in u]
+    noise = 2 * np.std([step(diff(np.concatenate([rng.choice(i, len(i)) for i in by_bin])).mean(0))
+                        for _ in range(boot)], 0).max(0)
     keys = ["median_t2m", "spread_t2m", "shear99"]
-    st = np.stack([t[keys].to_numpy() for t in tabs])                                    # (seeds, bins, stats)
-    tol = {k: float((st[..., i].max(0) - st[..., i].min(0)).max()) for i, k in enumerate(keys)}
-    return seam_check(tabs[0]["x"].to_numpy(), {k: st[..., i].mean(0) for i, k in enumerate(keys)}, tol)
+    return seam_check((u + 0.5) * bin_w, {k: st[..., i].mean(0) for i, k in enumerate(keys)},
+                      {k: float(tol_seed[i] + noise[i]) for i, k in enumerate(keys)})
 
 
 def rotate_artifact(model, cond, names, m=20, seed=0):
@@ -417,6 +457,8 @@ def gate_g3(seen, unseen, block_stems=(), seam_tabs=(), modef=None):
         mn = float(s.skill_unknown.min()) if s is not None else np.nan
         rows.append(dict(check=f"block CV {os.path.basename(st)} min CRPSS", value=mn, lim=0.0,
                          verdict="MISSING" if s is None else ("PASS" if mn > 0 else "FAIL")))
+        rows.append(dict(check=f"block CV {os.path.basename(st)} min CRPSS (tolerance)", value=mn, lim=CRPSS_TOL,
+                         verdict="MISSING" if s is None else ("PASS" if mn >= CRPSS_TOL else "FAIL")))
     for name, t in seam_tabs:
         for r in t.itertuples():
             rows.append(dict(check=f"seam {name} {r.stat}", value=r.max_step, lim=r.tol, verdict="PASS" if r.ok else "FAIL"))
@@ -428,6 +470,9 @@ def gate_g3(seen, unseen, block_stems=(), seam_tabs=(), modef=None):
         rows.append(dict(check="Mode F continental vs per-box NM/TX 1-7 d", value=float((j.crps_cor_cont / j.crps_cor_box).mean()) if len(j) else np.nan,
                          lim=1.0, verdict="PASS" if bad.empty and len(j) else "FAIL",
                          why="; ".join(f"{v} {L} d" for v, L in zip(bad["var"], bad.lead_days))))
+        r = j.crps_cor_cont / j.crps_cor_box                                            # reported alongside, as CRPSS_TOL
+        rows.append(dict(check=f"Mode F continental vs per-box NM/TX 1-7 d max ratio (tolerance)", value=float(r.max()) if len(j) else np.nan,
+                         lim=MODEF_TOL, verdict="PASS" if len(j) and (r <= MODEF_TOL).all() else "FAIL"))
     elif modef is not None:
         rows.append(dict(check="Mode F continental vs per-box", verdict="MISSING", why="no Mode F score files (needs data/raw/wb2_hres_global)"))
     return pd.DataFrame(rows)
@@ -450,7 +495,8 @@ def main():
     q = sp.add_parser("subset", help="rows of one row_group (and years) of a dataset -> a smaller file (fold scoring)")
     q.add_argument("--data", required=True)
     q.add_argument("--group", type=int, required=True)
-    q.add_argument("--first-year", type=int, default=2024)
+    q.add_argument("--first-year", type=int, default=1991, help="keep the training years: score.py pools the climatology "
+                   "baseline from the file's own rows before --first-test-year (2024-only files score no rows)")
     q.add_argument("--last-year", type=int, default=2025)
     q.add_argument("--out", required=True)
     r = sp.add_parser("regroup", help="copy of a build_global file with row_group = block / knndm / continent / koppen folds")
@@ -495,6 +541,9 @@ def main():
         v.to_csv(os.path.join(a.dir, "gate_g2.csv"), index=False)
         print(v.to_string(index=False))
         print("G2 gate:", "PASS" if (v.verdict == "PASS").all() else "FAIL")
+        for c, txt in (("verdict_tol", f"CRPSS >= {CRPSS_TOL}"), ("verdict_gap", f"within {GAP_TOL} of pooled")):
+            if c in v:
+                print(f"G2 gate ({txt}):", "PASS" if (v[c] == "PASS").all() else "FAIL")
     elif a.cmd == "subset":
         d = dict(np.load(a.data))
         n = len(d["year"])
@@ -513,7 +562,7 @@ def main():
         from tempest.geo import global_store as gs
         d, k = _cond_rows(a.data, rows=a.rows)
         lon = gs.points()["lon"][np.asarray(d["row_point"])[k]]
-        t = seam(a.models, d["cond"][k], lon, a.m, a.bin)
+        t = seam(a.models, d["cond"][k], lon, d["target"][k], a.m, a.bin)
         t.to_csv(a.out, index=False)
         print(t.to_string(index=False))
     elif a.cmd == "rotate":

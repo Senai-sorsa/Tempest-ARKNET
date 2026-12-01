@@ -9,7 +9,10 @@
 Rows: every (store point, day) of the chosen points (one UTC hour per day, cycling, so all local hours occur), kept at
 random so the total is about --rows. Targets are plain ERA5 (the global balloon correction is a separate G4 step).
 Columns: the active base / p2 features, plus with --statics oro_m sdor slor anor lsm coast_km tpi_m, plus with --ztrop
-the climatological tropopause height ztrop_clim. elev_site = elev_grid = oro_m (grid point rows).
+the climatological tropopause height ztrop_clim, plus with --clim (version 2) the 48 local-climatology inputs clim_mum0..11,
+clim_muh0..11, clim_lvm0..11, clim_lvh0..11 (time-mean / harmonic EOF scores, tempest.geo.clim_global.inputs), plus with
+--clim-sfc (version 3) the local climatological surface means clim_t2m (K), clim_sp_off (sp minus standard pressure,
+Pa, the form of the sp target; both through the table's gridding, sp0_grid) and clim_rh2m (RH) at the row's time. elev_site = elev_grid = oro_m (grid point rows).
 Sidecar (always): row_point (store index), row_time, row_group (--group: point / koppen / continent / igra_held),
 held_igra (store indices left out with --hold-igra, for the unseen-station gate).
 Eval file of the held (or seen) IGRA sites of a training file: --points-from data/train/g3_na.npz --which held --first-year 2024.
@@ -25,12 +28,15 @@ from tempest.generator.build_dataset import SURFACE, target_names
 from tempest.generator.features import FEATURES, features
 from tempest.generator.sample import dpd_from_rh
 from tempest.geo import global_store as gs
+from tempest.geo.clim_global import input_names
 from tempest.geo import points as gp
 from tempest.ingest import indices
 from tempest.profiles.diff import from_diff, to_diff
 from tempest.profiles.to_heights import HEIGHTS, PROFILE, fill_top, top_valid
 
 STATICS = ["oro_m", "sdor", "slor", "anor", "lsm", "coast_km", "tpi_m"]
+CLIM_INPUTS = input_names()  # version 2 (--clim)
+SFC_INPUTS = ["clim_t2m", "clim_sp_off", "clim_rh2m"]  # version 3 (--clim-sfc)
 
 
 def targets(prof, rh2m, t2m, sp, rh_target="dpd"):
@@ -46,6 +52,29 @@ def targets(prof, rh2m, t2m, sp, rh_target="dpd"):
         diffs = to_diff(lev)
         sfc[2] = dpd_from_rh(t2m[:, None].astype(np.float64), rh2m[:, None].astype(np.float64))
     return np.concatenate([diffs.reshape(len(t2m), -1)] + sfc, 1).astype(np.float32), tops.astype(np.int8)
+
+
+def sp0_grid(ctab, plat, plon, poro):
+    """standard_pressure of the store points' own elevations through the table's gridding (clim_global.to_grid). The
+    table's sp blends 4 neighbours at their heights (+-20 kPa against the row's height in mountains); minus this the
+    heights cancel (both maps linear, weights sum to 1), leaving the blended sp offset."""
+    from tempest.generator.sample import standard_pressure
+    from tempest.geo.clim_global import to_grid
+    res = float(ctab["lat"][1] - ctab["lat"][0])
+    glat, glon, g = to_grid(plat, plon, standard_pressure(poro), res)
+    if not (np.allclose(glat, ctab["lat"]) and np.allclose(glon, ctab["lon"])):
+        raise ValueError("sp0 grid does not match the climatology table's grid")
+    return g
+
+
+def sfc_inputs(ctab, lat, lon, times, oro_m, sp0=None):
+    """Version 3 inputs (n, 3): climatological t2m, sp offset, rh2m (the last 3 table columns). The sp offset is the
+    table sp minus sp0 (sp0_grid at the rows) when given, else minus standard_pressure(oro_m)."""
+    from tempest.generator.sample import standard_pressure
+    from tempest.geo.clim_global import _bilinear, predict
+    mu = predict(ctab, lat, lon, times)[0][:, -3:].astype(np.float64)
+    mu[:, 1] -= standard_pressure(oro_m) if sp0 is None else _bilinear(ctab, sp0, lat, lon)
+    return mu.astype(np.float32)
 
 
 def choose_points(pts, box=None, nside=0, hold_igra=0.0, seed=0):
@@ -72,6 +101,8 @@ def main(argv=None):
     ap.add_argument("--rh-target", choices=["rh", "dpd"], default="dpd")
     ap.add_argument("--statics", action="store_true")
     ap.add_argument("--ztrop", help="tropopause climatology from tempest.geo.tropo_clim fit")
+    ap.add_argument("--clim", help="version 2: tempest.geo.clim_global table (training years only); adds the local-climatology inputs")
+    ap.add_argument("--clim-sfc", action="store_true", help="version 3 (needs --clim): also the local climatological t2m / sp / rh2m means")
     ap.add_argument("--group", choices=["none", "point", "koppen", "continent"], default="point")
     ap.add_argument("--koppen", help="Koppen table from tempest.geo.koppen (needed for --group koppen)")
     ap.add_argument("--points-from", help="eval file on the stations of another build_global file (replaces --box / --nside / --hold-igra)")
@@ -81,8 +112,10 @@ def main(argv=None):
         raise SystemExit("G stages never read 2026 (docs/global/README.md holdout rules)")
     if a.group == "koppen" and not a.koppen:
         ap.error("--group koppen needs --koppen")
+    if a.clim_sfc and not a.clim:
+        ap.error("--clim-sfc needs --clim")
     feat.set_active(feat.P2_FEATURES if a.features == "p2" else feat.BASE_FEATURES)
-    names = list(FEATURES) + (STATICS if a.statics else []) + (["ztrop_clim"] if a.ztrop else [])
+    names = list(FEATURES) + (STATICS if a.statics else []) + (["ztrop_clim"] if a.ztrop else []) + (CLIM_INPUTS if a.clim else []) + (SFC_INPUTS if a.clim_sfc else [])
     feat.set_active(names)
 
     pts = gs.points(a.store)
@@ -105,6 +138,10 @@ def main(argv=None):
         from tempest.scoring.spatial import continent
         grp = continent(lat, lon, st["lsm"] > 0.5).astype(np.int16)
     tab = dict(np.load(a.ztrop)) if a.ztrop else None
+    ctab = dict(np.load(a.clim)) if a.clim else None
+    if a.clim_sfc and [str(x) for x in ctab["names"][-3:]] != ["t2m", "sp", "rh2m"]:
+        raise SystemExit(f"{a.clim}: last columns {ctab['names'][-3:]} are not t2m, sp, rh2m")
+    sp0 = sp0_grid(ctab, pts["lat"], pts["lon"], statics(pts["lat"], pts["lon"])["oro_m"]) if a.clim_sfc else None
     tbl = indices.load(a.indices)
     gm = indices.gmst_table(a.indices) if a.features == "p2" else None
 
@@ -129,6 +166,11 @@ def main(argv=None):
         if tab is not None:
             from tempest.geo.tropo_clim import lookup
             extra["ztrop_clim"] = lookup(tab, lat[p], lon[p], tt.month.to_numpy())
+        if ctab is not None:
+            from tempest.geo.clim_global import inputs
+            extra.update(zip(CLIM_INPUTS, inputs(ctab, lat[p], lon[p], tt.to_numpy()).T))
+            if a.clim_sfc:
+                extra.update(zip(SFC_INPUTS, sfc_inputs(ctab, lat[p], lon[p], tt.to_numpy(), st["oro_m"][p], sp0).T))
         cond = features(lat[p], lon[p], st["oro_m"][p], st["oro_m"][p], tt.dayofyear.to_numpy(), sh, tt.year.to_numpy(),
                         oni, wwv, qbo30, qbo50, **indices.feature_extras(FEATURES, tbl, gm, tt), **extra)
         parts.append(dict(cond=cond, target=tgt, year=tt.year.to_numpy().astype(np.int16), fill_top_idx=tops,

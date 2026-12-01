@@ -8,8 +8,9 @@ harmonic series (tempest.geo.clim basis, 35 terms), compressed to 12 EOFs over t
 
 Fit: pass 1 over the store accumulates per point the normal equations of y on the basis (training years only) -> mean
 coefficients; pass 2 fits log(residual^2) on the same basis (the tempest.geo.clim spread model; E[y^2] - mu^2 cancels
-catastrophically for sp). Each coefficient set (P, 35, K) -> standardised -> EOFs over the K columns (12 kept) -> per
-point loadings (35 x 12) -> inverse-distance weights (4 nearest store points) onto the 1 deg grid, stored float16.
+catastrophically for sp). Each coefficient set (P, 35, K): the time-mean term kept whole (standardised per column), the
+34 harmonic terms -> EOFs over the K columns (12 kept) -> per point loadings (34 x 12); both -> inverse-distance
+weights (4 nearest store points) onto the 1 deg grid, stored float16.
 """
 import argparse
 import os
@@ -76,13 +77,19 @@ def solve(xtx, xty, ridge=1e-6):
 
 
 def compress(c, n_eof=N_EOF):
-    """(P, B, K) coefficients -> EOFs over K of the standardised coefficients: loadings (P, B, n_eof)."""
+    """(P, B, K) coefficients -> the time-mean term (basis 0) kept exactly, standardised per column: m0 (P, K), and
+    EOFs over K of the standardised harmonic terms: loadings (P, B-1, n_eof). Compressing the mean with the harmonics
+    lost most of it (in-sample t2m rmse 11-15 K, sp 5 kPa vs 3 K, 0.6 kPa kept apart; 2023 full-year check).
+    m0_eof: the leading EOFs of m0, only to summarise the mean profile as inputs (version 2)."""
     P, B, K = c.shape
-    flat = c.reshape(P * B, K)
+    m0_mean, m0_scale = c[:, 0].mean(0), c[:, 0].std(0) + 1e-9
+    m0 = (c[:, 0] - m0_mean) / m0_scale
+    flat = c[:, 1:].reshape(P * (B - 1), K)
     mean, scale = flat.mean(0), flat.std(0) + 1e-9
     u, s, vt = np.linalg.svd((flat - mean) / scale, full_matrices=False)
-    return dict(load=(u[:, :n_eof] * s[:n_eof]).reshape(P, B, n_eof), eof=vt[:n_eof], mean=mean, scale=scale,
-                explained=float((s[:n_eof] ** 2).sum() / (s ** 2).sum()))
+    return dict(load=(u[:, :n_eof] * s[:n_eof]).reshape(P, B - 1, n_eof), eof=vt[:n_eof], mean=mean, scale=scale,
+                explained=float((s[:n_eof] ** 2).sum() / (s ** 2).sum()), m0=m0, m0_mean=m0_mean, m0_scale=m0_scale,
+                m0_eof=np.linalg.svd(m0, full_matrices=False)[2][:n_eof])
 
 
 def to_grid(lat, lon, values, res=1.0, k=4):
@@ -109,9 +116,10 @@ def fit(first=1991, last=2023, store=None, every=1, res=1.0):
     for k, c in (("mu", c_mu), ("logvar", c_lv)):
         e = compress(c)
         glat, glon, g = to_grid(pts["lat"], pts["lon"], e["load"], res)
-        tab |= {f"{k}_grid": g.astype(np.float16), f"{k}_eof": e["eof"].astype(np.float32),
-                f"{k}_mean": e["mean"].astype(np.float32), f"{k}_scale": e["scale"].astype(np.float32),
-                f"{k}_explained": e["explained"]}
+        g0 = to_grid(pts["lat"], pts["lon"], e["m0"], res)[2]
+        tab |= {f"{k}_grid": g.astype(np.float16), f"{k}_m0_grid": g0.astype(np.float16)}     # m0 standardised: fits float16
+        tab |= {f"{k}_{q}": e[q].astype(np.float32) for q in ("eof", "mean", "scale", "m0_mean", "m0_scale", "m0_eof")}
+        tab[f"{k}_explained"] = e["explained"]
     tab |= dict(lat=glat, lon=glon)
     return tab
 
@@ -128,20 +136,50 @@ def _bilinear(tab, g, lat, lon):
     i0 = np.clip(np.floor(fi).astype(int), 0, len(glat) - 2)
     j0 = np.floor(fj).astype(int) % len(glon)
     j1 = (j0 + 1) % len(glon)                                                       # wraps at the date line
-    a, b = (fi - i0)[:, None, None], (fj - np.floor(fj))[:, None, None]
     g = g.astype(np.float32)
+    tail = (1,) * (g.ndim - 2)                                                       # (B, E) loadings or (K,) mean profile
+    a, b = (fi - i0).reshape(-1, *tail), (fj - np.floor(fj)).reshape(-1, *tail)
     return (1 - a) * ((1 - b) * g[i0, j0] + b * g[i0, j1]) + a * ((1 - b) * g[i0 + 1, j0] + b * g[i0 + 1, j1])
 
 
 def predict(tab, lat, lon, times):
     """-> mu, sd (n, K) at the points and UTC times (local solar time from lon, as tempest.geo.clim)."""
+    if "mu_m0_grid" not in tab:
+        raise ValueError("climatology table from before the exact-mean fix (2026-11-27): refit with clim_global fit")
     X = basis(np.asarray(times), np.asarray(lon, float))                               # (n, B)
     out = {}
     for k in ("mu", "logvar"):
-        load_ = _bilinear(tab, tab[f"{k}_grid"], lat, lon)                              # (n, B, E)
-        coef = np.einsum("nbe,ek->nbk", load_, tab[f"{k}_eof"]) * tab[f"{k}_scale"] + tab[f"{k}_mean"]
-        out[k] = np.einsum("nb,nbk->nk", X, coef)
+        z0, h = _parts(tab, k, lat, lon, X)
+        harm = np.einsum("ne,ek->nk", h, tab[f"{k}_eof"]) * tab[f"{k}_scale"] + X[:, 1:].sum(1, keepdims=True) * tab[f"{k}_mean"]
+        out[k] = X[:, :1] * (z0 * tab[f"{k}_m0_scale"] + tab[f"{k}_m0_mean"]) + harm
     return out["mu"], np.exp(0.5 * out["logvar"])
+
+
+def _parts(tab, k, lat, lon, X):
+    """-> standardised time-mean profile z0 (n, K) and harmonic EOF scores (n, E) at the places and times."""
+    z0 = _bilinear(tab, tab[f"{k}_m0_grid"], lat, lon)
+    return z0, np.einsum("nb,nbe->ne", X[:, 1:], _bilinear(tab, tab[f"{k}_grid"], lat, lon))
+
+
+def input_names(n_eof=N_EOF):
+    """Version 2 generator input columns (build_global --clim): per climatology part (mean mu, log-variance lv) the EOF
+    scores of the time-mean profile (m) and of the seasonal / diurnal part at the row's time (h)."""
+    return [f"clim_{k}{p}{e}" for k in ("mu", "lv") for p in ("m", "h") for e in range(n_eof)]
+
+
+def inputs(tab, lat, lon, times):
+    """Version 2 inputs -> (n, 4 n_eof). The h scores are exactly what predict() expands into the seasonal / diurnal
+    part of the 179 columns; the m scores project the time-mean profile on its leading EOFs (predict() uses it whole)."""
+    if int(tab["n_eof"]) != N_EOF:
+        raise ValueError(f"table has {int(tab['n_eof'])} EOFs, the input columns expect {N_EOF}")
+    if "mu_m0_grid" not in tab:
+        raise ValueError("climatology table from before the exact-mean fix (2026-11-27): refit with clim_global fit")
+    X = basis(np.asarray(times), np.asarray(lon, float))
+    out = []
+    for k in ("mu", "logvar"):
+        z0, h = _parts(tab, k, lat, lon, X)
+        out += [z0 @ tab[f"{k}_m0_eof"].T, h]
+    return np.concatenate(out, 1).astype(np.float32)
 
 
 def main():
@@ -152,7 +190,7 @@ def main():
     f.add_argument("--first-year", type=int, default=1991)
     f.add_argument("--last-year", type=int, default=2023)
     f.add_argument("--every", type=int, default=1, help="keep one day in n (RAM / time)")
-    f.add_argument("--res", type=float, default=1.0, help="grid step in degrees (G5 bundle: 2 deg ~27 MB, 1 deg ~110 MB)")
+    f.add_argument("--res", type=float, default=1.0, help="grid step in degrees (G5 bundle: 2 deg ~40 MB, 1 deg ~160 MB)")
     a = ap.parse_args()
     t = fit(a.first_year, a.last_year, every=a.every, res=a.res)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)

@@ -14,6 +14,9 @@ and log M = 0, IFS-ENS M = 51 uses the same weights), the lead (hours / 240), se
 height, and the climatology prior (tempest.geo.clim_global mean and spread at the place and time, optional).
 Output: a Gaussian per column (mean shift of the residual ERA5 - forecast, log spread), trained on the closed-form
 Gaussian CRPS. Years: train 2016-2020, validation 2021, score 2022 (G stages never read 2026).
+Shipped 2026-12-01 as global mode F (gate PASS): model chosen here (do01, results/MF_global/v4p300_do01.pt), evaluation
+and export in tempest.forecast.modeF_global_eval -> models/global/modeF_v1, runtime tempest.output.global_forecast
+(docs/results/GLOBAL_MODEF.md).
 """
 import argparse
 import os
@@ -30,24 +33,35 @@ RATIO_100M = 1.4                                    # tempest.forecast.modeF DEF
 def hres_month(h, pts):
     """Decoded HRES month (tempest.geo.global_store.hres) -> store-like dict: levels 1000 -> 50 hPa, z in m2/s2, RH (%)."""
     from tempest.geo.global_store import q_to_rh
+    from tempest.geo.statics import statics
     lev = np.asarray(h["level"], float)
     o = np.argsort(-lev)                                                              # HRES files run 50 -> 1000 hPa
-    m = {k: np.asarray(h[k])[:, o] for k in ("u", "v", "t", "z")}
-    m["r"] = q_to_rh(np.asarray(h["q"])[:, o], m["t"], lev[o][None, :, None])
+    t = np.asarray(h["t"])[:, o]
+    r = q_to_rh(np.asarray(h["q"])[:, o], t, lev[o][None, :, None])
+    oro = statics(pts["lat"], pts["lon"])["oro_m"]
+    return levels_to_store(lev, h["u"], h["v"], h["t"], None, h["z"], h, oro, r_sorted=r), oro
+
+
+def levels_to_store(level, u, v, t, r, z, sfc, oro, r_sorted=None):
+    """Pressure-level forecast (time, level, point) in any level order + surface dict (u10, v10, t2m, sp; time, point)
+    -> store-like dict (levels 1000 -> 50 hPa, z in m2/s2, RH %, u100 = 1.4 x u10, d2m from the lowest level above ground).
+    One conversion for the archive rows (hres_month) and a live forecast (R7: the same numbers in both)."""
+    lev = np.asarray(level, float)
+    o = np.argsort(-lev)
+    m = {k: np.asarray(a)[:, o] for k, a in (("u", u), ("v", v), ("t", t), ("z", z))}
+    m["r"] = np.asarray(r)[:, o] if r_sorted is None else r_sorted
     m["level"] = lev[o]
     for k in ("u10", "v10", "t2m", "sp"):
-        m[k] = np.asarray(h[k])
+        m[k] = np.asarray(sfc[k])
     m["u100"], m["v100"] = RATIO_100M * m["u10"], RATIO_100M * m["v10"]
     # 2 m dew point: the dew point depression of the lowest level above ground, put on t2m (DEFAULT_BL dpd_a 0, b 1)
     from tempest.forecast.modeF import _td_from_rh
-    from tempest.geo.statics import statics
-    oro = statics(pts["lat"], pts["lon"])["oro_m"]
     agl = m["z"] / 9.80665 - oro[None, None, :]
     low = np.where(agl > 0, agl, np.inf).argmin(1)                                   # (n, P)
     tl = np.take_along_axis(m["t"], low[:, None], 1)[:, 0]
     rl = np.take_along_axis(m["r"], low[:, None], 1)[:, 0]
     m["d2m"] = m["t2m"] - np.clip(tl - _td_from_rh(tl, rl), 0.0, 60.0)
-    return m, oro
+    return m
 
 
 def rows(first=2016, last=2022, box=None, points=300, seed=0, hres_store=None, store=None, log=print):
@@ -130,16 +144,19 @@ def crps_gauss(mu, sd, y):
     return sd * (z * (2 * n.cdf(z) - 1) + 2 * torch.exp(n.log_prob(z)) - 1 / np.sqrt(np.pi))
 
 
-def _net(n_in, width, depth):
+def _net(n_in, width, depth, dropout=0.0):
     import torch.nn as nn
     layers, w = [], n_in
     for _ in range(depth):
-        layers += [nn.Linear(w, width), nn.SiLU()]
+        layers += [nn.Linear(w, width), nn.SiLU()] + ([nn.Dropout(dropout)] if dropout else [])
         w = width
     return nn.Sequential(*layers, nn.Linear(w, 2 * D))
 
 
-def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048, device=None, seed=0, log=print):
+def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048, device=None, seed=0, log=print, cosine=False,
+          dropout=0.0, wd=1e-4):
+    """cosine=True: learning rate decays to 0 over the epochs (per step); default False = the constant rate.
+    dropout / wd: regularisation (defaults = the original net and AdamW weight decay)."""
     import torch
     torch.manual_seed(seed)
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -150,8 +167,10 @@ def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048,
         raise ValueError(f"need rows in the train years {TRAIN} and the validation years {VAL}")
     xm, xs = X[tr].mean(0), X[tr].std(0) + 1e-6
     ys = Y[tr].std(0) + 1e-6
-    net = _net(X.shape[1], width, depth).to(device)
-    opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4)
+    net = _net(X.shape[1], width, depth, dropout).to(device)
+    opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=wd)
+    steps = epochs * -(-int(tr.sum()) // batch)
+    sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps) if cosine else None
     t = lambda a: torch.as_tensor(a, device=device)
     Xt, Yt = t((X[tr] - xm) / xs), t(Y[tr] / ys)
     Xv, Yv = t((X[va] - xm) / xs), t(Y[va] / ys)
@@ -166,6 +185,8 @@ def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048,
             opt.zero_grad()
             loss.backward()
             opt.step()
+            if sch:
+                sch.step()
         net.eval()
         with torch.no_grad():
             o = torch.cat([net(Xv[i:i + 16384]) for i in range(0, len(Xv), 16384)])
@@ -173,7 +194,7 @@ def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048,
         log(f"epoch {ep}: train {float(loss.detach()):.4f} val {v:.4f}")
         if v < best:
             best, state = v, {k: x.detach().cpu().clone() for k, x in net.state_dict().items()}
-    ck = dict(state=state, n_in=X.shape[1], width=width, depth=depth, xm=xm, xs=xs, ys=ys, val_crps=best,
+    ck = dict(state=state, n_in=X.shape[1], width=width, depth=depth, cosine=bool(cosine), dropout=float(dropout), wd=float(wd), xm=xm, xs=xs, ys=ys, val_crps=best,
               clim=bool(clim is not None), years=dict(train=TRAIN, val=VAL, test=TEST))
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     torch.save(ck, out)
@@ -183,7 +204,7 @@ def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048,
 def predict(ck, X):
     """-> mean, sd (n, D) of the residual ERA5 - forecast in physical units."""
     import torch
-    net = _net(ck["n_in"], ck["width"], ck["depth"])
+    net = _net(ck["n_in"], ck["width"], ck["depth"], ck.get("dropout", 0.0))
     net.load_state_dict(ck["state"])
     net.eval()
     with torch.no_grad():
@@ -235,6 +256,10 @@ def main():
     t.add_argument("--epochs", type=int, default=30)
     t.add_argument("--width", type=int, default=512)
     t.add_argument("--seed", type=int, default=0)
+    t.add_argument("--depth", type=int, default=3)
+    t.add_argument("--cosine", action="store_true", help="cosine learning-rate decay")
+    t.add_argument("--dropout", type=float, default=0.0)
+    t.add_argument("--wd", type=float, default=1e-4, help="AdamW weight decay")
     s = sp.add_parser("score")
     s.add_argument("--rows", required=True)
     s.add_argument("--model", required=True)
@@ -257,7 +282,8 @@ def main():
         from tempest.geo import clim_global as cg
         clim = cg.load(g.clim)
     if g.cmd == "train":
-        ck = train(r, g.out, clim, width=g.width, epochs=g.epochs, seed=g.seed)
+        ck = train(r, g.out, clim, width=g.width, depth=g.depth, epochs=g.epochs, seed=g.seed, cosine=g.cosine,
+                   dropout=g.dropout, wd=g.wd)
         print(f"wrote {g.out}: best validation CRPS (standardised) {ck['val_crps']:.4f}", flush=True)
     else:
         import torch
