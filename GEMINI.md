@@ -72,5 +72,21 @@ wrong output or a crash. Restating the general concern is not enough.
     training is unchanged.
 29. **`ROADMAP.md` is the plan this code is built towards.** Results and experiment logs are private on purpose.
 
+## From the 2026-12-01 blueprint review (reported as bugs; checked; not bugs, or only partly)
+30. **`energy_score` `.norm()` NaN gradient on equal members** (`tempest/generator/model.py`). The gradient of a
+    norm is NaN only when two members are exactly equal. With continuous noise inputs that has probability 0.
+    Adding an eps inside the norm would change the training loss, so it is left as is. Not a bug in practice.
+31. **"Double ice-to-liquid RH conversion" on the live forecast path** (`tempest/output/global_forecast.py`). The
+    live path converts once, not twice. (The offline HRES path in `modeF_global.hres_month` did convert twice; that
+    part was real; the main line now has an opt-in `fix_rh=True`.) Only the source model's RH convention is uncertain. Partly.
+32. **"Unfair `crps_ens`" (1/M^2 sorted formula) in `modeF_global_eval`, `--tail` and `scoring/mc`.** That is the
+    standard ensemble CRPS, not a bug. It is biased only when ensembles of *different* sizes are compared in one
+    table; for that, use the fair CRPS. Partly.
+33. **"Leap-year 31 Dec (doy 366) wraps to 1 Jan"** in `score.py`. The grouping key `year*1000 + round(angle*365.25)`
+    can put 31 Dec and 1 Jan of the same year in one group. That is a low-impact grouping edge, not wrong scores.
+    Partly; it will use the real date where one is available.
+34. **"Edge-case crashes" listed together (`di_error_fit`, `pit_recal.fit`, split year <= 1970, drivers).** Only the
+    `pit_recal` NaN case was real, and it was already known before the review. The others are unconfirmed. Partly.
+
 Full verdict tables are in the main branch: `docs/reviews/triage/*.md`, `docs/GEMINI_BUGS_2026-11-09.md`,
 and `New_Plan.md` sections 28.12-28.13.
