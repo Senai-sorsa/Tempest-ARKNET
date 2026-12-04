@@ -91,14 +91,16 @@ def oni_lag(table, times, months=3):
     return at(table, pd.DatetimeIndex(times) - pd.DateOffset(months=months))[:, 0]
 
 
-def analog(table, times, lag_days, m, rng, before, k=8):
+def analog(table, times, lag_days, m, rng, before, k=8, causal_sd=False):
     """Driver values for m samples per time when only values `lag_days` old are known (PLAN A6, option 5).
     For each time, the k past months of the same calendar month (year < before) whose values lag_days earlier are
     nearest (standardised) to this time's lag-day-old values; each sample takes one of them's own month values.
-    -> (N, m, 4) in COLS order (same as at()). Tested on 2024-25: beats random draws up to ~90 days, ties at 180."""
+    -> (N, m, 4) in COLS order (same as at()). Tested on 2024-25: beats random draws up to ~90 days, ties at 180.
+    causal_sd (blueprint item 13, opt-in): standardise with the months of years < before only; the default uses the whole
+    table, which leaks later years into the distance weights (WWV scale off by up to 18 % for before=2000, < 2 % from 2020)."""
     times = pd.DatetimeIndex(times)
     lag = pd.Timedelta(days=lag_days)
-    sd = np.nanstd(table[COLS].to_numpy(np.float64), 0)
+    sd = np.nanstd((table[table.index.year < before] if causal_sd else table)[COLS].to_numpy(np.float64), 0)
     now = at(table, times - lag) / sd
     out = np.full((len(times), m, len(COLS)), np.nan, np.float32)
     for mo in np.unique(times.month):

@@ -96,6 +96,7 @@ def residual_corr(z, lead_d):
     for lo, hi in LEAD_BINS.values():
         j = (lead_d >= lo) & (lead_d <= hi)
         c = np.corrcoef(z[j].astype(np.float64), rowvar=False)
+        c[np.diag_indices(D)] = np.where(np.isnan(np.diag(c)), 1.0, np.diag(c))   # blueprint item 28: a zero-variance column kept a 1e-6 diagonal (no spread); other entries unchanged
         out.append(np.nan_to_num(c, nan=0.0) + np.eye(D) * 1e-6)
     return np.stack(out).astype(np.float32)
 

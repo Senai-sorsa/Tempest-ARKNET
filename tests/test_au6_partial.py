@@ -36,3 +36,14 @@ def test_fill_invalid_is_untouched_without_gaps_and_fills_only_from_valid_soundi
     out = fill_invalid(x, phys, pool, rng)
     assert np.isfinite(out).all()
     assert np.isin(out[..., j], phys[30:, j]).all()
+
+
+def test_fill_invalid_fallback_never_copies_held_out_rows():   # blueprint item 10
+    rng = np.random.default_rng(0)
+    phys = rng.normal(size=(40, D))
+    j = _col("u", 15000)
+    phys[:30, j] = np.nan                            # pool 0-9 lacks column j; valid: train 30-34, held-out 35-39
+    x = phys[rng.integers(0, 10, (6, 5))]
+    out = fill_invalid(x.copy(), phys, np.arange(10), rng, fallback=np.arange(10, 35))
+    assert np.isin(out[..., j], phys[30:35, j]).all()
+    assert np.isfinite(fill_invalid(x.copy(), phys, np.arange(10), rng, fallback=np.arange(10, 30))).all()   # none valid -> past path

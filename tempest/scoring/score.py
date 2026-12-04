@@ -80,7 +80,8 @@ def twcrps_ensemble(x, y, threshold):
     """M3: threshold-weighted CRPS for the upper tail (chaining function v(z) = max(z, threshold)): only differences above `threshold` count, so a forecast is judged on strong winds /
     extremes and not on the calm bulk. Same shapes as crps_ensemble; threshold in the units of x (a scalar, or an array broadcast against y). threshold = -inf gives the ordinary CRPS."""
     t = np.asarray(threshold, float)
-    return crps_ensemble(np.maximum(x, t[..., None, None] if t.ndim else t), np.maximum(y, t))
+    tx = t[..., None, :] if t.ndim == 2 else t              # blueprint A-18: (D,) already broadcasts on x (N, m, D); (N, D) needs the member axis
+    return crps_ensemble(np.maximum(x, tx), np.maximum(y, t))
 
 
 def coverage90(x, y, p=0.9):
@@ -115,7 +116,9 @@ def variogram_score(x, y, p=0.5, chunk=25):
 def gaussian_samples(x, n, m, rng):
     """x (R, D) physical training rows of one group -> (n, m, D) draws from their mean + full covariance."""
     mu, sd = x.mean(0), x.std(0) + 1e-9
-    L = np.linalg.cholesky(np.corrcoef((x - mu) / sd, rowvar=False) + 1e-6 * np.eye(x.shape[1]))
+    c = np.nan_to_num(np.corrcoef((x - mu) / sd, rowvar=False))   # sweep (item-28 pattern): a constant column gave NaN and made every draw NaN
+    np.fill_diagonal(c, 1.0)
+    L = np.linalg.cholesky(c + 1e-6 * np.eye(x.shape[1]))
     return clip_ranges(mu + (rng.standard_normal((n, m, x.shape[1])) @ L.T) * sd)
 
 

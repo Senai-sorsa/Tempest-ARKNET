@@ -229,6 +229,7 @@ def igra_shear99(lat0, lat1, lon0, lon1, years=(2024, 2025), store="data/igra_he
         holdout.check([la], [lo])
         t = np.asarray(d["time"]).astype("datetime64[Y]").astype(int) + 1970
         k = (t >= years[0]) & (t <= years[1])
+        holdout.check(times=np.asarray(d["time"])[k], what=f"IGRA shear {os.path.basename(p)}")   # blueprint item 15: refuse years in the test window
         s = np.hypot(d["u"][k, j1] - d["u"][k, 0], d["v"][k, j1] - d["v"][k, 0])
         vals.append(s[np.isfinite(s)])
     v = np.concatenate(vals) if vals else np.array([])

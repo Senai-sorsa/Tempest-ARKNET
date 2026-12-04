@@ -43,9 +43,11 @@ def _read(a, z):
     return lo + f * (hi - lo)
 
 
-def reindex(phys, dz, t_below="std", wind_below="hold", shift_wind=True):
+def reindex(phys, dz, t_below="std", wind_below="hold", shift_wind=True, sp_t="std"):
     """(n, 179) rows above the grid -> above a site dz metres higher (in place; dz a number or one per row).
-    shift_wind=False leaves u, v as the model gave them (re-index T / humidity only)."""
+    shift_wind=False leaves u, v as the model gave them (re-index T / humidity only).
+    sp_t: layer-mean T for the hypsometric sp shift; "std" = t2 - LAPSE*dz/2 (past behaviour), "column" = mean of the grid-ground
+    and site T read from the column (blueprint item 8: follows an inversion instead of assuming the standard lapse)."""
     n = len(phys)
     dz = np.broadcast_to(np.asarray(dz, np.float64), (n,))
     iu, iv, iT, iR = (PROFILE.index(k) * NH for k in ("u", "v", "T", "RH"))
@@ -77,7 +79,10 @@ def reindex(phys, dz, t_below="std", wind_below="hold", shift_wind=True):
         phys[:, c:c + NH] = w
     t2 = phys[:, j].astype(np.float64)
     dt10 = T_new[:, 0] - T[:, 0]
-    phys[:, j + 1] *= np.exp(-9.80665 * dz / (287.05 * (t2 - LAPSE * dz / 2)))
+    if sp_t not in ("std", "column"):
+        raise ValueError(f"sp_t must be 'std' or 'column', got {sp_t!r}")
+    t_mean = t2 + dt10 / 2 if sp_t == "column" else t2 - LAPSE * dz / 2
+    phys[:, j + 1] *= np.exp(-9.80665 * dz / (287.05 * t_mean))
     phys[:, j + 2] = np.clip(phys[:, j + 2] * es_liquid(t2) / es_liquid(t2 + dt10), 0, 100)
     phys[:, j] = t2 + dt10
     phys[:, iR:iR + NH] = np.clip(100.0 * es_liquid(np.minimum(td_new, T_new)) / es_liquid(T_new), 0, 100)

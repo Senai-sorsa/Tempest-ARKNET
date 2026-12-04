@@ -17,6 +17,20 @@ P20 = P11 * np.exp(-G0 * 9000.0 / (RD * T11))   # audit #39: 20-32 km layer (lap
 EXP = RD * L / G0
 
 
+def _isa_high():
+    """(base H m, base T K, lapse K/m, base p Pa) of the ISA 1976 layers from 32 km, base pressures chained up from P20."""
+    out, h, t, pb = [], 20000.0, T11, P20
+    for top, lb in ((32000.0, 0.001), (47000.0, 0.0028), (51000.0, 0.0), (71000.0, -0.0028), (84852.0, -0.002)):
+        out.append((h, t, lb, pb)) if h >= 32000.0 else None
+        t2 = t + lb * (top - h)
+        pb = pb * np.exp(-G0 * (top - h) / (RD * t)) if lb == 0 else pb * (t2 / t) ** (-G0 / (RD * lb))
+        h, t = top, t2
+    return out
+
+
+_ISA_HIGH = _isa_high()
+
+
 def baro_altitude_msl(p, geometric=False):
     """ISA altitude (m) of the static pressure p (Pa). The ISA formulas give GEOPOTENTIAL height; geometric=True (IL-131, opt-in) converts to geometric height z = Re H / (Re - H)
     (the two differ by 51 m at 18 km)."""
@@ -25,6 +39,10 @@ def baro_altitude_msl(p, geometric=False):
     strato = 11000.0 - (RD * T11 / G0) * np.log(np.clip(p, 1.0, None) / P11)
     upper = 20000.0 + (T11 / -0.001) * (1.0 - (np.clip(p, 1.0, None) / P20) ** (RD * -0.001 / G0))
     h = np.where(p >= P11, tropo, np.where(p >= P20, strato, upper))
+    for hb, tb, lb, pb in _ISA_HIGH:                                   # blueprint item 6: the 32-84.852 km ISA layers (p >= P32 unchanged)
+        pc = np.clip(p, 1e-3, None)
+        hl = hb - (RD * tb / G0) * np.log(pc / pb) if lb == 0 else hb + (tb / lb) * ((pc / pb) ** (-RD * lb / G0) - 1.0)
+        h = np.where(p < pb, hl, h)
     return RE * h / (RE - h) if geometric else h
 
 

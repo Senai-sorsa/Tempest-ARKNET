@@ -102,7 +102,7 @@ _STD_CACHE = {}
 
 def _standard_tables():
     if "t" not in _STD_CACHE:
-        z, t, lnp = _tail(0.0, 288.15, 101325.0, z_max=50000.0, step=10.0)          # 1976 standard atmosphere from sea level, geometric height, dry air
+        z, t, lnp = _tail(0.0, 288.15, 101325.0, z_max=86000.0, step=10.0)          # 1976 standard atmosphere from sea level, geometric height, dry air; to 86 km (blueprint item 5: was 50 km, np.interp held it constant above; values below 50 km identical)
         _STD_CACHE["t"] = (z, t, lnp)
     return _STD_CACHE["t"]
 

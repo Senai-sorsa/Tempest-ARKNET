@@ -21,9 +21,14 @@ from tempest.profiles.to_heights import HEIGHTS
 NH = len(HEIGHTS)
 
 
-def pit_values(x, y, rng=None):
-    """Randomised PIT of y among the m samples: share below plus a random part of the ties. (N, D) in [0, 1]."""
+def pit_values(x, y, rng=None, fair=False):
+    """Randomised PIT of y among the m samples: share below plus a random part of the ties. (N, D) in [0, 1].
+    fair=True (blueprint A-16): rank PIT (k + U (ties + 1)) / (m + 1), exactly uniform for a calibrated m-member ensemble;
+    the default k / m puts 1/(m+1) mass on 0 and 1 and over-fills the end bins of pit_tv (kept for past results)."""
     rng = rng or np.random.default_rng(0)
+    if fair:
+        m = x.shape[1]
+        return ((x < y[:, None]).sum(1) + rng.random(y.shape) * ((x == y[:, None]).sum(1) + 1)) / (m + 1)
     below = (x < y[:, None]).mean(1)
     tie = (x == y[:, None]).mean(1)
     return below + rng.random(below.shape) * tie

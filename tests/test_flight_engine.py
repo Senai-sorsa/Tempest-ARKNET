@@ -143,3 +143,21 @@ def test_site_roughness_reaches_the_turbulence_step_only_when_asked():
         fine(TempestFlightSimEngine(atm=pool, info={"elevation_m": 1400.0}), z0_roughness_m="site")
     with pytest.raises(ValueError):
         fine(eng, z0_roughness_m="map")
+
+
+def test_psd_localisation_keeps_the_posterior_psd(monkeypatch):
+    """Blueprint item 32: localize_psd=True tapers the whole correlation, so the posterior has no negative eigenvalues to clip; default unchanged."""
+    import tempest_weather.flight.engine as E
+    seen, eigh = [], np.linalg.eigh
+    monkeypatch.setattr(E.np.linalg, "eigh", lambda a: (seen.append(eigh(a)[0]), eigh(a))[1])
+    pool = synthetic_pool()
+    u = np.random.default_rng(2).random((3000, 12))
+    obs = {("wind_u", 10.0): 9.0, ("temp_K", 2.0): 290.0}
+    a = TempestFlightSimEngine(atm=pool, info={"elevation_m": 1300.0}).condition_on_observations(obs, localize_m=500.0).sample_sobol(u)
+    a2 = TempestFlightSimEngine(atm=pool, info={"elevation_m": 1300.0}).condition_on_observations(obs, localize_m=500.0, localize_psd=False).sample_sobol(u)
+    assert np.array_equal(a["u"], a2["u"])
+    b = TempestFlightSimEngine(atm=pool, info={"elevation_m": 1300.0}).conditioned(obs, localize_m=500.0, localize_psd=True).sample_sobol(u)
+    assert seen[-1].min() >= -1e-8 * max(1.0, seen[-1].max())
+    assert np.allclose(b["u"][:, 0], 9.0)
+    free = TempestFlightSimEngine(atm=pool, info={"elevation_m": 1300.0}).sample_sobol(u)
+    assert abs(b["u"][:, 20].mean() - free["u"][:, 20].mean()) < 0.5

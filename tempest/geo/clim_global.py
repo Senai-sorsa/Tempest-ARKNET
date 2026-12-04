@@ -182,6 +182,32 @@ def inputs(tab, lat, lon, times):
     return np.concatenate(out, 1).astype(np.float32)
 
 
+WIND_HEIGHTS = (1000, 3000, 6000, 9000, 12000, 14000, 16000, 18000)
+
+
+def wind_input_names(heights=WIND_HEIGHTS):
+    """T54 opt-in generator inputs: the place's climatological u / v mean (m/s) and log SD at the row's time, at a few heights."""
+    return [f"cw_{v}_{s}_{h}" for v in ("u", "v") for s in ("mu", "lsd") for h in heights]
+
+
+def wind_inputs(tab, lat, lon, times, names, chunk=50000):
+    """T54 columns `names` (from wind_input_names) -> (n, len(names)) float32, through predict() in row chunks."""
+    cols = [str(c) for c in tab["names"]]
+    idx, take_log = [], []
+    for n in names:
+        _, v, s, h = n.split("_")
+        idx.append(cols.index(f"{v}_{h}"))
+        take_log.append(s == "lsd")
+    idx, take_log = np.array(idx), np.array(take_log)
+    lat, lon, times = np.asarray(lat, float), np.asarray(lon, float), np.asarray(times)
+    out = np.empty((len(lat), len(names)), np.float32)
+    for i in range(0, len(lat), chunk):
+        s = slice(i, i + chunk)
+        mu, sd = predict(tab, lat[s], lon[s], times[s])
+        out[s] = np.where(take_log, np.log(np.maximum(sd[:, idx], 1e-3)), mu[:, idx])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)

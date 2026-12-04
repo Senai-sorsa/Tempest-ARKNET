@@ -43,15 +43,19 @@ def low_complete(phys, top=5000.0):
     return np.isfinite(phys[:, need]).all(1)
 
 
-def fill_invalid(x, phys, pool, rng):
+def fill_invalid(x, phys, pool, rng, fallback=None):
     """AU-6 --partial: (n, m, D) draws of pool soundings; a column a drawn sounding lacks takes the same column of another
-    pool sounding valid there (profiles stay whole where they can). No NaN = returned as is, no random numbers used."""
+    pool sounding valid there (profiles stay whole where they can). No NaN = returned as is, no random numbers used.
+    fallback: rows to draw from when no pool sounding is valid in a column (blueprint item 10: e.g. the station's training-year
+    rows, so held-out truth is never copied); None = any sounding (past behaviour), also used if fallback has none valid."""
     bad = np.isnan(x)
     if not bad.any():
         return x
     ok = np.isfinite(phys[pool])
     for j in np.flatnonzero(bad.any((0, 1))):
         pj, b = pool[ok[:, j]], bad[..., j]
+        if not len(pj) and fallback is not None:
+            pj = fallback[np.isfinite(phys[fallback, j])]
         if not len(pj):  # audit #19: no pool sounding valid there -> any sounding valid there, so no NaN reaches the score
             pj = np.flatnonzero(np.isfinite(phys[:, j]))
         if len(pj):
@@ -93,6 +97,7 @@ def main():
     ap.add_argument("--driver-lead", type=int, default=6)
     ap.add_argument("--block-days", type=int, default=diag.BLOCK_DAYS, help="AU-4: headline intervals resample blocks of this many consecutive days (1 = the old single-day bootstrap)")
     ap.add_argument("--fair-baseline", action="store_true", default=True, help="AU-1 (DEFAULT since New_Plan 28.11 item 8; --plain-baseline = old scoring): fair CRPS for every set, and clim / clim15 CRPS and median error from the whole station x month pool without replacement (clim15 pools under 20 soundings fall back to all training years); outputs get a _fair suffix")
+    ap.add_argument("--train-fallback", action="store_true", help="blueprint item 10: --partial gap filling falls back to the station's training-year soundings, never a held-out one (off = past behaviour: any sounding)")
     ap.add_argument("--plain-baseline", dest="fair_baseline", action="store_false", help="AU-1 off: plain CRPS and the 199-draw climatology pools (the scoring before 28.11 item 8; no _fair suffix)")
     ap.add_argument("--partial", action="store_true", help="AU-6 (opt-in): keep held-out and pool soundings whose u, v, T up to 5 km and surface are complete "
                     "(not only fully complete ones); higher missing columns count in no mean (per-column validity mask), climatology draws "
@@ -188,14 +193,18 @@ def main():
             v, r = va[t.month[va] == mo], tr[t.month[tr] == mo]
             if len(v) == 0:
                 continue
+            if len(r) == 0:   # blueprint item 27: rng.integers(0, 0) crashed; no training soundings = no climatology to score against
+                print(f"{sid}: month {mo}: {len(v)} held-out soundings skipped, no training-year soundings in that month", flush=True)
+                continue
             draws = r[rng.integers(0, len(r), (len(v), a.m))]
             truth.append(phys[v])
             months.append(t.month[v].to_numpy())
             sids.append(np.full(len(v), sid))
             years.append(t.year[v].to_numpy())
-            clim.append(fill_invalid(phys[draws], phys, r, rng))
+            fb = tr if a.train_fallback else None
+            clim.append(fill_invalid(phys[draws], phys, r, rng, fb))
             r15 = r[t.year[r] >= held_from - 15]
-            clim15.append(fill_invalid(phys[r15[rng.integers(0, len(r15), (len(v), a.m))]], phys, r15, rng) if len(r15) else clim[-1])
+            clim15.append(fill_invalid(phys[r15[rng.integers(0, len(r15), (len(v), a.m))]], phys, r15, rng, fb) if len(r15) else clim[-1])
             if a.fair_baseline:
                 for nm, pool in (("clim", r), ("clim15", r15 if len(r15) >= 20 else r)):
                     c_, m_, _ = pool_scores(phys, {0: pool}, np.zeros(len(v), np.int64), phys[v], conv=lambda x: x)

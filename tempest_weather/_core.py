@@ -8,6 +8,7 @@ PROFILE = ["u", "v", "T", "RH"]
 SURFACE = ["t2m", "sp", "rh2m"]
 NH = len(HEIGHTS)
 RD, RV, G0, R_EARTH, GAMMA = 287.05, 461.5, 9.80665, 6371000.0, 1.4
+SOS_VARIABLE = False   # REBUILD T13 opt-in: thermo_column's a (and tempest_arknet's sos) use variable gamma; False = fixed 1.4 (past behaviour)
 EPS = RD / RV
 
 
@@ -80,8 +81,17 @@ def gravity(z_asl):
 
 
 def mixing_q(t, rh, p):
-    e = np.clip(rh, 0, 100) / 100.0 * es_liquid(t)
+    e = np.minimum(np.clip(rh, 0, 100) / 100.0 * es_liquid(t), 0.99 * p)   # blueprint A-2: es > p at low p (>45 km) made q < 0
     return EPS * e / (p - (1 - EPS) * e)
+
+
+def gamma_moist(t, q):
+    """REBUILD T13 (Earth-GRAM 2026 variable-gamma parity): cp / cv of moist air. Dry cp follows T (1002 J/kg/K at 200 K to
+    1005 at 300 K; N2 / O2 vibration), vapour cp 1850 J/kg/K. ~1.4015 cold and dry, ~1.397 warm and humid (q = 0.02).
+    shortcut: fixed N2 / O2 composition, valid to ~60 km; add atomic O / mean molar mass when outputs go above that."""
+    cpd = 1002.0 + 0.03 * (np.clip(t, 180.0, 330.0) - 200.0)
+    cp, cv = cpd * (1 - q) + 1850.0 * q, (cpd - RD) * (1 - q) + (1850.0 - RV) * q
+    return cp / cv
 
 
 def thermo_column(z_agl, T, rh, ps, t_sfc=None, rh_sfc=None, z_sfc=0.0):
@@ -103,7 +113,9 @@ def thermo_column(z_agl, T, rh, ps, t_sfc=None, rh_sfc=None, z_sfc=0.0):
         q_all = mixing_q(t_all, r_all, p_all)
         tv = t_all * (1 + (RV / RD - 1) * q_all)
     p, q, tvl = p_all[..., 1:], q_all[..., 1:], tv[..., 1:]
-    return dict(p=p, rho=p / (RD * tvl), a=np.sqrt(GAMMA * RD * tvl), q=q, tv=tvl)
+    # a: fixed gamma unless SOS_VARIABLE; a_vg is always the variable-gamma speed of sound (R_moist T = RD Tv)
+    a_vg = np.sqrt(gamma_moist(t_all[..., 1:], q) * RD * tvl)
+    return dict(p=p, rho=p / (RD * tvl), a=a_vg if SOS_VARIABLE else np.sqrt(GAMMA * RD * tvl), q=q, tv=tvl, a_vg=a_vg)
 
 
 def feature_matrix(names, lat, lon, elev_site, elev_grid, doy, solar_hour, year, oni, wwv, qbo30, qbo50, gmst=None, oni_lag3=None):

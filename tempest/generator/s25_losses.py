@@ -29,7 +29,7 @@ def energy_score_beta(samples, y, beta):
     return (fit - spread / (m * (m - 1) / 2) / 2).mean()
 
 
-def variogram_score(s, y, n_v, n_h, p=0.5):
+def variogram_score(s, y, n_v, n_h, p=0.5, fair=False):
     """Variogram score of order p (Scheuerer and Hamill 2015) along height, per variable, pair weight 1 / separation (normalised
     to sum 1). s (B, m, D), y (B, D): standardised profiles whose first n_v * n_h columns are the profiles. Mean over batch and variables."""
     B, m = s.shape[:2]
@@ -41,7 +41,10 @@ def variogram_score(s, y, n_v, n_h, p=0.5):
     pw = lambda d: (d.pow(2) + 1e-8).pow(p / 2)        # |d|^p with a finite gradient at 0
     ds = pw(sp[..., i] - sp[..., j]).mean(1)           # (B, n_v, P) ensemble mean of |X_i - X_j|^p
     dy = pw(yp[..., i] - yp[..., j])
-    return ((dy - ds).pow(2) * w).sum(-1).mean()
+    loss = (dy - ds).pow(2)
+    if fair:   # blueprint A-17: the m-member mean ds adds Var(ds) = var_members / m to E[loss], which rewards narrow spread; remove it
+        loss = loss - pw(sp[..., i] - sp[..., j]).var(1) / m
+    return (loss * w).sum(-1).mean()
 
 
 def shear_vec_es(du_s, dv_s, du_y, dv_y):
@@ -94,8 +97,8 @@ def make_terms(cfg, tref, norm, device):
         return (x[..., :n_prof] * ts_d[:n_prof] + tm_d[:n_prof]).reshape(*x.shape[:-1], n_v, n_h)[..., 1:]
 
     if cfg.get("vario_weight"):
-        w, p = float(cfg["vario_weight"]), float(cfg.get("vario_p", 0.5))
-        out.append(lambda samples, t, s, y: w * variogram_score(s, y, n_v, n_h, p))
+        w, p, fair = float(cfg["vario_weight"]), float(cfg.get("vario_p", 0.5)), bool(cfg.get("vario_fair", False))
+        out.append(lambda samples, t, s, y: w * variogram_score(s, y, n_v, n_h, p, fair))
     if cfg.get("shear_vec_es_weight"):
         w = float(cfg["shear_vec_es_weight"])
         sc = torch.tensor(np.sqrt((dref[:, iu].std(0) ** 2 + dref[:, iv].std(0) ** 2) / 2) + 1e-6, dtype=torch.float32, device=device)

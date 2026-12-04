@@ -3,6 +3,7 @@ exist everywhere, pooled over all IGRA stations; no lat/lon, no station id.
 
     python -m tempest.calibrate.balloon_cov pairs --out data/train/balloon_pairs.npz [--first-year 1991 --last-year 2025]
     python -m tempest.calibrate.balloon_cov fit   --pairs data/train/balloon_pairs.npz --out models/global/balloon_cov.npz
+    python -m tempest.calibrate.balloon_cov bank  --pairs data/train/balloon_pairs.npz --out data/train/depart_bank.npz [--last-year 2021]
     python -m tempest.calibrate.balloon_cov cv    --pairs data/train/balloon_pairs.npz --out results/G4/balloon_cov_cv.csv
 
 Pairs: each IGRA station that is a global store point (data/igra_heights, 44 model heights), soundings within 1 h of the
@@ -90,6 +91,30 @@ def pairs(first=1991, last=2025, store=None, igra_dir="data/igra_heights", per_s
     if not out:
         raise FileNotFoundError("no IGRA sounding matched a store hour")
     return {k: np.concatenate([o[k] for o in out]) for k in out[0]}
+
+
+def bank(pr, pts, last_year=2021, min_valid=36, cap=200_000, seed=0):
+    """REBUILD T6a: pairs -> departure bank for train.py depart_bank: depart = balloon - ERA5 (n, 4, 44), lat, month 1-12.
+    Years <= last_year only (the local bench scores 2022-24). A sounding needs >= min_valid finite heights in each of u, v, T;
+    gaps are filled by linear interpolation along height (constant beyond the ends); RH departures are kept as 0.
+    shear15: the ERA5 bulk shear |V(5 km) - V(1 km)| (m/s) of each pair, the T6b state key (train.py depart_by_shear)."""
+    t = np.asarray(pr["time"], "datetime64[h]")
+    d = pr["obs"] - pr["era"]
+    ok = (t.astype("datetime64[Y]").astype(int) + 1970 <= last_year) & (np.isfinite(d[:, :3]).sum(2) >= min_valid).all(1)
+    idx = np.flatnonzero(ok)
+    if len(idx) > cap:
+        idx = np.sort(np.random.default_rng(seed).choice(idx, cap, replace=False))
+    z = np.arange(NH)
+    out = np.zeros((len(idx), 4, NH), np.float32)
+    for r, i in enumerate(idx):
+        for v in range(3):
+            f = np.isfinite(d[i, v])
+            out[r, v] = np.interp(z, z[f], d[i, v, f])
+    k1, k5 = (int(np.flatnonzero(np.asarray(HEIGHTS) == h)[0]) for h in (1000, 5000))
+    e = pr["era"][idx]
+    return dict(depart=out, lat=pts["lat"][pr["point"][idx]].astype(np.float32),
+                month=(t[idx].astype("datetime64[M]").astype(int) % 12 + 1).astype(np.int8),
+                shear15=np.hypot(e[:, 0, k5] - e[:, 0, k1], e[:, 1, k5] - e[:, 1, k1]).astype(np.float32))
 
 
 def covariates(era, point, time, pts, st=None):
@@ -195,6 +220,10 @@ def main():
     a.add_argument("--first-year", type=int, default=1991)
     a.add_argument("--last-year", type=int, default=2025)
     a.add_argument("--per-station", type=int, default=1000)
+    c = sp.add_parser("bank")
+    c.add_argument("--pairs", required=True)
+    c.add_argument("--out", required=True)
+    c.add_argument("--last-year", type=int, default=2021)
     for n in ("fit", "cv"):
         b = sp.add_parser(n)
         b.add_argument("--pairs", required=True)
@@ -210,6 +239,12 @@ def main():
         print(f"wrote {g.out}: {len(pr['point']):,} pairs at {len(np.unique(pr['point']))} stations", flush=True)
         return
     pr, pts = dict(np.load(g.pairs)), gs.points()
+    if g.cmd == "bank":
+        bk = bank(pr, pts, g.last_year)
+        with open(g.out, "wb") as fh:
+            np.savez(fh, **bk)
+        print(f"wrote {g.out}: {len(bk['lat']):,} departures (years <= {g.last_year})", flush=True)
+        return
     if g.cmd == "fit":
         tab = fit(pr, pts, g.ridge)
         with open(g.out, "wb") as fh:

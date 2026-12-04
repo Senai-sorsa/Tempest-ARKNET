@@ -24,7 +24,7 @@ def es_liquid(t):
 
 def mixing_q(t, rh, p):
     """Specific humidity (kg/kg) from T (K), RH over liquid water (%), p (Pa)."""
-    e = np.clip(rh, 0, 100) / 100.0 * es_liquid(t)
+    e = np.minimum(np.clip(rh, 0, 100) / 100.0 * es_liquid(t), 0.99 * p)   # blueprint A-2: es > p at low p (>45 km) made q < 0
     return EPS * e / (p - (1 - EPS) * e)
 
 

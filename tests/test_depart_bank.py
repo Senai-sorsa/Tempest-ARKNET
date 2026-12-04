@@ -1,0 +1,254 @@
+"""REBUILD T6a: balloon - ERA5 departure bank added to training targets (train.py depart_bank; off by default)."""
+import numpy as np
+
+from tempest.generator.train import DEFAULTS, depart_key, depart_tables, train
+from tempest.profiles.to_heights import HEIGHTS, PROFILE
+
+NH = len(HEIGHTS)
+
+
+def _bank(path, n=50, seed=0):
+    rng = np.random.default_rng(seed)
+    dp = np.zeros((n, 4, NH), np.float32)
+    dp[:, :3] = rng.normal(size=(n, 3, NH))
+    np.savez(path, depart=dp, lat=rng.uniform(-80, 80, n).astype(np.float32), month=rng.integers(1, 13, n).astype(np.int8))
+    return dp
+
+
+def test_default_off():
+    assert DEFAULTS["depart_bank"] == ""
+
+
+def test_tables_sorted_keys_and_normalised_differences(tmp_path):
+    dp = _bank(tmp_path / "b.npz")
+    nt = 4 * NH + 3
+    ts = np.full(nt, 2.0)
+    tab = depart_tables(tmp_path / "b.npz", ["u", "T"], ts, np.array([-85.0, 0.0, 89.0]), np.array([0.0, 180.0, 364.9]), nt)
+    assert list(tab["key"]) == [0, 3 * 12 + 5, 5 * 12 + 11]
+    assert tab["cnt"].sum() == len(dp) and tab["bank"].shape == (len(dp), nt)
+    with np.load(tmp_path / "b.npz") as d:
+        bk = depart_key(d["lat"], (d["month"] - 1) * 30.44 + 15)
+    for k in np.flatnonzero(tab["cnt"]):                       # each key's slice holds exactly that key's departures
+        rows = np.flatnonzero(bk == k)
+        got = tab["bank"][tab["start"][k]:tab["start"][k] + tab["cnt"][k]].astype(np.float64)
+        u = PROFILE.index("u")
+        want = np.concatenate([dp[rows, u, :1], np.diff(dp[rows, u], axis=1)], 1) / 2.0
+        assert np.allclose(got[:, u * NH:(u + 1) * NH], want, atol=2e-3)
+        assert (got[:, PROFILE.index("v") * NH:(PROFILE.index("v") + 1) * NH] == 0).all()     # v not chosen -> untouched
+        assert (got[:, 4 * NH:] == 0).all()                                                     # surface columns untouched
+
+
+def test_train_with_bank_runs(tmp_path):
+    _bank(tmp_path / "b.npz")
+    rng = np.random.default_rng(1)
+    n = 4000
+    year = np.repeat(np.arange(2000, 2010), n // 10)
+    doy = rng.uniform(0, 365, n)
+    cond = np.stack([rng.uniform(-60, 60, n), np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25), year], 1).astype(np.float32)
+    target = rng.normal(size=(n, 4 * NH + 3)).astype(np.float32)
+    meta = dict(cond_names=["lat", "doy_sin", "doy_cos", "year"], target_names=[f"c{i}" for i in range(4 * NH + 3)])
+    cfg = dict(width=16, depth=1, noise_dim=4, batch=256, steps=20, eval_every=10, val_years=2, depart_bank=str(tmp_path / "b.npz"))
+    log = []
+    ck = train(cond, target, year, cfg, device="cpu", log=log.append, meta=meta)
+    assert any("depart_bank: 50 departures" in s for s in log) and np.isfinite(np.asarray(ck["history"][-1], float)).all()
+    assert DEFAULTS["depart_prob"] == 1.0
+    log = []
+    ck = train(cond, target, year, {**cfg, "depart_prob": 0.5}, device="cpu", log=log.append, meta=meta)
+    assert any("row share 0.5" in s for s in log) and np.isfinite(np.asarray(ck["history"][-1], float)).all()
+
+
+def test_per_variable_scale(tmp_path):
+    _bank(tmp_path / "b.npz")
+    args = (tmp_path / "b.npz", ["u", "T"], np.full(4 * NH + 3, 2.0), np.array([0.0]), np.array([0.0]), 4 * NH + 3)
+    a, b = depart_tables(*args), depart_tables(*args, {"T": 0.5})
+    assert DEFAULTS["depart_var_scale"] == {} and np.array_equal(a["bank"], depart_tables(*args, {})["bank"])
+    u, T = PROFILE.index("u"), PROFILE.index("T")
+    assert np.array_equal(a["bank"][:, u * NH:(u + 1) * NH], b["bank"][:, u * NH:(u + 1) * NH])
+    assert np.allclose(b["bank"][:, T * NH:(T + 1) * NH].astype(np.float64), 0.5 * a["bank"][:, T * NH:(T + 1) * NH].astype(np.float64), atol=2e-3)
+
+
+def test_shear_tercile_keys(tmp_path):                            # T6b: depart_by_shear (off by default)
+    from tempest.generator.train import shear15_of_target
+    from tempest.calibrate.balloon_cov import bank
+    assert DEFAULTS["depart_by_shear"] is False
+    nt = 4 * NH + 3
+    k1, k5 = (int(np.flatnonzero(np.asarray(HEIGHTS) == h)[0]) for h in (1000, 5000))
+    prof = np.zeros((2, 4, NH)); prof[0, 0] = np.linspace(0, 30, NH); prof[1, 1] = -np.linspace(0, 10, NH)
+    tgt = np.concatenate([np.concatenate([p[:, :1], np.diff(p, axis=1)], 1).reshape(-1) for p in prof]).reshape(2, -1)
+    tgt = np.concatenate([tgt, np.zeros((2, 3))], 1)
+    assert np.allclose(shear15_of_target(tgt), [prof[0, 0, k5] - prof[0, 0, k1], prof[1, 1, k1] - prof[1, 1, k5]])
+    rng = np.random.default_rng(0)                                # bank(): shear15 from the ERA5 side of the pairs
+    n = 60
+    era = rng.normal(size=(n, 4, NH)); obs = era + rng.normal(size=(n, 4, NH))
+    pr = dict(time=np.full(n, np.datetime64("2010-06-01T00", "h")), obs=obs, era=era, point=np.arange(n))
+    bk = bank(pr, dict(lat=rng.uniform(-60, 60, n)))
+    assert np.allclose(bk["shear15"], np.hypot(era[:, 0, k5] - era[:, 0, k1], era[:, 1, k5] - era[:, 1, k1]), atol=1e-5)
+    np.savez(tmp_path / "b.npz", **bk)
+    row_sh = np.array([0.0, np.median(bk["shear15"]), 1e3])
+    tab = depart_tables(tmp_path / "b.npz", ["u"], np.ones(nt), np.zeros(3), np.full(3, 160.0), nt, row_shear=row_sh)
+    base = depart_tables(tmp_path / "b.npz", ["u"], np.ones(nt), np.zeros(3), np.full(3, 160.0), nt)["key"]
+    assert list(tab["key"]) == [base[0] * 3, base[0] * 3 + 1, base[0] * 3 + 2] and len(tab["cnt"]) == 216
+    assert tab["cnt"].sum() == n
+
+
+def test_snapshot_steps(tmp_path):                                # T15: snapshots at chosen eval steps, off by default, never overwritten
+    import pytest, torch
+    assert DEFAULTS["snapshot_steps"] == []
+    rng = np.random.default_rng(1)
+    n = 4000
+    year = np.repeat(np.arange(2000, 2010), n // 10)
+    cond = np.stack([rng.uniform(-60, 60, n), rng.normal(size=n), rng.normal(size=n), year], 1).astype(np.float32)
+    target = rng.normal(size=(n, 4 * NH + 3)).astype(np.float32)
+    meta = dict(cond_names=["lat", "a", "b", "year"], target_names=[f"c{i}" for i in range(4 * NH + 3)])
+    cfg = dict(width=16, depth=1, noise_dim=4, batch=256, steps=20, eval_every=10, val_years=2, keep_last=True, snapshot_steps=[10, 20])
+    out = tmp_path / "m.pt"
+    ck = train(cond, target, year, cfg, out=str(out), device="cpu", log=lambda s: None, meta=meta, members=2)
+    s10, s20 = (torch.load(tmp_path / f"m_step{k}.pt", weights_only=False) for k in (10, 20))
+    assert len(s10["members"]) == 2
+    for a, b in zip(s20["members"], ck["members"]):               # keep_last: the last snapshot is the saved network
+        assert all(torch.equal(a["state"][k], b["state"][k]) for k in a["state"])
+    assert not all(torch.equal(s10["members"][0]["state"][k], s20["members"][0]["state"][k]) for k in s10["members"][0]["state"])
+    (tmp_path / "m2_step10.pt").write_bytes(b"")
+    with pytest.raises(FileExistsError):
+        train(cond, target, year, cfg, out=str(tmp_path / "m2.pt"), device="cpu", log=lambda s: None, meta=meta, members=2)
+
+
+def test_demean(tmp_path):                                        # T6c: per-cell zero-mean departures, off by default
+    assert DEFAULTS["depart_demean"] is False
+    dp = _bank(tmp_path / "b.npz", n=300)
+    nt = 4 * NH + 3
+    args = (tmp_path / "b.npz", ["u", "T"], np.full(nt, 2.0), np.array([0.0]), np.array([0.0]), nt)
+    a, b = depart_tables(*args), depart_tables(*args, demean=True)
+    assert np.array_equal(a["cnt"], b["cnt"]) and not np.allclose(a["bank"], b["bank"])
+    for k in np.flatnonzero(b["cnt"]):
+        blk = lambda t: t["bank"][t["start"][k]:t["start"][k] + t["cnt"][k]].astype(np.float64)
+        assert np.allclose(blk(b).mean(0), 0, atol=2e-3)                       # zero mean per cell
+        assert np.allclose(blk(a) - blk(a).mean(0), blk(b), atol=4e-3)        # same shape of each departure
+
+
+def test_var_zmin(tmp_path):                                      # T6e: T departures only from a height up, off by default
+    assert DEFAULTS["depart_var_zmin"] == {}
+    _bank(tmp_path / "b.npz")
+    nt = 4 * NH + 3
+    args = (tmp_path / "b.npz", ["u", "T"], np.ones(nt), np.array([0.0]), np.array([0.0]), nt)
+    a, b = depart_tables(*args), depart_tables(*args, var_zmin={"T": 12000})
+    u, T = PROFILE.index("u"), PROFILE.index("T")
+    assert np.array_equal(a["bank"][:, u * NH:(u + 1) * NH], b["bank"][:, u * NH:(u + 1) * NH])   # other variables untouched
+    prof = lambda t: np.cumsum(t["bank"][:, T * NH:(T + 1) * NH].astype(np.float64), 1)          # back to profile departures
+    H = np.asarray(HEIGHTS, float)
+    assert np.allclose(prof(b)[:, H <= 10000], 0, atol=1e-2)                                      # zero up to zmin - 2 km
+    assert np.allclose(prof(b)[:, H >= 12000], prof(a)[:, H >= 12000], atol=3e-2)                 # full from zmin up
+
+
+def test_scale_anom(tmp_path):                                    # T24: per-variable scale on the anomaly only, mean kept x1; off by default
+    assert DEFAULTS["depart_scale_anom"] is False
+    _bank(tmp_path / "b.npz", n=300)
+    nt = 4 * NH + 3
+    args = (tmp_path / "b.npz", ["u", "T"], np.full(nt, 2.0), np.array([0.0]), np.array([0.0]), nt)
+    one, whole, anom = depart_tables(*args), depart_tables(*args, {"T": 1.4}), depart_tables(*args, {"T": 1.4}, scale_anom=True)
+    assert np.array_equal(depart_tables(*args, scale_anom=True)["bank"], one["bank"])             # no var_scale -> unchanged
+    u, T = PROFILE.index("u"), PROFILE.index("T")
+    assert np.array_equal(anom["bank"][:, u * NH:(u + 1) * NH], one["bank"][:, u * NH:(u + 1) * NH])
+    for k in np.flatnonzero(one["cnt"]):
+        blk = lambda t: t["bank"][t["start"][k]:t["start"][k] + t["cnt"][k], T * NH:(T + 1) * NH].astype(np.float64)
+        assert np.allclose(blk(anom).mean(0), blk(one).mean(0), atol=2e-3)                             # cell mean kept
+        assert np.allclose(blk(anom) - blk(anom).mean(0), 1.4 * (blk(one) - blk(one).mean(0)), atol=5e-3)   # anomaly x1.4
+        assert not np.allclose(blk(whole).mean(0), blk(one).mean(0), atol=2e-3)                        # old way moves the mean
+
+
+def test_scale_zmax(tmp_path):                                    # T26: anomaly scale only up to a height, off by default
+    import pytest
+    assert DEFAULTS["depart_scale_zmax"] == 0.0
+    _bank(tmp_path / "b.npz", n=300)
+    nt = 4 * NH + 3
+    ts = np.linspace(1.0, 3.0, nt)
+    args = (tmp_path / "b.npz", ["u", "T"], ts, np.array([0.0]), np.array([0.0]), nt)
+    one, full = depart_tables(*args), depart_tables(*args, {"u": 1.4}, scale_anom=True)
+    cap = depart_tables(*args, {"u": 1.4}, scale_anom=True, scale_zmax=12000.0)
+    with pytest.raises(AssertionError):
+        depart_tables(*args, {"u": 1.4}, scale_zmax=12000.0)
+    u, T = PROFILE.index("u"), PROFILE.index("T")
+    H = np.asarray(HEIGHTS, float)
+    assert np.array_equal(cap["bank"][:, T * NH:(T + 1) * NH], one["bank"][:, T * NH:(T + 1) * NH])
+    prof = lambda t, k: np.cumsum(t["bank"][t["start"][k]:t["start"][k] + t["cnt"][k], u * NH:(u + 1) * NH].astype(np.float64) * ts[u * NH:(u + 1) * NH], 1)
+    for k in np.flatnonzero(one["cnt"]):
+        a1, af, ac = prof(one, k), prof(full, k), prof(cap, k)
+        an = lambda p: p - p.mean(0)
+        assert np.allclose(ac.mean(0), a1.mean(0), atol=2e-2)                                      # cell mean kept
+        assert np.allclose(an(ac)[:, H <= 12000], an(af)[:, H <= 12000], atol=3e-2)                # x1.4 up to zmax
+        assert np.allclose(an(ac)[:, H >= 14000], an(a1)[:, H >= 14000], atol=3e-2)                # x1 from zmax + 2 km
+
+    per = depart_tables(*args, {"u": 1.4, "T": 1.4}, scale_anom=True, scale_zmax={"u": 12000.0})    # T30: cap u only
+    both = depart_tables(*args, {"u": 1.4, "T": 1.4}, scale_anom=True)
+    assert np.array_equal(per["bank"][:, u * NH:(u + 1) * NH], cap["bank"][:, u * NH:(u + 1) * NH])   # u as the float cap
+    assert np.array_equal(per["bank"][:, T * NH:(T + 1) * NH], both["bank"][:, T * NH:(T + 1) * NH])  # T uncapped
+    with pytest.raises(AssertionError):
+        depart_tables(*args, {"u": 1.4}, scale_anom=True, scale_zmax={"q": 12000.0})
+
+
+def test_zone_scale(tmp_path):                                    # T27: per-zone anomaly factors, off by default
+    import pytest
+    assert DEFAULTS["depart_zone_scale"] == {}
+    _bank(tmp_path / "b.npz", n=600)
+    nt = 4 * NH + 3
+    args = (tmp_path / "b.npz", ["u", "T"], np.full(nt, 2.0), np.array([0.0]), np.array([0.0]), nt)
+    one = depart_tables(*args)
+    zs = depart_tables(*args, {"u": 1.2}, scale_anom=True, zone_scale={"T": [1.0, 1.4, 2.0]})
+    with pytest.raises(AssertionError):
+        depart_tables(*args, zone_scale={"T": [1.0, 1.4, 2.0]})
+    with pytest.raises(AssertionError):
+        depart_tables(*args, scale_anom=True, zone_scale={"T": [1.0, 1.4]})
+    u, T = PROFILE.index("u"), PROFILE.index("T")
+    uni = depart_tables(*args, {"u": 1.2}, scale_anom=True)
+    assert np.array_equal(zs["bank"][:, u * NH:(u + 1) * NH], uni["bank"][:, u * NH:(u + 1) * NH])   # scalar var_scale path unchanged
+    for k in np.flatnonzero(one["cnt"]):
+        f = {0: 2.0, 1: 1.4, 2: 1.0, 3: 1.0, 4: 1.4, 5: 2.0}[k // 12]                                # key zone -> factor
+        blk = lambda t: t["bank"][t["start"][k]:t["start"][k] + t["cnt"][k], T * NH:(T + 1) * NH].astype(np.float64)
+        assert np.allclose(blk(zs).mean(0), blk(one).mean(0), atol=2e-3)                              # cell mean kept
+        assert np.allclose(blk(zs) - blk(zs).mean(0), f * (blk(one) - blk(one).mean(0)), atol=6e-3)
+
+
+def test_scale_zmin(tmp_path):                                    # T31: per-zone height below which the anomaly factor is x1, off by default
+    import pytest
+    assert DEFAULTS["depart_scale_zmin"] == {}
+    _bank(tmp_path / "b.npz", n=600)
+    nt = 4 * NH + 3
+    ts = np.linspace(1.0, 3.0, nt)
+    args = (tmp_path / "b.npz", ["u", "T"], ts, np.array([0.0]), np.array([0.0]), nt)
+    one, full = depart_tables(*args), depart_tables(*args, {"T": 1.4}, scale_anom=True)
+    zm = depart_tables(*args, {"T": 1.4}, scale_anom=True, scale_zmin={"T": [4000.0, 0.0, 0.0]})
+    off = depart_tables(*args, {"T": 1.4}, scale_anom=True, scale_zmin={"T": [0.0, 0.0, 0.0]})
+    with pytest.raises(AssertionError):
+        depart_tables(*args, {"T": 1.4}, scale_zmin={"T": [4000.0, 0.0, 0.0]})
+    with pytest.raises(AssertionError):
+        depart_tables(*args, {"T": 1.4}, scale_anom=True, scale_zmin={"T": [4000.0, 0.0]})
+    assert np.allclose(off["bank"].astype(np.float64), full["bank"].astype(np.float64), atol=2e-3)     # all-zero heights = no fade
+    T, H = PROFILE.index("T"), np.asarray(HEIGHTS, float)
+    prof = lambda t, k: np.cumsum(t["bank"][t["start"][k]:t["start"][k] + t["cnt"][k], T * NH:(T + 1) * NH].astype(np.float64) * ts[T * NH:(T + 1) * NH], 1)
+    an = lambda p: p - p.mean(0)
+    for k in np.flatnonzero(one["cnt"]):
+        a1, af, az = prof(one, k), prof(full, k), prof(zm, k)
+        assert np.allclose(az.mean(0), a1.mean(0), atol=2e-2)                                          # cell mean kept
+        if k // 12 in (2, 3):                                                                          # tropical cell
+            assert np.allclose(an(az)[:, H <= 4000], an(a1)[:, H <= 4000], atol=3e-2)                  # x1 below zmin
+            assert np.allclose(an(az)[:, H >= 6000], an(af)[:, H >= 6000], atol=3e-2)                  # x1.4 from zmin + 2 km
+        else:
+            assert np.allclose(an(az), an(af), atol=3e-2)                                              # mid / polar untouched
+
+
+def test_flow_scale(tmp_path):                                     # T47: wind departures x the row's low-level speed factor, off by default
+    assert DEFAULTS["depart_flow_scale"] == 0.0
+    _bank(tmp_path / "b.npz")
+    rng = np.random.default_rng(2)
+    n = 4000
+    year = np.repeat(np.arange(2000, 2010), n // 10)
+    doy = rng.uniform(0, 365, n)
+    cond = np.stack([rng.uniform(-60, 60, n), np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25), year], 1).astype(np.float32)
+    target = rng.normal(size=(n, 4 * NH + 3)).astype(np.float32)
+    meta = dict(cond_names=["lat", "doy_sin", "doy_cos", "year"], target_names=[f"c{i}" for i in range(4 * NH + 3)])
+    cfg = dict(width=16, depth=1, noise_dim=4, batch=256, steps=20, eval_every=10, val_years=2, depart_bank=str(tmp_path / "b.npz"),
+               depart_vars=["u", "v", "T"], depart_flow_scale=1.0)
+    log = []
+    ck = train(cond, target, year, cfg, device="cpu", log=log.append, meta=meta)
+    line = [s for s in log if s.startswith("depart_flow_scale 1.0")]
+    assert line and "median 1.00" in line[0] and np.isfinite(np.asarray(ck["history"][-1], float)).all()

@@ -78,6 +78,10 @@ def test_clim_inputs_are_the_scores_predict_expands():
     x3 = sfc_inputs(tab, lat, lon, t, oro)
     assert x3.shape == (3, 3) and np.allclose(x3[:, [0, 2]], mu[:, -3::2], atol=1e-3)
     assert np.allclose(x3[:, 1], mu[:, -2] - standard_pressure(oro), atol=1e-2)
+    tab["names"] = np.array(["u_1000", "v_1000", "u_3000", "T_10", "v_3000"])          # T54 wind inputs: predict() columns, chunked
+    w = cg.wind_inputs(tab, lat, lon, t, ["cw_u_mu_1000", "cw_v_lsd_3000"], chunk=2)
+    assert np.allclose(w[:, 0], mu[:, 0], atol=1e-4) and np.allclose(w[:, 1], np.log(np.maximum(sd[:, 4], 1e-3)), atol=1e-4)
+    assert len(cg.wind_input_names()) == 32 and cg.wind_input_names()[0] == "cw_u_mu_1000"
 
 
 def test_sp0_grid_cancels_neighbour_heights():
@@ -460,3 +464,22 @@ def test_global_atmosphere_elevation(tmp_path):
     assert json.loads(str(z["info"]))["elevation_m"] == 117.0 and np.array_equal(z["samples"], x3)
     cli = pytest.importorskip("tempest_arknet.__main__")   # the package is not on every branch
     assert cli.main(["global", "--lat", "28.32", "--lon", "-16.38", "--when", "2024-03-01 12:00", "--n", "5", "--elevation", "nan"]) == 2
+
+
+def test_balloon_ft_blend_interpolates_departures_without_seams():
+    """T59a: ERA5 + balloon departure interpolated along height; constant below the lowest report, fading to 0 2 km above the top."""
+    import importlib.util
+    from tempest.profiles.to_heights import HEIGHTS
+    spec = importlib.util.spec_from_file_location("bft", os.path.join(os.path.dirname(__file__), "..", "scripts", "global", "build_balloon_ft.py"))
+    bft = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bft)
+    h = np.asarray(HEIGHTS, float)
+    era = np.zeros((2, len(h)), np.float32)
+    obs = np.full((2, len(h)), np.nan)
+    i1, i2 = int(np.searchsorted(h, 1000)), int(np.searchsorted(h, 3000))
+    obs[0, i1], obs[0, i2] = 2.0, 4.0                   # departures +2 at 1 km, +4 at 3 km
+    out = bft.blend(era, obs)
+    assert np.allclose(out[0, :i1 + 1], 2.0)              # held below the lowest report
+    assert np.allclose(out[0, i2], 4.0) and 2.0 < out[0, (i1 + i2) // 2] < 4.0
+    assert np.allclose(out[0, h >= 5000], 0.0) and np.all(np.abs(np.diff(out[0])) < 2.1)   # faded to 0 by 5 km, no seam
+    assert np.array_equal(out[1], era[1])                 # no reports: ERA5 unchanged

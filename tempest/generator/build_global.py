@@ -103,6 +103,7 @@ def main(argv=None):
     ap.add_argument("--ztrop", help="tropopause climatology from tempest.geo.tropo_clim fit")
     ap.add_argument("--clim", help="version 2: tempest.geo.clim_global table (training years only); adds the local-climatology inputs")
     ap.add_argument("--clim-sfc", action="store_true", help="version 3 (needs --clim): also the local climatological t2m / sp / rh2m means")
+    ap.add_argument("--keep-ice-rh", action="store_true", help="blueprint A-4 (opt-in, Tempest 2 builds): keep ERA5 RH > 100 %% over ice until liquid_rh converts and clips")
     ap.add_argument("--group", choices=["none", "point", "koppen", "continent"], default="point")
     ap.add_argument("--koppen", help="Koppen table from tempest.geo.koppen (needed for --group koppen)")
     ap.add_argument("--points-from", help="eval file on the stations of another build_global file (replaces --box / --nside / --hold-igra)")
@@ -153,7 +154,7 @@ def main(argv=None):
     print(f"{len(idx):,} points ({len(held)} IGRA sites held out), {len(months)} months, keep share {frac:.4f}", flush=True)
     parts = []
     for name in months:
-        m = gs.month(name, a.store)
+        m = gs.month(name, a.store, clip_rh=not a.keep_ice_rh)
         t, p = np.nonzero(rng.random((len(m["valid_time"]), len(idx))) < frac)
         if not len(t):
             continue
@@ -184,7 +185,7 @@ def main(argv=None):
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "wb") as fh:
         np.savez(fh, **{k: v[ok] for k, v in out.items()}, cond_names=np.array(names), target_names=np.array(target_names()),
-                 rh_target=np.array(a.rh_target), held_igra=held.astype(np.int32), group_kind=np.array(a.group),
+                 rh_target=np.array(a.rh_target), keep_ice_rh=np.array(a.keep_ice_rh), held_igra=held.astype(np.int32), group_kind=np.array(a.group),
                  correction=np.array("none (plain ERA5, global store)"))
     print(f"wrote {a.out}: {ok.sum():,} rows, {len(names)} inputs, {out['target'].shape[1]} targets", flush=True)
 

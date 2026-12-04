@@ -2,7 +2,9 @@
 x' = (1 - w) x + w Q_clim(rank). Q_clim: Gaussian quantiles of the 2 deg climatology table (tempest.geo.clim_global,
 training years only), i.e. what a query anywhere gets in G5. The weight is one rule per band (variable x height band) on
 r = DI / thr (the query's dissimilarity index over the AOA threshold):  w = floor inside the AOA, rising linearly to 1 at
-r = end. (The weight rule was chosen on held-out folds; a floor inside the AOA is part of the fit.)
+r = end. (A per-bin curve with w = 0 inside the AOA was tried first: 27 of 247 bands below 0; one rule per variable 23;
+per band 19, and 22 vs 24 when fitted on 2024 and scored on 2025. The 2 deg table beats the raw model on winds almost
+everywhere, so a floor inside the AOA is part of the fit.)
 
     python -m tempest.scoring.clim_blend aoa  --data D.npz --fold F --out A.npz      # AOA of the fold model's training rows
     python -m tempest.scoring.score ... --blend-dump OUT.npz --blend-aoa A.npz --clim-table T.npz   # per-row CRPS at w = 0..1
@@ -126,7 +128,9 @@ def weights(rule, r, var):
 
 
 def _station(d):
-    return np.round(d["lat"].astype(np.float64), 3) * 1000 + np.round(d["lon"].astype(np.float64) % 360, 3)
+    # blueprint item 26: x 1000 let (lat, lon) and (lat + 0.001, lon - 1) collide (15 pairs among the 7,483 store points; none among IGRA stations);
+    # x 1e6 keeps lon (< 360) below one lat step, so the key is exact. Keys are rebuilt from the dumps each run, nothing stored.
+    return np.round(d["lat"].astype(np.float64), 3) * 1e6 + np.round(d["lon"].astype(np.float64) % 360, 3)
 
 
 def _load(dumps):

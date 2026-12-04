@@ -81,7 +81,7 @@ class Generator(nn.Module):
                  linear_cols: list[int] | None = None, interactions: bool = False, product_pairs: list | None = None,
                  geo: dict | None = None, context_cols: list[int] | None = None, terrain_head: dict | None = None,
                  ctx_sep: bool = False, noise_t: dict | None = None, jump: dict | None = None, conv: dict | None = None,
-                 nest: dict | None = None, anom: dict | None = None):
+                 nest: dict | None = None, anom: dict | None = None, lowrank: dict | None = None):
         """Loop-3 options, all off by default (= the adopted network, same parameters and outputs):
         geo = dict(cols=[lat, lon positions], mu=[..], sd=[..], L=10, siren=0): spherical harmonics of the real
           lat/lon (un-normalised with mu/sd) replace the two raw columns; siren > 0 passes them through a 2-layer
@@ -111,7 +111,10 @@ class Generator(nn.Module):
           standardised anomaly z and mapped to the normalised target (mu_c + sd_c z - tm) / ts, where mu_c / sd_c are a per-point harmonic climatology
           (buffers anom_keys / anom_cmu / anom_clv, filled by set_anom from fit_anom_table; the point is the nearest table point to the row's lat / lon).
           Swapping the table for another region's (scripts/av21_table.py) moves the climatology without retraining.
-          anom mean_only = True (AV40): only mu_c is used, the anomaly is scaled by the training sd ts (the log-spread table is ignored)."""
+          anom mean_only = True (AV40): only mu_c is used, the anomaly is scaled by the training sd ts (the log-spread table is ignored).
+        lowrank = dict(K=8, L=12, n_var=4, height=[n_h m]) (REBUILD T3): K extra N(0, 1) numbers per sample, each scaling one smooth
+          vertical pattern per variable (L cosine modes of height, coefficients from the trunk state, zero-initialised), added as
+          profile differences after the head. Noise enters past the layer norms with an explicit level-to-level correlation."""
         super().__init__()
         self.linear_cols = list(linear_cols or [])
         self.geo = dict(geo) if geo else None
@@ -180,6 +183,15 @@ class Generator(nn.Module):
             self.conv_out = nn.Conv1d(C, nv, 1)
             nn.init.zeros_(self.conv_out.weight)     # starts with no effect
             nn.init.zeros_(self.conv_out.bias)
+        self.lowrank = dict(lowrank) if lowrank else None
+        if self.lowrank:
+            K, L, nv = int(self.lowrank["K"]), int(self.lowrank["L"]), int(self.lowrank["n_var"])
+            z = torch.tensor(self.lowrank["height"], dtype=torch.float32)
+            z = (z - z.min()) / (z.max() - z.min())
+            self.register_buffer("lr_basis", torch.cos(math.pi * torch.arange(L)[:, None] * z[None]))   # (L, n_h)
+            self.lr_net = nn.Linear(width, K * nv * L)
+            nn.init.zeros_(self.lr_net.weight)       # starts with no effect
+            nn.init.zeros_(self.lr_net.bias)
         self.th = dict(terrain_head) if terrain_head else None
         if self.th:
             self.th_net = nn.Sequential(nn.Linear(len(self.th["cols"]), 64), nn.SiLU(), nn.Linear(64, n_out))
@@ -243,6 +255,8 @@ class Generator(nn.Module):
             out = out + torch.einsum("bmk,bmkd->bmd", eps[..., :K], self.tail(hn).view(*hn.shape[:-1], K, -1))
         if self.jump:
             out = out + self._jumps(h, out.shape[-1])
+        if self.lowrank:
+            out = out + self._lowrank(h, out.shape[-1])
         if self.conv:
             out = out + self._conv(h, out)
         if self.th:
@@ -294,6 +308,16 @@ class Generator(nn.Module):
             x = y if i == 0 else x + y
         add = self.conv_out(x).reshape(*lead, nv * nh)
         return torch.cat([add, add.new_zeros(*add.shape[:-1], out.shape[-1] - nv * nh)], -1)
+
+    def _lowrank(self, h, n_out):
+        # shortcut: xi is drawn here (a random op; not covered by eps / chi overrides), add an override before ONNX export of a T3 model
+        K, L, nv = int(self.lowrank["K"]), int(self.lowrank["L"]), int(self.lowrank["n_var"])
+        a = self.lr_net(h).view(*h.shape[:-1], K, nv, L)
+        xi = torch.randn(*h.shape[:-1], K, device=h.device, dtype=a.dtype)
+        prof = torch.einsum("...k,...kvl,lh->...vh", xi, a, self.lr_basis.to(a.dtype))       # (..., nv, n_h) profile perturbation
+        step = torch.cat([prof[..., :1], prof[..., 1:] - prof[..., :-1]], -1)                   # profile -> target step columns
+        add = step.reshape(*h.shape[:-1], -1)
+        return torch.cat([add, add.new_zeros(*add.shape[:-1], n_out - add.shape[-1])], -1)
 
     def _jumps(self, h, n_out):
         K, nv, nh = int(self.jump["K"]), int(self.jump["n_var"]), len(self.jump_z)

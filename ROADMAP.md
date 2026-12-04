@@ -1,6 +1,6 @@
 # Tempest roadmap (external-review copy)
 
-This is the plan in outline, for reviewers of the code on this branch. It has no results, no logs and no experiment details, which are kept privately. Review the **code** against this plan: correctness, leakage between training and test data, numerical problems, and anything that would make the stages below fail or mislead.
+This is the plan in outline, for reviewers of the code on this branch. It has no logs. `TRIED.md` lists ideas already tried; `RESEARCH_BRIEF.md` gives the measured scoreboard and weaknesses. Review the **code** against this plan: correctness, leakage between training and test data, numerical problems, and anything that would make the stages below fail or mislead.
 
 ## Versions
 

@@ -69,7 +69,7 @@ def heights_gph(lt2, p, gph, tk, rh):
         return z
     t = np.interp(-lp, -lp[okt], tk[pl][okt], left=np.nan, right=np.nan)  # T on all pressure levels (ln p)
     tc = t - 273.15
-    e = np.nan_to_num(rh[pl] / 100) * 611.2 * np.exp(17.67 * tc / (tc + 243.5))
+    e = np.minimum(np.nan_to_num(rh[pl] / 100) * 611.2 * np.exp(17.67 * tc / (tc + 243.5)), 0.99 * p[pl])  # blueprint A-3: cap e < p at low p
     tv = t * (1 + 0.61 * EPS * e / p[pl])
     dz = RD / G0 * 0.5 * (tv[1:] + tv[:-1]) * (lp[:-1] - lp[1:])
     zh = np.concatenate([[0.0], np.cumsum(np.nan_to_num(dz))])  # NaN only at ends: zero those steps, the anchor offset absorbs the shift
