@@ -466,6 +466,77 @@ def test_global_atmosphere_elevation(tmp_path):
     assert cli.main(["global", "--lat", "28.32", "--lon", "-16.38", "--when", "2024-03-01 12:00", "--n", "5", "--elevation", "nan"]) == 2
 
 
+@pytest.mark.skipif(not GLOBAL_READY, reason="needs models/global/bundle_v3 and data/raw/era5_static")
+def test_global_atmosphere_chain():
+    """H9 opt-in chain=: default draws unchanged (the pre-chain raw body); chained calls carry rho = exp(-dt / tau) and
+    move members less over 6 h than independent calls; another place restarts the chain."""
+    from tempest.generator.sample import standard_pressure
+    from tempest.output import global_atmosphere as gm
+    ga = gm.GlobalAtmosphere("models/global/bundle_v3")
+
+    def raw_before(cond, rng):                                                        # raw as it was before noise=
+        n = len(cond)
+        pad = -n % ga.K
+        c = np.concatenate([cond, cond[:pad]]) if pad else cond
+        e = rng.standard_normal((len(c), ga.noise_dim)).astype(np.float32)
+        x = (rng.chisquare(ga.nu, (len(c), ga.chi_dims)) if ga.nu else np.ones((len(c), 1))).astype(np.float32)
+        out = ga.sess.run(None, {"cond": c, "eps": e, "chi": x})[0][:n]
+        if ga.sp_offset is not None:
+            j, ec = ga.sp_offset
+            out[:, j] += standard_pressure(cond[:, ec].astype(np.float64)).astype(np.float32)
+        return out
+    q = (28.32, -16.38, "2021-03-01 12:00", 250, 3)
+    x_new, i_new = ga.sample(*q)
+    ga.raw = lambda cond, rng: raw_before(cond, rng)   # 2-arg, like rebuild_bench
+    x_old, i_old = ga.sample(*q)
+    del ga.raw
+    assert x_new.tobytes() == x_old.tobytes() and i_new == i_old and "chain_rho" not in i_new
+    c = {}
+    y0, j0 = ga.sample(40.0, -100.0, "2021-07-01 00:00", 199, 1, chain=c)
+    y1, j1 = ga.sample(40.0, -100.0, "2021-07-01 06:00", 199, 2, chain=c)
+    z1, _ = ga.sample(40.0, -100.0, "2021-07-01 06:00", 199, 2)
+    assert j0["chain_rho"] is None and abs(j1["chain_rho"] - np.exp(-6 / gm.CHAIN_TAU_H)) < 1e-12
+    assert np.nanmedian(np.abs(y1 - y0).mean(0) / np.abs(z1 - y0).mean(0)) < 0.8   # members follow their own past
+    assert np.isfinite(y1).all() and y1.shape == y0.shape
+    _, j2 = ga.sample(10.0, -100.0, "2021-07-01 12:00", 199, 3, chain=c)
+    assert j2["chain_rho"] is None and c["key"][0] == 10.0
+
+
+
+def test_aux_override_moves_mean_keeps_spread():
+    """F2 aux_override: inside the profile range the mean lands on the profile, the spread is kept, it fades to 0 past
+    AUX_TAPER_M, other columns never move; bad profiles are refused."""
+    from tempest.output import global_atmosphere as gm
+    from tempest.output.site_shift import H, NH
+    x = np.random.default_rng(0).normal(0, 3, (400, 4 * NH + 3)).astype(np.float32)
+    x[:, 2 * NH:3 * NH] += 280.0
+    m = x.astype(np.float64).mean(0)
+    y = gm.aux_override(x, m, {"u": ([0.0, 5000.0], [10.0, 20.0])})
+    inside, far = H <= 5000, H >= 5000 + gm.AUX_TAPER_M
+    assert np.allclose(y[:, :NH].mean(0)[inside], np.interp(H[inside], [0, 5000], [10, 20]), atol=1e-4)
+    assert np.allclose(y[:, :NH].std(0), x[:, :NH].std(0), atol=1e-4)
+    assert np.array_equal(y[:, :NH][:, far], x[:, :NH][:, far]) and np.array_equal(y[:, NH:], x[:, NH:])
+    for bad in ({"RH": ([0.0], [50.0])}, {"T": ([0.0, 1000.0], [290.0])}, {"T": ([1000.0, 0.0], [290.0, 280.0])},
+                {"T": ([0.0], [float("nan")])}, {"v": ([0.0], [500.0])}):
+        with pytest.raises(ValueError):
+            gm.aux_override(x, m, bad)
+
+
+@pytest.mark.skipif(not GLOBAL_READY, reason="needs models/global/bundle_v3 and data/raw/era5_static")
+def test_global_atmosphere_aux():
+    """F2 opt-in aux=: default unchanged; with a T profile the 0-3 km mean of n = 199 follows it, other variables untouched."""
+    from tempest.output import global_atmosphere as gm
+    from tempest.output.site_shift import H, NH
+    ga = gm.GlobalAtmosphere("models/global/bundle_v3")
+    q = (28.32, -16.38, "2021-03-01 12:00", 199, 3)
+    x0, i0 = ga.sample(*q)
+    x1, i1 = ga.sample(*q, aux={"T": ([0.0, 3000.0], [295.0, 280.0])})
+    assert "aux" not in i0 and i1["aux"] == ["T"] and x1.dtype == np.float32
+    k = H <= 3000
+    assert np.allclose(x1[:, 2 * NH:3 * NH].mean(0)[k], np.interp(H[k], [0, 3000], [295, 280]), atol=1e-3)
+    assert np.array_equal(x1[:, :2 * NH], x0[:, :2 * NH]) and np.array_equal(x1[:, 3 * NH:], x0[:, 3 * NH:])
+
+
 def test_balloon_ft_blend_interpolates_departures_without_seams():
     """T59a: ERA5 + balloon departure interpolated along height; constant below the lowest report, fading to 0 2 km above the top."""
     import importlib.util
@@ -483,3 +554,15 @@ def test_balloon_ft_blend_interpolates_departures_without_seams():
     assert np.allclose(out[0, i2], 4.0) and 2.0 < out[0, (i1 + i2) // 2] < 4.0
     assert np.allclose(out[0, h >= 5000], 0.0) and np.all(np.abs(np.diff(out[0])) < 2.1)   # faded to 0 by 5 km, no seam
     assert np.array_equal(out[1], era[1])                 # no reports: ERA5 unchanged
+
+
+def test_aoa_di_unique_rows_match_full_query():
+    """SP1 speed-up: aoa_di queries only the distinct cond rows; output must equal the plain kd-tree query bit for bit."""
+    from scipy.spatial import cKDTree
+    from tempest.scoring.spatial import aoa_di
+    r = np.random.default_rng(0)
+    ref = r.normal(size=(500, 6))
+    f = dict(mu=np.zeros(6), sd=np.ones(6), w=np.ones(6), ref=ref, dbar=0.7)
+    X = np.repeat(r.normal(size=(7, 6)), [1, 5, 2, 9, 1, 3, 4], 0)
+    r.shuffle(X)
+    assert np.array_equal(aoa_di(f, X), cKDTree(ref).query(X)[0] / 0.7)

@@ -55,12 +55,14 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 shear_tail_q=0.9,           # shear above this quantile of the training rows (per layer) counts in that term
                 ignore_inputs=[],           # L3: input columns the network must not see (e.g. ["lat", "lon"]); they stay in the data for scoring
                 holdout_fold=None,          # N1 (New_Plan 10.4): 0..3 = validation rows are this fold's 4 held-out years (holdout_years) and the network after the last step is kept (fixed step count). None = as before
+                train_only=[],              # H1: with init, only parameters whose names start with one of these prefixes train (the rest frozen); [] = all train (as before)
                 init=None,                  # N2 (New_Plan 10.4): path of a saved network to start from (fine-tune); its normalisation is kept. None = fresh start (as before)
                 geo_sh=0, geo_siren=0,      # L3: spherical harmonics of degree geo_sh replace raw lat/lon inside the network (siren > 0: through a sine network)
                 context_inputs=[],          # L3: input names routed to the context FiLM instead of the input layer (model.Generator context_cols)
                 context_film_sep=False,     # L3: the context gets its own FiLM per block instead of being added to the noise embedding (model ctx_sep)
                 geo_siren_w0=1.0,           # L3: SIREN first-layer frequency (1 = the scored L3-4 siren)
                 terrain_head_inputs=[],     # L3: input names for the altitude-decayed terrain head
+                terrain_head_true_site=False,   # H1b, opt-in: the trunk sees elev_site := elev_grid (as trained), only the head sees the true elev_site
                 noise_t_dims=0, noise_t_nu=4.0,   # Gemini idea 1: this many noise numbers are Student-t (model noise_t)
                 noise_t_head=0, noise_t_clip=8.0,                   # Gemini idea 1b: the first K t numbers also scale a zero-init output head (past the layer norms)
                 jump_k=0, jump_top=3000.0,
@@ -93,6 +95,7 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 depart_zone_scale={},       # T27: with depart_scale_anom, per-variable anomaly factors by the bank row's zone [tropics |lat| < 30, mid 30-60, polar >= 60; the bank's 30-deg cells], e.g. {"T": [1.0, 1.4, 1.4]}; replaces depart_var_scale for that variable; {} = off
                 depart_flow_scale=0.0,      # T47: exponent p; each row's u, v departure x (its ERA5 0-3 km mean speed / the training median)^p, clipped 0.5-2 (calm rows less spread); 0 = off
                 depart_scale_zmin={},       # T31: with depart_scale_anom, per-variable heights (m) by zone [tropics, mid, polar] below which the anomaly factor is x1, reaching full over the 2 km above, e.g. {T = [4000.0, 0.0, 0.0]}; 0 = all heights; {} = off
+                depart_scale_smooth={},     # T59n: with depart_scale_anom, per-variable Gaussian height sigma (m): only a height-smoothed copy of the anomaly gets the extra (factor - 1) part, so a larger factor adds spread at long vertical wavelengths, not small-scale noise, e.g. {T = 1000.0}; {} = off
                 depart_demean=False,        # T6c: subtract each zone x month cell's mean departure, so the bank adds spread only and never shifts the mean (bank T is +0.4 K in the troposphere, -1 K at the tropical tropopause)
                 depart_by_shear=False,      # T6b: key departures also by the ERA5 1-5 km bulk-shear tercile (bank shear15 vs the row's own target)
                 snapshot_steps=[],          # T15: also save the networks at these eval steps as <out stem>_step<N>.pt (for balloon-scored selection); [] = off
@@ -186,7 +189,7 @@ def shear15_of_target(target):
     return np.hypot(target[:, iu + k1 + 1:iu + k5 + 1].sum(1, dtype=np.float64), target[:, iv + k1 + 1:iv + k5 + 1].sum(1, dtype=np.float64))
 
 
-def depart_tables(path, variables, ts, lat, doy, n_target, var_scale=None, row_shear=None, demean=False, var_zmin=None, scale_anom=False, scale_zmax=0.0, zone_scale=None, scale_zmin=None):
+def depart_tables(path, variables, ts, lat, doy, n_target, var_scale=None, row_shear=None, demean=False, var_zmin=None, scale_anom=False, scale_zmax=0.0, zone_scale=None, scale_zmin=None, scale_smooth=None):
     """T6a: balloon_cov bank file (depart (n, 4, 44) balloon - ERA5, lat, month 1-12) -> per-row key, per-key start / count into
     the bank sorted by key, and the bank as normalised target vectors (height differences / ts; untouched variables 0).
     row_shear (T6b): per-row 1-5 km bulk shear; the key gains its tercile (edges from the bank's shear15), 216 cells."""
@@ -197,6 +200,8 @@ def depart_tables(path, variables, ts, lat, doy, n_target, var_scale=None, row_s
     assert not zone_scale or scale_anom, "depart_zone_scale needs depart_scale_anom = true"
     assert not scale_zmin or scale_anom, "depart_scale_zmin needs depart_scale_anom = true"
     assert set(scale_zmin or {}) <= set(variables) and all(len(z) == 3 for z in (scale_zmin or {}).values()),         f"depart_scale_zmin: keys in depart_vars, 3 heights each (tropics, mid, polar); got {scale_zmin}"
+    assert not scale_smooth or scale_anom, "depart_scale_smooth needs depart_scale_anom = true"
+    assert set(scale_smooth or {}) <= set(variables) and all(s > 0 for s in (scale_smooth or {}).values()), f"depart_scale_smooth: keys in depart_vars, sigma > 0 m; got {scale_smooth}"
     assert set(zone_scale or {}) <= set(variables) and all(len(z) == 3 for z in (zone_scale or {}).values()), \
         f"depart_zone_scale: keys in depart_vars, 3 factors each (tropics, mid, polar); got {zone_scale}"
     with np.load(path) as d:
@@ -224,14 +229,19 @@ def depart_tables(path, variables, ts, lat, doy, n_target, var_scale=None, row_s
             sl = slice(PROFILE.index(v) * nh, (PROFILE.index(v) + 1) * nh)
             cm = np.stack([np.bincount(bkey, vec[:, j], nk) for j in range(sl.start, sl.stop)], 1)[bkey] / cnt[bkey, None]
             zmax = float(scale_zmax.get(v, 0.0)) if isinstance(scale_zmax, dict) else scale_zmax   # T30: per-variable cap
-            if zmax or v in (scale_zmin or {}):   # T26: height-dependent factor on the profile anomaly (back from differences, scale, re-difference)
+            if zmax or v in (scale_zmin or {}) or v in (scale_smooth or {}):   # T26: height-dependent factor on the profile anomaly (back from differences, scale, re-difference)
                 h = np.asarray(HEIGHTS, np.float64)
                 w = np.clip((zmax + 2000.0 - h) / 2000.0, 0.0, 1.0) if zmax else np.ones_like(h)
                 if v in (scale_zmin or {}):   # T31: x1 below the row zone's zmin, full over the 2 km above it (zmin 0: no fade)
                     zm = np.asarray(scale_zmin[v], np.float64)[zrow][:, None]
                     w = w * np.where(zm > 0, np.clip((h - zm) / 2000.0, 0.0, 1.0), 1.0)
                 fz = 1.0 + (np.asarray(f, np.float64) - 1.0) * w
-                a = np.cumsum((vec[:, sl] - cm) * ts[sl], axis=1) * fz
+                a = np.cumsum((vec[:, sl] - cm) * ts[sl], axis=1)
+                if v in (scale_smooth or {}):   # T59n: anomaly + (f - 1) * smooth(anomaly); Gaussian over height, rows normalised
+                    K = np.exp(-0.5 * ((h[:, None] - h[None, :]) / float(scale_smooth[v])) ** 2)
+                    a = a + (fz - 1.0) * (a @ (K / K.sum(1, keepdims=True)).T)
+                else:
+                    a = a * fz
                 vec[:, sl] = cm + np.concatenate([a[:, :1], np.diff(a, axis=1)], 1) / ts[sl]
             else:
                 vec[:, sl] = cm + (f if v in (zone_scale or {}) else float(f)) * (vec[:, sl] - cm)
@@ -306,6 +316,10 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
     if cfg["terrain_head_inputs"]:
         hts = np.concatenate([np.tile(np.asarray(HEIGHTS, float), len(PROFILE)), np.zeros(target.shape[1] - N_PROF)]) if n_prof else np.zeros(target.shape[1])
         model_kw["terrain_head"] = dict(cols=[names.index(k) for k in cfg["terrain_head_inputs"]], height=hts.tolist())
+        if cfg["terrain_head_true_site"]:
+            s_, g_ = names.index("elev_site"), names.index("elev_grid")
+            assert abs(cm[s_] - cm[g_]) < 1e-3 and abs(cs[s_] - cs[g_]) < 1e-3, "elev_site / elev_grid normalisation differ: the trunk copy would not be exact"
+            model_kw["terrain_head"]["trunk_site"] = [s_, g_]
 
     if cfg["noise_t_dims"]:
         model_kw["noise_t"] = dict(dims=int(cfg["noise_t_dims"]), nu=float(cfg["noise_t_nu"]), clip=float(cfg["noise_t_clip"]), **({"head": int(cfg["noise_t_head"])} if cfg["noise_t_head"] else {}))
@@ -572,9 +586,21 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             model.set_anom(*anom_tab)
         if s25_tables:
             model.set_tables(**s25_tables)
-        if init_ck:
+        if init_ck and cfg["train_only"]:            # H1: new zero-init heads may be missing from the start weights, nothing else
+            miss, extra = model.load_state_dict(init_ck[k % len(init_ck)]["state"], strict=False)
+            bad = [n for n in miss if not n.startswith(tuple(cfg["train_only"]))]
+            if bad or extra:
+                raise ValueError(f"train_only: start weights lack {bad} or have unknown keys {list(extra)}")
+        elif init_ck:
             model.load_state_dict(init_ck[k % len(init_ck)]["state"])
-        opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"], fused=gpu or None)
+        if cfg["train_only"]:
+            if not init_ck:
+                raise ValueError("train_only freezes the start weights, so it needs init")
+            for n_, p_ in model.named_parameters():
+                p_.requires_grad_(n_.startswith(tuple(cfg["train_only"])))
+            if k == 0:
+                log(f"train_only {cfg['train_only']}: {sum(p_.numel() for p_ in model.parameters() if p_.requires_grad):,} of {sum(p_.numel() for p_ in model.parameters()):,} parameters train")
+        opt = torch.optim.AdamW([p_ for p_ in model.parameters() if p_.requires_grad], lr=cfg["lr"], weight_decay=cfg["weight_decay"], fused=gpu or None)
         sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: 0.5 * (1 + math.cos(math.pi * s / cfg["steps"])))
         g = torch.Generator(store_dev).manual_seed(cfg["seed"] + k)  # this member's batch rows
         mem.append(dict(model=model, opt=opt, sched=sched, g=g, seed=cfg["seed"] + k, best=float("inf"),
@@ -602,7 +628,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         doy = np.mod(np.arctan2(cond[tr_idx, names.index("doy_sin")], cond[tr_idx, names.index("doy_cos")]) / (2 * np.pi) * 365.25, 365.25)
         dep = depart_tables(cfg["depart_bank"], cfg["depart_vars"], ts, lat, doy, target.shape[1], cfg["depart_var_scale"],
                             shear15_of_target(target)[tr_idx] if cfg["depart_by_shear"] else None, cfg["depart_demean"],
-                            cfg["depart_var_zmin"], cfg["depart_scale_anom"], cfg["depart_scale_zmax"], cfg["depart_zone_scale"], cfg["depart_scale_zmin"])
+                            cfg["depart_var_zmin"], cfg["depart_scale_anom"], cfg["depart_scale_zmax"], cfg["depart_zone_scale"], cfg["depart_scale_zmin"],
+                            cfg["depart_scale_smooth"])
         dep = dict(key=torch.from_numpy(dep["key"]).to(store_dev), start=torch.from_numpy(dep["start"]).to(store_dev),
                    cnt=torch.from_numpy(dep["cnt"]).to(store_dev), bank=torch.from_numpy(dep["bank"]).to(device))
         if cfg["depart_flow_scale"]:                 # T47: per-row wind-departure factor from the row's own ERA5 low-level speed

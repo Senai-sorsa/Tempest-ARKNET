@@ -65,7 +65,7 @@ def pairs(first=1991, last=2025, store=None, igra_dir="data/igra_heights", per_s
             continue
         d = load(f)
         i, j = _match(d["time"], times)
-        holdout.check(times=d["time"][i], what=f"IGRA {pts['igra'][p]}")
+        holdout.check(lat=pts["lat"][p:p + 1], lon=pts["lon"][p:p + 1], times=d["time"][i], what=f"IGRA {pts['igra'][p]}")   # R0: station too, not just times
         if len(i) > per_station:
             keep = np.sort(rng.choice(len(i), per_station, replace=False))
             i, j = i[keep], j[keep]
@@ -93,11 +93,14 @@ def pairs(first=1991, last=2025, store=None, igra_dir="data/igra_heights", per_s
     return {k: np.concatenate([o[k] for o in out]) for k in out[0]}
 
 
-def bank(pr, pts, last_year=2021, min_valid=36, cap=200_000, seed=0):
+def bank(pr, pts, last_year=2021, min_valid=36, cap=200_000, seed=0, rh_dpd=False, rh_min=10):
     """REBUILD T6a: pairs -> departure bank for train.py depart_bank: depart = balloon - ERA5 (n, 4, 44), lat, month 1-12.
     Years <= last_year only (the local bench scores 2022-24). A sounding needs >= min_valid finite heights in each of u, v, T;
     gaps are filled by linear interpolation along height (constant beyond the ends); RH departures are kept as 0.
-    shear15: the ERA5 bulk shear |V(5 km) - V(1 km)| (m/s) of each pair, the T6b state key (train.py depart_by_shear)."""
+    shear15: the ERA5 bulk shear |V(5 km) - V(1 km)| (m/s) of each pair, the T6b state key (train.py depart_by_shear).
+    rh_dpd (H5a, opt-in): the 4th slot holds the balloon - ERA5 departure of the dpd target coordinate (dpd_from_rh) instead of 0,
+    for soundings with >= rh_min heights where balloon T and RH are finite (else 0); same rows and seed, so u / v / T are unchanged.
+    Inside the finite range: interpolated; below it: constant; above it: linear fade to 0 over 2 km (sondes lose RH aloft)."""
     t = np.asarray(pr["time"], "datetime64[h]")
     d = pr["obs"] - pr["era"]
     ok = (t.astype("datetime64[Y]").astype(int) + 1970 <= last_year) & (np.isfinite(d[:, :3]).sum(2) >= min_valid).all(1)
@@ -110,6 +113,17 @@ def bank(pr, pts, last_year=2021, min_valid=36, cap=200_000, seed=0):
         for v in range(3):
             f = np.isfinite(d[i, v])
             out[r, v] = np.interp(z, z[f], d[i, v, f])
+    if rh_dpd:
+        from tempest.generator.sample import dpd_from_rh
+        h = np.asarray(HEIGHTS, np.float64)
+        o, e = pr["obs"][idx].astype(np.float64), pr["era"][idx].astype(np.float64)
+        f = np.isfinite(o[:, 2]) & np.isfinite(o[:, 3]) & np.isfinite(e[:, 2]) & np.isfinite(e[:, 3])
+        with np.errstate(invalid="ignore"):
+            dd = dpd_from_rh(np.where(f, o[:, 2], 250.0), np.where(f, o[:, 3], 50.0)) - dpd_from_rh(np.where(f, e[:, 2], 250.0), np.where(f, e[:, 3], 50.0))
+        for r in np.flatnonzero(f.sum(1) >= rh_min):
+            fr = f[r]
+            top = h[np.flatnonzero(fr)[-1]]
+            out[r, 3] = np.interp(z, z[fr], dd[r, fr]) * np.clip(1.0 - (h - top) / 2000.0, 0.0, 1.0)
     k1, k5 = (int(np.flatnonzero(np.asarray(HEIGHTS) == h)[0]) for h in (1000, 5000))
     e = pr["era"][idx]
     return dict(depart=out, lat=pts["lat"][pr["point"][idx]].astype(np.float32),
@@ -224,6 +238,7 @@ def main():
     c.add_argument("--pairs", required=True)
     c.add_argument("--out", required=True)
     c.add_argument("--last-year", type=int, default=2021)
+    c.add_argument("--rh-dpd", action="store_true", help="H5a: fill the RH slot with balloon - ERA5 dpd departures (default: 0, as T6a)")
     for n in ("fit", "cv"):
         b = sp.add_parser(n)
         b.add_argument("--pairs", required=True)
@@ -240,7 +255,7 @@ def main():
         return
     pr, pts = dict(np.load(g.pairs)), gs.points()
     if g.cmd == "bank":
-        bk = bank(pr, pts, g.last_year)
+        bk = bank(pr, pts, g.last_year, rh_dpd=g.rh_dpd)
         with open(g.out, "wb") as fh:
             np.savez(fh, **bk)
         print(f"wrote {g.out}: {len(bk['lat']):,} departures (years <= {g.last_year})", flush=True)

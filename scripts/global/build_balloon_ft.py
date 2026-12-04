@@ -27,6 +27,17 @@ from tempest.profiles.to_heights import HEIGHTS, PROFILE  # noqa: E402
 MAX_DEP = {"u": 30.0, "v": 30.0, "T": 15.0}    # |balloon - ERA5| above this is treated as a bad report
 
 
+def st_elev(pts, points, igra_dir=os.path.join(ROOT, "data", "igra_heights")):
+    """H1b: (n_points,) float, NaN off-station; the IGRA station elevation (m) at each balloon point.
+    shortcut: one median elevation per station (relocations ignored), upgrade to per-sounding elev if Δz matters past ~50 m."""
+    e = np.full(len(pts["lat"]), np.nan)
+    for p in points:
+        z = np.load(os.path.join(igra_dir, f"{pts['igra'][p]}.npz"))["elev"]
+        e[p] = np.nanmedian(np.where(z > -500, z, np.nan))          # IGRA missing = -9999 / -998.8
+    assert np.isfinite(e[points]).all(), "station without an elevation"
+    return e
+
+
 def blend(era, obs, fade_m=2000.0):
     """(n, 44) ERA5 and balloon values of one variable -> ERA5 + height-interpolated departure (see module doc)."""
     h = np.asarray(HEIGHTS, float)
@@ -54,6 +65,8 @@ def main(argv=None):
     ap.add_argument("--min-low", type=int, default=2, help="keep a sounding only if u, v and T each have this many valid values at <= 1 km")
     ap.add_argument("--vars", default="u,v,T", help="which balloon departures enter the target (others stay ERA5)")
     ap.add_argument("--max-h", type=float, default=None, help="use balloon values only up to this height (m); the departure then fades to 0 over the next 2 km")
+    ap.add_argument("--true-elev", action="store_true", help="H1b, opt-in: elev_site = the IGRA station elevation (data/igra_heights/<id>.npz elev) "
+                    "instead of the grid orography, so elev_site - elev_grid is the true station offset; default unchanged")
     a = ap.parse_args(argv)
     if a.last_year > 2021:
         raise SystemExit("T59a fine-tune data stops at 2021 (2022-23 = generator DEV)")
@@ -79,6 +92,7 @@ def main(argv=None):
     print(f"{keep.sum():,} of {len(keep):,} soundings kept (<= {a.last_year}, training points, >= {a.min_low} low u/v/T values)", flush=True)
 
     pts = gs.points(a.store)
+    site = st_elev(pts, np.unique(pr["point"][keep])) if a.true_elev else None
     from tempest.geo.statics import statics
     from tempest.geo.tropo_clim import lookup as ztrop_lookup
     from tempest.geo.clim_global import inputs as clim_inputs
@@ -119,7 +133,7 @@ def main(argv=None):
         extra["ztrop_clim"] = ztrop_lookup(tab, lat, lon, tt.month.to_numpy())
         extra.update(zip(CLIM_INPUTS, clim_inputs(ctab, lat, lon, tt.to_numpy()).T))
         extra.update(zip(SFC_INPUTS, sfc_inputs(ctab, lat, lon, tt.to_numpy(), st_all["oro_m"][p_all], sp0).T))
-        cond = feat.features(lat, lon, st_all["oro_m"][p_all], st_all["oro_m"][p_all], tt.dayofyear.to_numpy(), sh, tt.year.to_numpy(),
+        cond = feat.features(lat, lon, st_all["oro_m"][p_all] if site is None else site[p_all], st_all["oro_m"][p_all], tt.dayofyear.to_numpy(), sh, tt.year.to_numpy(),
                              oni, wwv, qbo30, qbo50, **indices.feature_extras(feat.BASE_FEATURES, tbl, None, tt), **extra)
         parts.append(dict(cond=cond.astype(np.float32), target=tgt, target_era=tgt_era, year=tt.year.to_numpy().astype(np.int16),
                           fill_top_idx=tops, row_point=p_all.astype(np.int32), row_time=tt.to_numpy().astype("datetime64[h]"),
@@ -140,6 +154,11 @@ def main(argv=None):
     mi, bi = mi[order], pos[mi][order]
     bc, bt = np.asarray(base["cond"][bi]), np.asarray(base["target"][bi])
     dc = np.abs(out["cond"][mi] - bc).max(0)
+    if site is not None:                         # H1b: elev_site differs from the base on purpose; the base must have elev_site == elev_grid
+        es, eg = names.index("elev_site"), names.index("elev_grid")
+        assert np.abs(bc[:, es] - bc[:, eg]).max() <= 1e-3, "base rows have elev_site != elev_grid"
+        print(f"true elev: |elev_site - elev_grid| median {np.median(np.abs(out['cond'][:, es] - out['cond'][:, eg])):.0f} m, max {np.abs(out['cond'][:, es] - out['cond'][:, eg]).max():.0f} m", flush=True)
+        dc[es] = 0.0
     dt = np.abs(out["target_era"][mi] - bt).max()
     print(f"self-check on {len(mi):,} shared rows: max |cond diff| {dc.max():.2e} ({names[int(dc.argmax())]}), max |ERA5 target diff| {dt:.2e}", flush=True)
     if len(mi) < 100 or not (dc.max() <= 1e-3 and dt <= 1e-3):   # NaN fails too
@@ -150,7 +169,8 @@ def main(argv=None):
     with open(a.out, "wb") as fh:
         np.savez(fh, **{k: v[ok] for k, v in out.items()}, cond_names=np.array(names), target_names=base["target_names"],
                  rh_target=np.array("dpd"), held_igra=np.array([], np.int32), group_kind=base["group_kind"],
-                 correction=np.array(f"T59: ERA5 + balloon {a.vars} departure (height-interpolated, max_h {a.max_h}), IGRA soundings at training points"))
+                 correction=np.array(f"T59: ERA5 + balloon {a.vars} departure (height-interpolated, max_h {a.max_h}), IGRA soundings at training points"
+                                     + (", elev_site = IGRA station elevation (H1b)" if site is not None else "")))
     print(f"wrote {a.out}: {ok.sum():,} rows, {len(names)} inputs", flush=True)
 
 

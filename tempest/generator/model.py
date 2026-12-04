@@ -209,6 +209,10 @@ class Generator(nn.Module):
         """cond (B, F) normalised -> m samples per row, (B, m, n_out) normalised. eps (B * m, noise_dim) overrides the Gaussian
         noise draw (L3-37 quasi-random sampling, sample.sobol_normal); None = the usual torch.randn. chi (B * m, dims) overrides
         the Student-t Chi2(nu) draw of noise_t models (G5 ONNX export: no random ops in the graph); None = drawn here."""
+        th_in = cond[:, self.th["cols"]] if self.th else None
+        if self.th and "trunk_site" in self.th:      # H1b: the trunk keeps elev_site = elev_grid (as trained); only the head sees the true site
+            s_, g_ = self.th["trunk_site"]
+            cond = torch.cat([cond[:, :s_], cond[:, g_:g_ + 1], cond[:, s_ + 1:]], 1)
         full = slope_in = cond
         g = self._geo(full) if self.geo else None
         place = ([full[:, self.context_cols]] if self.context_cols else []) + ([g] if g is not None else [])
@@ -260,7 +264,7 @@ class Generator(nn.Module):
         if self.conv:
             out = out + self._conv(h, out)
         if self.th:
-            out = out + (torch.exp(-self.th_height / torch.exp(self.th_logH)) * self.th_net(full[:, self.th["cols"]])).unsqueeze(1)
+            out = out + (torch.exp(-self.th_height / torch.exp(self.th_logH)) * self.th_net(th_in)).unsqueeze(1)
         if self.linear_cols:
             if self.product_pairs:
                 x = torch.cat([x, torch.stack([x[:, a] * x[:, b] for a, b in self.product_pairs], 1)], 1)

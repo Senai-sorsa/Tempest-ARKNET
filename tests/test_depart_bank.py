@@ -252,3 +252,50 @@ def test_flow_scale(tmp_path):                                     # T47: wind d
     ck = train(cond, target, year, cfg, device="cpu", log=log.append, meta=meta)
     line = [s for s in log if s.startswith("depart_flow_scale 1.0")]
     assert line and "median 1.00" in line[0] and np.isfinite(np.asarray(ck["history"][-1], float)).all()
+
+
+def test_scale_smooth(tmp_path):                                  # T59n: extra anomaly part only on a height-smoothed copy, off by default
+    import pytest
+    assert DEFAULTS["depart_scale_smooth"] == {}
+    _bank(tmp_path / "b.npz", n=600)
+    nt = 4 * NH + 3
+    ts = np.linspace(1.0, 3.0, nt)
+    args = (tmp_path / "b.npz", ["u", "T"], ts, np.array([0.0]), np.array([0.0]), nt)
+    one, full = depart_tables(*args), depart_tables(*args, {"T": 1.4}, scale_anom=True)
+    sm = depart_tables(*args, {"T": 1.4}, scale_anom=True, scale_smooth={"T": 1000.0})
+    tiny = depart_tables(*args, {"T": 1.4}, scale_anom=True, scale_smooth={"T": 1e-3})
+    with pytest.raises(AssertionError):
+        depart_tables(*args, {"T": 1.4}, scale_smooth={"T": 1000.0})                                   # needs scale_anom
+    with pytest.raises(AssertionError):
+        depart_tables(*args, {"T": 1.4}, scale_anom=True, scale_smooth={"q": 1000.0})
+    f64 = lambda t: t["bank"].astype(np.float64)
+    assert np.allclose(f64(tiny), f64(full), atol=2e-3)                                                # sigma -> 0: plain scaling
+    T, U = PROFILE.index("T"), PROFILE.index("u")
+    assert np.array_equal(sm["bank"][:, U * NH:(U + 1) * NH], one["bank"][:, U * NH:(U + 1) * NH])     # other variables untouched
+    prof = lambda t, k: np.cumsum(t["bank"][t["start"][k]:t["start"][k] + t["cnt"][k], T * NH:(T + 1) * NH].astype(np.float64) * ts[T * NH:(T + 1) * NH], 1)
+    step = lambda p: np.diff(p - p.mean(0), axis=1).var()                                              # small-scale (height-step) variance
+    for k in np.flatnonzero(one["cnt"])[:5]:
+        a1, af, asm = prof(one, k), prof(full, k), prof(sm, k)
+        assert np.allclose(asm.mean(0), a1.mean(0), atol=2e-2)                                         # cell mean kept
+        assert step(a1) < step(asm) < step(af)                                                         # adds less step noise than plain x1.4
+
+
+def test_bank_rh_dpd_opt_in():                                    # H5a: dpd departures in the RH slot only when asked
+    from tempest.calibrate.balloon_cov import bank
+    from tempest.generator.sample import dpd_from_rh
+    rng = np.random.default_rng(1)
+    n = 40
+    era = rng.normal(size=(n, 4, NH)); era[:, 2] += 260.0; era[:, 3] = 50.0
+    obs = era + rng.normal(size=(n, 4, NH)); obs[:, 3] = 70.0
+    obs[:, 3, 30:] = np.nan                                        # balloon RH lost aloft
+    obs[0, 3, 5:] = np.nan                                         # too few RH heights -> stays 0
+    pr = dict(time=np.full(n, np.datetime64("2010-06-01T00", "h")), obs=obs, era=era, point=np.arange(n))
+    pts = dict(lat=rng.uniform(-60, 60, n))
+    a, b = bank(pr, pts), bank(pr, pts, rh_dpd=True)
+    assert np.array_equal(a["depart"][:, :3], b["depart"][:, :3]) and not a["depart"][:, 3].any()
+    assert not b["depart"][0, 3].any()
+    want = dpd_from_rh(obs[1, 2, 10], 70.0) - dpd_from_rh(era[1, 2, 10], 50.0)
+    assert np.isclose(b["depart"][1, 3, 10], want, atol=1e-5) and want < 0     # moister balloon -> smaller depression
+    top = np.asarray(HEIGHTS, float)[29]
+    above = np.asarray(HEIGHTS, float) >= top + 2000.0
+    assert not b["depart"][1:, 3, above].any() and np.isfinite(b["depart"]).all()

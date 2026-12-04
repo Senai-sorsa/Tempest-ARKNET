@@ -29,6 +29,9 @@ import pandas as pd
 M_CAL = 199          # the spread calibration and the blend fit both use blocks of 199 samples per query
 ELEV_RANGE = (-450.0, 9000.0)   # m above MSL accepted for elevation= (Dead Sea shore .. above Everest)
 DZ_NOTE = 1000.0     # m: |site - grid| above this is an extrapolation of the shift; flagged in info, not refused
+AUX_TAPER_M = 1000.0  # m: aux= pull fades linearly to 0 this far above / below the auxiliary profile's height range
+AUX_RANGE = dict(u=(-150.0, 150.0), v=(-150.0, 150.0), T=(150.0, 350.0))   # aux= variables and their accepted values (m/s, K)
+CHAIN_TAU_H = 57.0   # h: chain= noise correlation rho = exp(-|dt| / tau); H9a fit on 400+400 IGRA pairs (6 h, 12 h lags, <= 2021)
 
 
 def band_columns(labels):
@@ -42,6 +45,27 @@ def band_columns(labels):
         raise ValueError("a physical column falls in no band or in two")
     return M.argmax(1)
 
+
+def aux_override(out, mean, aux):
+    """F2 (Earth-GRAM AuxAtmosphere parity): out (n, 179) moved so its mean follows the auxiliary profile where it is given.
+    aux {var: (heights_m, values)}, var in AUX_RANGE, heights increasing and on the output's height axis; mean (179,) is the mean
+    the pull is measured from (the full 199-member blocks, so small n is not collapsed onto the profile). Inside the profile's
+    height range every member moves by (aux - mean), so the spread is kept; the move fades to 0 over AUX_TAPER_M outside.
+    shortcut: u, v, T only (an RH pull needs a bounded transform), add RH when a user supplies humidity profiles."""
+    from tempest.output.site_shift import H, NH
+    from tempest.profiles.to_heights import PROFILE
+    out = out.astype(np.float64)
+    for v, hv in aux.items():
+        if v not in AUX_RANGE:
+            raise ValueError(f"aux: variable {v!r} not one of {sorted(AUX_RANGE)}")
+        h, x = (np.atleast_1d(np.asarray(a, np.float64)) for a in hv)
+        lo, hi = AUX_RANGE[v]
+        if h.shape != x.shape or not len(h) or not (np.isfinite(h).all() and np.isfinite(x).all())                 or (np.diff(h) <= 0).any() or ((x < lo) | (x > hi)).any() or h[0] < 0:
+            raise ValueError(f"aux[{v!r}]: needs equal-length finite heights (>= 0 m, increasing) and values in [{lo:g}, {hi:g}]")
+        w = np.clip(1 - np.maximum(h[0] - H, H - h[-1]) / AUX_TAPER_M, 0, 1)   # 1 inside, linear fade outside
+        c = PROFILE.index(v) * NH
+        out[:, c:c + NH] += w * (np.interp(H, h, x) - mean[c:c + NH])
+    return out.astype(np.float32)
 
 def blend_block(x, q, r, floor, end, col_band):
     """x (m, D) calibrated members, q (m, D) sorted table quantiles, r = DI / thr, floor / end (B,) -> (blended, w (B,))."""
@@ -115,24 +139,39 @@ class GlobalAtmosphere:
             raise ValueError(f"inputs: {c.shape[1]} columns for {len(self.names)}, or non-finite values at ({lat}, {lon}, {t})")
         return c.astype(np.float32), float(st["oro_m"][0])
 
-    def raw(self, cond, rng):
-        """(N, F) -> (N, 179) raw targets with the sp offset (Sampler.__call__ with the ONNX graph)."""
+    def noise(self, n, rng):
+        """-> (eps (n, noise_dim), chi (n, chi_dims)) generator noise, drawn as raw draws it."""
+        e = rng.standard_normal((n, self.noise_dim)).astype(np.float32)
+        x = (rng.chisquare(self.nu, (n, self.chi_dims)) if self.nu else np.ones((n, 1))).astype(np.float32)
+        return e, x
+
+    def raw(self, cond, rng, noise=None):
+        """(N, F) -> (N, 179) raw targets with the sp offset (Sampler.__call__ with the ONNX graph).
+        noise: (eps, chi) for the N rows (padded here like cond); default None draws them from rng."""
         from tempest.generator.sample import standard_pressure
         n = len(cond)
         pad = -n % self.K                                 # the graph interleaves rows over K members: whole cycles only
         c = np.concatenate([cond, cond[:pad]]) if pad else cond
-        e = rng.standard_normal((len(c), self.noise_dim)).astype(np.float32)
-        x = (rng.chisquare(self.nu, (len(c), self.chi_dims)) if self.nu else np.ones((len(c), 1))).astype(np.float32)
+        if noise is None:
+            e, x = self.noise(len(c), rng)
+        else:
+            e, x = (np.concatenate([a, a[:pad]]) if pad else a for a in noise)
         out = self.sess.run(None, {"cond": c, "eps": e, "chi": x})[0][:n]
         if self.sp_offset is not None:
             j, ec = self.sp_offset
             out[:, j] += standard_pressure(cond[:, ec].astype(np.float64)).astype(np.float32)
         return out
 
-    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None):
+    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None):
         """-> (n, 179) physical samples and info (AOA r / flag, blend weight per band, drivers, ground height).
         elevation (m above MSL, default None = heights above the grid ground, unchanged output): heights above this site
-        instead, by tempest.output.site_shift method site_shift (default site_shift.DEFAULT) after the blend."""
+        instead, by tempest.output.site_shift method site_shift (default site_shift.DEFAULT) after the blend.
+        chain (opt-in, default None = independent draws, unchanged output): a dict, {} on the first call, that this call
+        reads and updates. Calls for the same place and n then give time-correlated members (member i follows member i):
+        generator noise eps = rho * previous + sqrt(1 - rho^2) * fresh, rho = exp(-|dt| / CHAIN_TAU_H), chi shared
+        (H9a: 12 h differences 3-21 % better CRPS than independent draws). Another place or n starts the chain afresh.
+        aux (opt-in, default None = unchanged output): an auxiliary profile {"u"|"v"|"T": (heights_m, values)}, heights above the
+        same ground as the output, that the ensemble mean is moved onto (members keep their spread); see aux_override."""
         from tempest.calibrate import spread
         from tempest.generator.sample import to_physical
         from tempest.scoring import clim_blend as cb
@@ -155,7 +194,16 @@ class GlobalAtmosphere:
         blocks = -(-n // M_CAL)
         drv, note = self.drivers(t, blocks * M_CAL, rng)
         cond, z0 = self.cond(lat, lon, t, drv)
-        x = spread.apply(self.cal, to_physical(self.raw(cond, rng)).reshape(blocks, M_CAL, -1))
+        noise, rho = None, None
+        if chain is not None:
+            noise = self.noise(len(cond), rng)
+            key = (float(lat), float(lon), len(cond))
+            if chain.get("key") == key:
+                rho = float(np.exp(-abs((t - chain["time"]) / pd.Timedelta(hours=1)) / CHAIN_TAU_H))
+                noise = ((rho * chain["eps"] + np.sqrt(1 - rho * rho) * noise[0]).astype(np.float32), chain["chi"])
+            chain.update(key=key, time=t, eps=noise[0], chi=noise[1])
+        r = self.raw(cond, rng) if noise is None else self.raw(cond, rng, noise)   # 2-arg call kept: rebuild_bench patches raw
+        x = spread.apply(self.cal, to_physical(r).reshape(blocks, M_CAL, -1))
         q = cb.table_quantiles(self.ctab, self.sp0, self.oro_g, np.array([lat], float), np.array([lon], float),
                                np.array([z0]), np.array([np.datetime64(t)]), M_CAL)[0]
         r = (aoa_di(self.aoa, cond) / float(self.aoa["thr"])).reshape(blocks, M_CAL)
@@ -164,16 +212,24 @@ class GlobalAtmosphere:
         for b in range(blocks):
             y, w = blend_block(x[b], q, rb[b], self.floor, self.end, self.col_band)
             out.append(y), ws.append(w)
-        out = np.concatenate(out)[:n].astype(np.float32)
+        full = np.concatenate(out)
+        out = full[:n].astype(np.float32)
         dz = None if elevation is None else elevation - z0
         if dz:                                            # None or 0: no shift, the same numbers as without elevation
             out = ss.apply(out.astype(np.float64), dz, method).astype(np.float32)
+        if aux is not None:
+            ref = ss.apply(full.astype(np.float64), dz, method) if dz else full
+            out = aux_override(out, ref.astype(np.float64).mean(0), aux)
         r_all = float(np.median(rb))
         flag = str(FLAGS[int(r_all > 1) + int(r_all > 1.5)])
         info = dict(lat=lat, lon=lon, time_utc=str(t), ground_m=z0, n=n, drivers=note, aoa_r=r_all, aoa=flag,
                     blend_w=dict(zip(self.bands, np.mean(ws, 0).round(3).tolist())),
                     elevation_m=elevation, grid_elevation_m=z0, dz_m=dz, heights_above="grid" if elevation is None else "site",
                     site_shift=method if dz else None)
+        if aux is not None:
+            info["aux"] = sorted(aux)
+        if chain is not None:
+            info["chain_rho"] = rho                       # None: first call of the chain (or a new place / n), independent
         if dz is not None and abs(dz) > DZ_NOTE:
             info["site_shift_note"] = f"site {dz:+.0f} m from the grid ground: beyond {DZ_NOTE:g} m the shift is an extrapolation"
         return out, info

@@ -133,7 +133,8 @@ def aoa_fit(X, folds, weights=None, q=0.95):
 def aoa_di(f, X):
     from scipy.spatial import cKDTree
     Z = (np.asarray(X, float) - f["mu"]) / f["sd"] * f["w"]
-    return cKDTree(f["ref"]).query(Z)[0] / f["dbar"]
+    U, inv = np.unique(Z, axis=0, return_inverse=True)   # one site's members share cond rows; a 72-D query is ~5 ms/row
+    return cKDTree(f["ref"]).query(U)[0][inv.reshape(-1)] / f["dbar"]
 
 
 FLAGS = np.array(["inside", "near", "outside"])

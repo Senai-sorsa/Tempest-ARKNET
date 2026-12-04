@@ -55,7 +55,21 @@ Adding sampled balloon departures to the training targets.
 |---|---|
 | Balloon u / v / T at all heights | **rejected**. Low-level wind improves, but sonde-minus-reanalysis T above 1 km biases the free-troposphere T. |
 | Balloon targets only at or below 1 km | **rejected**. It keeps the low-level wind gain without the T bias, but it narrows the ensemble (under-dispersion) and blurs the tropopause. |
-| The same, plus distillation to the frozen best model | running |
+| The same, plus distillation to the frozen best model | **rejected**: does not restore the spread or the tropopause |
+| Balloon u / v at all heights, departure bank on T only | **adopted** (first candidate that kept the wind gain without the T bias) |
+| Departure-bank scale: wind ×0.5 / ×0.8, T ×1.5 / ×1.7 | wind changes tie; T ×1.7 **adopted** |
+| T bank with its extra part smoothed along height (1 km, then 500 m) | **adopted** (500 m): T calibration reaches the finite-ensemble nominal, T vertical spectrum close to the balloons |
+| Strong-wind tail weight on the balloon targets | tie (inside seed noise), not adopted |
+| Balloon humidity (dew-point depression) departures in the bank | **rejected**: humidity improves only slightly and low-level u / v / T get worse |
+| Same recipe trained only to an earlier year and scored on later years | wind gain holds out of time |
+
+### Observation-site heads and inputs (frozen trunk)
+
+| Idea | Outcome |
+|---|---|
+| Zero-initialised, altitude-decayed terrain head on a frozen trunk, grid elevation only | **rejected**: inert, nothing to learn |
+| The same head fed the true station elevation (trunk still sees the grid elevation) | **null**: the head did not move from zero in training; output equals the base model. Not evidence against true elevation; the head needs a start it can learn from |
+| k-nearest analog ensemble in the model's input space | diagnostic only: no sharper than the generator, so climate-mode inputs are near their ceiling for 1-5 km wind
 
 ## Mode F (0-10 day forecast head)
 
@@ -73,4 +87,9 @@ Adding sampled balloon departures to the training targets.
 |---|---|
 | Reference-model climatology (MERRA-2 mean / SD bins) used as a Gaussian ensemble | tie with the older reference version |
 | Mode F against "deterministic forecast + reference-model SDs" | Mode F better in every scored cell |
-| A station's own 1991-2020 sounding climatology at 0-1 km | still better than our generator there. This is the current focus. |
+| A station's own 1991-2020 sounding climatology at 0-1 km | the gap is now about halved by the balloon fine-tune, but the station climatology is still ahead for low-level wind and humidity. This is the current focus. |
+| NASA Earth-GRAM 2026 (newest public version) against the 2024 version, same bench | about equal everywhere; conclusions from the 2024 comparison carry over |
+| Time-correlated draws (noise chained between calls) | **adopted** as an opt-in `chain=` option; better on 6-12 h differences than independent draws |
+| Auxiliary profile override (move the mean onto a user profile, keep spread) | **adopted** as an opt-in `aux=` option |
+| Vertical power-spectrum score against balloons | built; the reference model is too noisy at 1-3 km wind, ours is within a small margin of the balloons |
+| Tropopause-relative height coordinate | **rejected** early: much larger T spread |

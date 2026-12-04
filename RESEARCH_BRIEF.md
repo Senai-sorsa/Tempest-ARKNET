@@ -58,6 +58,14 @@ This file gives a researcher the measured state of the system: what works, what 
 - Rate on the laptop: one generator arm trains in about 1 h and is benched in about 40 min.
 - Larger runs go on a university A100 cluster with a limited service-unit budget: short capped trials first, full runs only after a local win.
 
+## Update 2026-12-04
+
+- **New candidate T59p** (balloon u / v fine-tune at all heights, departure bank on T only, T bank ×1.7 with its extra part smoothed over 500 m). Against Earth-GRAM 2026 (Suite 2.2.0, MERRA-2) on the same bench: 21 cells better, 14 ties, **0 losses**. Earth-GRAM 2026 is within about 1 point of 2024b in every cell. u and T miss rates are at the finite-ensemble nominal (.118 / .039 for 100 members); v is slightly above (.125 / .039).
+- **Station climatology gap (§3.1):** the u 0-1 km gap shrank from +5.8 % to +2.3 %; 0-1 km u-shear is still +4 %. The wind gain holds out of time (trained to 2018, scored 2019-21).
+- **Humidity is now the largest measured gap:** station climatology beats every model on RH CRPS by 3-12 %. Adding balloon humidity departures to the bank helped RH only slightly and hurt low-level u / v / T, so it was rejected. IGRA RH above about 10 km is unreliable, so a fix needs a model-side route and better reference data (bias-corrected reference sondes).
+- **True station elevation into an observation head (frozen trunk):** null. The zero-initialised head never moved in training. Open question for reviewers: the best way to let a small site head learn the site-vs-grid offset without destabilising the trunk.
+- **New opt-in tools:** `chain=` (time-correlated draws, GRAM CorrMonte parity) and `aux=` (auxiliary profile override, GRAM AuxAtmosphere parity). Both default off.
+
 ## 2. Scoreboard against Earth-GRAM 2024b (MERRA-2), 0-18 km
 
 **Generator T46c vs GRAM 2024b-MERRA-2:** 25 cells better, 9 ties, 1 loss.
