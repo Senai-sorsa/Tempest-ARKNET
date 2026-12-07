@@ -36,6 +36,8 @@ class Library:
         """One launch time -> positions of the same UTC hour on nearby days of every library year (24 h of history
         available before each)."""
         ts = pd.Timestamp(utc_time)
+        if ts.tzinfo is not None:                                                       # audit D2-010: a tz-aware time raised TypeError against the naive UTC axis
+            ts = ts.tz_convert("UTC").tz_localize(None)
         day = ts.replace(day=28) if (ts.month == 2 and ts.day == 29) else ts
         base = [day.replace(year=int(y)) for y in self.years]
         days = pd.to_timedelta(np.arange(-self.window, self.window + 1), unit="D")

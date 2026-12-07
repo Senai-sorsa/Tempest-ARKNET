@@ -64,6 +64,11 @@ class Indices:
         if obs is not None:
             return np.tile(obs, (n, 1)), "observed"
         mean, cov, h = self.forecast(ts)
+        if self.yyyymm(ts) < int(self.months[0]):   # audit D3-002: before the record forecast() clamps to 1 month ahead of its end; same values, honest note
+            pre = f"date before the index record (starts {int(self.months[0])}): stand-in "
+            if expected:
+                return np.tile(mean, (n, 1)), pre + f"expected value of the ridge forecast {h} month(s) past the record end"
+            return rng.multivariate_normal(mean, cov, size=n, check_valid="ignore"), pre + f"ridge forecast draws {h} month(s) past the record end"
         if expected:
             return np.tile(mean, (n, 1)), f"expected value of the ridge forecast, {h} months ahead"
         return rng.multivariate_normal(mean, cov, size=n, check_valid="ignore"), f"ridge forecast draws, {h} months ahead"

@@ -1,6 +1,6 @@
 # Ideas already tried (condensed)
 
-This is a short list of ideas already tried on the local bench, so reviewers do not propose them again. Outcomes are qualitative. Numbers, logs and case lists are kept privately.
+This is a short list of ideas already tried on the local bench, so reviewers do not propose them again. Outcomes here are qualitative. The numbers for every experiment are in `docs/REBUILD_LOCAL_EXPERIMENTS.md` (from 2026-12-01), `docs/ALL_EXPERIMENTS.md` (earlier) and `docs/EXPERIMENT_INDEX_2026-12-04_to_06.md`. Earth-GRAM results appear only as relative differences. `docs/WHY_THIS_STRUCTURE.md` explains the adopted design.
 
 - **Scoring:** "Better" or "worse" means CRPS and tail scores on the development years against the previous best arm and the reference atmosphere model.
 - **Status words:**
@@ -93,3 +93,20 @@ Adding sampled balloon departures to the training targets.
 | Auxiliary profile override (move the mean onto a user profile, keep spread) | **adopted** as an opt-in `aux=` option |
 | Vertical power-spectrum score against balloons | built; the reference model is too noisy at 1-3 km wind, ours is within a small margin of the balloons |
 | Tropopause-relative height coordinate | **rejected** early: much larger T spread |
+
+## Added 2026-12-06 (experiments from 2026-12-04 to 2026-12-06)
+
+| Idea | Outcome |
+|---|---|
+| T bank x1.7 capped at 10 km, plus the EESC input (SB2, SB4) | **adopted** (base sb4_ee) |
+| Balloon fine-tune on top of the sb4 base (T59 line) | **adopted**. The gain is real out of sample (B5f: trained to 2018, scored on 2019-21) |
+| Stratosphere anchor to the pre-fine-tune base from 11 km, 4.5 km taper (SB11b to SB11n, 14 rungs) | **adopted** as SB11n. It fixed the QBO-easterly and polar upper tails |
+| Upper RH via the anchor (SB11o, SB11r) | open: gains on GRUAN, loses on IGRA. SB11s next |
+| Terrain statistics, then directional slope at about 8 and 25 km (I5c, I5d, I5e, I5f) | **adopted** as I5f. Rough-terrain u / v 0-1 km improved, all-domain neutral |
+| Slope-tensor diagonal plus a 25 km TPI (I5h); upslope wind (I5g) | rejected |
+| Terrain second moments with upslope wind (I5i), split by height across two networks (I5n) or by a faded head (I5o) | open. I5i gains on rough terrain but costs upper T; I5o is running |
+| Shear energy-score term (RA24 at 0.1 / 0.3; RA24c at 1.0 / 3.0) | null at the low doses; RA24c running |
+| Area-balanced fine-tune weights (RA40); location-only bias head (RA44) | null; rejected |
+| Transfer of the station-specific gain to unseen stations (RA38) | does not transfer; the terrain inputs (RA38c) partly do |
+| 1-5 km strong-wind tail: tail loss (T45, T45b, T59q), ballistic loss (T18), spread shrink or bank scale (T59o, WT2 to WT4) | all rejected or not confirmed out of time. The loss to Earth-GRAM 2016 comes from false alarms and sits at the climate-mode input ceiling (H3a) |
+| Seed noise on the bench (T40) | at most 0.8 % per cell, so effects under about 1 % are not chased |

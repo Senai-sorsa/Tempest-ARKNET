@@ -24,7 +24,18 @@ from tempest.geo import global_store as gs  # noqa: E402
 from tempest.ingest import indices  # noqa: E402
 from tempest.profiles.to_heights import HEIGHTS, PROFILE  # noqa: E402
 
-MAX_DEP = {"u": 30.0, "v": 30.0, "T": 15.0}    # |balloon - ERA5| above this is treated as a bad report
+MAX_DEP = {"u": 30.0, "v": 30.0, "T": 15.0, "RH": 50.0}    # |balloon - ERA5| above this is treated as a bad report (RH: %, H5d opt-in via --vars)
+
+
+def max_h_per_var(spec, default=None):
+    """H5e: "RH:5000,T:8000" -> {"RH": 5000.0, "T": 8000.0}; variables not named keep `default` (the --max-h value)."""
+    out = {}
+    for part in filter(None, (spec or "").split(",")):
+        v, h = part.split(":")
+        if v not in MAX_DEP:
+            raise SystemExit(f"--max-h-var: unknown variable {v!r}")
+        out[v] = float(h)
+    return lambda v: out.get(v, default)
 
 
 def st_elev(pts, points, igra_dir=os.path.join(ROOT, "data", "igra_heights")):
@@ -38,12 +49,29 @@ def st_elev(pts, points, igra_dir=os.path.join(ROOT, "data", "igra_heights")):
     return e
 
 
+def to_grid_agl(obs, dz):
+    """AUD-E2: (n, 44) balloon values on heights above the station, (n,) dz = station elev - grid orography (m) ->
+    the same values on heights above the grid orography (as the ERA5 profile): value at grid height g = balloon at g - dz.
+    Grid heights below the station (g < dz) become NaN; blend() then holds the lowest departure."""
+    h = np.asarray(HEIGHTS, float)
+    out = np.full(obs.shape, np.nan)
+    for i in range(len(obs)):
+        ok = np.isfinite(obs[i])
+        if ok.sum() < 2:
+            out[i] = obs[i] if dz[i] == 0 else np.nan
+            continue
+        g = h - dz[i]
+        inside = (g >= h[ok].min()) & (g <= h[ok].max())
+        out[i, inside] = np.interp(g[inside], h[ok], obs[i, ok])
+    return out
+
+
 def blend(era, obs, fade_m=2000.0):
     """(n, 44) ERA5 and balloon values of one variable -> ERA5 + height-interpolated departure (see module doc)."""
     h = np.asarray(HEIGHTS, float)
     out = era.astype(np.float64).copy()
     for i in range(len(era)):
-        ok = np.isfinite(obs[i])
+        ok = np.isfinite(obs[i]) & np.isfinite(era[i])   # audit S6-003: an ERA5 NaN (above the store top) spread through np.interp into valid heights
         if not ok.any():
             continue
         d = np.interp(h, h[ok], (obs[i] - era[i])[ok])
@@ -63,10 +91,13 @@ def main(argv=None):
     ap.add_argument("--store", default=gs.STORE)
     ap.add_argument("--last-year", type=int, default=2021)
     ap.add_argument("--min-low", type=int, default=2, help="keep a sounding only if u, v and T each have this many valid values at <= 1 km")
-    ap.add_argument("--vars", default="u,v,T", help="which balloon departures enter the target (others stay ERA5)")
+    ap.add_argument("--vars", default="u,v,T", help="which balloon departures enter the target (others stay ERA5); H5d opt-in: add RH")
     ap.add_argument("--max-h", type=float, default=None, help="use balloon values only up to this height (m); the departure then fades to 0 over the next 2 km")
+    ap.add_argument("--max-h-var", default=None, help="H5e, opt-in: per-variable height caps, e.g. RH:5000 (others use --max-h)")
     ap.add_argument("--true-elev", action="store_true", help="H1b, opt-in: elev_site = the IGRA station elevation (data/igra_heights/<id>.npz elev) "
                     "instead of the grid orography, so elev_site - elev_grid is the true station offset; default unchanged")
+    ap.add_argument("--agl-frame", action="store_true", help="AUD-E2, opt-in: move balloon heights (above the IGRA station) to heights above "
+                    "the grid orography before the departure, using the IGRA station elevation; default unchanged")
     a = ap.parse_args(argv)
     if a.last_year > 2021:
         raise SystemExit("T59a fine-tune data stops at 2021 (2022-23 = generator DEV)")
@@ -93,6 +124,7 @@ def main(argv=None):
 
     pts = gs.points(a.store)
     site = st_elev(pts, np.unique(pr["point"][keep])) if a.true_elev else None
+    z_st = (site if site is not None else st_elev(pts, np.unique(pr["point"][keep]))) if a.agl_frame else None
     from tempest.geo.statics import statics
     from tempest.geo.tropo_clim import lookup as ztrop_lookup
     from tempest.geo.clim_global import inputs as clim_inputs
@@ -103,6 +135,7 @@ def main(argv=None):
     kop = koppen.lookup(dict(np.load(a.koppen)), pts["lat"], pts["lon"]).astype(np.int16)
     tbl = indices.load(a.indices)
 
+    cap = max_h_per_var(a.max_h_var, a.max_h)
     month = pr["time"].astype("datetime64[M]").astype(str)
     parts = []
     for name in sorted(set(month[keep])):
@@ -118,10 +151,14 @@ def main(argv=None):
         obs = pr["obs"][sel]
         for v in a.vars.split(","):
             o = obs[:, PROFILE.index(v)].astype(np.float64)
+            if z_st is not None:
+                o = to_grid_agl(o, z_st[p_all] - st_all["oro_m"][p_all])
             o[np.abs(o - era[v]) > MAX_DEP[v]] = np.nan
-            if a.max_h is not None:
-                o[:, np.asarray(HEIGHTS) > a.max_h] = np.nan
+            if cap(v) is not None:
+                o[:, np.asarray(HEIGHTS) > cap(v)] = np.nan
             mix[v] = blend(era[v], o)
+            if v == "RH":                            # H5d: the blended RH (%) must stay a valid RH before targets() turns it into dpd
+                mix[v] = np.clip(mix[v], 0.0, 100.0)
         t2m, sp = m["t2m"][day, p_all], m["sp"][day, p_all]
         tgt, tops = targets(mix, rh2m[day, inv], t2m, sp)
         tgt_era, _ = targets(era, rh2m[day, inv], t2m, sp)
@@ -169,8 +206,9 @@ def main(argv=None):
     with open(a.out, "wb") as fh:
         np.savez(fh, **{k: v[ok] for k, v in out.items()}, cond_names=np.array(names), target_names=base["target_names"],
                  rh_target=np.array("dpd"), held_igra=np.array([], np.int32), group_kind=base["group_kind"],
-                 correction=np.array(f"T59: ERA5 + balloon {a.vars} departure (height-interpolated, max_h {a.max_h}), IGRA soundings at training points"
-                                     + (", elev_site = IGRA station elevation (H1b)" if site is not None else "")))
+                 correction=np.array(f"T59: ERA5 + balloon {a.vars} departure (height-interpolated, max_h {a.max_h}{', per var ' + a.max_h_var if a.max_h_var else ''}), IGRA soundings at training points"
+                                     + (", elev_site = IGRA station elevation (H1b)" if site is not None else "")
+                                     + (", balloon heights moved to the grid-orography frame (AUD-E2)" if z_st is not None else "")))
     print(f"wrote {a.out}: {ok.sum():,} rows, {len(names)} inputs", flush=True)
 
 

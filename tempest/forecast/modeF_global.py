@@ -41,10 +41,10 @@ def hres_month(h, pts, fix_rh=False):
     t = np.asarray(h["t"])[:, o]
     r = q_to_rh(np.asarray(h["q"])[:, o], t, lev[o][None, :, None], mixed=fix_rh)
     oro = statics(pts["lat"], pts["lon"])["oro_m"]
-    return levels_to_store(lev, h["u"], h["v"], h["t"], None, h["z"], h, oro, r_sorted=r), oro
+    return levels_to_store(lev, h["u"], h["v"], h["t"], None, h["z"], h, oro, r_sorted=r, r_mixed=fix_rh), oro
 
 
-def levels_to_store(level, u, v, t, r, z, sfc, oro, r_sorted=None):
+def levels_to_store(level, u, v, t, r, z, sfc, oro, r_sorted=None, r_mixed=False):
     """Pressure-level forecast (time, level, point) in any level order + surface dict (u10, v10, t2m, sp; time, point)
     -> store-like dict (levels 1000 -> 50 hPa, z in m2/s2, RH %, u100 = 1.4 x u10, d2m from the lowest level above ground).
     One conversion for the archive rows (hres_month) and a live forecast (R7: the same numbers in both)."""
@@ -62,6 +62,9 @@ def levels_to_store(level, u, v, t, r, z, sfc, oro, r_sorted=None):
     low = np.where(agl > 0, agl, np.inf).argmin(1)                                   # (n, P)
     tl = np.take_along_axis(m["t"], low[:, None], 1)[:, 0]
     rl = np.take_along_axis(m["r"], low[:, None], 1)[:, 0]
+    if r_mixed:                                                                      # audit D1-002: a water/ice RH (fix_rh) must go liquid before the Magnus (liquid) dew point
+        from tempest.profiles.to_heights import liquid_rh
+        rl = liquid_rh(tl, rl)
     m["d2m"] = m["t2m"] - np.clip(tl - _td_from_rh(tl, rl), 0.0, 60.0)
     return m
 
@@ -271,6 +274,8 @@ def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048,
             best, state = v, {k: x.detach().cpu().clone() for k, x in net.state_dict().items()}
     ck = dict(state=state, n_in=n_in, width=width, depth=depth, cosine=bool(cosine), dropout=float(dropout), wd=float(wd), nll_weight=float(nll_weight), lead_gate=bool(lead_gate), xm=xm, xs=xs, ys=ys, val_crps=best,
               clim=bool(clim is not None), years=dict(train=TRAIN, val=VAL, test=TEST))
+    if state is None:                                    # audit D1-007: every validation CRPS was NaN: no weights to save
+        raise RuntimeError("no finite validation CRPS was recorded; nothing saved")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     torch.save(ck, out)
     return ck

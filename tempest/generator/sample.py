@@ -169,6 +169,8 @@ class Sampler:
         for i, (model, n) in enumerate(self.members):
             kw = {"eps": eps[i::len(self.members)]} if eps is not None else {}
             x = (c[i::len(self.members)] - n["cm"]) / n["cs"]
+            if len(x) == 0:                         # audit S1-009: fewer rows than members (the token path torch.cat([]) crashed)
+                continue
             if isinstance(model, TokenGenerator):   # one (rows, 44 tokens, d) pass runs out of GPU memory at a million rows: chunk (the mlp path is unchanged, so its random stream is too)
                 y = torch.cat([model(x[j:j + 16384], 1)[:, 0] for j in range(0, len(x), 16384)])
             else:

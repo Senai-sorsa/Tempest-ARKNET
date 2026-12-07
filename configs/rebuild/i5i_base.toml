@@ -1,0 +1,65 @@
+# REBUILD I5i base (terrain-vector ladder rung 2, MASTER_PLAN 0h, 2026-12-06 09:3x): I5e + TFU (upslope wind) + TFH (slope-tensor diagonal, TPI25) together. Needs DATA=..._tfd25_tfuh.npz, MAXY=2021.
+# REBUILD I5e base (I5 ladder rung 5): I5d base + directional slope at +-25 km (tfd_gx25/gy25/sx25/sy25, valley / range scale; I5d at +-8 km passed on the rough quarter). Needs DATA=data/train/rebuild_g4v3_1M_vfad_tf_ee_tfd25.npz, MAXY=2021.
+# REBUILD I5d base (I5 ladder rung 4): I5c base + directional slope tfd_gx8/gy8/sx8/sy8 (I5c: isotropic terrain traded v 0-1 km for u). Needs DATA=data/train/rebuild_g4v3_1M_vfad_tf_ee_tfd.npz, MAXY=2021.
+# REBUILD I5c base (I5 ladder rung 3): I9 base (eesc) + ETOPO terrain inputs tf_sd2/tf_sd8/tf_tpi8 (I5b). Needs DATA=data/train/rebuild_g4v3_1M_vfad_tf_ee.npz (tf overlay + eesc column), MAXY=2021.
+# REBUILD I9 base (MASTER_PLAN 4.5, INNOVATIVE_IDEAS F9): T46c + EESC (NOAA ODGI mid-lat, add_eesc_feature.py) as input and straight-line term. MAXY=2021.
+# REBUILD T46c arm: T46 (wind x1 below 1 km, x1.3 from 3 km) + depart_var_zmin u/v 1 km (wind departures x0.5 at the ground, full from 1 km). Between T46 (FA .165, under-corrected) and T46b (FA .125 but miss1-99 .045, vshear +2 %). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# REBUILD T43 arm: T42 (adopted) + ad = CPC daily AO (N) / AAO (S), 5-day mean ending 2 days before the row time (vf50 timing; T37's monthly am was neutral). Target: the wind cells (input-limited per the 06:4x analysis). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# G4 version 3 (docs/plans/GLOBAL_PLAN.md G4, 2026-11-29): generator_global_studt with raw lat / lon hidden from the network
+# (ignore_inputs; they stay in the data for scoring). Build with g4.sh V3=1 (build_global --clim-sfc).
+noise_dim = 32      # random numbers per sample; fed in with the inputs and into every block's layer norm
+width = 512         # hidden units per layer
+depth = 4           # residual blocks (about 2.8 M parameters)
+m = 4               # samples per row for the loss (ECMWF trains AIFS-CRPS with 4)
+crps_alpha = 1.0    # T6d: fully fair
+es_weight = 0.1     # share of the joint energy score next to the per-value CRPS
+step_weight = 0.5   # CRPS on height-to-height steps (wind shear); without it samples had 1/2-1/3 of the real shear
+members = 4         # independently trained seeds, trained side by side on the GPU, pooled at sampling time
+batch = 4096
+lr = 1e-3           # AdamW, cosine decay to 0
+weight_decay = 1e-4
+steps = 8000        # T19: 2x the local screen
+eval_every = 500
+patience = 10       # evaluations without improvement before stopping
+val_years = 3       # last years of the training span used for validation
+val_block_frac = 0.1  # T32: validation = 10 % of 14-day blocks from every year <= 2021 (3-day gaps); needs MAXY=2021
+val_rows = 50000
+seed = 0
+
+# ---- Phase 2 variant p2e: p2d with a stronger shear-tail weight (dose response)
+shear_tail_weight = 1.0
+shear_tail_q = 0.9
+
+# ---- p2f: P2-e + EMA of the weights (2.5 alone)
+ema_decay = 0.999
+
+# ---- G2: draw a group (box / Koppen class) uniformly, then a row inside it, so 377 NM/TX points do not dominate 81-point boxes
+balance_groups = true
+
+# ---- G3+: the G2 studt candidate (best G2 leave-one-box-out at the most different boxes, 2026-11-27) = generator_l3_studt
+noise_t_dims = 8
+noise_t_nu = 4.0
+noise_t_head = 4      # the first 4 t numbers scale a zero-init output head: the layer norms otherwise erase an extreme draw's size
+
+# ---- G4 v3: no raw coordinates (rotate-longitude leak, polar extrapolation); place enters via statics + climatology
+ignore_inputs = ["lat", "lon"]
+
+# ---- T1 arm
+derived_weight = 0.3
+
+# ---- T6a arm (balloon departure bank, years <= 2021)
+depart_bank = "data/train/depart_bank.npz"
+depart_scale = 1.0
+keep_last = true
+depart_prob = 0.7
+
+# ---- T29: combined winners
+spec_weight = 0.1                                   # T1c
+depart_var_scale = { u = 1.3, v = 1.3, T = 1.4 }    # T33: wind x1.3 (T26 had x1.4), T24 T
+depart_scale_anom = true                            # T24: scale the spread, keep the mean x1
+depart_scale_zmax = 16000.0                         # T26: x1 from 18 km up (all three variables)
+depart_scale_zmin = { T = [4000.0, 0.0, 0.0], u = [1000.0, 1000.0, 1000.0], v = [1000.0, 1000.0, 1000.0] }   # T31 + T46: wind x1 below 1 km, full from 3 km
+
+# ---- T34: vortex driver as a network input and a straight-line effect
+linear_features = ["year", "oni", "wwv", "qbo30", "qbo50", "vf50", "eesc"]
+depart_var_zmin = { u = 1000.0, v = 1000.0 }        # T46c: wind departures x0.5 at the ground, full from 1 km

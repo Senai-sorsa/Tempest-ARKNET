@@ -85,3 +85,18 @@ def test_t43b_daily_jet():
     assert ("N", "1991-01-07") in t and ("N", "1991-01-02") not in t     # 5-day mean with 4 of 5 days, 2 days back, like vf50
     v = np.array([t[(h, k)] for h, k in t if k[:4] <= "2020"])
     assert abs(v.mean()) < 0.3 and 0.5 < v.std() < 10   # anomaly vs the 1991-2020 day-of-year mean (m/s)
+
+
+def test_aud_e1_gap5_tables():
+    import pandas as pd
+    assert vortex.parse("vf50g5") == ("vf50g5", 0) and vortex.parse("ujg5") == ("ujg5", 0)
+    with pytest.raises(ValueError):
+        vortex.parse("vf50g5_l1")
+    if not os.path.exists(vortex.INDEX_DAILY):
+        pytest.skip("daily vortex index not built")
+    g2, g5 = vortex.TABLES["vf50"](), vortex.TABLES["vf50g5"]()
+    d = pd.Timestamp("2010-02-15")
+    for h in ("N", "S"):   # gap 5 on day d = gap 2 on day d - 3
+        assert g5[(h, d.strftime("%Y-%m-%d"))] == pytest.approx(g2[(h, (d - pd.Timedelta(days=3)).strftime("%Y-%m-%d"))])
+    g10 = vortex.TABLES["vf50g10"]()   # AUD-E3: gap 10 on day d = gap 5 on day d - 5
+    assert g10[("N", d.strftime("%Y-%m-%d"))] == pytest.approx(g5[("N", (d - pd.Timedelta(days=5)).strftime("%Y-%m-%d"))])

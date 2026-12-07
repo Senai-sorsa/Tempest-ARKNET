@@ -29,7 +29,9 @@ def find(bias_dir, lat, lon, model="ecmwf_ifs025"):
     for f in os.listdir(bias_dir):
         if f.endswith(f"_{model}.json"):
             s = load(os.path.join(bias_dir, f))
-            d = np.hypot((s["lat"] - lat) * 111.0, (s["lon"] - lon) * 111.0 * np.cos(np.radians(lat)))
+            dl = s["lon"] - lon
+            dl = (dl + 180.0) % 360.0 - 180.0 if abs(dl) > 180.0 else dl           # audit D3-012: across the antimeridian (no-op otherwise)
+            d = np.hypot((s["lat"] - lat) * 111.0, dl * 111.0 * np.cos(np.radians(lat)))
             if d <= MAX_KM and (best is None or d < best[0]):
                 best = (d, s)
     return None if best is None else best[1]

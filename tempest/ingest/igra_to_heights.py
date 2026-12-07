@@ -101,7 +101,9 @@ def sounding(a, grid):
 
 
 def enc(x, scale):
-    return np.where(np.isfinite(x), np.round(x * scale), MISSING).astype(np.int16)
+    with np.errstate(invalid="ignore"):
+        ok = np.isfinite(x) & (np.abs(np.round(x * scale)) <= 32767)   # audit D2-006: out of int16 range is MISSING, not a wrapped (sign-flipped) value
+    return np.where(ok, np.round(x * scale), MISSING).astype(np.int16)
 
 
 def convert(path, out_dir, first_year, last_year, grid=EXT_HEIGHTS):

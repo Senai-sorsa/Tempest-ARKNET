@@ -16,6 +16,7 @@ from tempest.profiles.to_heights import HEIGHTS, PROFILE, profiles_from_levels
 NV, NH = len(PROFILE), len(HEIGHTS)
 D = NV * NH
 NS_DAY = 86_400_000_000_000
+YEAR_BY_VALID = False   # audit S2-005, opt-in: rows carry the valid-time year (a late-December init's January rows join the next year); False = init year, as before
 COND_NAMES = ["lat", "lon", "z_sfc", "doy_sin", "doy_cos", "lead_days"] + [f"hres_{i}" for i in range(D)]
 
 
@@ -60,6 +61,12 @@ def forecast_profiles(h, case, lead, la, lo, z_sfc, bl=None):
     return prof
 
 
+def _row_year(valid, year):
+    """(n,) valid times -> (n,) row years: the init year (default) or, with YEAR_BY_VALID, each row's valid-time year."""
+    valid = np.asarray(valid, "datetime64[ns]")
+    return valid.astype("datetime64[Y]").astype(int) + 1970 if YEAR_BY_VALID else np.full(len(valid), year)
+
+
 def load_year(year, ds, hres_dir="data/raw/wb2_hres", n_points=60, seed=0, bl=None):
     """-> dict(year, valid (n,), lead_days (n,), lat, lon, z_sfc (n,), doy (n,), hres (n, 4, 44), obs (n, 4, 44)) for rows complete in both.
     `ds` is the opened ERA5 height-profile store (profiles80.zarr); n_points random grid points are drawn per forecast and lead."""
@@ -97,7 +104,7 @@ def load_year(year, ds, hres_dir="data/raw/wb2_hres", n_points=60, seed=0, bl=No
     hres = np.stack([hp[v] for v in PROFILE], 1)
     ok = np.isfinite(obs).all((1, 2)) & np.isfinite(hres).all((1, 2))
     doy = pd.DatetimeIndex(valid[case, lead]).dayofyear.to_numpy()
-    out = dict(year=np.full(len(case), year), valid=valid[case, lead], lead_days=leads[lead], lat=pl[pt], lon=pn[pt], z_sfc=zs[pt], doy=doy, hres=hres.astype(np.float32),
+    out = dict(year=_row_year(valid[case, lead], year), valid=valid[case, lead], lead_days=leads[lead], lat=pl[pt], lon=pn[pt], z_sfc=zs[pt], doy=doy, hres=hres.astype(np.float32),
                obs=obs.astype(np.float32), init_day=pd.DatetimeIndex(init[case]).dayofyear.to_numpy(), lapse_low=lapse.astype(np.float32), dpd_low=dpd_low.astype(np.float32))
     return {k: v[ok] for k, v in out.items()}
 
@@ -147,7 +154,7 @@ def load_year_v2(year, ds, hres_dir="data/raw/wb2_hres_v2", n_points=16, seed=0,
             ok = np.isfinite(obs).all((1, 2)) & np.isfinite(hres).all((1, 2))
             vv = valid[case, lead]
             lh = td[lead].astype(int)
-            out = dict(year=np.full(len(case), year), valid=vv, lead_days=(lh / 24.0).astype(np.float32), lead_hours=lh, start_hour=np.full(len(case), 12 if st == "12z" else 0),
+            out = dict(year=_row_year(vv, year), valid=vv, lead_days=(lh / 24.0).astype(np.float32), lead_hours=lh, start_hour=np.full(len(case), 12 if st == "12z" else 0),
                        valid_utc_hour=(vv.astype("datetime64[h]").astype(np.int64) % 24), lat=pl[pt], lon=pn[pt], z_sfc=zs[pt], doy=pd.DatetimeIndex(vv).dayofyear.to_numpy(),
                        hres=hres.astype(np.float32), obs=obs.astype(np.float32), init_day=pd.DatetimeIndex(init[case]).dayofyear.to_numpy(), lapse_low=lapse.astype(np.float32),
                        dpd_low=dpd_low.astype(np.float32))

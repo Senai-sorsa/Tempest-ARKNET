@@ -24,6 +24,7 @@ from torch import nn
 from tempest.profiles.to_heights import HEIGHTS
 
 GATE_CRPS, GATE_TAIL, GATE_MS, GATE_MB = 0.003, 0.01, 250.0, 75.0
+GATE_CRPS_ABS = False   # audit D1-005: True gates on the mean |relative change| per column (opposite signs cannot cancel); False = signed mean as before
 NH = len(HEIGHTS)
 
 
@@ -159,10 +160,13 @@ def gates(paths, w, cond, y, m=100, seed=0, threads=4):
             sess.run(None, one)
         res[f"{k}_ms_per_{m}"] = (time.perf_counter() - t) / 20 * 1000
         res[f"{k}_mb"] = os.path.getsize(p) / 1e6
-    res["int8_crps_rel"] = float(np.nanmean(cc["int8"] / cc["fp32"] - 1))           # mean over columns of the relative change
-    res["int8_crps_rel_worst_col"] = float(np.nanmax(np.abs(cc["int8"] / cc["fp32"] - 1)))
+    with np.errstate(divide="ignore", invalid="ignore"):   # audit S3-018: a zero fp32 CRPS column is NaN (skipped by nanmean), not inf
+        rel = np.where(cc["fp32"] > 0, cc["int8"] / np.where(cc["fp32"] > 0, cc["fp32"], 1.0) - 1, np.nan)
+    res["int8_crps_rel"] = float(np.nanmean(rel))           # mean over columns of the relative change
+    res["int8_crps_rel_worst_col"] = float(np.nanmax(np.abs(rel)))
+    res["int8_crps_rel_abs"] = float(np.nanmean(np.abs(rel)))
     res["int8_tail_rel"] = res["int8_shear999"] / res["fp32_shear999"] - 1
-    res["pass"] = dict(crps=abs(res["int8_crps_rel"]) <= GATE_CRPS, tail=abs(res["int8_tail_rel"]) <= GATE_TAIL,
+    res["pass"] = dict(crps=abs(res["int8_crps_rel_abs" if GATE_CRPS_ABS else "int8_crps_rel"]) <= GATE_CRPS, tail=abs(res["int8_tail_rel"]) <= GATE_TAIL,
                        speed=res["int8_ms_per_%d" % m] < GATE_MS, size=res["int8_mb"] < GATE_MB,
                        export=res["fp32_vs_torch_maxabs"] < 1e-3 * max(1.0, float(np.abs(ref_torch).max())))
     res["pass_all"] = all(res["pass"].values())

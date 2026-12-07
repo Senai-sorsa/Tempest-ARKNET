@@ -135,6 +135,8 @@ def check(pr, pts, k=5, size_km=1000.0, seed=0):
             s, xi, ka = _unpack(th, Xb)
             for q in QS:
                 lo, hi = 0.0, float(np.nanmax(yb)) * 10 + 1
+                while cdf(hi, s, xi, ka).mean() < q and hi < 1e9:          # audit D2-009: widen the bracket for heavy tails (no-op when it already holds q)
+                    hi *= 2.0
                 for _ in range(60):                                         # mixture quantile by bisection
                     mid = 0.5 * (lo + hi)
                     lo, hi = (mid, hi) if cdf(mid, s, xi, ka).mean() < q else (lo, mid)

@@ -167,7 +167,7 @@ def lookup(lat, lon, source="auto", timeout=6.0, cache=True, verify=False, tol_m
         raise ValueError(f"({lat}, {lon}) is not a valid latitude/longitude")
     k = _key(lat, lon)
     c = _cache_read() if cache else {}
-    if cache and k in c and source in ("auto", c[k]["source"]):
+    if cache and not verify and k in c and source in ("auto", c[k]["source"]):   # audit S3-014: verify=True must ask two services, not return one cached value
         return Elevation(**c[k])
 
     names = (

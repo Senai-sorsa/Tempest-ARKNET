@@ -111,6 +111,9 @@ def fetch_json(url, **kw):
 
 def download_resumable(url, dest, *, sha256=None, chunk=1 << 20, opener=None, **kw):
     """Download to `dest` through `<dest>.partial`, resuming with an HTTP Range request. Verifies `sha256` when given (a mismatch deletes the file and raises)."""
+    timeout = kw.pop("timeout", READ_TIMEOUT)                   # audit D3-011: **kw was accepted and silently dropped
+    if kw:
+        raise TypeError(f"download_resumable() got unsupported arguments {sorted(kw)}")
     if is_offline():
         raise OfflineError(f"offline mode: not downloading {url}")
     opener = opener or urllib.request.urlopen
@@ -119,7 +122,7 @@ def download_resumable(url, dest, *, sha256=None, chunk=1 << 20, opener=None, **
     have = os.path.getsize(part) if os.path.exists(part) else 0
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **({"Range": f"bytes={have}-"} if have else {})})
     try:
-        with opener(req, timeout=READ_TIMEOUT) as resp:
+        with opener(req, timeout=timeout) as resp:
             status = getattr(resp, "status", 200)
             mode = "ab" if have and status == 206 else "wb"     # a server that ignores Range sends the whole file: start over
             with open(part, mode) as f:

@@ -209,9 +209,10 @@ class MCResult:
 def atmosphere_metrics(atm):
     """Physical summary numbers of one reader: air density at the pad, mean wind speed from the pad to 200 m and to 3 km (in the reader's units); None when the reader cannot give them."""
     try:
-        z0 = float(atm.elevation_m)
-        rho = float(np.asarray(atm.air(z0 + 1.0))[2])
-        sp = lambda top: float(np.mean(np.linalg.norm(np.asarray(atm.wind_many(z0 + np.linspace(10.0, top, 24))), axis=-1)))
+        k = 1.0 / 0.3048 if getattr(atm, "units", "si") == "us" else 1.0          # audit S3-002: the reader takes altitudes in its own units and frame
+        z0 = float(atm.elevation_m) * k if getattr(atm, "reference", "asl") == "asl" else 0.0
+        rho = float(np.asarray(atm.air(z0 + 1.0 * k))[2])
+        sp = lambda top: float(np.mean(np.linalg.norm(np.asarray(atm.wind_many(z0 + k * np.linspace(10.0, top, 24))), axis=-1)))
         return dict(pad_air_density=rho, mean_wind_0_200m=sp(200.0), mean_wind_0_3km=sp(3000.0))
     except Exception:  # noqa: BLE001  (a custom reader without these attributes: the index-based share remains)
         return None

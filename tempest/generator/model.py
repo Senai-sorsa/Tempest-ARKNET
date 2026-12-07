@@ -190,6 +190,8 @@ class Generator(nn.Module):
             z = (z - z.min()) / (z.max() - z.min())
             self.register_buffer("lr_basis", torch.cos(math.pi * torch.arange(L)[:, None] * z[None]))   # (L, n_h)
             self.lr_net = nn.Linear(width, K * nv * L)
+            if "inv_ts" in self.lowrank:             # audit D1-001 opt-in: the modes are raw-unit profiles, so ts cancels on un-normalising (as jump); absent = past behaviour
+                self.register_buffer("lr_inv_ts", torch.tensor(self.lowrank["inv_ts"], dtype=torch.float32))
             nn.init.zeros_(self.lr_net.weight)       # starts with no effect
             nn.init.zeros_(self.lr_net.bias)
         self.th = dict(terrain_head) if terrain_head else None
@@ -199,17 +201,37 @@ class Generator(nn.Module):
             nn.init.zeros_(self.th_net[-1].bias)
             self.register_buffer("th_height", torch.tensor(self.th["height"], dtype=torch.float32))
             self.th_logH = nn.Parameter(torch.tensor(math.log(1000.0)))
+            if "cum" in self.th:   # audit S5-001, opt-in: decay the cumulative (profile) offset, not each height difference
+                self.register_buffer("th_ts", torch.tensor(self.th["cum"]["ts"], dtype=torch.float32))
+            if self.th.get("head_only"):   # I5o, opt-in: the trunk sees the head's columns as 0 (their mean), so they act only through the decayed head
+                keep = torch.ones(n_cond)
+                keep[self.th["cols"]] = 0.0
+                self.register_buffer("th_keep", keep)
         n_slope = len(self.keep_cols) + len(self.context_cols) + n_geo   # the slope network still sees the whole place
         if self.linear_cols:
             self.slope = nn.Sequential(nn.Linear(n_cond if interactions else n_slope, 128), nn.SiLU(), nn.Linear(128, n_out * (len(self.linear_cols) + len(self.product_pairs))))
             nn.init.zeros_(self.slope[-1].weight)  # start with no effect; training adds what the data supports
             nn.init.zeros_(self.slope[-1].bias)
 
+    def _terrain(self, th_in):
+        """Terrain head offset (B, n_out), normalised. Default: exp(-h/H) on each output (height differences decay, so the
+        rebuilt profile keeps the low-level offset aloft). th["cum"] (audit S5-001): the head's profile outputs are a raw offset
+        per level, cumulated, decayed in profile space, and differenced back, so the rebuilt profile offset itself decays."""
+        w, e = torch.exp(-self.th_height / torch.exp(self.th_logH)), self.th_net(th_in)
+        if "cum" not in self.th:
+            return w * e
+        npf, nh = self.th["cum"]["n_prof"], self.th["cum"]["nh"]
+        prof = (e[:, :npf] * self.th_ts).reshape(-1, npf // nh, nh).cumsum(-1) * w[:npf].reshape(npf // nh, nh)
+        prof = torch.cat([prof[..., :1], prof.diff(dim=-1)], -1).reshape(-1, npf) / self.th_ts
+        return torch.cat([prof, w[npf:] * e[:, npf:]], 1)
+
     def forward(self, cond: torch.Tensor, m: int = 1, eps: torch.Tensor | None = None, chi: torch.Tensor | None = None) -> torch.Tensor:
         """cond (B, F) normalised -> m samples per row, (B, m, n_out) normalised. eps (B * m, noise_dim) overrides the Gaussian
         noise draw (L3-37 quasi-random sampling, sample.sobol_normal); None = the usual torch.randn. chi (B * m, dims) overrides
         the Student-t Chi2(nu) draw of noise_t models (G5 ONNX export: no random ops in the graph); None = drawn here."""
         th_in = cond[:, self.th["cols"]] if self.th else None
+        if self.th and self.th.get("head_only"):
+            cond = cond * self.th_keep
         if self.th and "trunk_site" in self.th:      # H1b: the trunk keeps elev_site = elev_grid (as trained); only the head sees the true site
             s_, g_ = self.th["trunk_site"]
             cond = torch.cat([cond[:, :s_], cond[:, g_:g_ + 1], cond[:, s_ + 1:]], 1)
@@ -264,7 +286,7 @@ class Generator(nn.Module):
         if self.conv:
             out = out + self._conv(h, out)
         if self.th:
-            out = out + (torch.exp(-self.th_height / torch.exp(self.th_logH)) * self.th_net(th_in)).unsqueeze(1)
+            out = out + self._terrain(th_in).unsqueeze(1)
         if self.linear_cols:
             if self.product_pairs:
                 x = torch.cat([x, torch.stack([x[:, a] * x[:, b] for a, b in self.product_pairs], 1)], 1)
@@ -321,6 +343,8 @@ class Generator(nn.Module):
         prof = torch.einsum("...k,...kvl,lh->...vh", xi, a, self.lr_basis.to(a.dtype))       # (..., nv, n_h) profile perturbation
         step = torch.cat([prof[..., :1], prof[..., 1:] - prof[..., :-1]], -1)                   # profile -> target step columns
         add = step.reshape(*h.shape[:-1], -1)
+        if "inv_ts" in self.lowrank:
+            add = add * self.lr_inv_ts.to(add.dtype)
         return torch.cat([add, add.new_zeros(*add.shape[:-1], n_out - add.shape[-1])], -1)
 
     def _jumps(self, h, n_out):

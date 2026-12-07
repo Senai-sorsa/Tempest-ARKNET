@@ -93,26 +93,30 @@ def pairs(first=1991, last=2025, store=None, igra_dir="data/igra_heights", per_s
     return {k: np.concatenate([o[k] for o in out]) for k in out[0]}
 
 
-def bank(pr, pts, last_year=2021, min_valid=36, cap=200_000, seed=0, rh_dpd=False, rh_min=10):
+def bank(pr, pts, last_year=2021, min_valid=36, cap=200_000, seed=0, rh_dpd=False, rh_min=10, metres=False, fade_top=False):
     """REBUILD T6a: pairs -> departure bank for train.py depart_bank: depart = balloon - ERA5 (n, 4, 44), lat, month 1-12.
     Years <= last_year only (the local bench scores 2022-24). A sounding needs >= min_valid finite heights in each of u, v, T;
     gaps are filled by linear interpolation along height (constant beyond the ends); RH departures are kept as 0.
     shear15: the ERA5 bulk shear |V(5 km) - V(1 km)| (m/s) of each pair, the T6b state key (train.py depart_by_shear).
     rh_dpd (H5a, opt-in): the 4th slot holds the balloon - ERA5 departure of the dpd target coordinate (dpd_from_rh) instead of 0,
     for soundings with >= rh_min heights where balloon T and RH are finite (else 0); same rows and seed, so u / v / T are unchanged.
-    Inside the finite range: interpolated; below it: constant; above it: linear fade to 0 over 2 km (sondes lose RH aloft)."""
+    Inside the finite range: interpolated; below it: constant; above it: linear fade to 0 over 2 km (sondes lose RH aloft).
+    metres (audit S2-006 / H0b, opt-in): gaps are interpolated along height in metres; False = along the level index (as before).
+    fade_top (audit S5-006, opt-in): u / v / T above the sonde top fade linearly to 0 over 2 km, as RH; False = held constant (as before)."""
     t = np.asarray(pr["time"], "datetime64[h]")
     d = pr["obs"] - pr["era"]
     ok = (t.astype("datetime64[Y]").astype(int) + 1970 <= last_year) & (np.isfinite(d[:, :3]).sum(2) >= min_valid).all(1)
     idx = np.flatnonzero(ok)
     if len(idx) > cap:
         idx = np.sort(np.random.default_rng(seed).choice(idx, cap, replace=False))
-    z = np.arange(NH)
+    z = np.asarray(HEIGHTS, np.float64) if metres else np.arange(NH)
     out = np.zeros((len(idx), 4, NH), np.float32)
     for r, i in enumerate(idx):
         for v in range(3):
             f = np.isfinite(d[i, v])
             out[r, v] = np.interp(z, z[f], d[i, v, f])
+            if fade_top:
+                out[r, v] *= np.clip(1.0 - (np.asarray(HEIGHTS, np.float64) - HEIGHTS[np.flatnonzero(f)[-1]]) / 2000.0, 0.0, 1.0)
     if rh_dpd:
         from tempest.generator.sample import dpd_from_rh
         h = np.asarray(HEIGHTS, np.float64)
@@ -198,7 +202,7 @@ def predict(tab, era, cov, di=None, thr=None):
     return mu, sd
 
 
-def cv(pr, pts, k=5, size_km=1000.0, seed=0, lam=1e-3):
+def cv(pr, pts, k=5, size_km=1000.0, seed=0, lam=1e-3, train_years=(1991, 2023), test_years=(2024, None)):
     """Leave-station-blocks-out: per variable and height band, mean departure (bias) and the ratio of the departure's
     spread to the predicted sd, before (ERA5 as is, sd = ERA5-free spread of d) and after the correction."""
     import pandas as pd
@@ -209,10 +213,11 @@ def cv(pr, pts, k=5, size_km=1000.0, seed=0, lam=1e-3):
     yr = pr["time"].astype("datetime64[Y]").astype(int) + 1970
     rows = []
     for f in range(k):
-        tr, te = (folds != f) & (yr <= 2023), (folds == f) & (yr >= 2024)
+        tr = (folds != f) & (yr >= train_years[0]) & (yr <= train_years[1])   # audit S2-013: bounds from the CLI (defaults as before)
+        te = (folds == f) & (yr >= test_years[0]) & (yr <= (9999 if test_years[1] is None else test_years[1]))
         if not te.any() or not tr.any():
             continue
-        tab = fit({q: v[tr] for q, v in pr.items()}, pts, lam)
+        tab = fit({q: v[tr] for q, v in pr.items()}, pts, lam, years=train_years)
         e, o = pr["era"][te], pr["obs"][te]
         mu, sd = predict(tab, e, covariates(e, pr["point"][te], pr["time"][te], pts))
         d0, d1 = o - e, o - e - mu
@@ -239,11 +244,18 @@ def main():
     c.add_argument("--out", required=True)
     c.add_argument("--last-year", type=int, default=2021)
     c.add_argument("--rh-dpd", action="store_true", help="H5a: fill the RH slot with balloon - ERA5 dpd departures (default: 0, as T6a)")
+    c.add_argument("--metres", action="store_true", help="audit S2-006 / H0b: fill gaps by interpolation in metres (default: along the level index)")
+    c.add_argument("--fade-top", action="store_true", help="audit S5-006: u / v / T departures fade to 0 over 2 km above the sonde top (default: constant)")
+    c.add_argument("--min-valid", type=int, default=36, help="I8d: finite heights needed in each of u / v / T (default 36; 12 keeps the 36 %% of soundings with full 0-2 km that end low, mostly 06/18 UTC)")
     for n in ("fit", "cv"):
         b = sp.add_parser(n)
         b.add_argument("--pairs", required=True)
         b.add_argument("--out", required=True)
         b.add_argument("--ridge", type=float, default=1e-3)
+        b.add_argument("--first-year", type=int, default=1991, help="audit S2-013: first fit year")
+        b.add_argument("--last-year", type=int, default=2023, help="audit S2-013: last fit year (cv: last training year)")
+    sp.choices["cv"].add_argument("--test-first-year", type=int, default=2024, help="audit S2-013: first cv check year")
+    sp.choices["cv"].add_argument("--test-last-year", type=int, default=None, help="audit S2-013: last cv check year (default: no bound)")
     g = ap.parse_args()
     from tempest.geo import global_store as gs
     os.makedirs(os.path.dirname(g.out) or ".", exist_ok=True)
@@ -255,18 +267,18 @@ def main():
         return
     pr, pts = dict(np.load(g.pairs)), gs.points()
     if g.cmd == "bank":
-        bk = bank(pr, pts, g.last_year, rh_dpd=g.rh_dpd)
+        bk = bank(pr, pts, g.last_year, min_valid=g.min_valid, rh_dpd=g.rh_dpd, metres=g.metres, fade_top=g.fade_top)
         with open(g.out, "wb") as fh:
             np.savez(fh, **bk)
         print(f"wrote {g.out}: {len(bk['lat']):,} departures (years <= {g.last_year})", flush=True)
         return
     if g.cmd == "fit":
-        tab = fit(pr, pts, g.ridge)
+        tab = fit(pr, pts, g.ridge, years=(g.first_year, g.last_year))
         with open(g.out, "wb") as fh:
             np.savez(fh, **tab)
         print(f"wrote {g.out}", flush=True)
     else:
-        df = cv(pr, pts, lam=g.ridge)
+        df = cv(pr, pts, lam=g.ridge, train_years=(g.first_year, g.last_year), test_years=(g.test_first_year, g.test_last_year))
         df.to_csv(g.out, index=False)
         print(df.groupby(["var", "band"])[["bias_before", "bias_after", "mae_before", "mae_after", "spread_ratio"]].mean().round(3).to_string(), flush=True)
 

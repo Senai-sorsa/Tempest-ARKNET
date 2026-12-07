@@ -52,8 +52,8 @@ def fit_from_quantiles(q, truth, lead, var_of_col, smooth=True, min_rows=200):
             a, b, cc, d, t = (x[r][:, c].ravel() for x in (q005, q05, q95, q995, y))
             ok = np.isfinite(a) & np.isfinite(d) & np.isfinite(t)
             a, b, cc, d, t = a[ok], b[ok], cc[ok], d[ok], t[ok]
-            nn[i, j] = r.sum()
-            if r.sum() < min_rows:
+            nn[i, j] = r.sum() if ok.any() else 0               # audit D2-002: an all-NaN cell gave argmin(NaN) -> GRID[0] and was smoothed into its neighbours
+            if nn[i, j] < min_rows:
                 continue                                       # too few rows: factor 1 (no change)
             lo[i, j] = _best([np.mean(t < b - f * (b - a)) for f in GRID])
             hi[i, j] = _best([np.mean(t > cc + f * (d - cc)) for f in GRID])

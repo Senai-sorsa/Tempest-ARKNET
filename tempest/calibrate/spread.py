@@ -24,12 +24,13 @@ from tempest.generator.train import load_npz
 LEVELS = np.r_[0.0005, 0.001, 0.0025, 0.005, 0.0075, np.linspace(0.01, 0.99, 99), 0.9925, 0.995, 0.9975, 0.999, 0.9995]
 
 
-def _standardise(x):
-    """x (N, m, D) -> z (N, m, D), median (N, 1, D), halfwidth (N, 1, D)."""
+def _standardise(x, floor=None):
+    """x (N, m, D) -> z (N, m, D), median (N, 1, D), halfwidth (N, 1, D). floor (D,) (audit S2-002, opt-in): a fixed
+    half-width floor stored at fit time; None = 0.1 x the median over this batch's rows (so a 1-row query differs from a batch)."""
     q = par.rows(lambda b: np.moveaxis(np.quantile(b, [0.05, 0.5, 0.95], axis=1, keepdims=True), 0, 1), x, 64)  # row blocks in threads
     lo, med, hi = q[:, 0], q[:, 1], q[:, 2]
     hw = (hi - lo) / 2
-    hw = np.maximum(hw, 0.1 * np.median(hw, axis=0, keepdims=True) + 1e-6)  # RH clipped at 0/100 can have ~zero width
+    hw = np.maximum(hw, 0.1 * np.median(hw, axis=0, keepdims=True) + 1e-6 if floor is None else floor)  # RH clipped at 0/100 can have ~zero width
     return (x - med) / hw, med, hw
 
 
@@ -65,7 +66,8 @@ def apply(table, samples, clip=True):
     179-column RH range rule (for other column layouts, e.g. the profile-only residual model)."""
     if "m" in table and int(table["m"]) != samples.shape[1]:  # the 5-95 % width a map is fitted on depends on m
         raise ValueError(f"calibration fitted with m = {int(table['m'])}, applied to m = {samples.shape[1]}")
-    z, med, hw = _standardise(samples.astype(np.float64))
+    x = samples.astype(np.float64)
+    z, med, hw = _standardise(x) if "hw_floor" not in table else _standardise(x, np.asarray(table["hw_floor"], np.float64))
     qz, qu = table["qz"], table["qu"]
     out = np.empty_like(z)
 
@@ -109,6 +111,8 @@ def main():
     ap.add_argument("--m", type=int, default=199, help="samples per row; use the same m when scoring/applying")
     ap.add_argument("--device")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--store-floor", action="store_true", help="audit S2-002: store a fixed half-width floor in the table, so apply() "
+                    "gives the same result for one query row as for a batch (default: per-batch floor, as before)")
     ap.add_argument("--drawn-drivers", action="store_true", help="fit on samples whose ENSO/QBO/solar inputs are copied "
                     "from earlier years' rows of the same place/month/hour group, as score's 'unknown' set and the tool use")
     ap.add_argument("--exclude-group", type=int, action="append", default=[],
@@ -143,10 +147,18 @@ def main():
         if a.drawn_drivers:
             rep[:, dc] = cond[draws[i:i + 1000].ravel()][:, dc]
         return rep
-    zs, us = zip(*[parts(sampler.profiles(inputs(i)).reshape(-1, a.m, truth.shape[1]), truth[i:i + 1000], rng=rng)
-                   for i in range(0, len(rows), 1000)])
+    zs, us, hws = [], [], []
+    for i in range(0, len(rows), 1000):
+        s = sampler.profiles(inputs(i)).reshape(-1, a.m, truth.shape[1])
+        z, u = parts(s, truth[i:i + 1000], rng=rng)
+        zs.append(z), us.append(u)
+        if a.store_floor:
+            q = np.quantile(s.astype(np.float64), [0.05, 0.95], axis=1)
+            hws.append((q[1] - q[0]) / 2)
     t = table(np.concatenate(zs), np.concatenate(us))
-    out = a.model.rsplit(".", 1)[0] + (f".calib{a.from_year}" if a.from_year else ".calib") + ("drawn" if a.drawn_drivers else "") + ".npz"
+    if a.store_floor:   # shortcut: fit-time z still uses the 1000-row batch floor; the stored floor is the same rule over all fit rows
+        t["hw_floor"] = 0.1 * np.median(np.concatenate(hws), axis=0) + 1e-6
+    out = a.model.rsplit(".", 1)[0] + (f".calib{a.from_year}" if a.from_year else ".calib") + ("drawn" if a.drawn_drivers else "") + ("floor" if a.store_floor else "") + ".npz"
     np.savez(out, **t, levels=LEVELS, fit_year=fy, m=a.m, model_sha=model_hash(a.model))
     print(f"fit on {len(rows):,} rows of {a.from_year or fy}-{fy}, m = {a.m}; 99 % range ends scale by median "
           f"{np.median(t['qu'][0] / t['qz'][0]):.2f} (low) / {np.median(t['qu'][-1] / t['qz'][-1]):.2f} (high); wrote {out}")

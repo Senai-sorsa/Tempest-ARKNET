@@ -1,4 +1,4 @@
-# Research brief: where Tempest stands against Earth-GRAM, and why (2026-12-03)
+# Research brief: where Tempest stands against Earth-GRAM, and why (2026-12-03, updated 2026-12-06)
 
 This file gives a researcher the measured state of the system: what works, what loses, and what we believe the causes are. Read it with `TRIED.md` (ideas already tried) and `ROADMAP.md` (the stages). All numbers are relative CRPS changes on our development bench unless stated. Negative = better.
 
@@ -28,7 +28,7 @@ This file gives a researcher the measured state of the system: what works, what 
 - **Training data:**
   - targets are ERA5 profiles (1991-2021, about 1 M rows at about 1,000 global points, one hour per day);
   - plus a **departure bank**: sampled balloon-minus-ERA5 differences (IGRA, years ≤ 2021) added to the targets to restore representativeness error.
-- **Current best arm (T46c):** the bank is at half strength for winds near the ground and full strength from 1 km, with winds × 1.3 from 3 km. The bank is height-capped at 16 km.
+- **Best arm on 2026-12-03 (T46c; superseded, see the 2026-12-06 update):** the bank is at half strength for winds near the ground and full strength from 1 km, with winds × 1.3 from 3 km. The bank is height-capped at 16 km.
 
 **Mode F** (`tempest/forecast/modeF_global.py`): a separate 0-10 day head. It takes deterministic or ensemble NWP forecast columns plus the climatology prior and outputs a per-value Gaussian (mean shift, log spread), trained on closed-form CRPS with a small log-score weight. It has two heads:
 - a **grid head**, trained on ERA5 truth;
@@ -58,6 +58,36 @@ This file gives a researcher the measured state of the system: what works, what 
 - Rate on the laptop: one generator arm trains in about 1 h and is benched in about 40 min.
 - Larger runs go on a university A100 cluster with a limited service-unit budget: short capped trials first, full runs only after a local win.
 
+## Update 2026-12-06
+
+- **Current recipe: `i5f_ft`.** The base is sb4_ee: the T bank x1.7 capped at 10 km, plus the EESC input. On top: the balloon fine-tune, the I5e terrain inputs (directional slope at about 8 and 25 km), and the SB11n stratosphere anchor from 11 km with a 4.5 km taper. Against `t43_am_daily`:
+  - u / v 0-1 km: -3.3 / -1.8 %;
+  - rough-terrain quarter, u / v 0-1 km: -6.4 / -3.4 %;
+  - tw spd>q90 0-1 km: -13.5 %;
+  - polar T<q10 12-18 km: +2.2 % (gate +4.5);
+  - QBO-easterly tw spd 12-18 km: -2.5 %.
+
+  It reproduces on a second seed (I5fs). The fine-tune gain holds out of time (B5f: trained to 2018, scored 2019-21; u / v / T 0-1 km -3.9 / -1.3 / -0.8 %).
+- **Against Earth-GRAM 2016:**
+  - u / v 0-1 km: -6.5 / -6.6 %;
+  - T 0-1 / 1-5 km: -15.2 / -5.5 %;
+  - tw spd>q90 0-1 km: -5.3 %;
+  - the only loss is tw spd>q90 at 1-5 km, +2.6 %. It comes from false alarms, not misses (Tempest misses fewer strong-wind events). Eight climate-mode variants have failed on it, and the analog test puts it at the input ceiling. Forecast mode is the lever.
+- **Against Earth-GRAM 2026:** ahead or tied in every cell. The only cell where GRAM 2026 leads is v 12-18 km, inside the tie band.
+- **Open, running or next:**
+  - RA24c: shear energy-score doses 1.0 / 3.0;
+  - I5o: the terrain split by height inside one network;
+  - SB11s: upper RH 12-18 km, which gains on GRUAN but loses on IGRA so far;
+  - off-network transfer of the station-specific gain (RA38: it does not transfer; the terrain inputs partly do).
+- **Then:**
+  1. the three most important non-critical experiments, including RK1, a rocketry scorecard with an asymmetric miss / false-alarm tail cost;
+  2. forecast mode: the FC series, and RK2, Mode F against real Earth-GRAM runs with a GFS mean.
+- **Rationale and full results:**
+  - `docs/WHY_THIS_STRUCTURE.md`: why each part is built as it is;
+  - `docs/REBUILD_LOCAL_EXPERIMENTS.md`: every experiment since 2026-12-01, in full;
+  - `docs/ALL_EXPERIMENTS.md`: the earlier experiments;
+  - `docs/EXPERIMENT_INDEX_2026-12-04_to_06.md`: a line index of the latest experiments.
+
 ## Update 2026-12-04
 
 - **New candidate T59p** (balloon u / v fine-tune at all heights, departure bank on T only, T bank ×1.7 with its extra part smoothed over 500 m). Against Earth-GRAM 2026 (Suite 2.2.0, MERRA-2) on the same bench: 21 cells better, 14 ties, **0 losses**. Earth-GRAM 2026 is within about 1 point of 2024b in every cell. u and T miss rates are at the finite-ensemble nominal (.118 / .039 for 100 members); v is slightly above (.125 / .039).
@@ -84,7 +114,7 @@ This file gives a researcher the measured state of the system: what works, what 
 | Model | u | v | T |
 |---|---|---|---|
 | T46c | .124 | .130 | .125 |
-| GRAM | .140 | .139 | .185 |
+| GRAM | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] (higher than T46c in all three) |
 | nominal | .10 | .10 | .10 |
 
 Our ensemble is better calibrated than GRAM's, but still not calibrated. At the 1-99 % range T46c misses .038 / .044 / .042 against a nominal .02.

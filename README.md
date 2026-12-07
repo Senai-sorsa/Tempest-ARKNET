@@ -1,37 +1,54 @@
-# Tempest-ARKNET
+# Tempest-ARKNET (gemini-research branch)
 
-Weather for Monte Carlo flight simulation. Give it a place in the contiguous US, a date and a time
-between 8 am and 8 pm. It returns N vertically coherent atmospheric profiles (wind, temperature and
-humidity at 44 fixed heights from 10 m to 18 km above ground) plus the mean and standard deviation of
-each, for any date from the past to about three years ahead. Pilot sites: Spaceport America and Midland, TX.
+Tempest-ARKNET generates weather for Monte Carlo flight simulation, with amateur and research rocketry first. Give it a place anywhere on Earth and a time. It returns an ensemble of vertically coherent profiles: wind u and v, temperature and humidity at 44 heights from 10 m to 18 km above ground. It does the job NASA's Earth-GRAM does, but its spread follows the weather and is calibrated against real balloon soundings.
 
-How it works by lead time:
-- Next 15 days: pooled members of Google WeatherNext 2 (64) and the ECMWF ensemble (51), from Open-Meteo.
-- Further ahead: a neural generator (Engression) trained on radiosonde-corrected ERA5, with real ERA5
-  profiles from similar days and hours (shifted by tested trend, ENSO and QBO terms) as baseline and fallback.
-- Past dates: ERA5, or the Open-Meteo historical-forecast API.
+This branch is the external-review copy: the current code plus the full research record. On it you can find:
+- the current code, in sync with the working tree on 2026-12-06;
+- the full research record, so reviewers can check every decision.
 
-Spreads are calibrated against radiosondes. Output goes to the `dynamics` Monte Carlo TOML format plus a
-samples file.
+## Where things stand (2026-12-06)
 
-## Status (2026-11-05)
+- **Current recipe: `i5f_ft`.** It has five parts:
+  - an engression generator;
+  - a balloon departure bank;
+  - a balloon fine-tune;
+  - terrain-slope inputs;
+  - a stratosphere anchor.
+- **Against Earth-GRAM 2016, on real balloons, 2022-23:**
+  - wind 0-1 km: 6.5 % better;
+  - T 0-1 km: 15 % better;
+  - strong-wind tail 0-1 km: 5 % better;
+  - the only loss is the 1-5 km strong-wind tail, +2.6 %. It comes from false alarms, not misses.
+- **Against Earth-GRAM 2026:** ahead or tied in every cell.
+- **Next:**
+  1. finish the remaining recipe experiments (RA24c, I5o, SB11s);
+  2. three non-critical experiments, including a rocketry scorecard;
+  3. forecast mode (Mode F against real Earth-GRAM runs with a GFS mean).
 
-- **Climate generator (Phase 2 model `p2f`).** Engression network, 4 members, trained 1991-2020 (+ validation 2021-23) on balloon-corrected ERA5 with humidity learned as dewpoint
-  depression and a tail-weighted wind-shear loss. On the 2024-25 development years it beats the recent-15-year climatology by about 1.7 % (fair CRPS against the whole 15-year pool, ERA5) and about 0.5 % (real balloons); the older thin-pool scoring gave 2.8 % / 0.8 %, and the Earth-GRAM-style
-  reference by about 6.7 % / 2.8 %; its 99 % ranges hold about 99 % of outcomes (on ERA5 also against a truth whose balloon noise pool the model never saw, within 0.003; 90 % ranges for winds and humidity above 12 km move up to 0.02 there; balloon coverage stays the reference). Month-ahead skill stays close to climatology by nature; the value is honest, coherent profiles.
-- **Past dates (mode P).** ERA5 for the exact hour, corrected by a residual network trained against balloons: median error 6 % below raw ERA5, CRPS 5.5 % below the older station correction.
-- **Extra outputs.** Pressure, density and speed of sound derived from each sample, vertical wind (w-head), 10 m gusts, 24 h soak history, thermal scaling (physics only), joint 99 % band, coupled sample files.
-- **Forecast modes (Phase 4)** are built up to the data limits: the ensemble-to-heights converter, router and clients exist; calibration waits on the daily logger archive (started 2026-11-05).
-- **All 24 hours and two regions (2026-11-10):** NM/TX (31-34 N, 108-101 W) and Denver (38-40 N, 106-104 W) are served at every hour (`tempest_weather/assets*`, see `docs/results/FINAL_REPORT.md` section 11); forecast mode (mode F) answers 0.75-7.5 days ahead at 02-20 h solar in both.
-- **Tool (Phase 5).** Plan in `docs/plans/PHASE5_TOOL.md`.
-- Full history, every experiment and its numbers with intervals: [docs/plans/PLAN.md](docs/plans/PLAN.md); Phase 4 log: [docs/logs/PHASE4_LOG.md](docs/logs/PHASE4_LOG.md); work plan: `docs/plans/PHASED_PLAN.md`.
-  The 2024-25 years are "development" years (used for many decisions); 2026 January-June is the untouched final test.
+## Reading guide
+
+| Document | What it gives |
+|---|---|
+| [docs/WHY_THIS_STRUCTURE.md](docs/WHY_THIS_STRUCTURE.md) | **Start here.** Each part of the system, why it was chosen, the experiments that decided it, and the alternatives rejected |
+| [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) | The measured scoreboard against Earth-GRAM, the weaknesses ranked, and the constraints |
+| [TRIED.md](TRIED.md) | Every idea already tried, condensed, so reviewers do not propose it again |
+| [docs/REBUILD_LOCAL_EXPERIMENTS.md](docs/REBUILD_LOCAL_EXPERIMENTS.md) | The full log of every experiment from 2026-12-01: set-up, gates, per-cell numbers, verdicts |
+| [docs/EXPERIMENT_INDEX_2026-12-04_to_06.md](docs/EXPERIMENT_INDEX_2026-12-04_to_06.md) | Line index of the latest experiments in that log |
+| [docs/ALL_EXPERIMENTS.md](docs/ALL_EXPERIMENTS.md) | All experiments from 2026-11-04 to 2026-12-04, summarised with results |
+| [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) | The plan, the Earth-GRAM parity table, open items and the ordered next actions (section 7) |
+| [ROADMAP.md](ROADMAP.md) | The version stages, in outline |
+| [GEMINI.md](GEMINI.md) | Notes for code reviewers: behaviours that look like bugs but are intended |
+
+**Publishing rules for these documents:**
+- Earth-GRAM results are given only as relative differences. Its absolute values are withheld, shown as "[GRAM value withheld]".
+- Local file paths are masked.
+- Scores use only the development years, 2022-23. The 2025-26 test years are never scored.
 
 ## Run
 
 ```
 uv sync
-python -m pytest -q                                # about 90 tests, 4 min on CPU (do not run during scoring)
+python -m pytest -q                                # the test suite (do not run during scoring)
 python -m tempest.ingest.fetch_earthmover          # ERA5 13 levels + surface; add --only fg10 blh ssrd slhf ssr w for the Phase 3 fields
 python -m tempest.ingest.fetch_indices             # ENSO / QBO / WWV / global temperature
 python -m tempest.ingest.fetch_igra                # radiosondes (NCEI);  fetch_asos: airport gusts (Iowa Mesonet)
@@ -48,11 +65,6 @@ python scripts/compare_headline.py OLD_headline.csv NEW_headline.csv           #
 Flight validation: record the pad weather of every launch in [docs/templates/pad_observations.csv](docs/templates/pad_observations.csv) and check the tool against it with `python scripts/atmosphere_check.py FILE.csv` (judges the air directly, without the rocket model's error).
 Every new option is a flag that is off by default. Forecast logger: `python -m tempest.ops.logger --loop 12` and `python -m tempest.ops.logger_p4 --loop 24`.
 Cap long jobs at 12 of the 20 CPU threads (`source scripts/cap_cpu.sh` first). CDS key: `%USERPROFILE%\.ecmwfdatastoresrc` (never commit it).
-
-## Docs
-
-[ATTRIBUTION.md](ATTRIBUTION.md) (data sources and how to credit them), [examples/monte_carlo_quickstart.py](examples/monte_carlo_quickstart.py) (Monte Carlo workflow), [docs/plans/PLAN.md](docs/plans/PLAN.md) (plan and results), [docs/logs/PHASE4_LOG.md](docs/logs/PHASE4_LOG.md), [docs/plans/TOOL_PLAN.md](docs/plans/TOOL_PLAN.md) (older tool plan),
-[docs/research/research-notes.md](docs/research/research-notes.md), [docs/agent/ASK_LATER.md](docs/agent/ASK_LATER.md) (items waiting for the user). **All documents, by kind: [docs/README.md](docs/README.md).**
 
 ## License
 

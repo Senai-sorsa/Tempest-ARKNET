@@ -234,7 +234,7 @@ class TempestFlightSimEngine:
         shortcut: w/gust are not in the copula, so they follow the nearest pool atmosphere; upgrade by adding them as copula columns."""
         if self.atm.get("w") is None and self.atm.get("gust_mu") is None:
             return None
-        sd = np.where(self._sd > 0, self._sd, 1.0)
+        sd = np.where(self._sd > 1e-9, self._sd, 1.0)          # audit S3-001: _sd carries +1e-12, so "> 0" never caught a constant column (it then swamped the distance)
         P = self.pool / sd
         pp = (P ** 2).sum(1)
         return np.concatenate([np.argmin(pp[None, :] - 2 * (x[i:i + chunk] / sd) @ P.T, 1) for i in range(0, len(x), chunk)])
@@ -274,7 +274,7 @@ class TempestFlightSimEngine:
                 bad.append(f"{k}: NaN or inf")
         if not ((batch["RH"] >= 0).all() and (batch["RH"] <= 100).all()):
             bad.append("RH outside 0-100")
-        if not ((batch["T"] > T_MIN_K).all() and (batch["T"] < 340).all()):
+        if not ((batch["T"] >= T_MIN_K).all() and (batch["T"] < 340).all()):   # audit S3-013: _finish clips to T_MIN_K, so the floor itself is valid
             bad.append(f"T outside {T_MIN_K:g}-340 K")
         if not (batch["p"] > 0).all():
             bad.append("p <= 0")

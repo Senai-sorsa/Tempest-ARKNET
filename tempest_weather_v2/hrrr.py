@@ -21,7 +21,8 @@ LIVE = "https://api.open-meteo.com/v1/forecast"
 
 def fetch_wind(lat, lon, when_utc, now=None, fetch=None):
     """-> (u, v, note): HRRR 10 m wind components (m/s, east/north) for the UTC hour containing `when_utc`. `fetch(url) -> parsed JSON` is injectable (tests)."""
-    now = now or datetime.now(timezone.utc)
+    from tempest_weather_v2.timeutil import as_utc
+    now, when_utc = as_utc(now or datetime.now(timezone.utc)), as_utc(when_utc)   # audit S3-006: naive / ISO-string times raised TypeError
     hour = when_utc.replace(minute=0, second=0, microsecond=0)
     if hour > now + timedelta(days=2):
         raise LookupError("HRRR reaches about two days ahead; give a nearer launch time or use the climate / forecast modes")

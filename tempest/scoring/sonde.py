@@ -212,6 +212,9 @@ def main():
                     fpool[f"mae_{nm}"].append(m_)
             days.append(t.year[v].to_numpy().astype(np.int64) * 1000 + t.dayofyear[v].to_numpy())
             rg = r[np.isfinite(phys[r]).all(1)]   # = r unless --partial: the Gaussian needs complete soundings
+            if len(rg) < 2:                       # audit S2-011: no complete sounding in this month gave an all-NaN Gaussian; use the station's complete training soundings of all months
+                rg = tr[np.isfinite(phys[tr]).all(1)]
+                print(f"{sid}: month {mo}: Gaussian baseline from all-month training soundings ({len(rg)})", flush=True)
             gauss.append(gaussian_samples(phys[rg].astype(np.float64), len(v), a.m, rng))
             tv = t[v]
             cond = features(lat, lon, z, z, tv.dayofyear.to_numpy(), solar_hour(tv, np.array([lon]))[0],
@@ -234,6 +237,8 @@ def main():
     months, sids = np.concatenate(months), np.concatenate(sids)
     if a.offset_from_year:  # IL-72: median offset per variable x height band from the balloons of the fit years only (e.g. 2022-23, after the sensor change); applied to every sounding
         from tempest.generator.sample import clip_ranges
+        if a.offset_to_year is None:   # audit S2-016: was a TypeError
+            raise SystemExit("--offset-from-year needs --offset-to-year")
         f = (years >= a.offset_from_year) & (years <= a.offset_to_year)
         assert a.offset_to_year < held_from, "the offset must be fitted on years before the scored years"
         kn = dict(sets)["known"]

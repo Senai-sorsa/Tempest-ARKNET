@@ -503,6 +503,34 @@ def test_global_atmosphere_chain():
 
 
 
+def test_chi_step_keeps_chi2_marginal():
+    """I6 opt-in chi chain (CHAIN_CHI, off by default): chi_step keeps the chi2(nu) marginal, correlates the steps,
+    is the identity at rho = 1 and passes nu = 0 (no Student-t block) through."""
+    pytest.importorskip("scipy")
+    from tempest.output import global_atmosphere as gm
+    assert gm.CHAIN_CHI is False and gm.CHAIN_CHI_TAU_H is None
+    rng = np.random.default_rng(0)
+    x = rng.chisquare(4, 100000).astype(np.float32)
+    y = gm.GlobalAtmosphere.chi_step(x, 0.6, 4, rng)
+    assert abs(y.mean() - 4) < 0.05 and abs(y.var() - 8) < 0.3 and 0.5 < np.corrcoef(x, y)[0, 1] < 0.65
+    assert np.allclose(gm.GlobalAtmosphere.chi_step(x[:50], 1.0, 4, rng), x[:50], rtol=1e-3)
+    assert gm.GlobalAtmosphere.chi_step(x, 0.5, 0, rng) is x
+
+
+def test_chain_chi_tau(monkeypatch):
+    """I6 v5 opt-in CHAIN_CHI_TAU_H: the chi chain steps with rho = exp(-dt / CHAIN_CHI_TAU_H), the eps chain keeps CHAIN_TAU_H."""
+    from tempest.output import global_atmosphere as gm
+    ga = gm.GlobalAtmosphere("models/global/bundle_v3")
+    seen = []
+    monkeypatch.setattr(gm, "CHAIN_CHI", True)
+    monkeypatch.setattr(gm, "CHAIN_CHI_TAU_H", 8.0)
+    monkeypatch.setattr(ga, "chi_step", lambda chi, rho, nu, rng: (seen.append(rho), chi)[1])
+    c = {}
+    ga.sample(40.0, -100.0, "2021-07-01 00:00", 199, 1, chain=c)
+    _, j = ga.sample(40.0, -100.0, "2021-07-01 06:00", 199, 2, chain=c)
+    assert seen == [float(np.exp(-6 / 8.0))] and abs(j["chain_rho"] - np.exp(-6 / gm.CHAIN_TAU_H)) < 1e-12
+
+
 def test_aux_override_moves_mean_keeps_spread():
     """F2 aux_override: inside the profile range the mean lands on the profile, the spread is kept, it fades to 0 past
     AUX_TAPER_M, other columns never move; bad profiles are refused."""
@@ -554,6 +582,24 @@ def test_balloon_ft_blend_interpolates_departures_without_seams():
     assert np.allclose(out[0, i2], 4.0) and 2.0 < out[0, (i1 + i2) // 2] < 4.0
     assert np.allclose(out[0, h >= 5000], 0.0) and np.all(np.abs(np.diff(out[0])) < 2.1)   # faded to 0 by 5 km, no seam
     assert np.array_equal(out[1], era[1])                 # no reports: ERA5 unchanged
+    assert "RH" in bft.MAX_DEP and "RH" not in "u,v,T".split(",")
+    src = open(spec.origin, encoding="utf-8").read()
+    assert 'ap.add_argument("--vars", default="u,v,T"' in src and "np.clip(mix[v], 0.0, 100.0)" in src
+    cap = bft.max_h_per_var(None, 3000.0)                   # H5e: no spec -> every variable keeps --max-h (default path)
+    assert cap("u") == 3000.0 and cap("RH") == 3000.0 and bft.max_h_per_var(None)("T") is None
+    cap = bft.max_h_per_var("RH:5000", None)
+    assert cap("RH") == 5000.0 and cap("u") is None
+    with pytest.raises(SystemExit):
+        bft.max_h_per_var("q:1000")
+    h = np.asarray(bft.HEIGHTS, float)                     # AUD-E2: a profile linear in height moves by dz; dz = 0 is the identity
+    o = np.tile(h / 1000.0, (2, 1))
+    o[1, :3] = np.nan
+    assert np.allclose(bft.to_grid_agl(o, np.zeros(2)), o, equal_nan=True)
+    g = bft.to_grid_agl(o, np.array([300.0, -300.0]))
+    ok0 = np.isfinite(g[0])
+    assert np.allclose(g[0, ok0], (h[ok0] - 300.0) / 1000.0) and not np.isfinite(g[0, h < 300]).any()
+    ok1 = np.isfinite(g[1])
+    assert np.allclose(g[1, ok1], (h[ok1] + 300.0) / 1000.0) and ok1[0] and not ok1[-1]   # station below the grid: low levels filled, top beyond the sonde
 
 
 def test_aoa_di_unique_rows_match_full_query():
@@ -566,3 +612,17 @@ def test_aoa_di_unique_rows_match_full_query():
     X = np.repeat(r.normal(size=(7, 6)), [1, 5, 2, 9, 1, 3, 4], 0)
     r.shuffle(X)
     assert np.array_equal(aoa_di(f, X), cKDTree(ref).query(X)[0] / 0.7)
+
+
+def test_h7_seed_split_finds_seed_disagreement():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("h7", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "global", "h7_epistemic.py"))
+    h7 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(h7)
+    rng = np.random.default_rng(0)
+    x = rng.standard_normal((400, 100, 3))                  # identical seeds: share ~ 0 after the noise correction
+    x[:40] += np.tile(np.array([-2.0, -0.7, 0.7, 2.0]), 25)[None, :, None]   # draw j from seed j % 4: these seeds disagree
+    e, sd = h7.seed_split(x, 4)
+    assert e[40:].mean() < 0.02 and e[:40].mean() > 0.5 and sd.shape == (400, 3)
+    crps = np.r_[np.full(40, 3.0), np.ones(360)]
+    assert abs(h7.flag_ratio(e.mean(1), crps) - 3.0) < 1e-9

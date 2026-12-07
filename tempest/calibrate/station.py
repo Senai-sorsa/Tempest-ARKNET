@@ -193,7 +193,7 @@ def load(path):
     return dict(np.load(path))
 
 
-def blend_weights(t, lat, lon, solar_hour):
+def blend_weights(t, lat, lon, solar_hour, periodic=False):
     """F-20: soft versions of the two hard choices in `correct`. -> (station weights (N, S) from inverse squared distance, probability of the 12Z class (N,)
     = a cosine ramp from 1 at 05:00 to 0 at 17:00 local solar time). The correction stays one coherent table set per row: `correct(blend=True)` draws the station and the
     launch class from these weights, so neighbouring rows differ but no row mixes two tables, and the training target has no jump across the old seam (104.4 W) or the old 11:00 switch."""
@@ -201,17 +201,19 @@ def blend_weights(t, lat, lon, solar_hour):
     w = 1.0 / np.maximum(d2, 1e-6)
     sh = np.asarray(solar_hour, float)
     p12 = np.where(sh <= 5, 1.0, np.where(sh >= 17, 0.0, 0.5 + 0.5 * np.cos(np.pi * (sh - 5.0) / 12.0)))
+    if periodic:                                         # audit D2-001 opt-in: the clamps jump 0 -> 1 at midnight; the bare cosine is 24 h periodic (0.5 at 23 h)
+        p12 = 0.5 + 0.5 * np.cos(np.pi * (sh - 5.0) / 12.0)
     return w / w.sum(1, keepdims=True), p12
 
 
-def correct(t, diff, lat, lon, month, solar_hour, rng, blend=False, return_group=False):
+def correct(t, diff, lat, lon, month, solar_hour, rng, blend=False, return_group=False, periodic=False):
     """Correct difference-view ERA5 rows (N, 4, 44) anywhere in the box: nearest station's tables, season from
     month, and the launch hour nearer in local solar time (00Z ~ 17 h, 12Z ~ 05 h in the pilot box).
     shortcut: two stations stand in for the whole box and two launch hours for the whole day; add stations
     (or blend by distance) before leaving the pilot region."""
     sh = np.asarray(solar_hour)
     if blend:
-        w, p12 = blend_weights(t, lat, lon, sh)
+        w, p12 = blend_weights(t, lat, lon, sh, periodic)
         u = rng.random(len(w))
         st = (u[:, None] > np.cumsum(w, 1)).sum(1).clip(0, w.shape[1] - 1)
         hc = (rng.random(len(w)) < p12).astype(int)

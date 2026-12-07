@@ -299,3 +299,55 @@ def test_bank_rh_dpd_opt_in():                                    # H5a: dpd dep
     top = np.asarray(HEIGHTS, float)[29]
     above = np.asarray(HEIGHTS, float) >= top + 2000.0
     assert not b["depart"][1:, 3, above].any() and np.isfinite(b["depart"]).all()
+
+
+def test_var_zmax(tmp_path):                                      # SB5: departures only up to a height, off by default
+    assert DEFAULTS["depart_var_zmax"] == {}
+    _bank(tmp_path / "b.npz")
+    nt = 4 * NH + 3
+    args = (tmp_path / "b.npz", ["u", "T"], np.ones(nt), np.array([0.0]), np.array([0.0]), nt)
+    a, b = depart_tables(*args), depart_tables(*args, var_zmax={"T": 12000})
+    assert np.array_equal(a["bank"], depart_tables(*args, var_zmax={})["bank"])
+    u, T = PROFILE.index("u"), PROFILE.index("T")
+    assert np.array_equal(a["bank"][:, u * NH:(u + 1) * NH], b["bank"][:, u * NH:(u + 1) * NH])   # other variables untouched
+    prof = lambda t: np.cumsum(t["bank"][:, T * NH:(T + 1) * NH].astype(np.float64), 1)
+    H = np.asarray(HEIGHTS, float)
+    assert np.allclose(prof(b)[:, H >= 14000], 0, atol=1e-2)                                      # zero from zmax + 2 km
+    assert np.allclose(prof(b)[:, H <= 12000], prof(a)[:, H <= 12000], atol=3e-2)                 # full up to zmax
+
+
+def test_demean_zmin(tmp_path):                                   # SB7: cell-mean profile removed only above a height, off by default
+    assert DEFAULTS["depart_demean_zmin"] == {}
+    _bank(tmp_path / "b.npz")
+    nt = 4 * NH + 3
+    args = (tmp_path / "b.npz", ["u", "T"], np.ones(nt), np.array([0.0]), np.array([0.0]), nt)
+    a, b = depart_tables(*args), depart_tables(*args, demean_zmin={"T": 10000})
+    assert np.array_equal(a["bank"], depart_tables(*args, demean_zmin={})["bank"])
+    u, T = PROFILE.index("u"), PROFILE.index("T")
+    assert np.array_equal(a["bank"][:, u * NH:(u + 1) * NH], b["bank"][:, u * NH:(u + 1) * NH])   # other variables untouched
+    prof = lambda t: np.cumsum(t["bank"][:, T * NH:(T + 1) * NH].astype(np.float64), 1)
+    H = np.asarray(HEIGHTS, float)
+    c = b["cnt"] > 0
+    rows = np.repeat(np.arange(len(b["cnt"])), b["cnt"])          # bank is sorted by key
+    for k in np.flatnonzero(c):
+        pa, pb = prof(a)[rows == k], prof(b)[rows == k]
+        assert np.allclose(pb[:, H <= 10000], pa[:, H <= 10000], atol=3e-2)                       # untouched below zmin
+        assert np.allclose(pb[:, H >= 12000].mean(0), 0, atol=3e-2)                                # zero cell mean from zmin + 2 km
+        assert np.allclose(pb[:, H >= 12000] - pb[:, H >= 12000].mean(0), pa[:, H >= 12000] - pa[:, H >= 12000].mean(0), atol=3e-2)   # spread kept
+
+
+def test_var_zmax_by_zone(tmp_path):                              # SB9: per-zone height (tropics, mid, polar), 0 = no fade in that zone
+    _bank(tmp_path / "b.npz")
+    nt = 4 * NH + 3
+    args = (tmp_path / "b.npz", ["u", "T"], np.ones(nt), np.array([0.0]), np.array([0.0]), nt)
+    a = depart_tables(*args)
+    assert np.array_equal(depart_tables(*args, var_zmax={"T": 12000})["bank"], depart_tables(*args, var_zmax={"T": [12000, 12000, 12000]})["bank"])
+    b = depart_tables(*args, var_zmax={"T": [0, 0, 12000]})
+    with np.load(tmp_path / "b.npz") as d:
+        lat, mon = np.asarray(d["lat"]), np.asarray(d["month"])
+    pol = (np.abs(lat) >= 60)[np.argsort(depart_key(lat, (mon - 1) * 30.44 + 15), kind="stable")]   # bank rows are sorted by key
+    assert pol.any() and (~pol).any()
+    T = PROFILE.index("T")
+    prof = np.cumsum(b["bank"][:, T * NH:(T + 1) * NH].astype(np.float64), 1)
+    assert np.allclose(prof[pol][:, np.asarray(HEIGHTS, float) >= 14000], 0, atol=1e-2)          # polar rows faded
+    assert np.array_equal(b["bank"][~pol], a["bank"][~pol])                                       # other zones untouched

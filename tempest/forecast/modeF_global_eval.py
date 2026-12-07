@@ -114,13 +114,14 @@ def correlated_normals(C, idx, n, rng):
 
 # ---------------------------------------------------------------- scoring
 
-def crps_ens(x, y):
-    """x (n, M, D) members, y (n, D) -> CRPS (n, D) (the usual energy form, sorted members)."""
+def crps_ens(x, y, fair=False):
+    """x (n, M, D) members, y (n, D) -> CRPS (n, D) (the usual energy form, sorted members). fair (audit S2-008, opt-in):
+    the spread term over M (M - 1) (Ferro 2014), the M -> inf estimate, comparable with the analytic CRPS of F / B2 / B3."""
     x = np.sort(x, 1)
     M = x.shape[1]
     a = np.abs(x - y[:, None]).mean(1)
     w = (2 * np.arange(1, M + 1) - M - 1)[None, :, None]
-    return a - (w * x).sum(1) / M ** 2
+    return a - (w * x).sum(1) / (M * (M - 1) if fair else M ** 2)
 
 
 def boot_diff(d, cells, rng, nb=2000):
@@ -180,7 +181,7 @@ def calibration(mu, sd, y, m):
     return pd.DataFrame(out)
 
 
-def b4_crps(s, n=100, bundle="models/global/bundle_v3", log=print):
+def b4_crps(s, n=100, bundle="models/global/bundle_v3", log=print, fair=False):
     """Climate generator CRPS (rows, D) at each row's place and valid time (n draws, seed = row index)."""
     from tempest.output.global_atmosphere import GlobalAtmosphere
     ga = GlobalAtmosphere(bundle)
@@ -188,7 +189,7 @@ def b4_crps(s, n=100, bundle="models/global/bundle_v3", log=print):
     out = np.empty((len(y), D), np.float32)
     for i in range(len(y)):
         x, _ = ga.sample(float(s["lat"][i]), float(s["lon"][i]), str(np.datetime64(s["valid"][i], "h")), n, seed=i)
-        out[i] = crps_ens(x[None, :, :D], y[i:i + 1])[0]
+        out[i] = crps_ens(x[None, :, :D], y[i:i + 1], fair)[0]
         if i % 500 == 0:
             log(f"B4 {i}/{len(y)}")
     return out
@@ -221,7 +222,7 @@ def shear_scores(fc, y, mu, sd, C, m, B2sd, C2, n=50, seed=0):
     return pd.DataFrame(out)
 
 
-def evaluate(r, ck, years, out, b4=0, copula=False, clim=None, sectors=None, log=print):
+def evaluate(r, ck, years, out, b4=0, copula=False, clim=None, sectors=None, log=print, b4_fair=False):
     """Score ck (a modeF_global checkpoint) on the given years against B1-B4; writes csvs into out/."""
     os.makedirs(out, exist_ok=True)
     tab = fit_baselines(r)
@@ -252,7 +253,7 @@ def evaluate(r, ck, years, out, b4=0, copula=False, clim=None, sectors=None, log
         rng = np.random.default_rng(1)
         i = np.sort(rng.choice(len(y), min(b4, len(y)), replace=False))
         si, mi = subset(s, i), {q: v[i] for q, v in m.items()}
-        c4 = dict(F=crps["F"][i], B3=crps["B3"][i], B2=crps["B2"][i], B4=b4_crps(si, log=log))
+        c4 = dict(F=crps["F"][i], B3=crps["B3"][i], B2=crps["B2"][i], B4=b4_crps(si, log=log, fair=b4_fair))
         d4 = pd.concat([summarise(c4, mi, ref="B4", groups=("lead_d",)).assign(zone="all"),
                         summarise(c4, mi, ref="B4", groups=("lead_d", "zone_name")).rename(columns={"zone_name": "zone"})], ignore_index=True)
         d4.to_csv(os.path.join(out, "scores_b4.csv"), index=False)
@@ -288,6 +289,7 @@ def main():
     e.add_argument("--clim")
     e.add_argument("--sectors", type=int, nargs="+", help="score only these 30 deg longitude sectors (0 = 180W-150W)")
     e.add_argument("--confirm-test", action="store_true", help="needed to score the test year")
+    e.add_argument("--b4-fair", action="store_true", help="audit S2-008: fair (M -> inf) CRPS for the B4 ensemble (default: the usual M-member form)")
     g = ap.parse_args()
     if g.years[1] >= 2026:
         raise SystemExit("never score 2026")
@@ -306,7 +308,7 @@ def main():
     if g.clim:
         from tempest.geo import clim_global as cg
         clim = cg.load(g.clim)
-    evaluate(r, ck, tuple(g.years), g.out, b4=g.b4, copula=g.copula, clim=clim, sectors=g.sectors)
+    evaluate(r, ck, tuple(g.years), g.out, b4=g.b4, copula=g.copula, clim=clim, sectors=g.sectors, b4_fair=g.b4_fair)
 
 
 def export(ck, copula, rows_path, out, gates=None, version="modeF_v1", n_check=1000):

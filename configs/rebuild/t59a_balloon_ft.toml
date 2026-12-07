@@ -1,0 +1,66 @@
+# REBUILD T59a arm: fine-tune T46c (init, same normalisation) on IGRA soundings 1991-2021 at the training points (scripts/global/build_balloon_ft.py:
+# ERA5 + height-interpolated balloon u/v/T departure). lr 1e-4, early stop on balloon validation blocks. The depart bank is OFF (the targets
+# are already balloons). Needs DATA=data/train/rebuild_balloon_ft.npz, MAXY=2021. Gate: DEV 0-1 km u/v/T <= station clim, nothing above 1 km worse than T46c.
+# REBUILD T46c arm: T46 (wind x1 below 1 km, x1.3 from 3 km) + depart_var_zmin u/v 1 km (wind departures x0.5 at the ground, full from 1 km). Between T46 (FA .165, under-corrected) and T46b (FA .125 but miss1-99 .045, vshear +2 %). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# REBUILD T43 arm: T42 (adopted) + ad = CPC daily AO (N) / AAO (S), 5-day mean ending 2 days before the row time (vf50 timing; T37's monthly am was neutral). Target: the wind cells (input-limited per the 06:4x analysis). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# G4 version 3 (docs/plans/GLOBAL_PLAN.md G4, 2026-11-29): generator_global_studt with raw lat / lon hidden from the network
+# (ignore_inputs; they stay in the data for scoring). Build with g4.sh V3=1 (build_global --clim-sfc).
+noise_dim = 32      # random numbers per sample; fed in with the inputs and into every block's layer norm
+width = 512         # hidden units per layer
+depth = 4           # residual blocks (about 2.8 M parameters)
+m = 4               # samples per row for the loss (ECMWF trains AIFS-CRPS with 4)
+crps_alpha = 1.0    # T6d: fully fair
+es_weight = 0.1     # share of the joint energy score next to the per-value CRPS
+step_weight = 0.5   # CRPS on height-to-height steps (wind shear); without it samples had 1/2-1/3 of the real shear
+members = 4         # independently trained seeds, trained side by side on the GPU, pooled at sampling time
+batch = 4096
+lr = 1e-4           # T59a: fine-tune
+weight_decay = 1e-4
+steps = 3000        # T59a
+eval_every = 250
+patience = 10       # evaluations without improvement before stopping
+val_years = 3       # last years of the training span used for validation
+val_block_frac = 0.1  # T32: validation = 10 % of 14-day blocks from every year <= 2021 (3-day gaps); needs MAXY=2021
+val_rows = 50000
+seed = 0
+
+# ---- Phase 2 variant p2e: p2d with a stronger shear-tail weight (dose response)
+shear_tail_weight = 1.0
+shear_tail_q = 0.9
+
+# ---- p2f: P2-e + EMA of the weights (2.5 alone)
+ema_decay = 0.999
+
+# ---- G2: draw a group (box / Koppen class) uniformly, then a row inside it, so 377 NM/TX points do not dominate 81-point boxes
+balance_groups = true
+
+# ---- G3+: the G2 studt candidate (best G2 leave-one-box-out at the most different boxes, 2026-11-27) = generator_l3_studt
+noise_t_dims = 8
+noise_t_nu = 4.0
+noise_t_head = 4      # the first 4 t numbers scale a zero-init output head: the layer norms otherwise erase an extreme draw's size
+
+# ---- G4 v3: no raw coordinates (rotate-longitude leak, polar extrapolation); place enters via statics + climatology
+ignore_inputs = ["lat", "lon"]
+
+# ---- T1 arm
+derived_weight = 0.3
+
+# ---- T6a arm (balloon departure bank, years <= 2021)
+depart_bank = ""                     # T59a: off, targets are balloon soundings
+depart_scale = 1.0
+keep_last = false                   # T59a: best on balloon validation
+depart_prob = 0.7
+
+# ---- T29: combined winners
+spec_weight = 0.1                                   # T1c
+depart_var_scale = { u = 1.3, v = 1.3, T = 1.4 }    # T33: wind x1.3 (T26 had x1.4), T24 T
+depart_scale_anom = true                            # T24: scale the spread, keep the mean x1
+depart_scale_zmax = 16000.0                         # T26: x1 from 18 km up (all three variables)
+depart_scale_zmin = { T = [4000.0, 0.0, 0.0], u = [1000.0, 1000.0, 1000.0], v = [1000.0, 1000.0, 1000.0] }   # T31 + T46: wind x1 below 1 km, full from 3 km
+
+# ---- T34: vortex driver as a network input and a straight-line effect
+linear_features = ["year", "oni", "wwv", "qbo30", "qbo50", "vf50"]
+depart_var_zmin = { u = 1000.0, v = 1000.0 }        # T46c: wind departures x0.5 at the ground, full from 1 km
+
+# ---- T59a
+init = "models/rebuild/t46c_wind_half.pt"

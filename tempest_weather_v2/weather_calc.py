@@ -125,7 +125,7 @@ def _schmidt(nmax, theta):
 
 def declination_deg(lat, lon, year=2026.0):
     """Magnetic declination (degrees east of true north) at the surface from the degree-4 IGRF-13 field; secular variation to `year`. Geocentric latitude from geodetic (WGS84)."""
-    phi = math.radians(lat)
+    phi = math.radians(max(-89.9999, min(89.9999, lat)))   # audit S3-017: sin(theta) = 0 at a pole (ZeroDivisionError); declination is undefined there anyway
     lat_c = math.atan((1.0 - 6.694380e-3) * math.tan(phi))
     theta, lam, dt = math.pi / 2.0 - lat_c, math.radians(lon), year - 2020.0
     P, dP = _schmidt(4, theta)

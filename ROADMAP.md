@@ -1,6 +1,6 @@
 # Tempest roadmap (external-review copy)
 
-This is the plan in outline, for reviewers of the code on this branch. It has no logs. `TRIED.md` lists ideas already tried; `RESEARCH_BRIEF.md` gives the measured scoreboard and weaknesses. Review the **code** against this plan: correctness, leakage between training and test data, numerical problems, and anything that would make the stages below fail or mislead.
+This is the plan in outline, for reviewers of the code on this branch. The full experiment logs are in `docs/` (see `README.md`), and the current order of work is in `docs/MASTER_PLAN.md`, section 7. `TRIED.md` lists ideas already tried; `RESEARCH_BRIEF.md` gives the measured scoreboard and weaknesses. Review the **code** against this plan: correctness, leakage between training and test data, numerical problems, and anything that would make the stages below fail or mislead.
 
 ## Versions
 

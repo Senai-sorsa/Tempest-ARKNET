@@ -535,6 +535,8 @@ class Launch:
             if v is not None:
                 obs[k] = v
         soft = any(v is not None for v in (age_hours, distance_km, elevation_diff_m))
+        if speed_space is False:    # audit S3-011: an explicit False clears a flag a chained earlier observe() set
+            obs.pop("_speed_space", None)
         if speed_space or (speed_space is None and OBS_SPEED_SPACE and soft):   # W6: update the 10 m speed in normal-score space of the prior's own speed distribution (see _speed_space_update); default for soft observations
             obs["_speed_space"] = True
         if t_update:                # G2-2 (opt-in, off by default; port rerun 2026-11-20 did not reproduce, New_Plan 28.11 item 13): widen the conditioned spread when the readings are far from the prior (_t_widen_factor)
@@ -603,12 +605,18 @@ class Launch:
         z = [float(x) - elev for x in profile["heights_asl_m"]]
         if not (len(z) == len(profile["u"]) == len(profile["v"])) or len(z) < 2:
             raise ValueError(f"the {site} radar profile needs at least two levels with one u and one v each (got {len(z)} heights, {len(profile['u'])} u, {len(profile['v'])} v)")
+        zz, uu, vv = (np.asarray(a, float) for a in (z, profile["u"], profile["v"]))      # audit S3-012: np.interp needs finite, increasing heights
+        ok = np.isfinite(zz) & np.isfinite(uu) & np.isfinite(vv)
+        o = np.argsort(zz[ok], kind="stable")
+        z, pu, pv = zz[ok][o].tolist(), uu[ok][o], vv[ok][o]
+        if len(z) < 2:
+            raise ValueError(f"the {site} radar profile has fewer than two levels with finite height, u and v")
         rad = {}
         for h in levels_m:
             if float(h) not in [float(x) for x in _core.HEIGHTS]:
                 raise ValueError(f"radar level {h} m is not a model height ({list(_core.HEIGHTS)})")
             if z and min(z) <= h <= max(z):
-                rad[float(h)] = (float(np.interp(h, z, profile["u"])), float(np.interp(h, z, profile["v"])))
+                rad[float(h)] = (float(np.interp(h, z, pu)), float(np.interp(h, z, pv)))
         if not rad:
             raise ValueError(f"the {site} profile ({min(z):.0f}-{max(z):.0f} m above the pad) covers none of the levels {list(levels_m)}")
         obs = dict(self._obs)
@@ -681,7 +689,8 @@ class Launch:
         from tempest_weather_v2 import obs as O
         r = self.resolved_window()
         t0 = r.cells_utc[len(r.cells_utc) // 2].astype("datetime64[s]").astype(datetime).replace(tzinfo=_tz.utc)
-        stop = min(t0, now) if now is not None else t0                       # a report cannot be newer than the real clock
+        from tempest_weather_v2.timeutil import as_utc
+        stop = min(t0, as_utc(now)) if now is not None else t0              # a report cannot be newer than the real clock (audit S3-006: `now` may be naive UTC or an ISO string)
         elev = float(self._ensure_pool()["samples"]["elevation_m"]) if self._pool is not None else (self.elevation_info()[0] or 0.0)
         tried, rejected = [], []
         for sid, dist, el in O.nearest(self.lat, self.lon, k=k, max_km=max_km):
@@ -960,7 +969,8 @@ class Launch:
         """Best-fit distribution per parameter and its empirical quantile table. spread='typical' needs weather-only variability, which the pool does not separate: it is flagged and 'full' is used."""
         if spread not in ("full", "typical"):
             raise ValueError("spread must be 'full' or 'typical'")
-        d = self._derive(self._ensure_pool()["samples"])
+        pool = self._ensure_pool()
+        d = self._derive(pool["samples"], pool["launch_times"])   # audit S3-020: z0 per sample month, as the other _derive callers
         out = {}
         for name in ([variables] if isinstance(variables, str) else variables):
             key = names.resolve_name(name)
@@ -980,7 +990,8 @@ class Launch:
 
     # ---- Call 3: couple()
     def couple(self, variables, method="whole_sample", k=None):
-        d = self._derive(self._ensure_pool()["samples"])
+        pool = self._ensure_pool()
+        d = self._derive(pool["samples"], pool["launch_times"])   # audit S3-020
         keys = [names.resolve_name(v) for v in variables]
         for kk in keys:
             if kk not in d:
@@ -1037,6 +1048,8 @@ class Launch:
         a1 = np.mean(e * (len(e) - 1 - np.arange(len(e))) / max(len(e) - 1, 1))    # Hosking-Wallis moment a1 = E[X (1 - F)] on the sorted exceedances
         xi = float(np.clip(2.0 - b0 / max(b0 - 2 * a1, 1e-12), -0.5, 0.3))     # k = a0 / (a0 - 2 a1) - 2, xi = -k
         sig = max(2 * b0 * a1 / max(b0 - 2 * a1, 1e-12), 1e-6)
+        if b0 - 2 * a1 <= 1e-9 * max(b0, 1e-12):   # audit S6-005: equal exceedances make the PWM denominator ~0 (scale ~1e12); use the exponential tail
+            xi, sig = 0.0, max(b0, 1e-6)
         k = int(strata)
         levels = float(quantile) + (1.0 - float(quantile)) * (np.arange(k) + 0.5) / k
         p = (levels - 0.95) / 0.05
@@ -1194,7 +1207,8 @@ class Launches:
         key = names.resolve_name(variable)
         out = []
         for L in self.launches:
-            x = L._derive(L._ensure_pool()["samples"])[key]
+            pool = L._ensure_pool()
+            x = L._derive(pool["samples"], pool["launch_times"])[key]   # audit S3-020
             out.append(np.nanpercentile(x, [50, 10, 90]))
         return np.array(out)
 

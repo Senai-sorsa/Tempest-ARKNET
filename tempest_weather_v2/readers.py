@@ -153,7 +153,7 @@ class _Table:
         q = mixing_q(t_g, rh_g, np.exp(lnp))
         tv = t_g * (1 + (RV / RD - 1) * q)
         self.rho = (np.exp(lnp) / (RD * tv)).astype(np.float32)
-        self.a = np.sqrt(GAMMA * RD * tv).astype(np.float32)
+        self.a = np.sqrt((_core.gamma_moist(t_g, q) if _core.SOS_VARIABLE else GAMMA) * RD * tv).astype(np.float32)   # audit S6-004: honour the T13 opt-in like thermo_column
         self.top_vals = (float(u[-1]), float(v[-1]), float(w[-1]), float(T[-1]), float(p[-1]))
         self.policy, self.scale = above_top, decay_scale_m
         self._tail = None
@@ -312,7 +312,7 @@ class Atmosphere:
             tv = T2                                                    # dry air up there
             T, lnp = np.where(above, T2, T), np.where(above, lnp2, lnp)
             rho = np.where(above, np.exp(lnp2) / (RD * tv), rho)
-            a = np.where(above, np.sqrt(GAMMA * RD * tv), a)
+            a = np.where(above, np.sqrt((_core.gamma_moist(tv, 0.0) if _core.SOS_VARIABLE else GAMMA) * RD * tv), a)   # audit S6-004
         p = np.exp(lnp)
         if self._ft:
             return np.stack([(T - 273.15) * 1.8 + 32.0, p / INHG, rho / SLUG_FT3, a / FT], -1)

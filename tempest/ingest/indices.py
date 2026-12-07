@@ -108,8 +108,11 @@ def analog(table, times, lag_days, m, rng, before, k=8, causal_sd=False):
         cand = table.index[(table.index.month == mo) & (table.index.year < before)]
         cand = cand[np.isfinite(at(table, cand - lag)).all(1) & np.isfinite(at(table, cand)).all(1)]
         kk = min(k, len(cand))
+        if kk == 0:                                    # audit D2-003: no usable analog month: leave NaN instead of crashing
+            continue
         near = np.argsort(((now[r][:, None] - (at(table, cand - lag) / sd)[None]) ** 2).sum(-1), 1)[:, :kk]
         out[r] = at(table, cand[near[np.arange(len(r))[:, None], rng.integers(0, kk, (len(r), m))].ravel()]).reshape(len(r), m, -1)
+        out[r[~np.isfinite(now[r]).all(1)]] = np.nan   # audit D2-003: unknown lag-day values: NaN, not the earliest years (all-NaN distances sort first)
     return out
 
 

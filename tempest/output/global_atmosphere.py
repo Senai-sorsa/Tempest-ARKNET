@@ -31,6 +31,9 @@ ELEV_RANGE = (-450.0, 9000.0)   # m above MSL accepted for elevation= (Dead Sea 
 DZ_NOTE = 1000.0     # m: |site - grid| above this is an extrapolation of the shift; flagged in info, not refused
 AUX_TAPER_M = 1000.0  # m: aux= pull fades linearly to 0 this far above / below the auxiliary profile's height range
 AUX_RANGE = dict(u=(-150.0, 150.0), v=(-150.0, 150.0), T=(150.0, 350.0))   # aux= variables and their accepted values (m/s, K)
+CHAIN_STEP_SEED = False   # audit S2-001, opt-in: chain step k >= 1 draws its fresh noise from default_rng([seed, k]), so equal seeds on consecutive calls do not repeat the previous draw; False = as before
+CHAIN_CHI_TAU_H = None   # I6 v5, opt-in (with CHAIN_CHI): chi chain rho = exp(-|dt| / this) h; I6 v3-v5 chi decorrelates ~8 h (fewer big-change misses, twCRPS +0.3..2.5 % at 6 h); None = the eps rho, as before
+CHAIN_CHI = False   # I6 (MASTER_PLAN §4.5), opt-in: chain= also carries chi by chi_step (Gaussian copula, same rho); False = chi shared, as before
 CHAIN_TAU_H = 57.0   # h: chain= noise correlation rho = exp(-|dt| / tau); H9a fit on 400+400 IGRA pairs (6 h, 12 h lags, <= 2021)
 
 
@@ -151,16 +154,27 @@ class GlobalAtmosphere:
         from tempest.generator.sample import standard_pressure
         n = len(cond)
         pad = -n % self.K                                 # the graph interleaves rows over K members: whole cycles only
-        c = np.concatenate([cond, cond[:pad]]) if pad else cond
+        c = np.concatenate([cond, cond[np.arange(pad) % n]]) if pad else cond   # audit S2-017: cond[:pad] was short when n < pad
         if noise is None:
             e, x = self.noise(len(c), rng)
         else:
-            e, x = (np.concatenate([a, a[:pad]]) if pad else a for a in noise)
+            e, x = (np.concatenate([a, a[np.arange(pad) % n]]) if pad else a for a in noise)
         out = self.sess.run(None, {"cond": c, "eps": e, "chi": x})[0][:n]
         if self.sp_offset is not None:
             j, ec = self.sp_offset
             out[:, j] += standard_pressure(cond[:, ec].astype(np.float64)).astype(np.float32)
         return out
+
+    @staticmethod
+    def chi_step(chi, rho, nu, rng):
+        """I6: next chi of a chain with the exact chi2(nu) marginal: z = Phi^-1(F(chi)), z' = rho z + sqrt(1 - rho^2) N(0, 1),
+        chi' = F^-1(Phi(z')). rho = 1 keeps chi; nu = 0 (no Student-t block, chi = 1) passes through."""
+        if not nu:
+            return chi
+        from scipy.stats import chi2, norm
+        z = norm.ppf(np.clip(chi2.cdf(chi, nu), 1e-12, 1 - 1e-12))
+        z = rho * z + np.sqrt(1 - rho * rho) * rng.standard_normal(np.shape(chi))
+        return chi2.ppf(norm.cdf(z), nu).astype(np.float32)
 
     def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None):
         """-> (n, 179) physical samples and info (AOA r / flag, blend weight per band, drivers, ground height).
@@ -188,6 +202,9 @@ class GlobalAtmosphere:
         method = ss.DEFAULT if site_shift is None else site_shift
         if method not in ss.METHODS:
             raise ValueError(f"site_shift must be one of {ss.METHODS}, got {site_shift!r}")
+        from tempest.generator import features as _feat, sample as _smp
+        _feat.set_active(self.names)                      # audit S2-012: another Sampler in the process may have switched these module globals
+        _smp.set_rh_target("dpd")
         t = pd.Timestamp(when)
         t = t.tz_convert("UTC").tz_localize(None) if t.tzinfo is not None else t   # naive = UTC
         rng = np.random.default_rng(seed)
@@ -196,11 +213,17 @@ class GlobalAtmosphere:
         cond, z0 = self.cond(lat, lon, t, drv)
         noise, rho = None, None
         if chain is not None:
-            noise = self.noise(len(cond), rng)
             key = (float(lat), float(lon), len(cond))
+            step = chain.get("step", 0) + 1 if chain.get("key") == key else 0
+            noise = self.noise(len(cond), np.random.default_rng([seed, step]) if CHAIN_STEP_SEED and step else rng)
+            if CHAIN_STEP_SEED:
+                chain["step"] = step
             if chain.get("key") == key:
-                rho = float(np.exp(-abs((t - chain["time"]) / pd.Timedelta(hours=1)) / CHAIN_TAU_H))
-                noise = ((rho * chain["eps"] + np.sqrt(1 - rho * rho) * noise[0]).astype(np.float32), chain["chi"])
+                dt_h = abs((t - chain["time"]) / pd.Timedelta(hours=1))
+                rho = float(np.exp(-dt_h / CHAIN_TAU_H))
+                chi_rho = rho if CHAIN_CHI_TAU_H is None else float(np.exp(-dt_h / CHAIN_CHI_TAU_H))
+                chi = self.chi_step(chain["chi"], chi_rho, self.nu, rng) if CHAIN_CHI else chain["chi"]
+                noise = ((rho * chain["eps"] + np.sqrt(1 - rho * rho) * noise[0]).astype(np.float32), chi)
             chain.update(key=key, time=t, eps=noise[0], chi=noise[1])
         r = self.raw(cond, rng) if noise is None else self.raw(cond, rng, noise)   # 2-arg call kept: rebuild_bench patches raw
         x = spread.apply(self.cal, to_physical(r).reshape(blocks, M_CAL, -1))

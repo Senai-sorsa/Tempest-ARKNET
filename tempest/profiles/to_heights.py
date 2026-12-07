@@ -87,8 +87,10 @@ def interp_columns(h, x, targets, log_below=None, log_first=False):
                 w = w_log
             elif log_first:
                 w = np.where(k == 0, w_log, w)
-        exact = (h0 == t) & (k >= 0)
-        val = np.where(exact, x0, x0 + w * (x1 - x0))
+        kt = np.clip(k, 0, h.shape[-1] - 1)              # audit S1-005: k0 is clipped to L-2, so a target on the top level of a full column was missed
+        ht, xt = np.take_along_axis(h, kt, -1), np.take_along_axis(x, kt, -1)
+        exact = (ht == t) & (k >= 0)
+        val = np.where(exact, xt, x0 + w * (x1 - x0))
         out[..., j] = np.where(ok | exact, val, np.nan)[..., 0]
     return out
 

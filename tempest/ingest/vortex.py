@@ -68,8 +68,12 @@ def ad_table(d=AM_DIR, window=5, gap=2):
 
 
 TABLES = {"vd50": vd_table, "vf50": lambda: vd_table(window=5, gap=2), "vx50": vx_table, "ux50": lambda: vx_table(kind="U"), "am": am_table,
-          "ad": ad_table, "uj": lambda: vd_table(INDEX_JET, window=5, gap=2, cols=("U300_NH", "U300_SH"))}
-DAILY = ("vd50", "vf50", "ad", "uj")   # day-keyed tables; T42 vf50 = 5-day mean ending 2 days before (faster than T38 vd50); T43 ad = daily AO / AAO
+          "ad": ad_table, "uj": lambda: vd_table(INDEX_JET, window=5, gap=2, cols=("U300_NH", "U300_SH")),
+          # AUD-E1 opt-in: same as vf50 / uj but ending 5 days back, the ERA5T operational availability (audit S1-004)
+          "vf50g5": lambda: vd_table(window=5, gap=5), "ujg5": lambda: vd_table(INDEX_JET, window=5, gap=5, cols=("U300_NH", "U300_SH")),
+          # AUD-E3 opt-in: a second gap-5-honest vortex column 5 days older, so the model can see the tendency
+          "vf50g10": lambda: vd_table(window=5, gap=10)}
+DAILY = ("vd50", "vf50", "ad", "uj", "vf50g5", "ujg5", "vf50g10")   # day-keyed tables; T42 vf50 = 5-day mean ending 2 days before (faster than T38 vd50); T43 ad = daily AO / AAO
 
 
 def parse(name):

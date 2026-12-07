@@ -108,8 +108,11 @@ class RoughnessMap:
         j = int(round((lon - self.lon0) / self.dlon))
         if not (0 <= i < ny and 0 <= j < nx):
             return np.full(np.shape(wind_from_deg), np.nan)
-        sec = (((np.asarray(wind_from_deg, float) + 15.0) % 360.0) // 30.0).astype(int)
-        return _decode(self.codes[season_of(month), sec, i, j])
+        wd = np.asarray(wind_from_deg, float)
+        ok = np.isfinite(wd)                                   # audit D3-009: a NaN direction cast to int indexed out of range; NaN in, NaN out
+        sec = np.where(ok, ((np.where(ok, wd, 0.0) + 15.0) % 360.0) // 30.0, 0).astype(int)
+        out = _decode(self.codes[season_of(month), sec, i, j])
+        return out if ok.all() else np.where(ok, out, np.nan)
 
     def save(self, path):
         with open(path, "wb") as f:
