@@ -12,7 +12,7 @@ import math
 import numpy as np
 import torch
 
-from tempest.generator.model import energy_score
+from tempest.generator.model import energy_score, pair_list
 from tempest.profiles.to_heights import HEIGHTS, PROFILE
 
 
@@ -25,8 +25,9 @@ def energy_score_beta(samples, y, beta):
     assert 0 < beta < 2, beta
     m = samples.shape[1]
     fit = _norm(samples - y.unsqueeze(1)).pow(beta).mean(1)
-    spread = sum(_norm(samples[:, i] - samples[:, j]).pow(beta) for i in range(m) for j in range(i + 1, m))
-    return (fit - spread / (m * (m - 1) / 2) / 2).mean()
+    pr = pair_list(m)
+    spread = sum(_norm(samples[:, i] - samples[:, j]).pow(beta) for i, j in pr)
+    return (fit - spread / len(pr) / 2).mean()
 
 
 def variogram_score(s, y, n_v, n_h, p=0.5, fair=False):

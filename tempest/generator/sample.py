@@ -119,6 +119,7 @@ class Sampler:
     """Loads one trained model, or an ensemble file {"members": [...]}; samples are split evenly over members.
     qmc_m = m (score.py --qmc) draws the noise with sobol_normal, one Sobol set per m consecutive rows (one condition's samples)."""
     qmc_m = 0
+    obs = None   # RA77, opt-in: (values, mask, age) in raw target units, shapes (N or 1, n) (N or 1, n) (N or 1,); only models with an obs_head use it
 
     def __init__(self, ckpt, device=None):
         if not isinstance(ckpt, dict):
@@ -174,6 +175,8 @@ class Sampler:
             if isinstance(model, TokenGenerator):   # one (rows, 44 tokens, d) pass runs out of GPU memory at a million rows: chunk (the mlp path is unchanged, so its random stream is too)
                 y = torch.cat([model(x[j:j + 16384], 1)[:, 0] for j in range(0, len(x), 16384)])
             else:
+                if self.obs is not None and getattr(model, "obs_head", None):
+                    kw["obs"] = self._obs_norm(model, n, len(c))[i::len(self.members)]
                 y = model(x, 1, **kw)[:, 0]
             out[i::len(self.members)] = y * n["ts"] + n["tm"]
         out = out.cpu().numpy()
@@ -181,6 +184,19 @@ class Sampler:
             j, e = self.sp_offset
             out[:, j] += standard_pressure(cond[:, e]).astype(np.float32)
         return out
+
+    def _obs_norm(self, model, n, rows):
+        """RA77: self.obs in raw target units -> (rows, 2k + 1) normalised [values * mask, mask, age] for this member."""
+        k = int(model.obs_head["n"])
+        val, msk, age = (torch.as_tensor(np.asarray(a, np.float32), device=self.device) for a in self.obs[:3])
+        val, msk, age = val.reshape(-1, k), msk.reshape(-1, k), age.reshape(-1, 1)
+        o = torch.cat([torch.nan_to_num((val - n["tm"][:k]) / n["ts"][:k]) * msk, msk, age], 1)
+        if model.obs_head.get("sigma"):   # RA77g: optional 4th obs item = obs-error multiplier (default 1 = the nominal error)
+            ns = int(model.obs_head["sigma"])   # RA77h: one multiplier per profile variable; a single value is shared
+            s = torch.as_tensor(np.asarray(self.obs[3] if len(self.obs) > 3 else [1.0], np.float32), device=self.device).reshape(-1)
+            s = (s.expand(ns) if s.numel() == 1 else s).reshape(-1, ns)
+            o = torch.cat([o, torch.log(s).expand(len(o), ns)], 1)
+        return o.expand(rows, -1) if len(o) == 1 else o
 
     def profiles(self, cond: np.ndarray) -> np.ndarray:
         """Like __call__, but physical profiles with the range rules applied (see to_physical)."""

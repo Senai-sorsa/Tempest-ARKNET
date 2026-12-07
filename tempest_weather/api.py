@@ -550,7 +550,8 @@ def atmosphere_set(lat, lon, when, n=1024, predicted=False, seed=0, elevation=No
         row_pt = _blend_rows(pts, wts, groups, rng) if OPTIONS["unbiased_blend"] else np.repeat(np.repeat(pts, _core.allocate(wts, groups, rng)), M_CAL)
     elev_row = g["elev"][row_pt].astype(float)
     cond = _core.feature_matrix(names, g["lat"][row_pt], g["lon"][row_pt], elev_row, elev_row, t_utc.timetuple().tm_yday, sh, t_utc.year, drv[:, 0], drv[:, 3], drv[:, 1], drv[:, 2],
-                                gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None)
+                                gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None,
+                                oni_lag3=A["indices"].oni_lag(t_utc) if "oni_lag3" in names else None)   # audit S6-001
     if used == "past":
         store = era5_local.open_store(store_path)
         if predicted:                                    # no model error: the ERA5 value itself, every sample identical
@@ -575,7 +576,8 @@ def atmosphere_set(lat, lon, when, n=1024, predicted=False, seed=0, elevation=No
             quality = quality + fflags
             ep = np.full(n, elev_grid)                                   # audit #14: the forecast profile is the one at grid point p; the w head must see p's inputs, not the bilinear rows'
             cond = _core.feature_matrix(names, np.full(n, g["lat"][p]), np.full(n, g["lon"][p]), ep, ep, t_utc.timetuple().tm_yday, sh, t_utc.year, drv[:n, 0], drv[:n, 3], drv[:n, 1], drv[:n, 2],
-                                        gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None)
+                                        gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None,
+                                oni_lag3=A["indices"].oni_lag(t_utc) if "oni_lag3" in names else None)   # audit S6-001
         except Exception as e:  # noqa: BLE001  (network, unexpected response: the climate generator answers, and says so)
             used, quality = "ai", ["fallback-mode", f"forecast-fetch-failed:{type(e).__name__}"]
             phys = None

@@ -1,4 +1,4 @@
-# REBUILD T46 arm: T43a (ad) + wind departures x1 below 1 km, full from 3 km (all zones). T46 diag: the T33 wind x1.3 inflates 0-1 km speed spread (false-alarm rate well above GRAM 2016). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# REBUILD T46 arm: T43a (ad) + wind departures x1 below 1 km, full from 3 km (all zones). T46 diag: the T33 wind x1.3 inflates 0-1 km speed spread (FA .188 vs GRAM .110). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
 # REBUILD T43 arm: T42 (adopted) + ad = CPC daily AO (N) / AAO (S), 5-day mean ending 2 days before the row time (vf50 timing; T37's monthly am was neutral). Target: the wind cells (input-limited per the 06:4x analysis). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
 # G4 version 3 (docs/plans/GLOBAL_PLAN.md G4, 2026-11-29): generator_global_studt with raw lat / lon hidden from the network
 # (ignore_inputs; they stay in the data for scoring). Build with g4.sh V3=1 (build_global --clim-sfc).

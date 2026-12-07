@@ -20,7 +20,7 @@ import xarray as xr
 from tempest.calibrate import spread, trust
 from tempest.calibrate.station import ELEV, STATIONS, nearest_point, read_igra
 from tempest.generator.build_dataset import solar_hour
-from tempest.generator.features import FEATURES, drivers, features
+from tempest.generator.features import FEATURES, drivers, features, oracle_inputs
 from tempest.generator.sample import SURFACE, Sampler, to_site
 from tempest.generator.train import load_npz
 from tempest.ingest import indices
@@ -144,6 +144,14 @@ def main():
     if a.shift or a.shear_tail or a.seasonal or a.shear_map:
         if not cal:
             raise SystemExit("--shift / --shear-tail / --seasonal need --calib")
+        if a.seasonal:   # audit S2-009: same order as tempest.scoring.score and the tool (seasonal, shear map, shift, shear tail)
+            from tempest.calibrate import seasonal as seas_mod
+            _se = dict(np.load(a.seasonal))
+            post.append(lambda x, mo: seas_mod.apply(_se, x, np.full(len(x), mo)))
+        if a.shear_map:
+            from tempest.calibrate import shear_map as smap_mod
+            _sm = dict(np.load(a.shear_map))
+            post.append(lambda x, mo: smap_mod.apply(_sm, x))
         if a.shift:
             from tempest.calibrate import shift as shift_mod
             _sh = dict(np.load(a.shift))
@@ -152,14 +160,6 @@ def main():
             from tempest.calibrate import shear_tail as st_mod
             _st, _prng = dict(np.load(a.shear_tail)), np.random.default_rng(12345)
             post.append(lambda x, mo: st_mod.apply(_st, x, _prng))
-        if a.shear_map:
-            from tempest.calibrate import shear_map as smap_mod
-            _sm = dict(np.load(a.shear_map))
-            post.append(lambda x, mo: smap_mod.apply(_sm, x))
-        if a.seasonal:
-            from tempest.calibrate import seasonal as seas_mod
-            _se = dict(np.load(a.seasonal))
-            post.append(lambda x, mo: seas_mod.apply(_se, x, np.full(len(x), mo)))
 
     def draw(rep, n, q=None, mo=None):
         x = draw0(rep, n)
@@ -224,6 +224,8 @@ def main():
             q = qpool.quantiles(trust.keys_like(ref_cond, cond)) if qpool else None  # grid-level climatology of this group
             known.append(to_site(draw(rep, len(v), q, mo), z, ELEV[sid]))
             dc = [FEATURES.index(k) for k in drivers()]
+            if oracle_inputs() and sid == next(iter(STATIONS)):
+                print(f"NOTE (audit S1-004): {oracle_inputs()} keep the target day's value in the drivers-unknown score (not redrawn)", flush=True)
             td = t[draws.ravel()]
             if a.driver_mode == "ridge":                                                      # F-13: the drivers the tool serves (ridge index forecast), default off
                 from tempest.scoring import ridge_drivers

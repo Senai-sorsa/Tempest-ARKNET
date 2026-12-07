@@ -54,7 +54,7 @@ def std_temperature(z_m):
     z = np.asarray(z_m, np.float64)
     out = np.empty_like(z)
     for h, t, lapse in STD76:
-        m = z >= h
+        m = (z >= h) if h else np.ones(z.shape, bool)   # audit S3-009: below 0 m extend the first layer (was uninitialised memory)
         out[m] = t + lapse * (z[m] - h)
     return out
 
@@ -130,11 +130,12 @@ def _columns(atm: dict, elev_m: float, alt_m: np.ndarray, strat: dict | None = N
     strat: the balloon-trained extension's draws above the model top (_balloon_extension), None = the standard one.
     """
     t2m, sp, rh2m = (np.asarray(atm[k], np.float64) for k in ("t2m", "sp", "rh2m"))
-    tv0 = t2m * (1 + (_core.RV / _core.RD - 1) * _core.mixing_q(t2m, rh2m, sp))
+    q0 = _core.mixing_q(t2m, rh2m, sp)
+    tv0 = t2m * (1 + (_core.RV / _core.RD - 1) * q0)
     n = len(t2m)
     w = atm.get("w")
     ground = {"temp": t2m, "p": sp, "rho": sp / (_core.RD * tv0), "rh": rh2m,
-              "sos": np.sqrt(_core.GAMMA * _core.RD * tv0),
+              "sos": np.sqrt((_core.gamma_moist(t2m, q0) if _core.SOS_VARIABLE else _core.GAMMA) * _core.RD * tv0),   # audit S3-008
               "u": atm["u"][:, 0], "v": atm["v"][:, 0], "w": np.full(n, np.nan) if w is None else w[:, 0]}
     above = {"temp": atm["T"], "p": atm["p"], "rho": atm["rho"], "rh": atm["RH"], "sos": atm["a"],
              "u": atm["u"], "v": atm["v"], "w": np.full((n, _core.NH), np.nan) if w is None else w}

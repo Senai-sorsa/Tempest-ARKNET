@@ -69,6 +69,7 @@ def _speed_space_update(cond_u, cond_v, prior_speed, obs_speed, rho, z, rng):
 
 INFLATE_DECAY_M = None        # Gemini bug 2 was NOT a bug: the scalar 1.5 inflation at every height is what the balloon check (s6_condition_eval.py) found calibrated; fading it with distance (1500 m tried) drops the 90 % coverage of the unobserved upper levels from 0.88-0.94 back to 0.82-0.85 and loses a little CRPS. None = the scalar (as before the audit); a number in metres switches the fading on
 MEASURED_GUST_LAW = True       # W8c (a plain mismatch, B23): after observe(wind_10m=...) the gust uses api._gust_params_measured, the law fitted on MEASURED winds (validation CRPS 0.93 -> 0.51, 16+ m/s 12.95 -> 1.40); False = the model-wind law as before
+GUST_DRAWS = True               # audit S3-002: each member's gust is a draw from its Gumbel (the 90 % coverage 0.94-0.98 was validated on draws); False = every member's median gust as before (under-dispersed tails)
 
 FORMAT_VERSION = 1
 
@@ -853,7 +854,9 @@ class Launch:
         u3, v3 = u[:, k3].mean(1), v[:, k3].mean(1)
         d["wind_3km"], d["wind_3km_from_deg"], d["_u3"], d["_v3"] = np.hypot(u3, v3), W.wind_from_deg(u3, v3), u3, v3
         if s.get("gust_mu") is not None and np.isfinite(np.asarray(s["gust_mu"], float)).all():
-            d["gust"] = np.maximum(np.asarray(s["gust_mu"], float) - np.asarray(s["gust_beta"], float) * np.log(-np.log(0.5)), d["wind_10m"])
+            mu_g, be_g = np.asarray(s["gust_mu"], float), np.asarray(s["gust_beta"], float)
+            q_g = np.random.default_rng(np.random.SeedSequence([self.seed, 7])).random(len(mu_g)) if GUST_DRAWS else np.full(len(mu_g), 0.5)
+            d["gust"] = np.maximum(mu_g - be_g * np.log(-np.log(q_g)), d["wind_10m"])   # audit S3-002: one Gumbel draw per member, clipped at the wind (the law's validated use)
         d["humidity"] = rh2m
         d["dew_point"] = W.dew_point_k(t2m, rh2m) - 273.15
         q = _core.mixing_q(t2m, rh2m, sp)
@@ -1083,6 +1086,8 @@ class Launch:
         offsets: hours after the start of the launch window. -> list of AtmosphereSet, one per offset (same sample index = same trajectory). The ordinary pool keeps drawing each sample at its own random time
         of the window, which is right for one launch at an unknown time; use this when the same flight is tried at several hours. Needs assets with a lag-correlation table (api.atmosphere_sequence)."""
         n = int(n or self.n)
+        if self._obs or self._hrrr:   # audit S3-004: the sequence is drawn from the generator alone; say so instead of silently dropping the conditioning
+            warnings.warn("Launch.sequence() ignores this Launch's observations / HRRR anchor / site calibration: the sequence is the unconditioned climate generator", stacklevel=2)
         r = self.resolved_window()
         elev_m, _, _ = self.elevation_info()
         when = r.cells_utc[0].astype(datetime).replace(tzinfo=timezone.utc).isoformat()

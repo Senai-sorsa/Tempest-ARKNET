@@ -4,6 +4,8 @@ Order of the four indices everywhere in this file: oni, qbo30, qbo50, wwv (the o
 scripts/index_bakeoff.py: ridge regression of each index h months ahead on the last 6 months of all four and the calendar month, with the residual covariance
 across the indices, so draws keep ENSO / warm water volume / QBO relations. It is a numpy copy of tempest.ingest.index_forecast.
 """
+import datetime
+
 import numpy as np
 
 COLS = ["oni", "qbo30", "qbo50", "wwv"]
@@ -26,6 +28,13 @@ class Indices:
     def observed(self, ts):
         i = np.flatnonzero(self.months == self.yyyymm(ts))
         return self.table[i[0]] if len(i) else None
+
+    def oni_lag(self, ts, months=3):
+        """ONI `months` months before ts's month (P2 input oni_lag3, as tempest.ingest.indices.oni_lag): observed, else the ridge forecast mean (audit S6-001)."""
+        y, m0 = divmod(ts.year * 12 + ts.month - 1 - months, 12)
+        t = datetime.date(y, m0 + 1, 1)
+        obs = self.observed(t)
+        return float(obs[0]) if obs is not None else float(self.forecast(t)[0][0])
 
     def gmst_at(self, ts):
         i = np.searchsorted(self.gm_months, self.yyyymm(ts), side="right") - 1

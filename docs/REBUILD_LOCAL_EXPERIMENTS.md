@@ -1160,7 +1160,7 @@ Polar T bias (K), Antarctic spring (S SON, n = 40): 12-18 km **+4.40 → +0.92**
 **Reading:**
 - t1_base was *not* a clean GRAM win: it lost on the multivariate scores (variogram u/v, minT, jetmax, u shear) and on v 12-18 km. **T34b wins or ties every one of the 23 cells; no cell is significantly worse than GRAM.**
 - The margin is small in winds (0-5 %; 9 of 12 u/v level cells are ties) and large in T (4-13 %) and in the multivariate structure (6-10 % variogram).
-- Calibration is the clearest gap: GRAM's 5-95 band misses far more than the nominal share of observations (nominal 10 %), T34b 12 % (finite-ensemble nominal ≈ [GRAM value withheld]), so T34b is essentially calibrated and GRAM is over-confident.
+- Calibration is the clearest gap: GRAM's 5-95 band misses 16-20 % of observations (nominal 10 %), T34b 12 % (finite-ensemble nominal ≈ [GRAM value withheld]), so T34b is essentially calibrated and GRAM is over-confident.
 - **Caveat 1 (heights):** GRAM is run at station elevation + H, while the model is above grid orography. The 0-1 km T gap (−12.6 %) may partly be this height mismatch; the 5-18 km cells aren't affected.
 - **Caveat 2 (which GRAM):** this is GRAM **2016** with NCEP inputs. GRAM 2026 (MERRA-2 / RRA 2019 inputs) is still only credited at its published value ([GRAM value withheld]); data row D4 is the way to run it.
 - **Caveat 3:** one seed per arm, DEV years only. The 2024 `--confirm` still has to be run once on the final variant, and dev_gram has no 2024 rows (no GRAM reference there yet).
@@ -1219,7 +1219,7 @@ Logs: `exp_sel_T37.log` (vs t1_base), `exp_T37_vs_T34b.log` (paired, T34b as the
 | 10 d | **−10 to −18 %** | .85-.89 / .86-.90 | G ≈ UF for winds (UF loses its edge) |
 
 - **Every cell is significant** (interval excludes 0).
-- **Why UF loses:** GRAM keeps climatological SDs around a good forecast, so at day 1 it covers far more than the nominal 90 %: far too wide. This is OPEN-01 measured directly. Spread that follows lead and weather (F) is the difference. Even raw HRES as a point (B1) beats UF at days 1-3.
+- **Why UF loses:** GRAM keeps climatological SDs around a good forecast, so at day 1 it covers 99 % (nominal 90 %): far too wide. This is OPEN-01 measured directly. Spread that follows lead and weather (F) is the difference. Even raw HRES as a point (B1) beats UF at days 1-3.
 - **Mode F is slightly narrow:** coverage .85-.89 (consistent with `GLOBAL_MODEF.md`). That's the next model-side item for F.
 - **Caveats:**
   - ERA5 truth, not balloons. F was trained on ERA5 − HRES residuals, so it has a home advantage; UF's spread is from GRAM's own climatology.
@@ -1858,7 +1858,7 @@ Logs: exp_T46d.log, diag_T46f.log (seed 4 vs seed 0 of the same config, DEV 2022
 ### Earth-GRAM 2024b MERRA-2 run 4 scored (2026-12-03 16:1x): the new GRAM baseline
 - **Run 4 (`dev_gram24m.npz`, fixed driver):** 1056/1056 DEV cases, 0 failed, 0 NaN cells, min T 173 K (no −90 % clamp left). 123 cases needed a height dropped and interpolated back (`nan_band.log`).
 - **2024b-MERRA-2 vs GRAM 2016** (`g24_score.py dev_gram24m dev_gram24n`, scratchpad `g24_score_run4.txt`):
-  - Per-height CRPS ties or slightly better, mostly on T (T 0-1 km −4.3 %); miss rates better (u about -14 %, T about -6 % relative).
+  - Per-height CRPS ties or slightly better, mostly on T (T 0-1 km −4.3 %); miss rates better (u .140 vs .162, T .185 vs .196).
   - Variograms worse (u +1.2 %, v +2.9 %) and the 0-1 km strong-wind tail much worse (+27.7 %). T>q90 0-1 km −12 %.
   - NCEP arm: ±0.0 % everywhere (identical to 2016, as found before).
 - **T46c vs 2024b-MERRA-2 (the new target):** 25 better / 9 ties / **1 loss: v 12-18 km +1.2 %**. This is the same cell lost to the plain MERRA-2 clim in T52 (+0.9 %).
@@ -3000,10 +3000,10 @@ The same config as T59j with `seed = 100`. Its trainer survived the 03:15 reap, 
 | GRAM 2016 | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] |
 
 - **On real strong-wind events, Tempest is better:**
-  - it misses the tail far less often (about 0.6x GRAM's rate above the 95th member percentile);
-  - it scores better on those cases (about 5 % lower twCRPS on those cases).
-- **Tempest loses on calm cases:** 8.4 % of its members exceed q90 when the balloon does not, about 1.6x GRAM's rate.
-- **With this pooled threshold the two tie** (equal totals). The bench's +2-2.6 % uses its own threshold definition, so it is near the edge of a tie.
+  - it misses the tail far less often (33 % against 57 % above the 95th member percentile);
+  - it scores better on those cases (.346 against .364).
+- **Tempest loses on calm cases:** 8.4 % of its members exceed q90 when the balloon does not, against GRAM's 5.1 %.
+- **With this pooled threshold the two tie** (.398 each). The bench's +2-2.6 % uses its own threshold definition, so it is near the edge of a tie.
 - **Reading:**
   - OPEN-02 at 1-5 km is a false-alarm, or conditioning, problem, not a missing tail.
   - A tail loss rewards more high members and so cannot help; the fix is knowing *when* winds are strong. That is the same input ceiling H3a found for u at 1-5 km.
@@ -6559,7 +6559,7 @@ RH CRPS at 12-18 km, DEV 2022-23 (logs exp_GRU_RH_SB11r.log, exp_RH_SB11r.log):
 
 **What the log already shows about this cell** (vs Earth-GRAM 2016, DEV):
 - It has resisted 8 variants. Loss-side: T45, T45b, T59q (twCRPS speed loss), T18 (ballistic loss). Bank / spread-side: T59o, WT2 / 2b / 2c (post-hoc shrink, gain not confirmed out of time, WT4), WT3 (in-model bank scale). The H3a analog test put u 1-5 km at the climate-mode input ceiling: a conditional climatology on the same inputs matches the generator within 0.5 pt.
-- The cause (T46 diagnostic, WT1 step 2): Tempest wins the real strong-wind events and loses on false alarms in calm cases. In the tropics at 1-5 km, obs above the ensemble p90 happens in 9.4 % of cases for sb4_ee (nominal 10 %) and about **1.5x as often for GRAM 2026**. GRAM's narrower spread wins the tail score by under-forecasting the tail.
+- The cause (T46 diagnostic, WT1 step 2): Tempest wins the real strong-wind events and loses on false alarms in calm cases. In the tropics at 1-5 km, obs above the ensemble p90 happens in 9.4 % of cases for sb4_ee (nominal 10 %) and in **14.5 % for GRAM 2026**. GRAM's narrower spread wins the tail score by under-forecasting the tail.
 - **For rocketry that trade goes the wrong way.** Missing a strong-wind day (drift, a recovery outside the field, a waiver breach) costs more than a false alarm (a delayed launch). The +2.6 % loss is a false-alarm cost, and on the miss rate Tempest is the safer model.
 
 **What matters for amateur rocketry, and where we stand** (i5f_ft vs GRAM 2016):
@@ -6580,3 +6580,769 @@ RH CRPS at 12-18 km, DEV 2022-23 (logs exp_GRU_RH_SB11r.log, exp_RH_SB11r.log):
 - **RK2 (Mode F, when RAM >= 22 GB and the GPU is free):** a strong-wind tail and miss rate at 0-5 km for Mode F against GRAM with a GFS mean, on 2023 (the D3 arm). Rocketeers know their launch date and have forecasts days ahead, and the log says only forecast information can move this cell. This is the real lever for rocketry.
 - **WT5 is lower priority.** A speed de-bias may trim the false alarms a little, but the H3a ceiling says the cell will not move much in climate mode.
 - **RK2 unblocked on the GRAM side (peer note 18:0x):** scripts/gfs_to_gram_bin.py (peer session, not committed) turns one D3 GFS grib2 into Earth-GRAM 2024b UseForecast binary (~889 MB each: convert on demand, trash after). Run with python -P (eccodes needs cffi from user site). Peer check at Denver +240 h: GRAM-forecast vs raw GFS T within [GRAM value withheld] K, U within [GRAM value withheld] m/s. RK2 can now compare Mode F with real GRAM-with-GFS-mean runs, 2023 only.
+
+## 2-hr checkup + ANALYSIS (2026-12-06 18:4x)
+
+**Status at 18:42**
+- GPU 70 °C, 69 % busy. RAM: 10 GB free.
+- Runners are alive: run_ra24c (PID 33089), run_i5o (PID 33835) and BUFR (PID 1542).
+  - RA24c: both arms are trained (shearves10 at 18:00, shearves30 at 18:40). The shearves30 bench is running (200 of 1584).
+  - I5o: the base trained at 18:25 and the fine-tune is in progress. Val by variable has spread/skill between 0.97 and 1.05.
+  - BUFR: its parts log was last written at 18:18.
+  - Nothing died or was memory-reaped since 16:4x.
+- Since 16:4x:
+  - RA40 was scored: NULL, closed.
+  - SB11r was scored: PASS on GRUAN (RH 12-18 −5.5 %), +5.3 % on IGRA. It is the upper-RH candidate; SB11s (mix 0.25) is next.
+  - The 1-5 km tail / rocketry review was written (no runs).
+  - The gemini-research branch was updated with code and docs at the user's request.
+- Plan: the Gemini review and the Earth-GRAM 2026 redefinition are done. The T-series continues through the I5, SB11 and RA ladders, in the order set by MASTER_PLAN row 0ae (user, 18:1x).
+
+**1. What worked (vs t43_am_daily).**
+- **i5f_ft is still the reference.** u / v 0-1 km −3.3 / −1.8 %; rough u / v 0-1 −6.4 / −3.4 %; tw spd>q90 0-1 km −13.5 %; polar T<q10 12-18 +2.2; QBO-E −2.5.
+  - Against GRAM 2016: u / v 0-1 −6.5 / −6.6 %, T 0-1 / 1-5 −15.2 / −5.5 %, with one loss (tw spd>q90 1-5 km +2.6 %, false alarms).
+  - Against GRAM 2026: ahead or tied everywhere.
+- **Candidates:**
+  - I5n z3k: terrain gain kept, but two networks; I5o is meant to replace it with one.
+  - SB11r: the upper-RH fix on GRUAN.
+
+**2. Not yet tried.**
+- Spread of the layer-mean wind after the fine-tune (RA39 / RA63; miss 0.125 → 0.159). This matters directly for rocketry drift.
+- Base-model underdispersion of density at 5 km (RA59/60 finding). This matters for the apogee spread.
+- A rocketry scorecard with an asymmetric miss / false-alarm tail cost (RK1).
+- Mode F against real GRAM with a GFS mean (RK2), and the GFS-vs-HRES input arm (D3). Both are RAM-gated (22 GB).
+- Tropopause height bias (RA66), polar freezing level (RA67b follow-up), MM1 / MM3, BUFR A/B.
+
+**3. Still needed to beat Earth-GRAM 2026 on every count.**
+- **(a) Off-network skill (OPEN-03).** Now that RA40 and RA44 are closed, transfer can only come from inputs (I5i / I5o terrain), not from re-weighting.
+- **(b) Member shear realism (OPEN-02 / 06).** RA24c is the last dose step. If it is null, run a gradient-reach check before closing.
+- **(c) Upper RH (OPEN on humidity).** SB11s.
+- **(d) The 1-5 km strong-wind tail against GRAM 2016.** This is climate-mode-ceiling bound, so the lever is forecast mode (RK2), not more climate-mode variants.
+- **(e) Calibrated spread of derived quantities** (layer-mean wind, density). These are unbuilt and are what a flight simulator integrates.
+
+**4. Next experiments.**
+1. Score RA24c and I5o (running), then SB11s. These close the main recipe.
+2. **The three non-critical experiments (row 0ae step 2), chosen now:**
+   - **RK1**, the rocketry scorecard (CPU, read-only). It decides whether a rocketry fork is worth it.
+   - **RA39 / RA63**, layer-mean wind spread after the fine-tune. It is the largest calibration loss the fine-tune introduced, and it drives landing-dispersion ellipses.
+   - **DN1**, density spread at 0-5 km: a diagnosis plus a post-hoc spread fix. Density sets the apogee spread, and the RA59/60 underdispersion comes from the ERA5 base.
+3. Then forecast mode: the FC series and RK2 / D3, in the first window with 22 GB of RAM and the GPU free.
+
+**Data:** no new DATA_TO_GET rows. RK2 uses the D3 GFS files already on disk, and the peer converter's outputs are made on demand and trashed after use.
+
+### SB11s started (2026-12-06 18:51)
+
+SB11r with `ft_anchor_mix = {RH = 0.25}` (configs/rebuild/sb11s_i5f_rhmix025.toml, data/kit/rebuild/run_sb11s.sh). It trains on the GPU while RA24c and I5o score on the CPU. Gate vs i5f_ft: GRUAN RH 12-18 at least 1 pt better and IGRA RH 12-18 within 2 %; u / v / T, QBO-E, polar and miss rates as i5f_ft. Scored against i5f_ft and sb11r.
+
+### RA24c verdict (2026-12-06 19:1x): NULL
+
+Arms: i5f_ft recipe + shear_vec_es_weight 1.0 (shearves10) and 3.0 (shearves30). Loss is wired (train.py builds s25_terms when shear_vec_es_weight is set). Numbers vs t43_am_daily (DEV 2022-23), i5f_ft in brackets:
+- ushear 0-1 km -4.1 / -4.2 % (-3.8); vshear 0-1 -1.2 / -1.3 % (-1.0): inside seed noise (0.8 pt).
+- u 0-1 -3.4 / -3.3 % ([GRAM value withheld]); tw spd>q90 1-5 +0.3 / +0.6 % ([GRAM value withheld]); tw T>q90 0-1 -1.4 / -0.7 % ([GRAM value withheld]). Miss rates unchanged; vs GRAM 2016 same as i5f_ft.
+- Phys: Ri<.25 8.0 % (i5f 8.1, truth 4.2); superadiabatic 2.7 % (truth 0.4 %): unchanged.
+
+Gate (vario / shear CRPS >= 0.5 pt better, nothing > 0.5 pt worse) not met at either dose. Not adopted.
+Diagnosis (one phys table, untested): the member Ri excess is driven by T instability (superadiabatic layers ~7x truth), not by shear, so a shear loss cannot move it. Next rungs on this line: (1) CPU gradient-reach check of shear_vec_es vs the CRPS term on one batch (rules out a dead gradient before closing doses); (2) RA23c super-adiabatic penalty dose 0.3 (RA23a 0.1 was neutral) as the T-stability follow-up, GPU after SB11s. Line not closed (2 variants so far).
+
+### 2026-12-06 20:1x: I5o FAIL, RA23c partial, RA75a and RA23d queued
+
+- **I5o (terrain inputs only in the decayed head) FAIL.** Rough quarter v 0-1 km -2.7 % vs i5n_z3k -3.9 % (gate: within 0.3 pt); T 12-18 rough +2.0 % worse. All-domain u 0-1 -3.8 %, v -1.7 % (i5f_ft -3.3 / -1.8).
+- **RA23c (superadiabatic_weight 0.03) partial.** DEV scores all ties with i5f_ft (no cell > 0.5 pt worse; miss rates equal; rough quarter equal). Member superadiabatic share: 1-5 km 2.7 -> 2.1 %, 5-12 km 3.1 -> 0.8 %, 12-18 km 1.4 -> 0.4 % (truth 0.4 / 0.2 / 0.1 %). Ri<.25 1-5 km 8.1 -> 7.4 % (truth 4.2 %). Gate (1-5 km superad <= 1.5 %, Ri<.25 <= 7 %) missed: the penalty starts at 2 km, so 1-2 km is free. Side effect: member lapse-rate sd 1-5 km 2.78 -> 2.68 K/km (truth 3.19), a small further narrowing.
+- **RA23d queued:** same weight, penalty floor 1 km (new opt-in superadiabatic_zmin; default 2 km bit-identical).
+- **RA75a running (user idea 1):** frozen i5f_ft + flow/noise-aware terrain head (new opt-in terrain_head_flow; tests/test_ra75_flow_head.py), plus the leave-out twin on frozen ra38_lso_ft. Judge the twin vs ra38_lso_ft (rough quarter u/v 0-1) and the on-network arm vs i5f_ft.
+
+## 2026-12-06 20:0x: SB11s PASS (adopted), RK1 rocketry scorecard: no fork
+
+**SB11s (ft_anchor_mix RH 0.25 on i5f_ft): PASS, adopted.**
+- GRUAN RH 12-18 km: -3.1 % vs i5f_ft (gate: at least 1 pt better).
+- IGRA RH 12-18 km: +1.6 % (gate: within 2 %).
+- All u / v / T cells and miss rates tie with i5f_ft.
+- SB11r (0.5) was -5.3 / +5.2 % and failed on IGRA.
+- New recipe: i5f_ft + RH anchor mix 0.25 (sb11s_i5f_rhmix025).
+
+**RK1 rocketry scorecard** (CPU, read-only; DEV 2022-23, n = 1056; log data/kit/rebuild/exp_RK1.log).
+- Metrics per case:
+  - u / v CRPS over 0-3 km;
+  - 0-1 km shear CRPS;
+  - ballistic-wind CRPS, low and high weighting;
+  - Brier score for wind speed above the station's p90 and p97 at 0-3 km.
+- Composite weights: .3 / .2 / .2 / .1 / .1 / .1, as % vs i5f_ft (negative = better), with a station-block bootstrap.
+- Miss / false-alarm pair: a warning is issued when P(exceed) >= 1-q.
+- Density is not on the bench (u, v, T only); DN1 covers it.
+
+| arm | wind 0-3 | shear 0-1 | ballistic low | ballistic high | Brier p90 | Brier p97 | composite [95 % CI] | general > 5 km | miss90 / miss97 (pt) |
+|---|---|---|---|---|---|---|---|---|---|
+| sb11s | -0.0 | +0.0 | +0.0 | -0.0 | -0.1 | -0.0 | -0.01 [-0.15, +0.12] | +0.1 | +0.2 / +0.4 |
+| ra23c | -0.0 | -0.0 | -0.0 | -0.1 | -0.1 | -0.0 | -0.03 [-0.09, +0.02] | +0.0 | +0.5 / +0.8 |
+| i5n_z3k | -0.1 | -0.1 | -0.4 | -0.2 | -0.6 | -0.7 | -0.26 [-0.68, +0.17] | +0.0 | -2.0 / -2.9 |
+| i5i_ft | -0.1 | -0.1 | -0.2 | +0.2 | -0.6 | -0.7 | -0.19 [-0.70, +0.33] | +0.4 | -2.0 / -2.9 |
+| sb4_ee | -0.0 | +0.4 | -0.1 | +0.1 | -0.2 | -0.1 | +0.03 [-0.47, +0.52] | +0.1 | -2.1 / -0.1 |
+| t45b_spd_tail15 | +2.5 | +3.8 | +1.4 | +0.8 | +8.1 | +9.2 | +3.60 [+2.54, +4.79] | +0.9 | -0.7 / +2.1 |
+| Earth-GRAM 2016 | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] [[GRAM value withheld], [GRAM value withheld]] | [GRAM value withheld] | [GRAM value withheld] / [GRAM value withheld] |
+| Earth-GRAM 2026 | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] [[GRAM value withheld], [GRAM value withheld]] | [GRAM value withheld] | [GRAM value withheld] / [GRAM value withheld] |
+
+**Verdict: no rocketry fork.**
+- No arm beats i5f_ft by 1 pt on the composite; every CI includes 0 except t45b and GRAM, which are worse.
+- i5n_z3k / i5i_ft cut the strong-wind miss rate by 2-3 pt at no general cost, but their composite stays inside noise. Keep as a note for the terrain line.
+- i5f_ft leads both Earth-GRAM versions on every rocketry quantity: composite 4.4 % / 8.1 % better. Earth-GRAM 2026 misses far more p97 strong-wind cases.
+- False-alarm rates are high for every arm under the lax warning rule. Read them only as differences between arms.
+
+Next: RA39 / RA63 layer-mean wind spread, then DN1, then forecast mode. Running: RA75a (GPU); RA23d is queued after it.
+
+## 2026-12-06 20:3x: RA63 / RA39 and DN1 PASS: two training-free spread fixes (calibration; scores tie)
+
+Both are read-only post-hoc tests on the bench: fit k on 2022, judge on 2023 (DEV). Arms: sb11s_i5f_rhmix025 (the new recipe) and ra38_lso_ft (leave-DEV-stations-out, i.e. off-network = RA39). Logs: data/kit/rebuild/exp_RA63.log, exp_DN1.log, exp_DN1b.log. Scripts are scratch for now (scratchpad ra63.py, dn1.py).
+
+**RA63: widen each member's 0-18 km layer-mean u / v departure by k** (height-weighted mean; ensemble mean and the rest of the departure unchanged). k = 1.1 is chosen on 2022.
+
+| arm, 2023 | ballistic 0-18 ss | miss 5-95 | CRPS | per-level u / v miss 5-95 |
+|---|---|---|---|---|
+| sb11s, k 1.0 -> 1.1 | 0.89 -> 0.98 | 0.155 -> 0.122 | -0.35 % | .122 / .127 -> .105 / .110 |
+| ra38_lso_ft (RA39), k 1.0 -> 1.1 | 0.90 -> 0.99 | 0.162 -> 0.125 | -0.34 % | .120 / .133 -> .104 / .115 |
+
+- Every u / v / T band CRPS stays within +-0.3 %. The variogram ties.
+- Ballistic u low (0-5 km weighting) is +0.4 % worse. Rung RA63b: compute the layer mean on 2-18 km only.
+- Verdict: **PASS (calibration)**. It fixes the ballistic-wind underdispersion row 0x found (miss 0.125 -> 0.159 after the fine-tune). It also holds off the balloon network (RA39).
+
+**DN1: density 0-5 km spread.**
+- Diagnosis: with the RA59 hydrostatic density and a common surface pressure, density spread at 1 and 3 km is right (ss 1.00, both years). Only 5 km is underdispersed: ss 0.93 in 2022, 0.84 in 2023, miss 0.20.
+- Variant a: widen the 0-5 km layer-mean T. It barely moves 5 km and over-spreads 1 km. FAIL.
+- Variant b (DN1b): widen the full member T departure with a triangle taper over 3-7 km, peak at 5 km. k = 1.1 is chosen on 2022.
+
+| arm, 2023, rho 5 km | ss | miss 5-95 | CRPS | T miss 5-95 (all levels) |
+|---|---|---|---|---|
+| sb11s, k 1.0 -> 1.1 | 0.84 -> 0.96 | 0.201 -> 0.146 | -1.0 % | .112 -> .108 |
+| ra38_lso_ft, k 1.0 -> 1.1 | 0.82 -> 0.94 | 0.203 -> 0.150 | -1.0 % | .115 -> .112 |
+
+- Every T band CRPS, the T variogram and min T 5-18 km are unchanged (within 0.02 %).
+- Verdict: **DN1b PASS (calibration)**.
+
+**Adoption.** Both become opt-in post-hoc steps for the final recipe (sampler-side, default off until the final config switches them on). Each needs a self-check and a 2024-free confirmation on the DEV bench, which is done here (2022 fit, 2023 judge).
+
+**Rungs:**
+- RA63b: layer mean on 2-18 km only, to remove the +0.4 % on ballistic u low.
+- DN1c: refit k per season (2023 needs more spread than 2022).
+
+**Order:** the 3 extras are done (RK1 no fork, RA63/RA39 PASS, DN1b PASS). Next is forecast mode (FC1-4, then FC5a). On the GPU, RA75a is running and RA23d is queued.
+
+
+## 2026-12-06 20:5x: forecast mode FC1-4 triage
+
+- **FC1** (generator on climate anomalies, forecast as the mean): this is the X4 line (anom_clim + anom_mean_only, RH skipped), run to X4ER and shipped. Covered.
+- **FC2** (blend weight of forecast vs climatology that falls with lead): this is SIGMA stage 2, member = clim + beta(lead day, column) x (fcst - clim) + s x noise, fit <= 2020. Covered. The AV34 trust layer has no lead input; it belongs to the climate generator.
+- **FC3 / FC4** (per-station quantile mapping; station-climatology mixture): blocked. Local HRES matches only 29 of 528 DEV balloon cases, too few to fit or judge. Needs a forecast download at balloon stations (logged in Questionstoasklater).
+- **FC5a** next: opt-in engression residual head for global Mode F (ERA5 rows on disk), judged on val 2021 vs the shipped Gaussian head.
+
+
+## 2026-12-06 21:xx: FC5a engression head for global Mode F (val 2021)
+
+Same recipe as shipped do01 but on p100 (width 1024, depth 3, cosine, 15 epochs); reference = Gaussian twin fc5g_p100 trained the same way. Judge: 30k seeded 2021 rows, 50 members, fair CRPS, miss outside the member 5-95 band (nominal .10), twCRPS both tails (train-year residual 10th / 90th percentile). Logs: results/MF_global/fc5_judge_a.log, fc5_judge_ab.log.
+
+| arm | val CRPS | miss5-95 | CRPS u/v/T vs twin | RH 4-10 d CRPS / twCRPS |
+|---|---|---|---|---|
+| fc5g twin (Gaussian) | .3982 | .13-.145 | 0 | 0 |
+| FC5a (dropout .1) | .3998 | .15-.17 | +0.4 to +1.4 % | -0.4 % / -1.0 to -1.5 % |
+| FC5a-b (dropout 0) | .3998 | .12-.13 | +0.4 to +1.2 % | -0.4 % / -1.0 to -1.4 % |
+
+Dropout gave the engression net a second noise source at train time that is off at eval, so its spread shrank; without dropout the spread is right. The center / sharpness for u/v/T still trails the Gaussian head (noisier two-sample gradient). RH, bounded and skewed, gains at 4-10 d. Next: FC5a-c (twin mean / sd frozen, learned standardised shape).
+
+
+## 2026-12-06 20:xx: FC5a-c engression shape on a frozen Gaussian base (val 2021)
+
+Samples = base mu + base sd x g(x, eps); the base (fc5g_p100) is frozen, g is trained on the fair two-sample CRPS, dropout 0. Log: results/MF_global/fc5_judge_ac.log.
+
+| arm | val CRPS | miss5-95 | CRPS vs twin (12 var x lead cells) | twCRPS |
+|---|---|---|---|---|
+| fc5g twin | .3982 | .131-.145 | 0 | 0 |
+| FC5a-c | .3976 | .126-.137 | -0.07 to -0.31 % (CI < 0 in 10) | tie or better everywhere |
+| FC5a-b | .3998 | .119-.134 | +0.2 to +1.2 % (u/v/T), RH 4-10 d -0.4 % | RH 4-10 d -1.0 to -1.4 % |
+
+Keeping the Gaussian mean / sd removes the u/v/T loss of a free engression head; the learned shape adds a small, uniform gain. RH tails gain less than FC5a-b (-0.3 to -0.6 % vs -1.0 to -1.4 %). Next: FC5a-c-300 on the shipped v4p300_do01 base.
+
+
+## 2026-12-06 21:0x: FC5a-c-300 on the shipped base; RA75a
+
+**FC5a-c-300** (frozen v4p300_do01, p300 rows; logs results/MF_global/fc5_judge_ac300.log, eval_fc5ac_p300_2021/): val .3963 vs .3966.
+
+| var | CRPS 0-3 / 4-6 / 7-10 d vs do01 | twCRPS hi / lo | miss5-95 do01 -> FC5a-c |
+|---|---|---|---|
+| u | +0.05 / +0.03 / -0.04 % | -0.1 to -0.4 % | .135-.150 -> .129-.141 |
+| v | -0.12 / +0.05 / -0.04 % | -0.4 to +0.0 % | .134-.149 -> .126-.139 |
+| T | +0.05 / -0.07 / -0.00 % | -0.3 to +0.1 % | .143-.152 -> .138-.144 |
+| RH | -0.16 / -0.41 / -0.59 % | -0.3 to -0.8 % | .130-.135 -> .133-.139 |
+
+Full eval: all 330 u/v/T cells within +-0.14 %, RH -0.07 % (day 0) to -0.58 % (day 10). The shape head helps RH, which is bounded and skewed, and leaves the Gaussian variables where they were. PASS, small; adoption needs a sampler in the API / ONNX path (freeze-held).
+
+**RA75a** (flow terrain head on frozen trunks; exp_RA75a_oro.log), rough quarter (n 264):
+
+| arm | u 0-1 km | v 0-1 km | tw spd>q90 0-1 |
+|---|---|---|---|
+| i5f_ft | -6.4 % | -3.4 % | -11.5 % |
+| RA75a | -7.0 % | -4.6 % | -11.2 % |
+| ra38_lso_ft (leave-out) | +0.1 % | +0.1 % | -11.2 % |
+| RA75a leave-out | +2.7 % | +1.5 % | -9.0 % |
+
+The on-network gain does not carry to unseen stations: the head memorises station identity (elev / coast / lsm / tpi constants + trunk state). FAIL rung 1. RA75b: flow-physics inputs only + weight_decay 1e-2.
+
+
+## 2-hr checkup + ANALYSIS (2026-12-06 21:0x)
+
+**Status at 21:00**
+- GPU 68 C, 60 % busy, 2.0 GB used. RAM 14 GB free.
+- Alive: run_ra23d (PID 36964, training ra23d_superad03_z1k since 20:46), run_ra75b (PID 38219, waits for RA23d), BUFR converter (PID 1540), and the obsolete run_fc5.sh (PID 37455, parked at the 22 GB gate; harmless: its evals refuse because the folders exist).
+- Nothing died or was memory-reaped since 18:4x.
+- Since 18:4x: SB11s adopted; RK1 (no rocketry fork); RA63/RA39 and DN1b PASS; RA24c NULL; I5o FAIL; RA23c partial; FC1-4 triage; FC5a, FC5a-c and FC5a-c-300 run; RA75a FAIL.
+- Plan: Gemini review and Earth-GRAM 2026 redefinition done. Order (row 0ae): main recipe done, three extras done, forecast mode in progress.
+
+**1. What worked (vs t43_am_daily unless stated).**
+- **Recipe = sb11s_i5f_rhmix025** (i5f_ft + RH anchor mix 0.25): GRUAN RH 12-18 km -3.1 % vs i5f_ft, IGRA RH 12-18 +1.6 % (gate 2 %), every u / v / T cell ties. i5f_ft numbers carry: u / v 0-1 km -3.3 / -1.8 %, rough u / v 0-1 -6.4 / -3.4 %.
+- **Two post-hoc spread fixes (2022 fit, 2023 judge):** RA63 layer-mean wind k 1.1: ballistic ss .89 -> .98, miss .155 -> .122, CRPS -0.35 %, also off-network (RA39). DN1b density 5 km k 1.1: ss .84 -> .96, miss .20 -> .15, CRPS -1.0 %.
+- **RK1:** the recipe leads Earth-GRAM 2016 / 2026 on the rocketry composite by 4.4 % / 8.1 %; GRAM 2026 misses +15.6 pt more p97 strong-wind cases.
+- **FC5a-c-300** (frozen shipped do01 + learned non-Gaussian shape): RH CRPS -0.16 / -0.41 / -0.59 % (0-3 / 4-6 / 7-10 d), RH tails -0.3 to -0.8 %, u / v / T tie (330 cells within +-0.14 %). Small PASS, freeze-held (needs a sampler in api.py / ONNX).
+
+**2. Not yet tried.**
+- RH-only engression in Mode F (Gaussian u / v / T, engression RH): the per-variable judge already gives its score (= the RH rows above), so it is a shipping choice, not a run.
+- RA63b (layer mean on 2-18 km, removes the +0.4 % on ballistic u low) and DN1c (k per season): CPU, read-only, rungs already named.
+- Member T stability below 2 km (RA23d running: penalty floor 1 km).
+- Terrain head that transfers off-network (RA75b running next: flow-physics inputs only).
+- Mode F against real GRAM with a GFS mean (RK2): blocked by the 22 GB RAM gate while two GPU / CPU jobs run.
+
+**3. Still needed to beat Earth-GRAM 2026 (section [GRAM value withheld], OPEN-01..14).**
+- **OPEN-03 off-network (most focus).** Every on-network gain so far (RA38 / RA60 / RA75a) is station memorisation; the leave-out twin is flat. RA75b / RA75c are the last input-side rungs before independent truth (D24 aircraft) is needed.
+- **OPEN-01 on balloons.** Mode F beats GRAM-UF 48/48 on ERA5 (T35), but the balloon version and FC3 / FC4 (per-station quantile map, station-clim mixture) need forecasts at balloon times: D3 / D18 (not on disk).
+- **OPEN-02 / 06 member physics.** Shear loss doses are null (RA24c); the Ri excess is T-instability driven, so RA23d is the lever. Superadiabatic 1-5 km 2.7 % vs truth 0.4 %.
+- **OPEN-05 shape.** Done for Mode F RH (FC5a-c); the climate generator's tails are at nominal.
+- **OPEN-04 sigma_w, OPEN-12 / 13 / 14 (18-80 km), T12 NRLMSIS:** data-blocked (D22, D5 / D6 / D8 / D9) and V3 scope; nothing local to run.
+- **Sampler path for non-Gaussian Mode F and the RA63 / DN1b post-hoc steps** in api.py: unbuilt, freeze-held.
+
+**4. Next experiments.**
+1. Judge RA23d (gate: superadiabatic 1-5 km <= 1.5 %, Ri<.25 <= 7 %, nothing > 0.5 pt worse), then RA75b (leave-out twin vs ra38_lso_ft and on-network vs i5f_ft, rough u / v 0-1 km). Both queued on the GPU.
+2. RA63b + DN1c on the CPU now, beside the GPU jobs (read-only, small RAM).
+3. RA75c (drop the th_flow trunk-state input) if RA75b fails on leave-out; RK2 in the first window with 22 GB free.
+
+**Data:** D18 / D3 rows now name FC3 / FC4 as users (no download). No new rows.
+
+
+## 2026-12-06 21:1x: RA63b / RA63c / DN1c (post-hoc spread rungs, CPU)
+
+2022 fit, 2023 judge, arms sb11s_i5f_rhmix025 and ra38_lso_ft (leave-out). Logs data/kit/rebuild/exp_RA63b.log, exp_RA63c.log, exp_DN1c.log; scripts scratchpad ra63.py (new opt-in env RA63_ZLO / RA63_RAMP, default = RA63) and dn1c.py.
+
+| rung, sb11s 2023, k 1.1 | ballistic ss / miss | bwind u low | crps u 0-1 / 1-5 km | vario v | per-level miss u / v |
+|---|---|---|---|---|---|
+| RA63 (0-18 km layer) | .98 / .122 | +0.37 % | +0.13 / +0.21 % | +0.00 % | .105 / .110 |
+| RA63b (2-18 km, applied >= 2 km) | .98 / .123 | +0.07 % | +0.00 / +0.14 % | +0.27 % | .108 / .113 |
+| RA63c (as b, 1-3 km ramp) | .98 / .123 | +0.06 % | +0.00 / +0.12 % | +0.24 % | .108 / .114 |
+
+Leave-out arm the same (RA63b bwind u low [GRAM value withheld], vario v [GRAM value withheld]; RA63c [GRAM value withheld] / [GRAM value withheld]). The ramp does not remove the v-variogram cost: it comes from moving the upper layer against the lowest 2 km, not from the edge. Both forms stay under 0.5 pt everywhere. **Decision: RA63b (hard step at 2 km) is the default form of the post-hoc step** - it fixes the low-level ballistic cost that matters for drift, and the ramp adds a parameter for 0.03 pt. RA63 line closed (3 variants, all PASS; choice made).
+
+**DN1c (DN1b with k per season): FAIL.** 2022 picks k 1.1 for DJF / JJA and 1.0 for MAM / SON (about 130 cases each), but 2023 SON is the most underdispersed (ss .73 at k 1.0, .84 at k 1.1). 2023 rho 5 km CRPS (x1000): k 1.0 3.856, single k 1.1 3.822, per season 3.846; leave-out the same order. The seasonal pattern does not repeat year to year at this sample size, so the single k 1.1 stays. A flow-dependent k (e.g. on member 5 km T spread or the 500 hPa jet) would be the next rung if 5 km density matters at the freeze; 2023 SON stays narrow (ss .84).
+
+
+## 2026-12-06 21:2x: RA23d physics PASS, score FAIL (cold tail); RA23e running
+
+RA23d = i5f_ft + superadiabatic_weight 0.03 with the penalty floor at 1 km (logs data/kit/rebuild/exp_RA23d.log, _oro, _phys, exp_zone_RA23d, exp_qbo_RA23d).
+
+| member physics 1-5 km | truth | i5f_ft | RA23c (0.03, 2 km) | RA23d (0.03, 1 km) |
+|---|---|---|---|---|
+| superadiabatic | 0.4 % | 2.7 % | 2.1 % | **1.0 %** |
+| Ri < .25 | 4.2 % | 8.1 % | 7.4 % | **6.3 %** |
+| lapse sd (K/km) | 3.19 | 2.78 | 2.68 | 2.55 |
+| lapse p1 / p99 | -9.6 / +6.4 | -11.2 / +4.0 | -10.8 / +3.7 | -9.8 / +3.4 |
+
+Physics gate met. Scores vs t43_am_daily (i5f_ft -> RA23d): u / v 0-1 km -3.3 / -1.8 -> -3.4 / -1.8 %, T 0-1 -2.4 -> -2.2 %, miss rates equal, but the cold tail loses: **tw T<q10 0-1 km -3.1 -> -1.7 %** (all domain), rough quarter T<q10 0-1 km +2.6 -> +3.7 % and 1-5 -1.9 -> -1.7 % (corrected 22:3x: the first figures came from the QBO-E table). Gate (nothing > 0.5 pt worse) FAIL; not adopted. The squared hinge also removes inversions (p99 lapse +4.0 -> +3.4, truth +6.4) and narrows the lapse spread, so cold low-level members go too.
+
+**RA23e (running, 21:27)**: same floor at the RA23a dose 0.01 (RA23a at 2 km tied i5f_ft everywhere). Same gate; judged against i5f_ft and RA23d. Line count: RA23a, c, d (+ e running); if RA23e misses either way, the next rung is a hinge that leaves the T departure spread alone (penalise only the ensemble-mean-adjusted excess), which needs a small opt-in in train.py.
+
+
+## 2026-12-06 22:3x: RA23e narrow FAIL; RA23f (hinge on the ensemble-mean lapse) running
+
+Logs data/kit/rebuild/exp_RA23e*.log, exp_zone_RA23e.log, exp_qbo_RA23e.log. vs t43_am_daily, DEV 2022-23:
+
+| metric | i5f_ft | RA23d (0.03) | RA23e (0.01) |
+|---|---|---|---|
+| member superad 1-5 km | 2.7 % | 1.0 % | 1.4 % |
+| Ri<.25 1-5 km | 8.1 % | 6.3 % | 6.8 % |
+| lapse sd 1-5 km (truth 3.19) | | 2.55 | 2.59 |
+| tw T<q10 0-1 km, all | -3.1 % | -1.7 % | -2.2 % |
+| tw T<q10 0-1 km, rough quarter | +2.6 % | +3.7 % | +3.3 % |
+| tw T<q10 0-1 km, polar | -5.3 % | -4.0 % | -4.4 % |
+| miss5-95 u / v / T | .117 / .123 / .113 | .118 / .124 / .112 | .117 / .123 / .113 |
+
+u / v / T CRPS tie; QBO-W/E tie. The cold tail is 0.7-0.9 pt worse in three domains (CI ties, but the same sign everywhere): narrow FAIL. A lower dose shrinks the loss without removing it, so the member hinge itself trims the T departure spread. **RA23f**: opt-in `superadiabatic_on = "mean"` (train.py; default "member" unchanged, test in tests/test_flags_off.py) applies the hinge to the ensemble-mean lapse, so members keep their spread. Dose 0.03, floor 1 km, same gate. Risk: a mean hinge may barely move member superad % (the physics half of the gate).
+
+
+## 2026-12-06 22:4x: RA75b FAIL rung 2; RA75c (no trunk state) running
+
+Rough quarter (n 264; exp_RA75b_oro.log), vs t43_am_daily:
+
+| arm | u 0-1 km | v 0-1 km | tw spd>q90 0-1 | tw T<q10 0-1 |
+|---|---|---|---|---|
+| i5f_ft | -6.4 % | -3.4 % | -11.5 % | +2.6 % |
+| RA75b | -7.0 % | -4.0 % | -11.4 % | +3.3 % |
+| ra38_lso_ft (leave-out) | +0.1 % | +0.1 % | -11.2 % | +3.0 % |
+| RA75b leave-out | +1.3 % | +0.9 % | -10.5 % | +5.1 % |
+
+All-domain CRPS and miss rates tie. Removing the station-constant inputs halved the leave-out loss (RA75a +2.7 / +1.5 %) but the head still does worse on unseen stations than no head. The trunk state of the frozen i5f_ft still carries station identity, so RA75c drops it (`terrain_head_flow_state = false`: terrain + noise only). Same gate.
+
+
+## 2026-12-06 23:4x: user ideas 3/4/5; RA77 built; RA23f/g, RA75c judged
+
+**Idea 3, learned observation conditioning (RA77).** Baselines on the i5f_ft prior, DEV 2022, CRPS % vs prior (EnKF localised 3 km / kernel reweighting):
+
+| scenario | u low band | T low band | u mid band | top band |
+|---|---|---|---|---|
+| pad (10 m, 528 cases) | -35.9 / -23.1 | -41.2 / -28.3 | -6.5 / -5.9 | -0.3 / -0.1 |
+| quad (0-400 m) | -24.9 / -7.2 | -29.5 / -10.1 | -2.0 / +15.6 | -0.0 / +17.3 |
+| sonde (2 h old, 338 cases) | EnKF -32 to -69 % | | rw +12 to -10 % | |
+
+Pad wind 50-1000 m: inversion cases (121) EnKF -6.3 / rw -15.5 %, no inversion -42.5 / -25.9 %. The linear update loses most of its value in inversions, which is where a learned, regime-aware update can win. RA77 trains only an obs head on frozen i5f_ft (runner run_ra77.sh); gate in MASTER_PLAN 0au.
+
+**Idea 4** (joint gust / w / blh) is useful for coherence but has no balloon truth; RA78 row (ERA5 auxiliary channels). **Idea 5** (Monin-Obukhov layer) conflicts with D5 (members already too smooth below 300 m: curvature 3.65 vs 4.81, flip share .190 vs .298); kept only as a leave-out prior (T4b).
+
+**RA23f** FAIL rung 5 (scores = i5f_ft, superadiabatic 2.4 %, Ri<.25 7.8 %). **RA23g** dry convective adjustment: all cells tie; true superadiabatic 1-5 km 0.00 % (the 2.0 % in the phys log are layers exactly at 9.8 K/km), Ri<.25 8.1 -> 8.5 %. Realism candidate only.
+
+**RA75c** rough quarter u / v 0-1 km: on-network -6.9 / -3.5 % (i5f_ft -6.4 / -3.4), leave-out +0.4 / +0.2 % (ra38_lso_ft +0.1 / +0.1). Narrow FAIL rung 3; the leave-out loss went +2.7 -> +1.3 -> +0.4 over three rungs. Next: RA75d station dropout.
+
+
+## 2026-12-06 23:5x: RA77 learned observation head, rung 1 PARTIAL
+
+CRPS % vs the i5f_ft prior, DEV 2022 (data/kit/rebuild/exp_RA77.log), RA77 / EnKF / reweight:
+
+| scenario | band | u | v | T |
+|---|---|---|---|---|
+| pad | 50-1000 m | -34.2 / -35.9 / -23.1 | -35.1 / -34.2 / -24.4 | -37.4 / -41.2 / -28.3 |
+| pad | 1-5 km | -9.0 / -6.5 / -5.9 | -8.9 / -4.6 / -5.0 | -9.8 / -8.5 / -7.5 |
+| pad | 5-18 km | -2.7 / -0.3 / -0.1 | -2.2 / -0.2 / -0.0 | -0.7 / -0.4 / +0.6 |
+| quad | 0.5-3 km | -32.3 / -24.9 / -7.2 | -31.4 / -23.4 / -9.8 | -30.0 / -29.5 / -10.1 |
+| quad | 3-10 km | -7.6 / -2.0 / +15.6 | -7.0 / -2.2 / +10.0 | -6.4 / -3.0 / +12.7 |
+| quad | 10-18 km | -3.0 / -0.0 / +17.3 | -2.1 / -0.2 / +13.8 | +0.0 / -0.0 / +18.4 |
+| sonde | 0-1 km | -67.7 / -37.8 / +12.1 | -69.1 / -32.2 / +13.7 | -56.6 / -60.0 / +2.4 |
+| sonde | 1-5 km | -69.1 / -55.6 / +2.6 | -67.7 / -50.1 / +9.7 | -50.5 / -57.6 / -4.2 |
+| sonde | 5-18 km | -75.7 / -69.1 / -10.2 | -75.0 / -65.8 / -0.4 | -48.1 / -57.1 / +7.2 |
+
+Wind in the lowest band by regime: pad inversions RA77 -13.9 / EnKF -6.3 / rw -15.5 %, no inversion -40.0 / -42.5 / -25.9 %; quad inversions -27.4 / -13.9 / -0.9 %.
+
+The head wins in inversions, in vertical extrapolation (pad aloft, quad everywhere) and on sonde wind. It loses to the EnKF on T near the observation and on whole-profile T, where the linear-Gaussian update is close to optimal. Gate: 4 of 6 parts pass. RA77b trains for 10000 steps (loss was still falling).
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 00:0x)
+
+**Status at 00:00**
+- GPU 68 C, 75 % busy, 1.3 GB used. RAM 11.8 GB free.
+- Alive: run_ra77b (training ra77b_obs, 10000 steps, since 23:57), run_ra75d (started 23:59 beside it), BUFR converter (PID 1540). Nothing died or was memory-reaped since 21:0x.
+- Since 21:0x: RA63b / RA63c / DN1c (spread rungs), RA23d-g (member stability), RA75b / RA75c (terrain head), user ideas 3/4/5 assessed, RA77 built and run.
+- Plan: Gemini review and Earth-GRAM 2026 redefinition done; T-series is in the main-recipe / extras / forecast-mode order of row 0ae.
+
+**1. What worked.**
+- **Recipe unchanged: sb11s_i5f_rhmix025** (u / v 0-1 km -3.3 / -1.8 % vs t43_am_daily, rough u / v 0-1 -6.4 / -3.4 %, GRUAN RH 12-18 -3.1 % vs i5f_ft) plus the post-hoc spread fixes RA63 (ballistic ss .89 -> .98) and DN1b (density 5 km ss .84 -> .96).
+- **RA77 learned observation conditioning (new product capability):** with a 0-400 m profile, wind [GRAM value withheld]-3 km CRPS -32 % vs the prior and 7-8 pt better than a localised EnKF; with a 10 m pad wind in inversions -13.9 % vs EnKF -6.3 %; sonde wind -67 to -76 % vs EnKF -32 to -69 %. Partial: T near the observation still favours the EnKF (pad T 0-1 km [GRAM value withheld] vs -41.2 %). This is the first local result that is a capability GRAM has no counterpart for (GRAM cannot ingest a launch-site observation at all).
+- **RA23g** convective adjustment removes superadiabatic member layers (1-5 km 2.6 % -> 0.00 %) at zero score cost: realism option, freeze-held.
+
+**2. Not yet tried.**
+- RA77 hybrid: the EnKF increment as an extra input to the obs head (learned residual over the EnKF, can only add). RH observations in the bench.
+- RA77 on 2023 (selection year) and with real paired observations: ASOS 10 m winds at the launch hour are already on disk (data/raw/asos_global, isd), so a real-obs pad test needs no download.
+- RA78 (idea 4): gust / blh auxiliary channels on the ERA5 base; truth for gusts is on disk (ISD / ASOS gusts).
+- Shear side of the Ri excess (Ri<.25 1-5 km 8.1 % vs truth 4.2 %): lapse-side fixes (RA23a-g) cannot reach it.
+
+**3. Still needed to beat Earth-GRAM 2026 (section [GRAM value withheld], OPEN-01..14).**
+- **OPEN-03 off-network (most focus).** RA75 terrain head converges (leave-out loss +2.7 -> +1.3 -> +0.4 %) but has not yet beaten no-head; RA75d (weight decay 1e-1) running, RA75e station dropout next. D24 (IAGOS) still the only independent off-network truth.
+- **OPEN-01 on balloons:** blocked on D3 / D18 (forecasts at balloon times) and the 22 GB gate for RK2.
+- **OPEN-02 / 06 member physics:** superadiabatic solved post hoc (RA23g); Ri excess remains (shear-driven).
+- **Launch-day conditioning:** RA77 is the GRAM-beating feature to finish (gate parts left: pad low-band u/T, sonde T).
+- OPEN-04 / 12-14 and T12: data-blocked or V3 scope, unchanged.
+
+**4. Next experiments.**
+1. Judge RA77b (10000 steps); if pad / sonde T still lose, RA77c = EnKF increment as head input.
+2. Judge RA75d (leave-out twin vs ra38_lso_ft); if it fails, RA75e station dropout (new opt-in, needs a test).
+3. RA77 real-obs pad test with ASOS 10 m winds paired to DEV-2022 launches (CPU, read-only, data on disk).
+
+**Data:** no new rows. RA78 gust truth and the RA77 real-obs test use ASOS / ISD already on disk; D24 stays the off-network row.
+
+
+## 2026-12-07 00:0x: RA77r, the obs head with real ASOS 10 m reports
+
+83 DEV-2022 launches paired with the nearest ASOS / METAR report (<= 25 km, <= 40 min, 7 stations; scripts/global/ra77_asos_pairs.py). CRPS % vs the i5f_ft prior (exp_RA77r.log), RA77 / EnKF (nominal R) / reweight / EnKF with the empirical R:
+
+| band | u | v | T |
+|---|---|---|---|
+| 50-1000 m | -36.1 / -38.7 / -30.3 / -22.9 | -31.3 / -31.2 / -20.3 / -8.7 | -31.8 / -29.6 / -24.1 / -34.4 |
+| 1-5 km | -7.6 / -6.9 / -6.2 / -4.0 | -11.1 / -5.1 / -3.9 / -1.1 | -4.9 / -5.2 / -3.8 / -5.4 |
+| 5-18 km | -1.7 / -0.3 / -0.7 / -0.1 | -2.8 / -0.2 / +0.0 / -0.1 | -0.4 / -0.4 / -1.0 / -0.3 |
+
+Wind 50-1000 m: inversions (24) -15.5 / -16.4 / -17.5 / -11.2 %, no inversion (59) -40.4 / -41.6 / -27.8 / -16.8 %.
+
+The synthetic-obs result carries over to real reports: about a third off the low-level wind and T CRPS from one surface report. The ASOS-minus-sonde 10 m difference (sd 5.4 / 6.5 m/s) mostly reflects the sonde's 10 m level, since using the report still helps this much. Small sample (wide CIs); the head ties the EnKF low down and wins aloft.
+
+
+## 2026-12-07 00:2x: RA77 spread at and above the observed levels
+
+Median member sd / rmse of the ensemble mean, prior -> RA77, DEV 2022:
+
+| arm | var | 10 m | 100 m | 300 m | 1000 m |
+|---|---|---|---|---|---|
+| pad | u | 3.00 / 3.94 -> 0.83 / 0.99 | 3.93 / 4.39 -> 1.91 / 2.61 | 4.90 / 5.52 -> 3.30 / 3.93 | 5.86 / 5.90 -> 4.88 / 4.98 |
+| pad | T | 3.56 / 4.22 -> 1.22 / 1.51 | 3.54 / 4.03 -> 1.39 / 1.89 | 3.56 / 4.03 -> 1.87 / 2.38 | 3.89 / 4.04 -> 2.83 / 3.24 |
+| quad | u | 3.00 / 3.94 -> 0.76 / 1.07 | 3.93 / 4.39 -> 0.81 / 0.72 | 4.90 / 5.52 -> 1.08 / 0.87 | 5.86 / 5.90 -> 3.96 / 3.52 |
+| quad | T | 3.56 / 4.22 -> 1.13 / 1.59 | 3.54 / 4.03 -> 1.09 / 1.44 | 3.56 / 4.03 -> 1.13 / 1.51 | 3.89 / 4.04 -> 2.21 / 2.52 |
+
+The head does shrink spread where it observes (so it is not a mean-shift-only head). T stays about 25 % under-dispersed at and just above the observation, and pad wind is under-dispersed at 100-300 m: the probable cause of the T losses to the EnKF. Candidate post-hoc fix RA77v (MASTER_PLAN 0az).
+
+
+## 2026-12-07 00:5x: RA77b (10000 steps) PASS
+
+CRPS % vs the i5f_ft prior, DEV 2022 (exp_RA77b.log), RA77b / EnKF / reweight:
+
+| scenario | band | u | v | T |
+|---|---|---|---|---|
+| pad | 50-1000 m | -38.2 / -35.9 / -23.1 | -38.8 / -34.2 / -24.4 | -37.7 / -41.2 / -28.3 |
+| pad | 1-5 km | -12.1 / -6.5 / -5.9 | -10.7 / -4.6 / -5.0 | -11.5 / -8.5 / -7.5 |
+| pad | 5-18 km | -3.9 / -0.3 / -0.1 | -3.1 / -0.2 / -0.0 | -1.2 / -0.4 / +0.6 |
+| quad | 0.5-3 km | -34.6 / -24.9 / -7.2 | -33.4 / -23.4 / -9.8 | -33.0 / -29.5 / -10.1 |
+| quad | 3-10 km | -9.3 / -2.0 / +15.6 | -8.4 / -2.2 / +10.0 | -7.8 / -3.0 / +12.7 |
+| quad | 10-18 km | -3.4 / -0.0 / +17.3 | -2.8 / -0.2 / +13.8 | -0.2 / -0.0 / +18.4 |
+| sonde | 0-1 km | -70.6 / -37.8 / +12.1 | -73.2 / -32.2 / +13.7 | -61.0 / -60.0 / +2.4 |
+| sonde | 1-5 km | -79.1 / -55.6 / +2.6 | -79.7 / -50.1 / +9.7 | -61.7 / -57.6 / -4.2 |
+| sonde | 5-18 km | -85.1 / -69.1 / -10.2 | -85.7 / -65.8 / -0.4 | -62.7 / -57.1 / +7.2 |
+
+Wind in the lowest band: pad inversions -15.2 / -6.3 / -15.5 %, quad inversions -29.5 / -13.9 / -0.9 %. All six gate parts pass; only pad T 50-1000 m still trails the EnKF (not a gate part). Real ASOS reports with RA77b (exp_RA77br.log, 83 cases): u / v 50-1000 m -39.2 / -32.8 % vs EnKF -38.7 / -31.2, 1-5 km -12.0 / -11.2 vs -6.9 / -5.1, T 50-1000 m -31.0 vs -29.6.
+
+
+## 2026-12-07 00:5x: RA77v spread inflation FAIL
+
+Inflation of the RA77b pad members about their mean, lambda per variable x height fitted on 2023 and scored on 2022 (exp_RA77v.log). T 50-1000 m -37.7 -> -38.3 % vs the prior (EnKF -41.2); every other band within 0.1 pt. Fitted lambda: T 1.20-1.35 at 10-200 m, wind 0.90-1.05. The T gap to the EnKF is mostly in the conditional mean. Next rungs: RA77c (EnKF increment as an input), RA77x (RA77b / EnKF member mixture).
+
+
+## 2026-12-07 00:5x: RA77x member mixture FAIL
+
+Mixture of RA77b pad members with localised-EnKF analysis members, EnKF fraction chosen on 2023 by mean band CRPS (exp_RA77x.log): f = 0 / .25 / .5 / .75 / 1 -> 2.836 / 2.853 / 2.880 / 2.908 / 2.948, so no mixing. Next pad-T rung: RA77c.
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 01:1x)
+
+**Status at 01:11**
+- GPU 64 C, 58 % busy, 1.3 GB used, 1 compute app. RAM 11.6 GB free.
+- Alive: run_ra75d (relaunched 01:05 after the user's 1-hour quiet window; first model at step 1000 of 3000, val flat at 1.1064) and the BUFR converter (PID 1540). Nothing died or was memory-reaped since 00:0x.
+- Since 00:0x: RA77b PASS (all 6 gate parts), RA77r / RA77br real ASOS pad test, RA77 spread diagnostic, RA77v and RA77x FAIL (pad-T line), RA77 follow-ups parked (row 0ay), RA75e station-dropout early stop built, tested and staged (row 0bd).
+- Plan: Gemini review and Earth-GRAM 2026 redefinition done; T-series follows the row 0ae order.
+
+**1. What worked.**
+- Recipe unchanged: sb11s_i5f_rhmix025 plus the RA63 / DN1b post-hoc spread fixes (numbers in the 00:0x analysis).
+- **RA77b adopted as an opt-in capability (freeze-held).** CRPS % vs the prior, RA77b / EnKF: pad u/v 50-1000 m -38.2 / -38.8 vs -35.9 / -34.2; pad inversions -15.2 vs -6.3; quad 0.5-3 km -34.6 / -33.4 / -33.0 vs -24.9 / -23.4 / -29.5; sonde T -61.0 / -61.7 / -62.7 vs -60.0 / -57.6 / -57.1. No cell worse than the prior.
+- **It holds on real observations.** With 83 real ASOS 10 m reports paired to DEV-2022 launches, it scores u/v -39.2 / -32.8 vs EnKF -38.7 / -31.2, and 1-5 km -12.0 / -11.2 vs -6.9 / -5.1.
+
+**2. Not yet tried.**
+- RA77c: the EnKF increment as an obs-head input (the last pad-T rung; needs a multi-member training design).
+- RA77 real-obs on 2023 (selection year; ASOS pairs for 2023 can be built on disk with ra77_asos_pairs.py --year 2023).
+- RA78 gust / blh auxiliary channels (ISD gust truth on disk).
+- RA75e station dropout (staged).
+- Parked RA77i/t/g/m/s/f (row 0ay).
+
+**3. Still needed to beat Earth-GRAM 2026.**
+- **OPEN-03 off-network** remains the main gap: RA75 has not beaten no-head on the leave-out twin in 3 rungs (+2.7 -> +1.3 -> +0.4 %). RA75d (stronger weight decay) and RA75e (early stop on unseen stations) are rungs 4-5; D24 (IAGOS) stays the only independent off-network truth.
+- **Pad T near the observation** ([GRAM value withheld] vs EnKF -41.2 %) is the only RA77 cell still behind. It is not a gate part, but GRAM-beating launch-day conditioning should not lose to a plain EnKF anywhere; post-hoc inflation (RA77v) and mixing (RA77x) did not fix it.
+- **OPEN-01** balloon-time forecasts: blocked on D3 / D18 and the 22 GB gate (RK2). **OPEN-02 / 06**: the shear side of the Ri excess is untouched.
+- OPEN-04 / 12-14 and T12: data-blocked or V3 scope, unchanged.
+
+**4. Next experiments.**
+1. Judge RA75d; if it fails, start run_ra75e.sh.
+2. RA77 real-obs check on 2023 (CPU, read-only, no training): confirms the 2022 real-obs result on the selection year before any freeze talk.
+3. RA78 gust / blh auxiliary channels on the GPU beside RA75d/e (training-code change, opt-in).
+
+**Data:** DATA_TO_GET.md unchanged. The real-obs checks use ASOS already on disk, and D24 (IAGOS) stays the off-network row.
+
+
+## 2026-12-07 01:1x: RA77r23, RA77b head on real ASOS 10 m observations, 2023 (selection year): TIE with the EnKF
+
+82 of 528 2023 launches paired (7 stations, median 0.8 km, <= 40 min; data/kit/rebuild/ra77_asos_pad_2023.csv); 78 scored. Empirical obs-error sd u/v/T 2.09 / 1.88 / 1.41. CRPS % vs the i5f_ft prior (exp_RA77r23.log), RA77b / EnKF / EnKF with in-sample empirical R:
+
+| var | 50-1000 m | 1-5 km | 5-18 km |
+|---|---|---|---|
+| u | -25.4 / -25.8 / -29.4 | -9.8 / -7.7 / -7.0 | -4.2 / -0.6 / -0.5 |
+| v | -27.4 / -26.0 / -25.3 | -3.1 / -5.2 / -4.3 | -1.4 / -0.3 / -0.2 |
+| T | -19.3 / -17.7 / -26.7 | -3.3 / -3.6 / -4.6 | +0.7 / -0.0 / -0.0 |
+
+Wind 50-1000 m in inversions -25.7 vs EnKF -22.1 % (n 26), otherwise -26.6 vs -27.7 %. The 2022 real-obs edge (u/v -39.2 / -32.8 vs -38.7 / -31.2, 1-5 km clearly better) does not repeat: on 2023 the low band is a tie, 1-5 km is mixed (u better, v worse) and the head keeps its edge only aloft and in inversions. The in-sample-R EnKF beats both on low u and T, so the head's nominal observation error is too small for real ASOS reports. That makes the parked RA77g (a sigma_obs input channel trained on a range of observation errors) the next rung for real-obs use. The synthetic-obs PASS stands; the real-obs claim is limited to 'matches a tuned EnKF, better aloft and in inversions'. Bench note: rebuild_bench --obs needs --obs-year 2023 for 2023 (the first run sampled nothing; moved aside as *_noyear). rebuild_obs_eval.py gained an opt-in year=2023 argument.
+
+
+## 2026-12-07 01:5x: bad 10 m truth in the DEV bench (SFM00068816 2022-07-30 00Z)
+
+The 10 m truth wind is u / v -48.4 / -58.4 m/s (76 m/s), and the next level reads 15 m/s. It is the only bench case with a 10 m speed above 40 m/s. It explains the 2022 ASOS obs-minus-truth sd of 5.4 / 6.5 m/s; the robust sd is 1.8 / 1.5 in 2022 vs 2.0 / 1.4 in 2023. All arms share the truth, so relative scores carry the case equally. But it inflates the in-sample R of the EnKFe column in RA77br and RA77g 2022 real-obs runs, which handicaps that column. Bench truth is left unchanged: a QC mask would shift every earlier score (logged in Questionstoasklater.md).
+
+
+## 2026-12-07 02:4x: RA75d terrain head, weight decay 1e-1, FAIL
+
+Rough-terrain quarter (tf_sd8 >= 82 m, 264 DEV cases, 11 stations), CRPS % vs t43_am_daily, u / v 0-1 km:
+
+| arm | u | v |
+|---|---|---|
+| i5f_ft | -6.4 | -3.4 |
+| ra75c_flowhead | -6.9 | -3.5 |
+| ra75d_flowhead | -6.9 | -3.5 |
+| ra38_lso_ft (leave-out, no head) | +0.1 | +0.1 |
+| ra75c_lso_flowhead | +0.4 | +0.2 |
+| ra75d_lso_flowhead | +0.3 | +0.2 |
+
+Weight decay 1e-1 leaves the head where RA75c was: on-network u gains 0.5 pt, v 0.1 pt; leave-out stays 0.1-0.2 pt worse than no head. So the head fits station identity, not terrain. RA75e selects the checkpoint on 162 held-out stations (keep_last = false, --val-points) and started 02:39.
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 02:4x)
+
+**Status at 02:41**
+- GPU 59 C, 65 % busy, 1.4 GB used. RAM 10.2 GB free.
+- Alive: run_ra77g (real-ASOS benches, 2023 s1 / s2 done, s4 / s8 and 2022 left), run_ra75e (training since 02:39), BUFR converter (PID 1540). Nothing died or was memory-reaped.
+- Since 01:1x: RA77r23 TIE (real 2023 ASOS), RA75d FAIL, RA77g trained (synthetic gate FAIL: sonde 2-8 pt worse, pad up to 0.7 pt worse, pad T 0-1 km 1.1 pt better).
+- Plan: Gemini review and Earth-GRAM 2026 redefinition done; T-series in the row 0ae order.
+
+**1. What worked.**
+- Recipe unchanged: sb11s_i5f_rhmix025 (rough u / v 0-1 km -6.4 / -3.4 % vs t43) plus RA63 / DN1b post-hoc spread fixes.
+- RA77 obs head: on synthetic pad / quad / sonde obs it beats the localised EnKF in most cells (sonde wind -70 to -85 % vs -32 to -69 %). On real 2023 ASOS 10 m obs it ties the EnKF (u / v / T 50-1000 m -25.4 / -27.4 / -19.3 vs -25.8 / -26.0 / -17.7) and wins in inversions (-25.7 vs -22.1).
+- RA77g first real-obs read (s = 1): T 50-1000 m -22.1 (RA77b -19.3), u / v -24.4 / -26.5 (about 1 pt weaker). The noise-aware head moves T toward EnKFe (-26.7).
+
+**2. Not yet tried.**
+- RA77c: EnKF increment as an obs-head input (residual on top of the EnKF).
+- More real pairs: only 7 ASOS stations pair with DEV launches; ISD (on disk) could add non-US stations.
+- RA78 gust / blh auxiliary channels (ISD / ASOS gust truth on disk).
+- Terrain head with explicit terrain-only inputs (no station-locating features), if RA75e also fails.
+
+**3. Still needed to beat Earth-GRAM 2026.**
+- OPEN-03 off-network: RA75 c / d heads fit station identity (leave-out +0.3 / +0.2 vs no head +0.1 / +0.1). RA75e is the next rung; D24 (IAGOS) remains the only independent off-network truth, so its priority rises.
+- Launch-day conditioning (GRAM has none): RA77 is real-obs neutral vs EnKF, not yet better; the obs-error mismatch (real [GRAM value withheld] / [GRAM value withheld] / [GRAM value withheld] vs trained [GRAM value withheld] / [GRAM value withheld]) is the lead, which is what RA77g tests.
+- OPEN-01 balloons: blocked on D3 / D18 and the 22 GB gate (RK2). OPEN-02 / 06 Ri excess is shear-side, unaddressed.
+
+**4. Next experiments.**
+1. Finish RA77g real-obs (pick s on 2023, score 2022); if T gains hold without wind loss -> adopt the noise-aware head for real obs, else RA77c.
+2. Judge RA75e (held-out-station early stop); if FAIL -> RA75f terrain-only inputs.
+3. RA77 pairing from ISD (more stations, more cases, CPU only).
+
+**Data:** D24 (IAGOS) priority raised after RA75c / d. No new rows.
+
+
+## 2026-12-07 02:5x: RA77g noise-aware observation head on real ASOS obs, PARTIAL
+
+Training draws a per-row obs-error multiplier s ~ log-uniform[1, 10]; the head sees log s. Real-obs benches at s = 1, 2, 4, 8. CRPS % vs the i5f_ft prior, 50-1000 m, u / v / T:
+
+| arm | 2023 (78 cases) | 2022 (83 cases) |
+|---|---|---|
+| RA77b | -25.4 / -27.4 / -19.3 | -39.2 / -32.8 / -31.0 |
+| RA77g s1 | -24.4 / -26.5 / -22.1 | -38.1 / -33.5 / -32.8 |
+| RA77g s2 | -27.6 / -28.7 / -25.0 | -39.5 / -32.5 / -34.3 |
+| RA77g s4 (chosen) | -27.7 / -26.6 / -28.4 | -35.9 / -27.5 / -35.3 |
+| RA77g s8 | -20.4 / -18.4 / -29.9 | -24.5 / -18.3 / -34.3 |
+| EnKF (nominal R) | -25.8 / -26.0 / -17.7 | -38.7 / -31.2 / -29.6 |
+| EnKFe (empirical R) | -29.4 / -25.3 / -26.7 | -22.9 / -8.7 / -34.4 |
+
+Gate at the 2023-chosen s = 4: wind loses to RA77b and the EnKF on 2022, so FAIL. T gains 4-6 pt over RA77b at any s >= 2. Wind and T want different trust levels, and with about 80 cases per year the CIs (+-8 pt) are wider than the differences. The synthetic gate also fails (sonde 2-8 pt worse than RA77b): learning a range of noise costs precision when obs are exact. Next: more paired cases from ISD (on disk), then RA77h with a separate sigma per variable.
+
+
+## 2026-12-07 03:5x: RA75e terrain head with held-out-station early stopping, FAIL; RA75 line parked
+
+Rough-terrain quarter (264 DEV cases, 11 stations), CRPS % vs t43, u / v 0-1 km: i5f_ft -6.4 / -3.4, ra75e -6.5 / -3.4, ra38_lso_ft +0.1 / +0.1, ra75e_lso +0.1 / +0.1.
+
+Validation was 118,436 rows from 162 held-out stations (17.7 %). The held-out loss is lowest at the first evaluation (step 250) and never improves, so early stopping keeps a near-zero head. Across RA75a-e (flow state on/off, physics-only inputs, weight decay 1e-2 / 1e-1, held-out early stop) every on-network gain came with no leave-out gain. The learned terrain correction is station memorisation; the line is parked until independent off-network truth (D24) exists.
+
+
+## 2026-12-07 04:0x: RA78a/b boundary-layer height of the members; RA78c started
+
+Boundary-layer height (BLH): dry bulk Richardson number from the 50 m level (Ri_c 0.25, 1 m2/s2 shear floor, linear interpolation, cap 4 km), the same function on every member and on the sounding. The 10 m reference gives the same ranking (ra78a.py) but uses the noisy sonde 10 m level, so the 50 m version is quoted. BLH CRPS % vs t43_am_daily, own finite members, DEV:
+
+| arm | 2023 | 2022 | 80 % coverage 2023 / 2022 | 10-200 m inversion share (2022) |
+|---|---|---|---|---|
+| soundings | | | | 0.27 |
+| t43_am_daily | 0 | 0 | .53 / .51 | 0.19 |
+| i5f_ft | -0.1 | -1.7 | .54 / .52 | 0.19 |
+| station balloon climatology | -16.5 | -20.4 | .78 / .76 | 0.27 |
+| Earth-GRAM 2016 | tie | tie | | [GRAM value withheld] |
+
+Members are too well mixed near the ground (inversions too rare), so their BLH spread is too narrow; the climatology bank has real soundings and gets both right. RA78b (2023; mixture weights fit on 2022): i5f_ft + Schaake [GRAM value withheld] (coverage [GRAM value withheld]), + mix_cap05 [GRAM value withheld], + mix_schaake [GRAM value withheld] (coverage [GRAM value withheld], BLH <= 100 m share [GRAM value withheld] vs truth [GRAM value withheld]); 0-1 km u / v / T [GRAM value withheld] / [GRAM value withheld] / [GRAM value withheld] vs t43. The own-station chain (E3/E4) therefore already gives coherent BLH where a balloon record exists. For sites without one, RA78c retrains the i5f_ft recipe with the fair variogram score (weight [GRAM value withheld], pair weight 1 / separation); RA78d = T departure bank to the ground if it fails.
+
+
+## 2026-12-07 04:2x: RA77h per-variable obs-error multiplier PARTIAL
+
+Real ASOS pad, 50-1000 m CRPS % vs the i5f_ft prior. Pick on 2023 (78 cases), mean u/v/T: w1t2 -25.0, w1t4 -25.5, w1t8 -25.9, w2t2 -27.1, w2t4 -27.5, **w2t8 -28.0**, w4t2 -27.0, w4t4 -27.3, w4t8 -27.5.
+
+| 2022, 83 cases | u | v | T |
+|---|---|---|---|
+| RA77h w2t8 | -39.5 | -32.5 | -35.5 |
+| RA77b | -39.2 | -32.8 | -31.0 |
+| RA77g s4 | -35.9 | -27.5 | -35.3 |
+| EnKF nominal R | -38.7 | -31.2 | -29.6 |
+| EnKF in-sample R | -22.9 | -8.7 | -34.4 |
+
+Synthetic (s = 1) vs RA77g: pad within 0.4 pt; sonde v 0-1 km +1.6, T 0-1 km +2.3, T 5-18 km +2.6 pt worse. Both gates fail narrowly (real v by 0.3 pt, inside the CI). Per-variable sigma removes the RA77g wind loss and keeps the T gain; dense accurate obs pay for the noise-heavy training. Next: RA77i with half the batches at nominal s = 1.
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 04:4x)
+
+**Status at 04:41**
+- GPU 64 C, 99 % busy, 6.9 GB used. RAM 8.8 GB free. Nothing died or was memory-reaped.
+- Alive: run_ra78c (variogram fine-tune, step 1750 / 3000), run_ra77i (obs head, half nominal-s rows, step 1500 / 10000), run_bufr1 (BUFR pairs A/B, then the t59p A/B chain).
+- Since 02:4x: RA77g PARTIAL, RA75e FAIL (RA75 terrain head parked), RA78a/b BLH diagnostic (new gap found), RA77h PARTIAL, BUFR converter done (18 / 18) and merged (19,335 soundings, 185 stations).
+- Plan: Gemini review and Earth-GRAM 2026 redefinition done; T-series in the row 0ae order; BUFR step 1 now runnable.
+
+**1. What worked.**
+- Recipe unchanged: sb11s_i5f_rhmix025 (rough u / v 0-1 km -6.4 / -3.4 % vs t43) plus RA63 / DN1b post-hoc spread fixes.
+- Own-station chain (mix_cap05 + Schaake): boundary-layer height CRPS -13.9 % vs t43 on 2023 with 80 % coverage .80; the generator alone is -0.1 (coverage .54).
+- RA77h real ASOS 2022 50-1000 m u / v / T -39.5 / -32.5 / -35.5 % vs prior: best real-obs arm so far (EnKF -38.7 / -31.2 / -29.6), misses the RA77b v cell by 0.3 pt and the synthetic sonde gate by 1.6-2.6 pt.
+
+**2. Not yet tried.**
+- RA77c: EnKF increment as an obs-head input.
+- BLH-aware training for sites without a balloon record (RA78c is the first rung; an inversion-aware near-surface step weight is the next).
+- BUFR 0-2 km high-resolution truth in the fine-tune data (BUFR step 1 queued).
+- Gust side of RA78: the gust module is fitted on 2 US sites; a global ASOS / ISD gust judge does not exist yet.
+
+**3. Still needed to beat Earth-GRAM 2026.**
+- OPEN-04 near-surface: 0-1 km is still worse than the station balloon climatology off the IGRA network, and BLH shows why (inversions 19 % vs 27 %). RA78c / BUFR step 1 attack it from the loss and the data sides.
+- OPEN-03 off-network: parked until D24 (IAGOS) exists; no further local rung.
+- Launch-day conditioning: RA77h beats the EnKF on real obs; RA77i tests whether accurate-obs precision can be kept too.
+- OPEN-01 balloons: blocked on D3 / D18 and the 22 GB gate (RK2).
+
+**4. Next experiments.**
+1. Judge RA78c (BLH >= 2 pt better on 2023 with coverage up, t46 cells nothing > 0.5 pt worse); then RA78d dose or the inversion-aware step weight.
+2. Judge RA77i (synthetic within 0.5 pt of RA77g, real 2022 beats RA77b and the EnKF).
+3. BUFR step-1 A/B (adopt B if > 0.2 pt better on u 0-1 km).
+
+**Data:** no new rows; D24 (IAGOS) stays the top off-network ask.
+
+
+Backup checkup 04:5x: no change to the 04:4x ANALYSIS. BUFR pairs built (0.9 % of rows touched, u/v <= 1 km mean |B - A| 0.01 m/s overall, about 1 m/s on the changed rows), so the BUFR A/B is expected to tie; a direct BUFR-vs-IGRA near-surface check on the twin soundings is added as the cheaper read. RAM dipped to 4.8 GB during the pairs build, back to 9.1 GB. GPU 63 C.
+
+
+## BUFR-vs-IGRA twin check (2026-12-07 04:5x)
+
+BUFR-vs-IGRA twin check (scratch bufr_twin.py, CPU): on the 7,036 balloon pairs where BUFR changed 0-2 km, IGRA does NOT under-read near-surface inversions. 10-200 m inversion share IGRA 0.251 vs BUFR 0.248 (paired: BUFR inversion missed by IGRA 1.4 %, the reverse 1.7 %); 10-200 m lapse median -6.8 vs -7.4 K/km; BLH (50 m ref) median 148 vs 186 m, <= 100 m share 0.37 vs 0.33 (IGRA slightly shallower, not deeper). Per-height |B - A| median u/v 0.3-0.4 m/s, T 0.1-0.2 K (rounding-level). Verdict: more BUFR months are NOT the data ask for inversions; D11 BUFR extension dropped as a priority. The BLH / inversion gap (RA78a) is a model problem, not an IGRA-resolution problem.
+
+
+## RA77c deferred; RA78d / RA78e staged (2026-12-07 05:0x)
+
+0br (2026-12-07 05:0x) RA77c deferred (structural blocker + trigger gone); RA78d / RA78e staged; new opt-in inversion-tail loss. RA77c (EnKF increment as an obs-head input) cannot work in the current sampler: Sampler draws each member as its own row (model(x, 1)), so the head never sees an ensemble covariance at inference (training m = 4 vs 100 rows at inference would also shift the feature). A grouped-member sampler path would be needed. Its trigger is also gone: since RA77g/h, real-obs T beats the EnKF (RA77h 2022 T -35.5 vs EnKF -29.6). Parked; revisit only if RA77i fails and pad T loses again. RA78 learned gust / BLH channels stay not needed (row 0bm). New opt-in `inv_tail_weight` / `inv_tail_top` / `inv_tail_scale` in train.py: CRPS of relu(dT/dz) (K/km) in layers <= 500 m, targeting the 19 % vs 26 % member inversion gap; default 0 is bit-for-bit (tests/test_flags_off.py golden + new test; 33 tests pass). Staged: configs/rebuild/ra78d_vario03.toml + run_ra78d.sh (vario 0.3, if RA78c moves BLH the right way) and ra78e_inv.toml + run_ra78e.sh (inv_tail 0.5, if RA78c fails); same gate as RA78c plus inversion share closer to the soundings.
+
+
+## RA78c FAIL; RA78e launched (2026-12-07 05:4x)
+
+0bs (2026-12-07 05:4x) RA78c FAIL (fair variogram [GRAM value withheld] on the i5f_ft recipe): BLH and inversions do not move -> RA78e (inversion tail) launched, RA78d (vario dose) dropped. exp_RA78c_blh.log, BLH (50 m ref) CRPS % vs t43, 2023 / 2022: ra78c [GRAM value withheld] / [GRAM value withheld] vs i5f_ft [GRAM value withheld] / [GRAM value withheld] (gate needs >= 2 pt), cov80 [GRAM value withheld] / [GRAM value withheld] (= i5f_ft), member 10-200 m inversion share [GRAM value withheld] (truth [GRAM value withheld]-[GRAM value withheld]), shallow share [GRAM value withheld] (truth [GRAM value withheld]-[GRAM value withheld]). exp_RA78c.log t46 vs i5f_ft: every cell within 0.1 pt except vario v [GRAM value withheld] ([GRAM value withheld] vs [GRAM value withheld] vs t43; at the [GRAM value withheld] limit). A variogram term at weight [GRAM value withheld] does not reach the 10-200 m inversion structure, so its dose step (RA78d) is not worth a GPU slot (rung 1 of the RA78 training line; RA78a/b diagnostic, RA78c vario = 1 failed variant). RA78e = i5f_ft recipe + inv_tail_weight [GRAM value withheld] (layers <= 500 m) runs via data/kit/rebuild/run_ra78e_after.sh once the BUFR1 A/B chain has its slot (RA78c's slot freed 05:39).
+
+
+## RA77i PARTIAL: synthetic PASS, real obs tie RA77h (2026-12-07 06:1x)
+
+RA77h head with half the training rows at the nominal obs error (obs_sigma_nominal_p 0.5).
+
+| Arm, real ASOS 2022, 50-1000 m CRPS % | u | v | T |
+|---|---|---|---|
+| RA77b | -39.2 | -32.8 | -31.0 |
+| nominal EnKF | -38.7 | -31.2 | -29.6 |
+| RA77h w2t8 | -39.5 | -32.5 | -35.5 |
+| RA77i w2t8 (picked on 2023) | -39.3 | -32.1 | -35.4 |
+
+Synthetic vs RA77g: no pad / quad cell worse by > 0.5 pt, sonde 1.6-5 pt better (gate PASS). Sonde wind is still 0.7-4.9 pt behind RA77b. Real: beats the EnKF on all three, RA77b on T by 4.4 pt, v 0.7 pt short (CI +-7). RA77i becomes the real-obs candidate (opt-in, freeze-held); RA77b stays for exact obs. Next: RA77j, 75 % nominal rows, to win back sonde wind (queued after RA78e trains).
+
+
+## RA78e FAIL: inversion-tail loss does not create inversions; T targets are ERA5 (2026-12-07 06:3x)
+
+BLH (dry bulk Richardson, 50 m reference) CRPS % vs t43, DEV:
+
+| arm | BLH50 2023 | BLH50 2022 | cov80 2023 / 2022 | 10-200 m inversion share |
+|---|---|---|---|---|
+| i5f_ft | -0.1 | -1.7 | 0.54 / 0.52 | 0.19 |
+| RA78e (inv_tail 0.5) | +0.7 | -1.2 | 0.56 / 0.50 | 0.19 |
+| truth | | | | 0.26-0.27 |
+
+The t46 cells all stay within about 0.8 pt of i5f_ft. Why: the fine-tune T targets are ERA5, not balloon (only u, v and RH departures went in). Their 10-200 m inversion share is 0.23, against 0.25 in the soundings. A loss term cannot teach inversions the targets lack. Next: RA78f, with balloon T departures up to 1 km in the targets (fade to 0 by 3 km, which keeps clear of the T59a 5-12 km seam).
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 06:3x)
+
+**Status at 06:34**
+- GPU 63 C, 98 % busy, 2 compute apps. RAM 8.0 GB free, disk 68 GB free. Nothing died or was memory-reaped.
+- Alive:
+  - run_ra77j: obs head at 75 % nominal rows, training.
+  - BUFR1 chain: t59p_bufrB training; bufrA trained 05:59.
+  - run_ra78f: building the balloon-T base on the CPU; 667,358 soundings kept, the same as the uvrh base.
+- Since 04:4x:
+  - BUFR twin check: IGRA does not miss inversions.
+  - RA77c deferred.
+  - RA78c FAIL and RA78e FAIL.
+  - RA77i PARTIAL: it becomes the real-obs candidate.
+  - Root cause found: the fine-tune T targets are ERA5.
+- New tool: scripts/global/rebase_overlay.py.
+
+**1. What worked.**
+- The recipe is unchanged: sb11s_i5f_rhmix025 plus the RA63 / DN1b spread fixes.
+- The own-station chain still gives BLH -13.9 % on 2023 with cov80 .80.
+- RA77i (real ASOS 2022, 50-1000 m) u / v / T -39.3 / -32.1 / -35.4 beats the EnKF on all three and RA77b on T by 4.4 pt. Its synthetic gate passes against RA77g.
+
+**2. Not yet tried.**
+- Balloon T in the fine-tune targets near the ground only (RA78f, now running).
+- An inversion-aware T head, for example a sign-mixture on the low dT/dz. This matters only if RA78f fixes the data but members still show 0.19.
+- A global gust judge (ISD / ASOS) outside the 2 US sites.
+
+**3. Still needed to beat Earth-GRAM 2026.**
+- **OPEN-04, near surface:** this is the main gap. BLH from the generator alone is -0.1 % vs t43; the station chain gives -13.9 %. Two training-loss rungs (RA78c vario, RA78e inv_tail) moved nothing, because the targets hold 23 % inversions against 25-27 % in the soundings. The fix is now on the data side (RA78f).
+- **Launch-day conditioning:** RA77i is the candidate. RA77j tests whether sonde-wind precision comes back.
+- **OPEN-03 (off-network):** parked on D24.
+- **OPEN-01 (balloons):** waiting on RK2, which needs the 22 GB gate.
+
+**4. Next experiments.**
+1. RA78f gate: BLH50 2023 at least 2 pt better than i5f_ft, cov80 up, inversion share at least 0.22, and no t46 cell more than 0.5 pt worse, including T 5-12 km. If it fails on the seam, try T:500. If the data improve but the members do not, try the T-head rung.
+2. RA77j gate (in the config header): sonde wind back within 1 pt of RA77b, with the real-obs T gain kept.
+3. BUFR1 A/B: a tie is expected (the twin check shows IGRA is fine). Adopt B only if it is more than 0.2 pt better on u 0-1 km.
+
+**Plan and data:**
+- MASTER_PLAN §7: RA78f added as row 0bu. No reorder: the T-series still waits behind the RA-series slots, as in row 0ae.
+- DATA_TO_GET: no new rows. RA78f uses balloon data already on disk, and the twin check showed that more BUFR months would not help inversions.
+
+
+Backup checkup 06:4x: no change to the 06:3x ANALYSIS (nothing finished in between). Alive: RA77j training, t59p_bufrB training, RA78f data build (CPU, year 2012 of 2021). GPU 61 C, 98 %, 2 compute apps; RAM 7.0 GB free. Nothing died or was memory-reaped. No MASTER_PLAN reorder, no DATA_TO_GET change.
+
+
+## RA78f PARTIAL, RA78g running; RA77j PARTIAL (line closed); BUFR1 A/B TIE (2026-12-07 08:4x)
+
+**RA78f: balloon T up to 1 km in the fine-tune targets.** DEV, % vs t43:
+
+| arm | BLH50 2023 / 2022 | cov80 2023 / 2022 | inv share 2023 / 2022 | T 0-1 km | T 1-5 km | tw T>q90 0-1 km |
+|---|---|---|---|---|---|---|
+| i5f_ft | -0.1 / -1.7 | .54 / .52 | 0.19 / 0.19 | -2.4 | -1.4 | -1.9 |
+| RA78f | -1.8 / -1.7 | .56 / .55 | 0.24 / 0.23 | -0.4 | -0.2 | +20.4 |
+| truth / dev_clim | -16.5 / -20.4 | .78 / .76 | 0.26 / 0.27 | | | |
+
+Inversions are now in the members, but the members are 0.3-0.55 K too warm at 10-1000 m. The cause is the mean balloon-minus-ERA5 T offset, below. It is steady across decades and launch hours, so it is a station-vs-grid offset rather than instrument bias.
+
+| T departure, mean K | 10 m | 50 m | 100 m | 200 m | 300 m | 750 m | 1250 m | 2000 m |
+|---|---|---|---|---|---|---|---|---|
+| all rows | +0.14 | +0.25 | +0.35 | +0.47 | +0.51 | +0.51 | +0.42 | +0.24 |
+
+**RA78g** removes that offset per station and calendar month (scripts/global/debias_departure.py). The debiased targets have 0 mean offset and an inversion share of 0.26, which matches the soundings. Training started at 08:38.
+
+**RA77j: 75 % of training rows at nominal obs error.**
+- Sonde u / v 1-5 km: -77.1 / -76.7, against RA77i -76.3 / -74.8 and RA77b -79.1 / -79.7.
+- Real 2022 u / v / T: -39.3 / -31.3 / -34.5, against RA77i -39.3 / -32.1 / -35.4.
+- The obs-error share is a single dial between sonde precision and real-obs skill, so the line closes. RA77i serves real obs and RA77b exact obs.
+
+**BUFR1 A/B:** u 0-1 km bufrB -2.8 vs bufrA -2.9 % vs t43. This is a tie, so BUFR is not adopted. BUFR step 1 is done.
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 08:4x)
+
+**Status at 08:43:** GPU 61 C, 85 % busy, 1 compute app (RA78g training). RAM 12 GB free. Nothing died or was memory-reaped. Finished since 06:3x: RA78f PARTIAL, RA77j PARTIAL (line closed), BUFR1 A/B TIE (all in the section above). Gemini review and the Earth-GRAM 2026 redefinition stay done; the T-series still waits behind the RA slots (row 0ae).
+
+**1. What worked.**
+- Recipe unchanged: sb11s_i5f_rhmix025 plus the RA63 / DN1b spread fixes. Own-station chain BLH -13.9 % (2023), cov80 .80.
+- RA77i stays the real-obs candidate (real ASOS 2022 u / v / T -39.3 / -32.1 / -35.4); RA77b the exact-obs one.
+- RA78f proved the near-surface fix is on the data side: balloon T up to 1 km lifts the member inversion share 0.19 -> 0.24 and BLH50 2023 -0.1 -> -1.8 %, with T 5-12 km unharmed. Not adopted: members run 0.3-0.55 K warm.
+
+**2. Not yet tried.**
+- Debiased balloon departures (RA78g, running).
+- Height-frame fix for the station-vs-grid offset (`--agl-frame`, AUD-E2), if RA78g is still warm.
+- Inversion-aware T head: now lower priority, because the data fix moves the members.
+- Global gust judge outside the 2 US sites.
+
+**3. Still needed to beat Earth-GRAM 2026.**
+- **OPEN-04, near surface:** still the main gap. Generator BLH is -1.8 % at best against -13.9 % for the station chain; the T cost of balloon targets must go to zero first.
+- **OPEN-01 (balloons):** waits on RK2 (22 GB gate; 12 GB free now).
+- **OPEN-03 (off-network):** parked on D24.
+- Launch-day conditioning: done as far as the obs-error dial goes (RA77 line closed).
+
+**4. Next experiments.**
+1. RA78g gate (config header): BLH50 2023 >= 2 pt better than i5f_ft, inversion share >= 0.22, |T bias| <= 0.15 K at 10-1000 m, no t46 cell > 0.5 pt worse.
+2. If still warm: RA78h = RA78g + `--agl-frame`. If the bias is gone but BLH < 2 pt: RA78h = T up to 1.5 km (T:1500).
+3. RK2 as soon as RAM clears 22 GB.
+
+**Plan and data:** no MASTER_PLAN reorder (row 0bv already names RA78g -> agl-frame -> RK2). DATA_TO_GET: no new rows; RA78g/h use balloon data on disk.

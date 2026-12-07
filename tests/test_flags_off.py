@@ -69,6 +69,8 @@ def test_phase2_loss_flags_run_and_change_results():
     steep0, steep1 = run(steep=True), run(dict(superadiabatic_weight=1.0), steep=True)
     assert np.isfinite(steep1["member0"]["val"]).all() and steep1 != steep0  # the hinge acts when layers are too steep
     assert run(dict(superadiabatic_weight=0.01)) == base                       # and does nothing when none are
+    mean1 = run(dict(superadiabatic_weight=1.0, superadiabatic_on="mean"), steep=True)  # RA23f
+    assert np.isfinite(mean1["member0"]["val"]).all() and mean1 != steep1
 
 
 def test_shear_tail_flag_runs_changes_results_and_off_is_golden():
@@ -145,3 +147,9 @@ def test_lowrank_noise_starts_plain_then_adds_smooth_level_correlated_noise():  
     prof = d[..., :15].view(6, 3, 3, 5).cumsum(-1)                   # step columns back to the profile
     assert torch.linalg.matrix_rank(prof.reshape(-1, 15)) <= 2       # K = 2 noise numbers -> rank-2 perturbation
     assert run(dict(lowrank_k=0)) == json.load(open(GOLDEN, encoding="utf-8"))
+
+
+def test_inv_tail_flag_runs_changes_results_and_off_is_golden():     # RA78d
+    got = run(dict(inv_tail_weight=0.5))
+    assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run()
+    assert run(dict(inv_tail_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))

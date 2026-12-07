@@ -32,6 +32,7 @@ This branch is the external-review copy: the current code plus the full research
 | [docs/WHY_THIS_STRUCTURE.md](docs/WHY_THIS_STRUCTURE.md) | **Start here.** Each part of the system, why it was chosen, the experiments that decided it, and the alternatives rejected |
 | [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) | The measured scoreboard against Earth-GRAM, the weaknesses ranked, and the constraints |
 | [TRIED.md](TRIED.md) | Every idea already tried, condensed, so reviewers do not propose it again |
+| [docs/WEAKNESSES.md](docs/WEAKNESSES.md) | The four main weaknesses (0-1 km, member realism, places with no station, 1-5 km wind tail): every experiment on each, what worked, and why some lines stopped |
 | [docs/REBUILD_LOCAL_EXPERIMENTS.md](docs/REBUILD_LOCAL_EXPERIMENTS.md) | The full log of every experiment from 2026-12-01: set-up, gates, per-cell numbers, verdicts |
 | [docs/EXPERIMENT_INDEX_2026-12-04_to_06.md](docs/EXPERIMENT_INDEX_2026-12-04_to_06.md) | Line index of the latest experiments in that log |
 | [docs/ALL_EXPERIMENTS.md](docs/ALL_EXPERIMENTS.md) | All experiments from 2026-11-04 to 2026-12-04, summarised with results |

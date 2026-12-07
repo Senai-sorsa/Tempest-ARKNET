@@ -151,7 +151,7 @@ def headline(sets, truth, day, groups, p=0.99, n_boot=1000, seed=0, valid=None, 
         vm = np.asarray(valid, np.float64)
         cnt = vm @ masks                                  # (N, G) valid columns per row and band
         have = (cnt > 0).astype(np.float64)
-        band = lambda a: (a.astype(np.float64) * vm) @ masks / np.maximum(cnt, 1.0)
+        band = lambda a: np.where(vm > 0, a.astype(np.float64), 0.0) @ masks / np.maximum(cnt, 1.0)   # audit S2-012: a NaN in a masked column stays out (NaN * 0 was NaN); same numbers for a 0/1 mask
     stat = {}
     for k, x in sets.items():
         stat[f"crps_{k}"] = band(override[f"crps_{k}"] if f"crps_{k}" in override else crps_ensemble(x, truth))

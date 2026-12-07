@@ -302,6 +302,9 @@ def main():
         bk = bsamp.profiles(rep).reshape(len(va), a.m, -1)
         known[..., :nuv] = (spread.apply(bcal, bk) if bcal else bk)[..., :nuv]
     dc = [FEATURES.index(k) for k in drivers()]  # oni, wwv, qbo (+ the ONI hinges and lag when the dataset has them)
+    from tempest.generator.features import oracle_inputs
+    if oracle_inputs():
+        print(f"NOTE (audit S1-004): {oracle_inputs()} keep the target day's value in the drivers-unknown score (not redrawn): that score is optimistic", flush=True)
     if a.driver_mode == "ridge":
         from tempest.scoring import ridge_drivers
         ridge_drivers.fill(rep, cond[va], year[va], a.m, a.driver_lead, rng)

@@ -165,14 +165,15 @@ def crps_gauss(mu, sd, y):
     return sd * (z * (2 * n.cdf(z) - 1) + 2 * torch.exp(n.log_prob(z)) - 1 / np.sqrt(np.pi))
 
 
-def _net(n_in, width, depth, dropout=0.0, gate=None):
-    """gate (T57c, opt-in): a dict with xm, xs, ys -> wrap the MLP in _LeadGate (needs the clim prior columns)."""
+def _net(n_in, width, depth, dropout=0.0, gate=None, noise=0):
+    """gate (T57c, opt-in): a dict with xm, xs, ys -> wrap the MLP in _LeadGate (needs the clim prior columns).
+    noise (FC5a, opt-in): engression net, inputs + `noise` N(0, 1) columns -> one residual sample (D) instead of mean / log sd (2D)."""
     import torch.nn as nn
-    layers, w = [], n_in
+    layers, w = [], n_in + noise
     for _ in range(depth):
         layers += [nn.Linear(w, width), nn.SiLU()] + ([nn.Dropout(dropout)] if dropout else [])
         w = width
-    net = nn.Sequential(*layers, nn.Linear(w, 2 * D))
+    net = nn.Sequential(*layers, nn.Linear(w, D if noise else 2 * D))
     return net if gate is None else _LeadGate(net, gate["xm"], gate["xs"], gate["ys"])
 
 
@@ -214,17 +215,25 @@ def _clim_years_ok(clim):
 
 
 def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048, device=None, seed=0, log=print, cosine=False,
-          dropout=0.0, wd=1e-4, nll_weight=0.0, lead_gate=False):
+          dropout=0.0, wd=1e-4, nll_weight=0.0, lead_gate=False, engression=0, engression_base=None):
     """cosine=True: learning rate decays to 0 over the epochs (per step); default False = the constant rate.
     dropout / wd: regularisation (defaults = the original net and AdamW weight decay).
     nll_weight (T41): add w x the Gaussian log score (standardised) to the training CRPS; it punishes a too-narrow sd far harder than CRPS
-    (mode F cov90 .85-.89). 0 = the original loss. Model selection stays on validation CRPS."""
+    (mode F cov90 .85-.89). 0 = the original loss. Model selection stays on validation CRPS.
+    engression (FC5a, opt-in): K > 0 noise inputs; the net outputs one residual sample per noise draw (non-Gaussian, one noise vector per row
+    so the columns of a sampled profile stay coherent), trained on the fair two-sample CRPS per column; validation = fair 8-sample CRPS.
+    engression_base (FC5a-c, opt-in): a Gaussian checkpoint trained on the same rows, frozen; samples = its mean + its sd x the net's output,
+    so the net learns only a non-Gaussian standardised shape (N(0, 1) output = the base model)."""
     import torch
     torch.manual_seed(seed)
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     _clim_years_ok(clim)
     if lead_gate and clim is None:
         raise ValueError("lead_gate (T57c) blends toward the clim prior: pass clim")
+    if engression and (lead_gate or nll_weight):
+        raise ValueError("engression (FC5a) has no Gaussian head: lead_gate / nll_weight do not apply")
+    if engression_base is not None and (not engression or engression_base.get("engression") or engression_base.get("lead_gate")):
+        raise ValueError("engression_base (FC5a-c) is a plain Gaussian checkpoint and needs engression > 0")
     tr = (r["year"] >= TRAIN[0]) & (r["year"] <= TRAIN[1])
     va = (r["year"] >= VAL[0]) & (r["year"] <= VAL[1])
     if not tr.any() or not va.any():
@@ -238,7 +247,15 @@ def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048,
     xs = cols(lambda a: a.std(0))
     xm, xs = cols(lambda a: a.mean(0)), np.where(xs < 1e-6, 1.0, xs + 1e-6)   # blueprint A-23: a column constant in training (e.g. spread at M=1) is 0 there either way; /1e-6 blew up later inputs
     ys = Ytr.std(0) + 1e-6
-    net = _net(n_in, width, depth, dropout, dict(xm=xm, xs=xs, ys=ys) if lead_gate else None).to(device)
+    base = None
+    if engression_base is not None:
+        b = engression_base
+        ok = (xs != 1.0) & (np.asarray(b["xs"]) > 1e-6)   # pre-A-23 bases keep xs = 1e-6 on training-constant columns (0 after scaling either way)
+        if b["n_in"] != n_in or not (np.allclose(b["xm"], xm) and np.allclose(np.asarray(b["xs"])[ok], xs[ok]) and np.allclose(b["ys"], ys)):
+            raise ValueError("engression_base was trained on other rows / inputs (n_in, xm, xs or ys differ)")
+        xm, xs, ys = (np.asarray(b[k], np.float32) for k in ("xm", "xs", "ys"))   # the base's own scaling, so both nets see one input
+        base = _base_net(b).to(device)
+    net = _net(n_in, width, depth, dropout, dict(xm=xm, xs=xs, ys=ys) if lead_gate else None, engression).to(device)
     opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=wd)
     steps = epochs * -(-int(tr.sum()) // batch)
     sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps) if cosine else None
@@ -255,10 +272,15 @@ def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048,
         perm = torch.randperm(len(Xt), device=device)
         for i in range(0, len(Xt), batch):
             b = perm[i:i + batch]
-            o = net(Xt[b])
-            sd_ = torch.exp(o[:, D:].clamp(-7, 5))
-            loss = crps_gauss(o[:, :D], sd_, Yt[b]).mean()
-            if nll_weight:
+            if engression:
+                xb = Xt[b].repeat(2, 1)
+                s1, s2 = _loc_scale(base, xb, net(torch.cat([xb, torch.randn(len(xb), engression, device=device)], 1))).chunk(2)
+                loss = (0.5 * ((s1 - Yt[b]).abs() + (s2 - Yt[b]).abs()) - 0.5 * (s1 - s2).abs()).mean()
+            else:
+                o = net(Xt[b])
+                sd_ = torch.exp(o[:, D:].clamp(-7, 5))
+                loss = crps_gauss(o[:, :D], sd_, Yt[b]).mean()
+            if nll_weight and not engression:
                 loss = loss + nll_weight * (0.5 * ((Yt[b] - o[:, :D]) / sd_) ** 2 + torch.log(sd_)).mean()
             opt.zero_grad()
             loss.backward()
@@ -267,12 +289,17 @@ def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048,
                 sch.step()
         net.eval()
         with torch.no_grad():
-            o = torch.cat([net(Xv[i:i + 16384]) for i in range(0, len(Xv), 16384)])
-            v = float(crps_gauss(o[:, :D], torch.exp(o[:, D:].clamp(-7, 5)), Yv).mean())
+            if engression:
+                g = torch.Generator(device=device).manual_seed(1)
+                v = float(torch.cat([_ens_crps_t(_draw_t(net, Xv[i:i + 4096], 8, engression, g, base), Yv[i:i + 4096])
+                                     for i in range(0, len(Xv), 4096)]).mean())
+            else:
+                o = torch.cat([net(Xv[i:i + 16384]) for i in range(0, len(Xv), 16384)])
+                v = float(crps_gauss(o[:, :D], torch.exp(o[:, D:].clamp(-7, 5)), Yv).mean())
         log(f"epoch {ep}: train {float(loss.detach()):.4f} val {v:.4f}")
         if v < best:
             best, state = v, {k: x.detach().cpu().clone() for k, x in net.state_dict().items()}
-    ck = dict(state=state, n_in=n_in, width=width, depth=depth, cosine=bool(cosine), dropout=float(dropout), wd=float(wd), nll_weight=float(nll_weight), lead_gate=bool(lead_gate), xm=xm, xs=xs, ys=ys, val_crps=best,
+    ck = dict(state=state, n_in=n_in, width=width, depth=depth, cosine=bool(cosine), dropout=float(dropout), wd=float(wd), nll_weight=float(nll_weight), lead_gate=bool(lead_gate), engression=int(engression), base=None if base is None else {k: engression_base[k] for k in ("state", "n_in", "width", "depth", "dropout")}, xm=xm, xs=xs, ys=ys, val_crps=best,
               clim=bool(clim is not None), years=dict(train=TRAIN, val=VAL, test=TEST))
     if state is None:                                    # audit D1-007: every validation CRPS was NaN: no weights to save
         raise RuntimeError("no finite validation CRPS was recorded; nothing saved")
@@ -281,9 +308,76 @@ def train(r, out, clim=None, width=512, depth=3, epochs=30, lr=1e-3, batch=2048,
     return ck
 
 
+def _base_net(b):
+    """FC5a-c: the frozen Gaussian base of an engression checkpoint, eval mode."""
+    net = _net(b["n_in"], b["width"], b["depth"], b.get("dropout", 0.0))
+    net.load_state_dict(b["state"])
+    for p in net.parameters():
+        p.requires_grad_(False)
+    return net.eval()
+
+
+def _loc_scale(base, xn, z):
+    """z (rows, D) standardised shape -> base mean + base sd x z (base None: z unchanged)."""
+    import torch
+    if base is None:
+        return z
+    with torch.no_grad():
+        o = base(xn)
+    return o[:, :D] + torch.exp(o[:, D:].clamp(-7, 5)) * z
+
+
+def _draw_t(net, xn, m, k, g, base=None):
+    """Engression: normalised inputs (n, F) -> m samples (n, m, D), one noise vector per row and sample."""
+    import torch
+    xb = xn.repeat_interleave(m, 0)
+    z = torch.randn(len(xb), k, device=xn.device, generator=g)
+    return _loc_scale(base, xb, net(torch.cat([xb, z], 1))).view(len(xn), m, -1)
+
+
+def _ens_crps_t(x, y):
+    """Fair ensemble CRPS (n, D) of samples x (n, m, D) at y (n, D): E|X - y| - E|X - X'| / 2 over distinct pairs."""
+    import torch
+    m = x.shape[1]
+    a = (x - y[:, None]).abs().mean(1)
+    w = (2 * torch.arange(1, m + 1, device=x.device, dtype=x.dtype) - m - 1)[None, :, None]   # sum_ij |xi - xj| = 2 sum_i (2i - m - 1) x_(i)
+    return a - (w * torch.sort(x, 1).values).sum(1) / (m * (m - 1))
+
+
+def sample(ck, X, m=50, seed=0, chunk=8192):
+    """FC5a engression checkpoint -> (n, m, D) samples of the residual ERA5 - forecast in physical units."""
+    import torch
+    if not ck.get("engression"):
+        raise ValueError("sample() needs an engression checkpoint (train --engression K); Gaussian ones use predict()")
+    net = _net(ck["n_in"], ck["width"], ck["depth"], ck.get("dropout", 0.0), None, ck["engression"])
+    net.load_state_dict(ck["state"])
+    net.eval()
+    base = _base_net(ck["base"]) if ck.get("base") else None
+    g = torch.Generator().manual_seed(seed)
+    out = np.empty((len(X), m, D), np.float32)
+    with torch.no_grad():
+        for i in range(0, len(X), chunk):
+            xn = torch.as_tensor((X[i:i + chunk] - ck["xm"]) / ck["xs"], dtype=torch.float32)
+            out[i:i + chunk] = _draw_t(net, xn, m, ck["engression"], g, base).numpy() * ck["ys"]
+    return out
+
+
+def ens_stats(ck, X, y, m=50, seed=0, chunk=2048):
+    """FC5a: -> fair CRPS (n, D), sample mean, sample sd of an engression checkpoint at residuals y, built in row chunks (memory)."""
+    import torch
+    c, mu, sd = (np.empty(y.shape, np.float32) for _ in range(3))
+    for i in range(0, len(X), chunk):
+        x = sample(ck, X[i:i + chunk], m, seed + i, chunk)
+        c[i:i + chunk] = _ens_crps_t(torch.as_tensor(x), torch.as_tensor(y[i:i + chunk], dtype=torch.float32)).numpy()
+        mu[i:i + chunk], sd[i:i + chunk] = x.mean(1), x.std(1)
+    return c, mu, sd
+
+
 def predict(ck, X):
     """-> mean, sd (n, D) of the residual ERA5 - forecast in physical units."""
     import torch
+    if ck.get("engression"):
+        raise ValueError("an engression checkpoint (FC5a) has no Gaussian mean / sd: use sample() or ens_stats()")
     net = _net(ck["n_in"], ck["width"], ck["depth"], ck.get("dropout", 0.0), ck if ck.get("lead_gate") else None)
     net.load_state_dict(ck["state"])
     net.eval()
@@ -304,9 +398,9 @@ def score(r, ck, clim=None, box=None, years=None):
         raise ValueError("no rows to score")
     s = {q: v[k] for q, v in r.items()}
     _clim_years_ok(clim if ck.get("clim") else None)
-    mu, sd = predict(ck, inputs(s, clim=clim if ck.get("clim") else None))
-    y = s["obs"] - s["fc"]
-    c_raw, c_cor = np.abs(y), crps_gauss(mu, sd, y)
+    X, y = inputs(s, clim=clim if ck.get("clim") else None), s["obs"] - s["fc"]
+    c_raw = np.abs(y)
+    c_cor = ens_stats(ck, X, y)[0] if ck.get("engression") else crps_gauss(*predict(ck, X), y)
     lead_d = np.round(s["lead_h"] / 24.0).astype(int)
     out = []
     for L in np.unique(lead_d):
@@ -344,6 +438,8 @@ def main():
     t.add_argument("--wd", type=float, default=1e-4, help="AdamW weight decay")
     t.add_argument("--nll-weight", type=float, default=0.0, help="T41: weight of the Gaussian log score added to the training CRPS (0 = off)")
     t.add_argument("--lead-gate", action="store_true", help="T57c: learned lead-dependent blend toward the clim prior (needs --clim)")
+    t.add_argument("--engression", type=int, default=0, help="FC5a: K noise inputs, sample-based (non-Gaussian) residual head; 0 = the Gaussian head")
+    t.add_argument("--engression-base", help="FC5a-c: a Gaussian checkpoint on the same rows, frozen; the engression net learns only the standardised shape")
     s = sp.add_parser("score")
     s.add_argument("--rows", required=True)
     s.add_argument("--model", required=True)
@@ -368,7 +464,8 @@ def main():
         clim = cg.load(g.clim)
     if g.cmd == "train":
         ck = train(r, g.out, clim, width=g.width, depth=g.depth, epochs=g.epochs, seed=g.seed, cosine=g.cosine,
-                   dropout=g.dropout, wd=g.wd, nll_weight=g.nll_weight, lead_gate=g.lead_gate)
+                   dropout=g.dropout, wd=g.wd, nll_weight=g.nll_weight, lead_gate=g.lead_gate, engression=g.engression,
+                   engression_base=None if not g.engression_base else __import__("torch").load(g.engression_base, map_location="cpu", weights_only=False))
         print(f"wrote {g.out}: best validation CRPS (standardised) {ck['val_crps']:.4f}", flush=True)
     else:
         import torch

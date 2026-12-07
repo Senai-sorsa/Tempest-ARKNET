@@ -1,0 +1,374 @@
+"""Local (laptop, 0 SU) bench for docs/plans/REBUILD_PLAN.md experiments. Log: docs/results/REBUILD_LOCAL_EXPERIMENTS.md.
+
+Dev cases: the same 44 comparison stations (data/kit/global_stations.csv), IGRA soundings of 2022-23 (never 2024-26; 2025 is
+no longer blind and is not used here). Fit on 2022, select on 2023; 2024 is the confirmation year, scored once per candidate.
+  python scripts/global/rebuild_bench.py cases            -> data/kit/rebuild/dev_cases.csv (+ truth)
+  python scripts/global/rebuild_bench.py model            -> data/kit/rebuild/dev_model.npz (bundle_v3, site elevation, 100 members)
+Holdout places are never touched: the 44 stations are the comparison set, checked against configs/global_holdout.toml below."""
+import argparse, os, sys, tomllib
+import numpy as np, pandas as pd
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts", "global")]
+import earthgram_global as EG
+
+OUT = os.path.join(ROOT, "data", "kit", "rebuild")
+CASES = os.path.join(OUT, "dev_cases.csv")
+YEARS = (2022, 2023, 2024)
+SEL_YEARS = (2021,)   # T15 selection set (--tag sel): before DEV, never 2025/26
+B5_YEARS = (2019, 2020, 2021)   # B5-lite (--tag b5): out-of-time check of a <= 2018 fine-tune; never DEV, never 2024-26
+
+
+def case_files(tag):
+    return (CASES, os.path.join(OUT, "dev_truth.npz")) if tag == "dev" else (os.path.join(OUT, f"{tag}_cases.csv"), os.path.join(OUT, f"{tag}_truth.npz"))
+
+
+def check_not_holdout(st):
+    h = tomllib.load(open(os.path.join(ROOT, "configs", "global_holdout.toml"), "rb"))
+    assert not set(st.station) & set(h["igra"]), "a comparison station is a holdout IGRA site"
+    for s in h["site"]:
+        near = (abs(st.lat - s["lat"]) <= h["radius_deg"]) & (abs(((st.lon - s["lon"]) + 180) % 360 - 180) <= h["radius_deg"])
+        assert not near.any(), f"a comparison station is within the holdout radius of {s['name']}"
+
+
+GRU_VARS = ("u", "v", "T", "RH")
+
+
+def gru_pick(year, ok, yr, per_year, rng):
+    """Indices of the usable flights of one year, spread through it as cmd_cases does (per_year at most)."""
+    idx = np.flatnonzero(ok & (year == yr))
+    if not len(idx):
+        return idx
+    n = min(per_year, len(idx))
+    return np.unique(idx[(np.linspace(0, len(idx), n, endpoint=False) + rng.integers(0, max(1, len(idx) // n))).astype(int) % len(idx)])
+
+
+def gru_cases(a):
+    """GR1 (opt-in, --tag gru): DEV 2022-23 GRUAN GDP flights (data/gruan_heights; RS41 before RS92, one case per station hour) at
+    sites with an IGRA store point, truth = GRUAN u, v, T, RH (RH trusted aloft, unlike IGRA). Case hour = launch rounded to the
+    hour. gruan_to_heights already skips holdout sites; checked again here. Never 2024-26."""
+    import glob
+    import gruan_pairs as GP
+    from tempest.geo import global_store as gs
+    from tempest.ingest.gruan_to_heights import load
+    rng, pts, nh = np.random.default_rng(a.seed), gs.points(), len(EG.heights())
+    rows, truth, seen = [], {v: [] for v in GRU_VARS}, set()
+    gd = os.path.join(ROOT, "data", "gruan_heights")
+    for f in sorted(glob.glob(os.path.join(gd, "RS41*.npz"))) + sorted(glob.glob(os.path.join(gd, "RS92*.npz"))):
+        d = load(f)
+        p = GP.site_point(d["wmo"], pts["igra"])
+        if p < 0:
+            continue
+        t = pd.DatetimeIndex(np.asarray(d["time"], "datetime64[m]") + np.timedelta64(30, "m")).floor("h")
+        ok = np.all([np.isfinite(d[v][:, :nh]).sum(1) >= 36 for v in EG.VARS], 0)
+        for yr in (2022, 2023):
+            for i in gru_pick(t.year.to_numpy(), ok, yr, a.per_year, rng):
+                case = f"{pts['igra'][p]}|{t[i]:%Y-%m-%dT%H}"
+                if case in seen:
+                    continue
+                seen.add(case)
+                rows.append(dict(case=case, station=str(pts["igra"][p]), lat=float(np.ravel(d["lat"])[i] if np.ndim(d["lat"]) else d["lat"]),
+                                 lon=float(np.ravel(d["lon"])[i] if np.ndim(d["lon"]) else d["lon"]),
+                                 elev=float(np.ravel(d["elev"])[i] if np.ndim(d["elev"]) else d["elev"]), time_utc=f"{t[i]:%Y-%m-%d %H:00}", year=yr))
+                for v in GRU_VARS:
+                    truth[v].append(d[v][i, :nh])
+    c = pd.DataFrame(rows)
+    check_not_holdout(c)
+    assert c.year.isin([2022, 2023]).all()
+    fc, ft = case_files("gru")
+    if os.path.exists(fc) or os.path.exists(ft):
+        raise SystemExit(f"{fc} exists: never overwritten")
+    c.to_csv(fc, index=False)
+    np.savez_compressed(ft, case=c.case.to_numpy(str), **{v: np.asarray(truth[v], np.float32) for v in GRU_VARS})
+    print(f"wrote {fc}: {len(c)} cases, {c.station.nunique()} stations, per year {c.year.value_counts().sort_index().to_dict()}")
+
+
+def cmd_cases(a):
+    if a.tag == "gru":
+        return gru_cases(a)
+    rng = np.random.default_rng(a.seed)
+    st = pd.read_csv(os.path.join(EG.KIT, "global_stations.csv"))
+    check_not_holdout(st)
+    rows, truth = [], {v: [] for v in EG.VARS}
+    for r in st.itertuples():
+        t, la, lo, el, p = EG.load_station(os.path.join(ROOT, "data", "igra_heights", r.station + ".npz"))
+        k = EG.good(p)
+        for yr in (YEARS if a.tag == "dev" else B5_YEARS if a.tag == "b5" else SEL_YEARS):
+            idx = np.flatnonzero(k & (t.year == yr))
+            if len(idx) == 0:
+                continue
+            n = min(a.per_year, len(idx))
+            take = idx[(np.linspace(0, len(idx), n, endpoint=False) + rng.integers(0, max(1, len(idx) // n))).astype(int) % len(idx)]
+            for i in np.unique(take):
+                rows.append(dict(case=f"{r.station}|{t[i]:%Y-%m-%dT%H}", station=r.station, lat=float(la[i]), lon=float(lo[i]),
+                                 elev=float(el[i]), time_utc=f"{t[i]:%Y-%m-%d %H:00}", year=yr))
+                for v in EG.VARS:
+                    truth[v].append(p[v][i])
+    c = pd.DataFrame(rows)
+    assert c.year.between(2022, 2024).all() if a.tag == "dev" else (c.year <= 2021).all()
+    os.makedirs(OUT, exist_ok=True)
+    fc, ft = case_files(a.tag)
+    if a.tag != "dev" and (os.path.exists(fc) or os.path.exists(ft)):
+        raise SystemExit(f"{fc} exists: never overwritten")
+    c.to_csv(fc, index=False)
+    np.savez_compressed(ft, case=c.case.to_numpy(str), **{v: np.asarray(truth[v], np.float32) for v in EG.VARS})
+    print(f"wrote {fc}: {len(c)} cases, {c.station.nunique()} stations, per year {c.year.value_counts().sort_index().to_dict()}")
+
+
+OBS_SCEN = dict(pad=(10.0, 0.0), quad=(400.0, 0.0), sonde=(1e9, 0.67))   # RA77: observed up to this height (m), age (1 = ~3 h; 0.67 = 2 h)
+
+
+def obs_case(y, i, scen, H):
+    """RA77: case i's observed u / v / T profile (truth + instrument error + age error, seeded by case and scenario; the obs_draw
+    error model of tempest/generator/train.py) -> {v: (nh,) values, NaN where unobserved}, age."""
+    from tempest.generator.train import OBS_AGE_SD, OBS_SD
+    ztop, age = OBS_SCEN[scen]
+    rng = np.random.default_rng([i, list(OBS_SCEN).index(scen)])
+    o = {}
+    for v in EG.VARS:
+        e = rng.normal(0, OBS_SD[v], len(H)) + age * rng.normal(0, OBS_AGE_SD[v])
+        o[v] = np.where(np.asarray(H) <= ztop, y[v][i] + e, np.nan)
+    return o, age
+
+
+def obs_file_case(tab, case, H):
+    """RA77r: a real 10 m observation row of a pairing CSV (case, u, v, T; ra77_asos_pairs.py) -> obs_case's form, or None if unpaired."""
+    if case not in tab.index:
+        return None
+    o = {v: np.full(len(H), np.nan) for v in EG.VARS}
+    for v in EG.VARS:
+        o[v][0] = tab.at[case, v]
+    return o, 0.0
+
+
+def cmd_model(a):
+    from tempest.output.global_atmosphere import GlobalAtmosphere
+    from tempest.scoring.score import physical_names
+    c = pd.read_csv(case_files(a.tag)[0])
+    dst = os.path.join(OUT, a.model_out + ".npz")
+    if os.path.exists(dst):
+        raise SystemExit(f"{dst} exists: never overwritten, pick another --model-out")
+    ga = GlobalAtmosphere(a.bundle)
+    if a.pt:   # T1/T2 ablations: a locally trained .pt replaces the ONNX graph; raw = no spread cal / clim blend (they were fit to bundle_v3)
+        import torch
+        from tempest.calibrate import spread
+        from tempest.generator.sample import Sampler
+        smp = Sampler(a.pt)
+        extra = smp.cond_names[len(ga.names):]   # T34: a model trained with the vx50 vortex input appends it after the bundle's columns
+        from tempest.ingest.vortex import TABLES, lookup, parse
+        assert smp.cond_names[:len(ga.names)] == ga.names, "the .pt inputs differ from the bundle's"
+        cw = [n for n in extra if n.startswith("cw_")]      # T54: station wind-climatology columns (clim_global.wind_inputs)
+        if cw:
+            from tempest.geo import clim_global as cg
+            cwtab = cg.load(os.path.join(ROOT, "models", "global", "clim_1deg_le2020.npz"))   # the table add_clim_wind_feature used
+            cwv = cg.wind_inputs(cwtab, c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), cw)   # all cases at once
+        of = [n for n in extra if n.startswith(("of_", "ofx_"))]   # I5: flow-frame orography (add_oro_flow_feature; ofx_ = permuted-wind control)
+        if of:
+            import add_oro_flow_feature as OF
+            assert of in (OF.NAMES, OF.CONTROL_NAMES), of
+            from tempest.geo import clim_global as cg
+            oftab = cg.load(os.path.join(ROOT, "models", "global", "clim_1deg_le2020.npz"))
+            ofv = OF.values(c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), oftab, control=of == OF.CONTROL_NAMES)
+        if "eesc" in extra:                                 # I9: halogen load by date (add_eesc_feature, NOAA ODGI table)
+            import add_eesc_feature as EE
+            eev = EE.values(pd.to_datetime(c.time_utc).to_numpy())
+            if EE.POL in extra:                             # I9b: EESC x polar spring weight, as add_eesc_feature --polar
+                eev_pol = ((eev - 1500.0) * EE.polar_weight(c.lat.to_numpy(), pd.to_datetime(c.time_utc).to_numpy())).astype(np.float32)
+        cc = [n for n in extra if n.startswith("cc_")]      # I4 v3: cloud / boundary-layer climatology (add_cloud_clim_feature)
+        if cc:
+            import add_cloud_clim_feature as CC
+            assert cc == CC.CC_NAMES, cc
+            ccv = CC.values(dict(np.load(os.path.join(ROOT, "models", "global", "cloud_clim_le2020.npz"))), c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy())
+        tf = [n for n in extra if n.startswith("tf_")]      # I5 v2: station-scale terrain from ETOPO 2022 30" (add_terrain_fine_feature)
+        if tf:
+            import add_terrain_fine_feature as TF
+            assert tf == TF.TF_NAMES, tf
+            tfv = TF.values(c.lat.to_numpy(), c.lon.to_numpy())
+        tfd = [n for n in extra if n.startswith("tfd_")]    # I5d: directional slope (add_terrain_fine_feature TFD_NAMES)
+        if tfd:
+            import add_terrain_fine_feature as TF
+            assert tfd in (TF.TFD_NAMES, TF.TFD25_NAMES, TF.TFD_NAMES + TF.TFD25_NAMES), tfd   # I5e: +-25 km scale (opt-in)
+            tfdv = np.concatenate([TF.dir_values(c.lat.to_numpy(), c.lon.to_numpy(), k) for g, k in ((TF.TFD_NAMES, 8.0), (TF.TFD25_NAMES, 25.0)) if g[0] in tfd], 1)
+        tfu = [n for n in extra if n.startswith("tfu_")]    # I5g: climatological wind x slope (add_terrain_fine_feature TFU_NAMES)
+        if tfu:
+            import add_terrain_fine_feature as TF
+            from tempest.geo import clim_global as cg
+            assert tfu == TF.TFU_NAMES, tfu
+            tfuv = TF.upslope_values(c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), cg.load(os.path.join(ROOT, "models", "global", "clim_1deg_le2020.npz")))
+        tfh = [n for n in extra if n.startswith("tfh_")]    # I5h: slope-tensor diagonal term + 25 km TPI (add_terrain_fine_feature TFH_NAMES)
+        if tfh:
+            import add_terrain_fine_feature as TF
+            assert tfh == TF.TFH_NAMES, tfh
+            tfhv = TF.hess_values(c.lat.to_numpy(), c.lon.to_numpy())
+        vtab = {n: TABLES[parse(n)[0]]() for n in extra if n not in cw and n not in of and n not in cc and n not in tf and n not in tfd and n not in tfu and n not in tfh and n not in ("eesc", "eesc_pol") and not n.endswith("_nl")}   # T37: any vortex / annular-mode columns (parse raises on unknown names)
+        vx = np.zeros(len(extra), np.float32)               # this case's values, set in the loop below
+        nl = [(len(ga.names) + j, ga.names.index(n[:-3])) for j, n in enumerate(extra) if n.endswith("_nl")]   # QBO1: copies of bundle inputs (add_dup_feature)
+        if nl:
+            smp0 = smp
+
+            def smp(x):
+                x = np.array(x)
+                for j, i in nl:
+                    x[:, j] = x[:, i]
+                return smp0(x)
+        smp_obj = smp if isinstance(smp, Sampler) else smp0
+        ga.raw = lambda cond, rng: (torch.manual_seed(int(rng.integers(2**31))),
+                                    smp(np.concatenate([cond, np.broadcast_to(vx, (len(cond), len(vx)))], 1) if extra else cond))[1]
+        if a.site_elev_input:
+            es, raw0, site_e = ga.names.index("elev_site"), ga.raw, [0.0]
+            ga.raw = lambda cond, rng: raw0(np.where(np.arange(cond.shape[1]) == es, np.float32(site_e[0]), cond), rng)
+    if a.raw:   # without --pt: v1.001's own ONNX graph raw (the fidelity check of the local mini model)
+        from tempest.calibrate import spread
+        spread.apply = lambda cal, x: x                                      # sample() already ran to_physical
+        ga.floor, ga.end = np.zeros_like(ga.floor), np.full_like(ga.end, 1e9)   # blend weight 0 everywhere
+    names = physical_names(); H = EG.heights()
+    col = {v: [names.index(f"{v}_{int(h)}") for h in H] for v in EG.VARS}
+    out = {v: np.empty((len(c), EG.M, len(H)), np.float32) for v in EG.VARS}
+    if a.obs:   # RA77, opt-in: condition an obs_head model on a scenario's observed profile; only --obs-year rows are sampled, the rest NaN
+        assert a.pt and a.obs_year in (2021, 2022, 2023), "--obs needs --pt and a DEV / selection year (never 2024-26)"
+        assert getattr(smp_obj.members[0][0], "obs_head", None), "--obs needs a model trained with obs_cond"
+        from tempest.generator.sample import PROFILE as SP
+        zt = np.load(case_files(a.tag)[1]); assert list(zt["case"]) == c.case.tolist()
+        yt = {v: zt[v].astype(float) for v in EG.VARS}
+        assert 150 < np.nanmean(yt["T"]) < 320 and 150 < float(smp_obj.members[0][1]["tm"][SP.index("T") * len(H)]) < 320, "T must be K in truth and model"
+        yr = pd.to_datetime(c.time_utc).dt.year.to_numpy()
+        ftab = pd.read_csv(a.obs_file).set_index("case") if a.obs_file else None   # RA77r: real paired observations replace the synthetic draw
+        assert ftab is None or a.obs == "pad", "--obs-file holds 10 m observations: use --obs pad"
+        for v in EG.VARS:
+            out[v][:] = np.nan
+    for i, r in enumerate(c.itertuples()):
+        if a.obs:
+            if yr[i] != a.obs_year:
+                continue
+            oc = obs_file_case(ftab, r.case, H) if ftab is not None else obs_case(yt, i, a.obs, H)
+            if oc is None:
+                continue
+            o, age = oc
+            k = len(SP) * len(H)
+            val, msk = np.full(k, np.nan), np.zeros(k)
+            for v in EG.VARS:   # raw targets are height differences up from 10 m: an observed prefix gives exact differences
+                j = SP.index(v) * len(H)
+                ok = np.isfinite(o[v])
+                pre = int(np.argmin(ok)) if not ok.all() else len(H)   # observed levels must be a prefix from the ground
+                val[j:j + len(H)] = np.concatenate([o[v][:1], np.diff(o[v])])
+                msk[j:j + pre] = 1.0
+            smp_obj.obs = (val[None], msk[None], np.array([age])) + ((np.array(a.obs_sigma),) if a.obs_sigma else ())   # shortcut: obs heights are site AGL, the model's are grid AGL (dz = elev - grid ground ignored), fine for a rung-1 test
+        if a.pt and extra:
+            vx[:] = [0.0 if n.endswith("_nl") else cwv[i, cw.index(n)] if n in cw else ofv[i, of.index(n)] if n in of else eev[i] if n == "eesc" else eev_pol[i] if n == "eesc_pol" else ccv[i, cc.index(n)] if n in cc else tfv[i, tf.index(n)] if n in tf else tfdv[i, tfd.index(n)] if n in tfd else tfuv[i, tfu.index(n)] if n in tfu else tfhv[i, tfh.index(n)] if n in tfh else lookup(n, [r.lat], [r.time_utc], vtab[n])[0] for n in extra]
+            assert np.isfinite(vx).all(), f"no vortex value for {r.time_utc}"
+        if a.pt and a.site_elev_input:
+            site_e[0] = float(r.elev)
+        x, _ = ga.sample(r.lat, r.lon, r.time_utc, 199, seed=i, elevation=float(r.elev))
+        for v in EG.VARS:
+            out[v][i] = x[:EG.M, col[v]]
+        if i % 200 == 0:
+            print(f"{i}/{len(c)}", flush=True)
+    np.savez_compressed(dst, case=c.case.to_numpy(str), **out)
+    print(f"wrote {a.model_out}.npz")
+
+
+def cmd_gram(a):
+    """T36: Earth-GRAM 2016 (NCEP, M Monte Carlo profiles at station elevation + H) on the DEV cases -> OUT/dev_gram.npz, same layout as
+    a model file so load_model("dev_gram") works. Only years <= 2023 are run; 2024 rows are NaN (the confirmation year stays untouched).
+    --confirm (T39, run once): only the 2024 rows, into OUT/conf_gram.npz (2022-23 rows NaN); dev_gram.npz is not touched."""
+    from concurrent.futures import ThreadPoolExecutor
+    from b9_earthgram_run import COLS, run_case
+    if a.gram24:  # Earth-GRAM 2024b (scripts/global/earthgram2024.py): DEV years only, never the 2024 confirmation rows
+        return cmd_gram24(a)
+    f = os.path.join(OUT, "conf_gram.npz" if a.confirm else "dev_gram.npz")
+    if os.path.exists(f):
+        raise SystemExit(f"{f} exists: never overwritten")
+    c = pd.read_csv(CASES); H = EG.heights(); j = {k: i for i, k in enumerate(COLS)}
+    yr = c.year.to_numpy()
+    run = np.flatnonzero(yr == 2024 if a.confirm else yr <= 2023)[:a.limit or None]
+    assert yr[run].max() <= 2024
+    work = os.path.join(ROOT, "data", "earthgram", "runs", "rebuild_conf_ncep" if a.confirm else "rebuild_dev_ncep"); os.makedirs(work, exist_ok=True)
+    with ThreadPoolExecutor(a.jobs) as ex:
+        res = list(ex.map(lambda i: run_case(int(i), c.iloc[i], c.elev.iloc[i] + H, "ncep", EG.M, work), run))
+    out = {v: np.full((len(c), EG.M, len(H)), np.nan, np.float32) for v in EG.VARS}
+    for i, A in zip(run, res):
+        for v, k in (("u", "EWpert"), ("v", "NSpert"), ("T", "Tpert")):
+            out[v][i] = A[..., j[k]]
+    if a.limit:
+        f = f.replace(".npz", "_smoke.npz")
+    np.savez_compressed(f, case=c.case.to_numpy(str), **out)
+    print(f"wrote {f}: {len(run)} of {len(c)} cases run; median T {np.nanmedian(out['T']):.1f} K")
+
+
+def cmd_gram24(a):
+    """Earth-GRAM 2024b on the DEV cases (years <= 2023) -> OUT/dev_gram24m.npz (MERRA-2) or dev_gram24n.npz (NCEP), the dev_gram layout."""
+    from concurrent.futures import ThreadPoolExecutor
+    from earthgram2024 import run_case24
+    assert not a.confirm, "the 2024 confirmation year was scored once (T39): no 2024 rows for new GRAM runs"
+    from earthgram2024 import SUITE
+    g = "gram24" if SUITE == "2.1.1" else "gram26"          # EARTHGRAM_SUITE=2.2.0 (Earth-GRAM 2026) -> dev_gram26m.npz; default name unchanged
+    f = os.path.join(OUT, f"dev_{g}{a.gram24[0]}{'_smoke' if a.limit else ''}.npz")
+    if os.path.exists(f):
+        raise SystemExit(f"{f} exists: never overwritten")
+    c = pd.read_csv(CASES); H = EG.heights(); yr = c.year.to_numpy()
+    run = np.flatnonzero(yr <= 2023)[:a.limit or None]
+    assert yr[run].max() <= 2023
+    work = os.path.join(ROOT, "data", "earthgram", "runs", f"rebuild_dev_g{g[-2:]}{a.gram24[0]}"); os.makedirs(work, exist_ok=True)
+    def one(i):
+        try:
+            return run_case24(int(i), c.iloc[i], c.elev.iloc[i] + H, a.gram24, EG.M, work)
+        except Exception as e:  # one bad case leaves NaN rows, not a dead 10-h run
+            print(f"case {i} failed: {str(e)[:300]}", flush=True)
+            return None
+    with ThreadPoolExecutor(a.jobs) as ex:
+        res = list(ex.map(one, run))
+    print(f"{sum(r is None for r in res)} cases failed; NaN cells: " +
+          ", ".join(f"{v} {int(sum(np.isnan(r[v]).sum() for r in res if r))}" for v in EG.VARS), flush=True)
+    out = {v: np.full((len(c), EG.M, len(H)), np.nan, np.float32) for v in EG.VARS}
+    for i, r in zip(run, res):
+        if r is None:
+            continue
+        for v in EG.VARS:
+            out[v][i] = r[v]
+    np.savez_compressed(f, case=c.case.to_numpy(str), **out)
+    print(f"wrote {f}: {len(run)} of {len(c)} cases run; median T {np.nanmedian(out['T']):.1f} K")
+
+
+def load_model(name, c):
+    z = np.load(os.path.join(OUT, name + ".npz")); assert list(z["case"]) == c.case.tolist()
+    return {v: z[v].astype(float) for v in EG.VARS}
+
+
+def load():
+    """-> cases, truth {v: (n, 44)}, model {v: (n, M, 44)}, clim {v: (n, M, 44)} (station balloons 1991-2020)."""
+    c = pd.read_csv(CASES)
+    z = np.load(os.path.join(OUT, "dev_truth.npz")); assert list(z["case"]) == c.case.tolist()
+    y = {v: z[v].astype(float) for v in EG.VARS}
+    m = load_model("dev_model", c)
+    f = os.path.join(OUT, "dev_clim.npz")
+    if not os.path.exists(f):
+        cb = EG.clim_bank(c, np.random.default_rng(1))
+        np.savez_compressed(f, case=c.case.to_numpy(str), **cb)
+    z = np.load(f); assert list(z["case"]) == c.case.tolist()
+    cl = {v: z[v].astype(float) for v in EG.VARS}
+    return c, y, m, cl
+
+
+if __name__ == "__main__":
+    _r = np.random.default_rng(0)
+    assert gru_pick(np.array([2022] * 5 + [2023] * 3), np.array([1, 1, 0, 1, 1, 1, 1, 1], bool), 2022, 2, _r).tolist() in ([0, 3], [1, 4], [0, 4], [1, 3])
+    assert gru_pick(np.array([2022, 2023]), np.array([False, True]), 2022, 5, _r).tolist() == []
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("cases", "model", "gram"))
+    ap.add_argument("--per-year", type=int, default=12)
+    ap.add_argument("--tag", default="dev", choices=("dev", "sel", "b5", "gru"), help="case set: dev = 2022-24 bench (default); sel = 2021 T15 checkpoint-selection set; b5 = 2019-21 out-of-time set; gru = DEV 2022-23 GRUAN flights, GRUAN truth (GR1)")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--bundle", default=os.path.join(ROOT, "models", "global", "bundle_v3"))
+    ap.add_argument("--model-out", default="dev_model")
+    ap.add_argument("--pt", help="local .pt generator instead of the bundle's ONNX graph (T1/T2 ablations)")
+    ap.add_argument("--raw", action="store_true", help="skip the spread calibration and the climatology blend (with or without --pt)")
+    ap.add_argument("--site-elev-input", action="store_true", help="H1b, opt-in, with --pt: the model input elev_site = the station elevation (default: grid ground, as the runtime)")
+    ap.add_argument("--obs", choices=tuple(OBS_SCEN), help="RA77, model with --pt: condition on this scenario's observed truth profile (obs_head models)")
+    ap.add_argument("--obs-file", help="RA77r, with --obs pad: CSV of real 10 m observations (case, u, v, T; scripts/global/ra77_asos_pairs.py); unpaired cases stay NaN")
+    ap.add_argument("--obs-sigma", type=lambda s: [float(x) for x in s.split(",")], help="RA77g, with --obs: obs-error multiplier fed to a sigma-aware obs head (obs_sigma_range models; default 1); RA77h: comma list u,v,T,RH for a per-variable head")
+    ap.add_argument("--obs-year", type=int, default=2022, help="RA77: the only year sampled with --obs (2021-2023; 2024-26 refused)")
+    ap.add_argument("--jobs", type=int, default=2, help="gram: parallel GRAM processes")
+    ap.add_argument("--confirm", action="store_true", help="gram: the 2024 confirmation rows only -> conf_gram.npz (T39, once)")
+    ap.add_argument("--gram24", choices=("merra2", "ncep"), help="gram: Earth-GRAM 2024b instead of 2016 -> dev_gram24m/n.npz (DEV years only)")
+    ap.add_argument("--limit", type=int, default=0, help="gram: run only the first N DEV cases (smoke test, writes dev_gram_smoke.npz)")
+    a = ap.parse_args()
+    {"cases": cmd_cases, "model": cmd_model, "gram": cmd_gram}[a.cmd](a)

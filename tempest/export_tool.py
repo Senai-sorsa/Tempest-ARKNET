@@ -164,12 +164,12 @@ def main():
                                 extra[s_ - 1, c, b] = np.argsort(np.argsort(x_, axis=0), axis=0).astype(np.uint8)
                 arrays["post/rank_extra"] = extra
         else:
-            tpl = np.zeros((144, 199, 179), np.float16)
+            tpl = np.zeros((144, 199, 179), np.float32)   # audit R3S1-002: float16 overflowed sp (Pa > 65504 -> inf, its ranks lost)
             for k in range(144):
                 r = tr[keys[tr] == k]
                 if len(r):
                     pick = np.sort(rng_t.choice(r, 199, replace=len(r) < 199))
-                    tpl[k] = to_physical(np.asarray(dd["target"][pick])).astype(np.float16)
+                    tpl[k] = to_physical(np.asarray(dd["target"][pick])).astype(np.float32)
             arrays["post/tpl"] = tpl
     if a.post_smap:
         sm = np.load(a.post_smap)

@@ -1,4 +1,4 @@
-# REBUILD T46b arm: T43a (ad) + wind departures faded out near the surface (depart_var_zmin u/v 2 km: 0 at the ground, full from 2 km). T46 diag: even wind x1 departures (t19) give 0-1 km FA .165 vs no-bank .105, about 1.5x GRAM 2016. Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# REBUILD T46b arm: T43a (ad) + wind departures faded out near the surface (depart_var_zmin u/v 2 km: 0 at the ground, full from 2 km). T46 diag: even wind x1 departures (t19) give 0-1 km FA .165 vs no-bank .105 and GRAM .110. Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
 # REBUILD T43 arm: T42 (adopted) + ad = CPC daily AO (N) / AAO (S), 5-day mean ending 2 days before the row time (vf50 timing; T37's monthly am was neutral). Target: the wind cells (input-limited per the 06:4x analysis). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
 # G4 version 3 (docs/plans/GLOBAL_PLAN.md G4, 2026-11-29): generator_global_studt with raw lat / lon hidden from the network
 # (ignore_inputs; they stay in the data for scoring). Build with g4.sh V3=1 (build_global --clim-sfc).

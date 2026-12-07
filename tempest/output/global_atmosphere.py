@@ -192,6 +192,7 @@ class GlobalAtmosphere:
         from tempest.scoring.spatial import FLAGS, aoa_di
         if not (-90 <= lat <= 90 and -180 <= lon <= 360):
             raise ValueError(f"({lat}, {lon}) is not a place")
+        lon = (float(lon) + 180.0) % 360.0 - 180.0        # audit S2-004: 0..360 input is accepted, the model was trained on -180..180
         if n < 1:
             raise ValueError("n must be >= 1")
         from tempest.output import site_shift as ss

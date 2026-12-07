@@ -1,4 +1,4 @@
-# Research brief: where Tempest stands against Earth-GRAM, and why (2026-12-03, updated 2026-12-06)
+# Research brief: where Tempest stands against Earth-GRAM, and why (2026-12-03, updated 2026-12-07)
 
 This file gives a researcher the measured state of the system: what works, what loses, and what we believe the causes are. Read it with `TRIED.md` (ideas already tried) and `ROADMAP.md` (the stages). All numbers are relative CRPS changes on our development bench unless stated. Negative = better.
 
@@ -57,6 +57,17 @@ This file gives a researcher the measured state of the system: what works, what 
 - A laptop: RTX 5070 Laptop GPU (12 GB) and 32 GB RAM, of which about 6-8 GB is usually free while jobs run. At most one GPU job and one CPU job at a time.
 - Rate on the laptop: one generator arm trains in about 1 h and is benched in about 40 min.
 - Larger runs go on a university A100 cluster with a limited service-unit budget: short capped trials first, full runs only after a local win.
+
+## Update 2026-12-07
+
+- **Recipe:** `sb11s_i5f_rhmix025` (i5f_ft + SB11s upper-RH anchor), plus two post-hoc spread fixes: RA63b (layer-mean wind x1.1 above 2 km; miss .155 -> .123) and DN1b (density at 5 km x1.1; CRPS -1.0 %).
+- **The four main weaknesses are written up in `docs/WEAKNESSES.md`.** Short version:
+  1. **0-1 km (OPEN-04).** Members have too few near-surface inversions (0.19 vs 0.26-0.27), so boundary-layer height is barely better than the baseline (-0.1 to -1.7 %) while the station's own balloon climatology gets -16.5 to -20.4 %. Root cause: the fine-tune T targets were ERA5, which lacks the inversions (RA78e). Balloon T targets up to 1 km restore them (RA78f, share 0.24) but run 0.3-0.55 K warm, from a station-vs-grid offset. RA78g (offset removed per station and month) is training.
+  2. **Member realism.** Turning, Ri < 0.25 excess (8 % vs 4.2 %), smoothness below 300 m. Lapse-rate penalties fix the physics but cost the cold tail (RA23d/e). Dry convective adjustment removes all T instability yet the Ri excess stays (RA23g), so the rest is shear-side and untouched.
+  3. **Places with no station (OPEN-03).** Learned terrain heads (RA75a-e, including early stopping on 162 held-out stations) gain on-network but never off-network: they learn station identity. Parked until independent off-network truth (IAGOS aircraft profiles) exists.
+  4. **1-5 km strong-wind tail.** The only cell that loses to Earth-GRAM 2016 (+2.6 %), from false alarms; at the climate-mode input ceiling. The lever is forecast mode (RK2).
+- **Launch-day observation head (RA77) closed:** on real ASOS obs, RA77i beats the EnKF on u, v and T; the obs-error share is a single dial between exact-obs and real-obs skill.
+- **BUFR high-resolution soundings:** IGRA does not under-read inversions (twin check), and a BUFR fine-tune A/B ties. Not adopted.
 
 ## Update 2026-12-06
 

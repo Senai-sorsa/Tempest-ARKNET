@@ -12,7 +12,7 @@ def register(cls):
 
 
 def norm_cdf(z):
-    return 0.5 * (1.0 + np.vectorize(math.erf)(np.asarray(z, float) / math.sqrt(2.0)))
+    return 0.5 * (1.0 + np.vectorize(math.erf, otypes=[float])(np.asarray(z, float) / math.sqrt(2.0)))
 
 
 def norm_ppf(p):

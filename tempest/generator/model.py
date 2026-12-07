@@ -81,7 +81,7 @@ class Generator(nn.Module):
                  linear_cols: list[int] | None = None, interactions: bool = False, product_pairs: list | None = None,
                  geo: dict | None = None, context_cols: list[int] | None = None, terrain_head: dict | None = None,
                  ctx_sep: bool = False, noise_t: dict | None = None, jump: dict | None = None, conv: dict | None = None,
-                 nest: dict | None = None, anom: dict | None = None, lowrank: dict | None = None):
+                 nest: dict | None = None, anom: dict | None = None, lowrank: dict | None = None, obs_head: dict | None = None):
         """Loop-3 options, all off by default (= the adopted network, same parameters and outputs):
         geo = dict(cols=[lat, lon positions], mu=[..], sd=[..], L=10, siren=0): spherical harmonics of the real
           lat/lon (un-normalised with mu/sd) replace the two raw columns; siren > 0 passes them through a 2-layer
@@ -90,6 +90,7 @@ class Generator(nn.Module):
           go through a context network whose output joins the noise embedding in every block's FiLM, instead of
           being concatenated at the input.
         terrain_head = dict(cols=[...], height=[n_out metres]): output += exp(-height / H) * MLP(terrain), H learned.
+          terrain_head["flow"] (RA75): MLP(terrain, Linear(trunk state), noise), a per-member offset (flow / time / noise aware).
         geo["w0"] (default 1): SIREN first-layer frequency; > 1 uses the SIREN-paper init (U(+-1/fan_in) times w0).
         ctx_sep: with context_cols, the context embedding feeds its own zero-initialised FiLM in every block (and is not
           added to the noise embedding), so place shifts and noise spread are modulated separately (Gemini review).
@@ -196,7 +197,13 @@ class Generator(nn.Module):
             nn.init.zeros_(self.lr_net.bias)
         self.th = dict(terrain_head) if terrain_head else None
         if self.th:
-            self.th_net = nn.Sequential(nn.Linear(len(self.th["cols"]), 64), nn.SiLU(), nn.Linear(64, n_out))
+            n_th = len(self.th["cols"])
+            if self.th.get("flow"):   # RA75, opt-in: the head also sees the trunk state (flow, time of day) and the noise, so its offset is per member
+                n_th += noise_dim
+                if self.th.get("flow_state", True):   # RA75c, opt-in False: no trunk state (it carries station identity)
+                    self.th_flow = nn.Linear(width, 32)
+                    n_th += 32
+            self.th_net = nn.Sequential(nn.Linear(n_th, 64), nn.SiLU(), nn.Linear(64, n_out))
             nn.init.zeros_(self.th_net[-1].weight)   # starts with no effect
             nn.init.zeros_(self.th_net[-1].bias)
             self.register_buffer("th_height", torch.tensor(self.th["height"], dtype=torch.float32))
@@ -207,6 +214,12 @@ class Generator(nn.Module):
                 keep = torch.ones(n_cond)
                 keep[self.th["cols"]] = 0.0
                 self.register_buffer("th_keep", keep)
+        self.obs_head = dict(obs_head) if obs_head else None
+        if self.obs_head:   # RA77, opt-in: output += MLP(innovation * mask, mask, age, member output) on the first n columns; zero-init, no obs = mask 0
+            n = int(self.obs_head["n"])
+            self.obs_net = nn.Sequential(nn.Linear(3 * n + 1 + int(self.obs_head.get("sigma") or 0), 256), nn.SiLU(), nn.Linear(256, 256), nn.SiLU(), nn.Linear(256, n))
+            nn.init.zeros_(self.obs_net[-1].weight)
+            nn.init.zeros_(self.obs_net[-1].bias)
         n_slope = len(self.keep_cols) + len(self.context_cols) + n_geo   # the slope network still sees the whole place
         if self.linear_cols:
             self.slope = nn.Sequential(nn.Linear(n_cond if interactions else n_slope, 128), nn.SiLU(), nn.Linear(128, n_out * (len(self.linear_cols) + len(self.product_pairs))))
@@ -225,7 +238,8 @@ class Generator(nn.Module):
         prof = torch.cat([prof[..., :1], prof.diff(dim=-1)], -1).reshape(-1, npf) / self.th_ts
         return torch.cat([prof, w[npf:] * e[:, npf:]], 1)
 
-    def forward(self, cond: torch.Tensor, m: int = 1, eps: torch.Tensor | None = None, chi: torch.Tensor | None = None) -> torch.Tensor:
+    def forward(self, cond: torch.Tensor, m: int = 1, eps: torch.Tensor | None = None, chi: torch.Tensor | None = None,
+                obs: torch.Tensor | None = None) -> torch.Tensor:
         """cond (B, F) normalised -> m samples per row, (B, m, n_out) normalised. eps (B * m, noise_dim) overrides the Gaussian
         noise draw (L3-37 quasi-random sampling, sample.sobol_normal); None = the usual torch.randn. chi (B * m, dims) overrides
         the Student-t Chi2(nu) draw of noise_t models (G5 ONNX export: no random ops in the graph); None = drawn here."""
@@ -285,7 +299,11 @@ class Generator(nn.Module):
             out = out + self._lowrank(h, out.shape[-1])
         if self.conv:
             out = out + self._conv(h, out)
-        if self.th:
+        if self.th and self.th.get("flow"):
+            st = [self.th_flow(hn)] if self.th.get("flow_state", True) else []
+            e_in = torch.cat([th_in.unsqueeze(1).expand(-1, m, -1), *st, eps], -1)
+            out = out + self._terrain(e_in.reshape(-1, e_in.shape[-1])).view(out.shape)
+        elif self.th:
             out = out + self._terrain(th_in).unsqueeze(1)
         if self.linear_cols:
             if self.product_pairs:
@@ -294,7 +312,21 @@ class Generator(nn.Module):
             out = out + torch.einsum("bk,bkd->bd", x, s).unsqueeze(1)
         if self.anom:
             out = self._anom(full, out)
+        if self.obs_head and obs is not None:   # RA77: obs (B, 2n + 1) normalised = [values (0 where unobserved), mask, age]; None = unconditioned
+            out = self._observe(out, obs)
         return out
+
+    def _observe(self, out, obs):
+        """RA77: learned, nonlinear ensemble update. Each member sees its own innovation (obs - member) where observed, so the
+        correction can depend on the member's regime (inversion vs mixed), which a linear-Gaussian update cannot."""
+        n = int(self.obs_head["n"])
+        val, msk, age = obs[:, :n], obs[:, n:2 * n], obs[:, 2 * n:2 * n + 1]
+        own = out[..., :n]
+        x = [(val.unsqueeze(1) - own) * msk.unsqueeze(1), msk.unsqueeze(1).expand_as(own), age.unsqueeze(1).expand(-1, own.shape[1], -1), own]
+        if self.obs_head.get("sigma"):   # RA77g: log obs-error multiplier
+            x.append(obs[:, 2 * n + 1:2 * n + 1 + int(self.obs_head["sigma"])].unsqueeze(1).expand(-1, own.shape[1], -1))   # RA77h: one per variable
+        x = torch.cat(x, -1)
+        return torch.cat([own + self.obs_net(x.to(own.dtype)), out[..., n:]], -1)
 
     def set_anom(self, keys, cmu, clv):
         """AV21: load a fit_anom_table result into the anomaly buffers (shapes must match model_kw anom P)."""
@@ -446,12 +478,28 @@ def make_generator(arch, *args, **kw):
     return (TokenGenerator if arch == "tokens" else Generator)(*args, **kw)
 
 
+_PAIR = {"mask": None}   # FIN-4: set only by train.py (antithetic = true) around the training loss; None = every pair (default)
+
+
+def set_pair_mask(m):
+    """FIN-4: members ordered [e1, -e1, e2, -e2, ...] -> the spread terms of afcrps / energy_score use only pairs from different
+    seeds (cross pairs: independent, so the fair estimators stay unbiased). m None resets to all pairs."""
+    _PAIR["mask"] = None if m is None else (torch.arange(m)[:, None] // 2 != torch.arange(m)[None, :] // 2)
+
+
+def pair_list(m):
+    """i < j member pairs the spread terms use (all of them unless set_pair_mask is active for this m)."""
+    pm = _PAIR["mask"] if _PAIR["mask"] is not None and len(_PAIR["mask"]) == m else None
+    return [(i, j) for i in range(m) for j in range(i + 1, m) if pm is None or bool(pm[i, j])]
+
+
 def energy_score(samples: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
     """Unbiased energy score, mean over the batch. samples (B, m, D) with m >= 2, y (B, D). Lower is better."""
     m = samples.shape[1]
     fit = (samples - y.unsqueeze(1)).norm(dim=-1).mean(dim=1)
-    spread = sum((samples[:, i] - samples[:, j]).norm(dim=-1) for i in range(m) for j in range(i + 1, m))
-    return (fit - spread / (m * (m - 1) / 2) / 2).mean()
+    pr = pair_list(m)
+    spread = sum((samples[:, i] - samples[:, j]).norm(dim=-1) for i, j in pr)
+    return (fit - spread / len(pr) / 2).mean()
 
 
 def afcrps(samples: torch.Tensor, y: torch.Tensor, alpha: float = 0.95) -> torch.Tensor:
@@ -460,5 +508,8 @@ def afcrps(samples: torch.Tensor, y: torch.Tensor, alpha: float = 0.95) -> torch
     m = samples.shape[1]
     eps = (1 - alpha) / m
     fit = (samples - y.unsqueeze(1)).abs().mean(dim=1)
-    spread = (samples.unsqueeze(1) - samples.unsqueeze(2)).abs().sum(dim=(1, 2))
-    return (fit - (1 - eps) * spread / (2 * m * (m - 1))).mean()
+    d = (samples.unsqueeze(1) - samples.unsqueeze(2)).abs()
+    pm = _PAIR["mask"] if _PAIR["mask"] is not None and len(_PAIR["mask"]) == m else None
+    if pm is None:
+        return (fit - (1 - eps) * d.sum(dim=(1, 2)) / (2 * m * (m - 1))).mean()
+    return (fit - (1 - eps) * (d * pm.to(d)[None, :, :, None]).sum(dim=(1, 2)) / (2 * int(pm.sum()))).mean()

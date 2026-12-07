@@ -110,3 +110,16 @@ Adding sampled balloon departures to the training targets.
 | Transfer of the station-specific gain to unseen stations (RA38) | does not transfer; the terrain inputs (RA38c) partly do |
 | 1-5 km strong-wind tail: tail loss (T45, T45b, T59q), ballistic loss (T18), spread shrink or bank scale (T59o, WT2 to WT4) | all rejected or not confirmed out of time. The loss to Earth-GRAM 2016 comes from false alarms and sits at the climate-mode input ceiling (H3a) |
 | Seed noise on the bench (T40) | at most 0.8 % per cell, so effects under about 1 % are not chased |
+
+## Added 2026-12-07
+
+| Idea | Outcome |
+|---|---|
+| Upper RH via the anchor at a 0.25 RH mix (SB11s) | **adopted** |
+| Post-hoc spread x1.1 for the layer-mean wind above 2 km (RA63b) and density at 5 km (DN1b) | **adopted**; per-season density factors (DN1c) rejected |
+| Learned terrain head (RA75a-e: flow state on/off, physics-only inputs, weight decay 1e-2 / 1e-1, held-out-station early stop) | rejected, line parked: on-network gain only, leave-out never better than no head |
+| Fair variogram term (RA78c), inversion-tail loss (RA78e) for near-surface inversions | rejected: ERA5 targets lack the inversions |
+| Balloon T departures up to 1 km in the fine-tune targets (RA78f) | partial: inversions return, members 0.3-0.55 K warm; de-biased version (RA78g) running |
+| Lapse-rate hinge penalties (RA23a-f), dry convective adjustment (RA23g) | rejected as training terms; post-hoc adjustment kept as a score-neutral realism option |
+| Launch-day observation head on real obs (RA77b, g, h, i, j); EnKF increment as input (RA77c) | candidates (opt-in): RA77i for real obs, RA77b for exact obs; RA77c deferred |
+| BUFR high-resolution 0-2 km soundings in the fine-tune (BUFR1 A/B) | tie, not adopted |

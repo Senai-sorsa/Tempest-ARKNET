@@ -55,7 +55,7 @@ def meta(r):
 
 
 def subset(r, k):
-    return {q: v[k] for q, v in r.items()}
+    return {q: (v[k] if np.ndim(v) else v) for q, v in r.items()}   # audit S6-002: 0-D flags (fix_rh) pass through
 
 
 def year_mask(r, years):
@@ -232,10 +232,16 @@ def evaluate(r, ck, years, out, b4=0, copula=False, clim=None, sectors=None, log
     s = subset(r, k)
     m = meta(s)
     y = s["obs"] - s["fc"]
-    mu, sd = mf.predict(ck, mf.inputs(s, clim=clim if ck.get("clim") else None))
+    X = mf.inputs(s, clim=clim if ck.get("clim") else None)
+    if ck.get("engression"):                             # FC5a: fair 50-sample CRPS; mu / sd = sample moments (calibration.csv then reads them as Gaussian)
+        cF, mu, sd = mf.ens_stats(ck, X, y)
+    else:
+        mu, sd = mf.predict(ck, X)
+        cF = mf.crps_gauss(mu, sd, y)
+    X = None
     b2 = baseline_params(tab, m, "B2")
     b3 = baseline_params(tab, m, "B3")
-    crps = dict(F=mf.crps_gauss(mu, sd, y), B1=np.abs(y), B2=mf.crps_gauss(*b2, y), B3=mf.crps_gauss(*b3, y))
+    crps = dict(F=cF, B1=np.abs(y), B2=mf.crps_gauss(*b2, y), B3=mf.crps_gauss(*b3, y))
     bandmask = {b: np.tile(band_of_height() == b, len(PROFILE)) for b in BANDS}
     res = [summarise(crps, m, groups=("lead_d",)).assign(zone="all", land="all", band="all")]
     m["zone_name"] = np.array(ZONES)[m["zone"]]
@@ -258,6 +264,8 @@ def evaluate(r, ck, years, out, b4=0, copula=False, clim=None, sectors=None, log
                         summarise(c4, mi, ref="B4", groups=("lead_d", "zone_name")).rename(columns={"zone_name": "zone"})], ignore_index=True)
         d4.to_csv(os.path.join(out, "scores_b4.csv"), index=False)
         log(d4[d4.zone == "all"][["lead_d", "var", "n", "crps_F", "crps_B3", "crps_B4", "skill_vs_B4", "lo_vs_B4", "hi_vs_B4"]].to_string(index=False))
+    if copula and ck.get("engression"):
+        raise ValueError("--copula fits a Gaussian copula on the Gaussian head; an engression checkpoint samples whole profiles already")
     if copula:
         tr = subset(r, year_mask(r, mf.TRAIN))
         rng = np.random.default_rng(2)
@@ -323,6 +331,8 @@ def export(ck, copula, rows_path, out, gates=None, version="modeF_v1", n_check=1
         raise SystemExit(f"{out} exists: export to a new folder")
     if ck.get("clim"):
         raise SystemExit("the runtime has no climate prior input: export a model trained without --clim")
+    if ck.get("engression"):
+        raise SystemExit("the runtime reads a Gaussian mean / sd head: an engression checkpoint (FC5a) has no export path yet")
     os.makedirs(out)
     net = mf._net(ck["n_in"], ck["width"], ck["depth"], ck.get("dropout", 0.0))
     net.load_state_dict(ck["state"])
