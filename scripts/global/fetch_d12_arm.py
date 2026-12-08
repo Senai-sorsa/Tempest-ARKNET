@@ -4,7 +4,7 @@ Order files are removed by ARM 15 days after the order date, so run soon. Resuma
 matches the server is skipped; downloads go to .part and are renamed when complete. One connection only.
 Data: CC-BY 4.0. Credit line + DOIs 10.5439/1993735 (915RWPWINDCON) and 10.5439/1178582 (DLPROFWIND4NEWS).
 
-usage: python -I -u scripts/global/fetch_d12_arm.py ORDER_PATH OUTDIR   e.g. /sorsas1/286317 data/raw/arm_sgp
+usage: python -I -u scripts/global/fetch_d12_arm.py ORDER_PATH OUTDIR [ONLY]   e.g. /sorsas1/286317 data/raw/arm_sgp
 """
 import ftplib, os, sys, time
 from pathlib import PurePosixPath
@@ -36,8 +36,9 @@ def safe_name(order, p):
 
 def main():
     order, outdir = sys.argv[1].rstrip("/"), sys.argv[2]
+    only = sys.argv[3] if len(sys.argv) > 3 else ""  # optional datastream filter, e.g. dlprofwind4news
     f = connect()
-    files = listing(f, order)
+    files = [p for p in listing(f, order) if only in p]
     print(f"{len(files)} files in {order}", flush=True)
     f.voidcmd("TYPE I")
     done = got = fails = 0
