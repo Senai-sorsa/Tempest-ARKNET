@@ -1,5 +1,17 @@
 # To-do (concise) — updated every check-in; done items are deleted
 
+**Status 2026-12-06 06:4x:** SB11k (12 km anchor, 4.5 km taper) is still the anchor reference. I5d (directional slope inputs) PASSES on rough terrain (u/v 0-1 km -5.9/-3.4 vs SB11k -5.0/-2.0). Its seed-100 check plus a QBO check (I5ds) is training. SB11l and SB11m FAIL. SB11n (anchor from 11 km) is scoring. Next: I5e (a second slope scale). Shipping stays behind the freeze HOLD.
+
+[ ] **Downloads running (2026-12-08):** D22 sshf (CDS), D28b GFS 2019-20 (data/raw/fetch_d28b.log), D26 GEFS c00 2016-19 (~7 min/month, 48 months), D12-alt Cloudnet lidar wind + w (ARM SGP unavailable). Done: D25 METAR, D30 PIREP. Then: BR10e wind refit on D28+D28b, D26 spread members, station-holdout split (code).
+
+[ ] **Forecast mode later (user 2026-12-06 11:5x), MASTER_PLAN 0q:** FC1 clim blend u/v/T only (AV40 mean-only minus RH), FC3 quantile-mapping bias correction, FC4 station-clim mix below ~1 km, FC2 lead-growing clim weight (check AV34 trust layer first). After the rebuild ladders.
+
+[ ] **Now (23:4x):** user ideas 3/4/5 assessed (MASTER_PLAN 0au): RA77 learned obs conditioning PARTIAL rung 1 (beats EnKF on quad, pad aloft, pad inversions -13.9 vs -6.3, sonde wind; loses pad/sonde T) -> RA77b 10000 steps running (exp_RA77b.log); checkup 00:0x (MASTER_PLAN 0aw); RA77r real ASOS pad obs: wind 0-1 km -31 to -36 %, ties EnKF, wins aloft (0ax); RA75d paused 00:05 (user: quieter 1 h), rerun after 01:05; RA77b PASS all 6 gate parts (0ba; real ASOS also wins/ties), opt-in, freeze-held; RA77r23 real-obs 2023 = TIE with EnKF (RA77g sigma_obs next RA77 rung); next RA75d (RA75e station-dropout staged: run_ra75e.sh, only if RA75d fails) rerun 01:05 -> RA77v (pad T spread) -> RA78; parked RA77 follow-ups RA77i/t/g/m/s/f (MASTER_PLAN 0ay, do later if needed); RA78 (idea 4) after; idea 5 -> T4b leave-out prior. RA23f FAIL; RA23g ties, superadiabatic 0 %, Ri worse (realism candidate). RA75c narrow FAIL rung 3 (leave-out +0.4/+0.2 vs +0.1/+0.1) -> RA75d station dropout next. RA63b chosen (post-hoc wind spread on 2-18 km), DN1c FAIL (single density k 1.1 stays); ANALYSIS 21:0x written. recipe SB11s; extras done; FC1/FC2 covered, FC3/FC4 blocked (ask). FC5a engression: MISS u/v/T, RH 4-10 d gain; FC5a-c PASS small; FC5a-c-300 PASS vs shipped do01 (RH -0.2 to -0.6 %, u/v/T tie) - adoption needs API/ONNX sampler (freeze). RA75a FAIL (memorised stations); RA75b queued after RA23d. Running: RA23d (GPU), then RA75b
+[ ] **4-round audit (19:5x):** fixes done + tested; redo rows in MASTER_PLAN 0ah (I7g re-check, seed-100 base, drivers-unknown re-score, RA75 terrain BL block, FC5); log docs/plans/GEMINI_AUDIT_4ROUND_REVIEW.md
+[ ] **Reality-alignment exploration (user 2026-12-06 11:5x):** round 1 done 11:4x (RA1-RA21, MASTER_PLAN 0p). Next 4 Loop A ticks = rounds 2-5, each a NEW or under-explored area (not BL turning/inversions/truth-physics/sonde/launch time/high-site frame/coast/snow/coupling). Candidates: moisture & clouds (RH bench split, cloud-layer RH bimodality, wet-bulbing), radiation/seasonal transitions, sampling bias of the station network, the ERA5 base itself (what the 1M base learned wrong), user-facing derived quantities (density, refractivity, ballistic winds), extremes/rare regimes. Round 2 done 12:0x (member physical consistency, RA22-RA37b, MASTER_PLAN 0r). Round 3 done 12:3x (network sampling / off-network transfer, RA38-RA44, MASTER_PLAN 0s). Round 4 done 12:5x (time structure, RA45-RA58, MASTER_PLAN 0u). Round 5 done 13:3x (user-facing derived quantities, RA59-RA74, MASTER_PLAN 0w): ALL 5 ROUNDS DONE. RA64/67/68 done 14:0x: tropopause fault = mid-lat/DJF regression to mean (low trops +1150 m; RA66 before RA65); polar freezing level +18.7 % worse than clim (RA67b); jet wins everywhere. RA59/RA60 done 14:3x (scripts/global/rebuild_user_score.py, read-only + selftest): jet-speed bias fix (-1.2 -> -0.2 m/s) TRANSFERS off-network; fine-tune narrows 0-18 km layer-mean wind spread (miss 0.125 -> 0.159); tropopause +220 m and density-5 km underdispersion come from the ERA5 base. RA38c 14:27: I5i rough-u gain transfers (leave-out -0.8 vs +0.1) but T 12-18 +1.5: next I5m height blend (training-free, MASTER_PLAN 0x). I5m 14:49: z3k keeps terrain gain + drops upper-T cost but vertical variogram +4-5 % (seam) -> I5n (seam pairing) PASS 15:10 (vario back within 0.5 pt of i5f, terrain gain kept; candidate, I5o one-network next). RA44 FAIL 15:36 (location bias offset makes T worse in every form, off-network too; closed); SB11q FAIL narrowly (GRUAN RH 12-18 -0.6 pt vs gate 1; SB11r partial anchor next); RA24 (shear-vector ES 0.1/0.3) NULL, = i5f within 0.2 pt -> RA24c dose 1.0/3.0 queued; RA44 FAIL closed; RA40 NULL 16:5x (tropics u/v/T 0-1 within 0.3 pt of i5f; closed) -> SB11r 17:37 PASS on GRUAN (RH 12-18 -5.5 % vs i5f) but IGRA +5.3 %: candidate, mix-0.25 rung after I5o -> RA24c (started 17:37); only GRAM loss left = tw spd>q90 1-5 km +2.6 % (WT line, 5 shrink variants tried) -> rocketry focus (MASTER_PLAN 0ad): RK1 rocketry scorecard (CPU) -> RK2 Mode F vs GRAM UseForecast (D3, peer converter) -> WT5 (demoted) // I5o (new opt-in terrain_head_only, one-network terrain split) beside RA24c; RA67b closed (near-0 C threshold flip) -> SB11r (new opt-in ft_anchor_mix {RH = 0.5}, run_sb11r.sh) -> RA24c (run_ra24c.sh). D24 IAGOS row added (no download). SB11p 14:29 neutral (RH 12-18 GRUAN +0.5 vs i5f +1.7, IGRA -0.6 vs -1.4; uvT identical): next SB11q (fade 11->13 km; no weight option exists) trained 14:43, scoring, judge on GRUAN RH with IGRA guard. RA23a neutral -> RA23c (dose 0.3). I5i marginal PASS (rough u -7.0 / v -3.9, polar +4.1): I5is 13:54: seed-confirmed marginal PASS on-network (rough +0.3-0.6 pt both seeds, polar +3.7/+4.1) but T 12-18 +1 pt worse, QBO-E +1 vs i5f -2.5: NOT adopted until leave-out RA38c (i5i vs i5f); i5f_ft stays reference. **RA38 13:0x: the fine-tune gain does not transfer (unseen stations u 0-1 -0.4 % vs -3.3 % seen; rough quarter +0.1 vs -6.4)**: next RA44 / RA40 / RA39 / RA38b, all judged leave-out (MASTER_PLAN 0v). RA41 done (area-weighted headline, no ranking flip), RA42 done (sonde type explains 21 % of T 16 km station offsets, 13 % of u: RA8 up); RA38 leave-DEV-stations-out ft training 12:27 (train.py --exclude-points, opt-in). RA8a done: no DEV polar station uses code 32/35, so the polar T<q10 12-18 warm bias (+1 to +2.8 K) is real model bias. Checkup 12:4x: MASTER_PLAN 0t, DATA_TO_GET D23.
+
+[x] **GRUAN T8** closed 23:5x: balloon error is negligible next to ensemble spread; every lead vs Earth-GRAM 2026 keeps its sign (New_Plan T8 log). Option later: RH scoring with GRUAN RH error.
+
 [x] **FINAL TEST 2026H2 = MISS** (run 2, AUTOPILOT 680): skill15 +0.029, same rows 0.0002 below p2f (rule a), balloons +0.027, cov90 0.904; run 1 (pipeline mistakes) kept as *_run1.
 
 [~] **28.6 GLOBAL-STAGE SETUP** (no G1-G6 training): G0: [x] holdout loader guard tempest/geo/holdout.py + tests/test_global_g0.py (G-stage loaders must call check()) [x] SH pole test [x] statics.py (no Koppen: shortcut, needs precip) [x] clim.py harmonic fitter (per point; 1 deg EOF version = G4) [x] below-ground masks (tempest/geo/masks.py) [x] int16 tail check OK (scripts/g0_store_check.py, docs/results/g0_store_check.txt) [x] X4-R distance cutoff (already in the tool: export_tool X4R_CUTOFF, engine.py); [x] bundle list (docs/global/BUNDLE.md; data/raw/igra zips hold 2026: excluded) [x] launch scripts (scripts/global/g1-g5.sh; G1-G5 runnable; G2-G5 code built 2026-11-21, DRY=1 OK) [x] README (docs/global/README.md) [x] results-return format (docs/global/RESULTS_FORMAT.md). 28.6 DONE; full suite 401 passed (06:30). G2-G5 code + tests/test_global_stages.py done (2026-11-21). UR15F fetch rerun started 12:14. NEXT: transfer + queue = user
@@ -163,3 +175,129 @@ Processes to finish and check:
 [x] 26.1 W2 rerun (1800 cases): seed 0 PASS, seed 1 MISS (u CRPS +0.41 %) -> MISS stands. V5a rerun running. Next: 26.2.
 [x] 26.1 step 1 done: V5a MISS both seeds; all old verdicts stand. Next: 26.2 combined copula + damped shear at 12-18 km.
 [x] 26.2 combined copula + damped stretch: MISS both seeds (corr err interval crosses 0 / 0.050, Ri<1 12-18 km 0.22-0.24). Next: X2 arm (29.8), then 27, X1.
+
+
+- 02:4x RA75d FAIL (same as RA75c); RA75e running (run_ra75e.sh); RA77g benching/scoring.
+
+
+- 02:5x RA77g PARTIAL (T +4-6 pt, wind loses at s=4); next RA77 ISD pairing (CPU) -> RA77h per-variable sigma; RA75e running.
+
+
+- 03:5x RA75e FAIL -> RA75 terrain head PARKED (held-out loss never improves); RA77h benching; next RA78.
+
+
+- 04:0x RA78a/b: member BLH under-dispersed (inversions 19 % vs 27 %); own-station mix_schaake fixes it at IGRA sites; RA78c vario fine-tune running (run_ra78c.sh); RA77h still benching.
+
+
+- 04:2x RA77h PARTIAL (real 2022 u/v/T -39.5/-32.5/-35.5 vs RA77b -39.2/-32.8/-31.0; sonde 1.6-2.6 pt worse) -> RA77i (50 % nominal-s batches) after RA78c.
+- 04:23 RA77i started in parallel with RA78c (opt-in obs_sigma_nominal_p, test test_ra77i_nominal_share; 23 generator + 8 obs-head tests pass; configs/rebuild/ra77i_obs.toml, run_ra77i.sh).
+
+
+- 04:4x checkup: BUFR converter done (18/18), merged (19,335 soundings, 185 stations); run_bufr1.sh started (pairs, then t59p A/B chain after RA78c). RA78d redefined (vario dose / inversion-aware step weight).
+
+
+- 04:5x BUFR pairs built (0.9 % rows changed -> A/B likely tie); next CPU idle: BUFR-vs-IGRA twin inversion check.
+
+
+- 04:5x BUFR twin check: IGRA ~= BUFR near surface (inversion share 0.251 vs 0.248, BLH median 148 vs 186 m) -> no more BUFR months needed; BLH gap is a model problem (RA78c/d).
+
+
+- 05:0x RA77c deferred (sampler rows are single members: no ensemble covariance at inference; T already beats EnKF). inv_tail_weight opt-in added (tested). RA78d (vario 0.3) / RA78e (inv_tail 0.5) staged; pick after RA78c.
+
+
+- 05:4x RA78c FAIL (BLH -0.2 vs -0.1, inversion share 0.19 unchanged); RA78d dropped; RA78e (inv_tail 0.5) queued behind BUFR1 A/B. RA77i trained 05:40, scoring.
+
+
+- 06:1x RA77i PARTIAL: synthetic PASS (sonde +1.6-5 pt vs RA77g), real 2022 -39.3/-32.1/-35.4 = RA77h tie (v 0.7 short of RA77b, noise) -> real-obs candidate; RA77j (nominal 0.75) queued after RA78e trains. Running: BUFR1 B train, RA78e.
+
+
+- 06:2x 3 heavy jobs overlapped briefly (RA78e bench + RA77j train + BUFR-B train: the RA77j launcher and the BUFR chain both passed their gates within 6 min); GPU 61 C, MemFree 7.6 GB, so left running. Lesson: launchers should also require < 2 compute apps right before starting, not only the RA78e marker.
+
+
+- 06:3x RA78e FAIL (BLH50 2023 +0.7 vs i5f_ft -0.1; inversion share 0.19 unchanged). Cause: fine-tune T targets are ERA5. RA78f (balloon T <= 1 km, run_ra78f.sh) is building its data (first launch failed on a nice/env typo, fixed). Next: BUFR1 A/B and RA77j results, then the 2-hr ANALYSIS.
+
+
+- 06:3x 2-hr checkup + ANALYSIS written. Nothing died. Next: RA78f, RA77j and BUFR1 A/B results.
+
+
+- 06:4x backup checkup: no change; 3 jobs alive (RA77j, bufrB, RA78f build).
+
+
+- 06:4x RA78f data ready: 667,358 rows (same as uvrh), only 28 T columns <= 3 km changed, overlay rebased. Target 10-200 m inversion share 0.23 -> 0.29 (DEV soundings 0.26-0.27; slight overshoot, watch the member share). Training waits for a GPU slot.
+
+
+- 08:4x RA78f PARTIAL (inversions in, but +0.3..+0.55 K warm from a mean balloon-vs-ERA5 T offset); RA78g (debiased T departures, inversion share 0.26 in targets) training since 08:38. RA77j PARTIAL: obs-error line closed (RA77i real, RA77b exact). BUFR1 A/B TIE: BUFR step 1 done. Next: judge RA78g; RK2 waits for the 22 GB gate.
+
+
+- 08:4x 2-hr ANALYSIS written (REBUILD_LOCAL_EXPERIMENTS); RA78g training; no reorder, no new data rows.
+
+
+- 10:0x WB-01 v2 FAIL on 2023 (closed); BR1-BR15 blueprint round added (MASTER_PLAN 0bw); BR12 premise PASS (Mode F 100 m = 1.4 x 10 m; ERA5 typical 1.14, binned ratio -24 % RMSE); D26 data row; RA78h / FIN-4a scoring.
+
+
+- 10:3x RA78h PARTIAL (best near-surface arm: BLH50 -3.3, T 0-1 km -3.4 %, inversion share 0.21 vs gate 0.22); FIN-4a TIE; BR13 lag cue PASS (rho 0.2-0.46); BR12 opt-in code + test done, A/B running (results/MF_global/br12.log).
+
+
+- 10:4x 2-hr ANALYSIS; BR12 near-TIE (opt-in only); BR13a FAIL (fc hidden in member mean) -> BR13b `--lag-delta` running; BR8 premise = pure scale (GPU-gap arm); BR1a (full-column debiased balloon T) building.
+
+
+- 10:4x BR13b PASS (Mode F + previous-run change, -0.7..-1.5 % CRPS val 2021, seed-checked); opt-in, needs eval/live previous-run feed before adoption (freeze-held). BR1a building.
+- 11:3x BR1a TIE (harmless, inversion share 0.21; targets hold 26 %) -> BR1b (RA78h + inversion-tail CRPS) running beside BR4.
+- 12:1x BR4 FAIL rung 1 (vario +0.5 pt); BR1b PARTIAL (BLH50 -4.7/-4.4, best yet; inv share 0.21); BR14 closed (spread-skill fine, recal +-0.06 %). BR1c (inv_tail 1.0) + BR4b (lr 1e-4) running.
+- 12:1x BR5 opt-in ri_weight/ri_top (train.py, CRPS of asinh Ri <= 3 km) + test (12 passed, golden ok); queued after BR1c (run_br5_after_br1c.sh).
+
+
+- 12:4x 2-hr ANALYSIS written (row 0cc): inversion count needs a structural fix (BR2 next); BR1c scoring, BR4b training, BR5 queued.
+
+
+- 13:0x BR1c FAIL (cold tail -1.8 pt; inversion share 0.21): inversion-count weight ladder stopped, BR1b kept as BLH arm. BR2 bridge input built (opt-in ddm_p + test, 13 passed); queued after BR5 (started 13:01). BR4b bench running.
+
+
+- 13:1x BR4b FAIL (vario +0.4-0.5 pt, val 1.1119); BR4c (attention trained jointly from i5e_base) queued after BR5. BR5 + BR2 training.
+
+
+- 13:3x BR13c (24 h lag) TIE vs br13b -> closed; BR2 CUDA OOM (my 3rd GPU job) -> retry queued after BR5; Mode F runners CPU-pinned.
+
+
+- 13:4x checkup: BR5 trained (scoring), BR4c training, BR2 retry queued, BR13e (engression on lag base) on CPU (CUDA_VISIBLE_DEVICES=-1; "" does not work). Next: judge BR5/BR4c/BR2, BR13e; BR16 regime head if BR2 fails.
+
+
+- 2026-12-08 GX9 PASS (0dw): opt-in scale= knob in GlobalAtmosphere.sample, sd ratio = scale exactly, default bit-for-bit, 2 tests. GX5 3-arm trial running (0dv, chain_GX5.log).
+- 2026-12-08 GX8 PASS (0du): site_shift torch-free, outputs bit-identical on 24 cases, new test, package tests 25/25.
+- 2026-12-08 Gemini re-triage (0ds): all 6 files rated. Next runs: GX5 retrain trial, VP-Kriging synthetic check, subspace IS vs M9, perturbation-scale knob; P0-4 site_shift torch-import fix queued. Rest done / closed / not scorable.
+- 2026-12-08 BR10e wind per-lead / 24 h-only: no cell worse but u 0-150 m point-worse (+0.9..+3.4 %); REV spd>q90 0-1 km -0.235 -> -0.109 with GX1. Wind held: D28b (more 2016-21 cases) asked in Questionstoasklater.md.
+- 2026-12-08 GX1 r8-14 confirmed on D28 2021 (240 h u/T 0-1 km -10.2/-10.6 %, T 1-5 km -9.7 %, no cell worse; REV spd>q90 1-5 km 240 h dips 0.124 -> 0.083, watch). Opt-in candidate, freeze-held.
+- 2026-12-08 BR10e: T near-surface correction PASS (fit D28 2021, RK2 2023 T 0-150 m -1.4 %, 0-1 km -0.9 %, REV T<q10 up, no cell worse; opt-in, freeze-held). Wind part held: full fit u 0-150 m +3.5 % worse; damped variants pass but are point-worse on u -> refit on more pre-2022 cases. GX5 premise holds (index-distance weights), GPU retrain deferred. Next: GX1 D28 re-check, wind refit data.
+- 2026-12-08 GX3 aloft theta floor: harmless (dT ~0.02 K), tails 5-18 km -0.1..-0.2 %, 1-5 km tie -> no skill value, closed as a lever; GX6 parked. GX4 orographic drag: FAIL (b5 in-sample -0.06 %, DEV rough quarter tie, vario v +0.2 %) -> closed. Next: GX5 check, then BR10e.
+- 2026-12-08 GX1 PASS (r8-14 lead-ramp clim router on Mode F, 240 h u/T 0-1 km -6.6/-6.2 %, REV up all events; opt-in, check on D28 2021); r3-12 FAIL; GX2 Student-t closed (CRPS worse with tail weight; REV gain = p-bias -> BR10e). Next: GX3 aloft theta floor, GX4 orographic drag, then BR10e.
+- 18:2x T-series closed out: T5 answered by T40 (pool ties), T1-fair done (tie), T4b parked, T10 deprioritised. Loop A queue used up; remaining items need a go (freeze, D28, H9b/c, holdout split) - logged in Questionstoasklater.
+- 18:1x ST2: v 12-18 km tie with GRAM16 = climatological limit (all arms rmse ~9.05, ss ~1); closed for climate mode.
+- 17:5x ST1/OPEN-03 site split: wt6b holds at mountain/coastal/inland vs GRAM16 (mountain u 0-1 km -23.7 %); gaps mountain T 0-1 km (n=4 stn), v 12-18 km +1.6 %.
+- 18:0x BR10d PASS narrow: Mode F speed scale <= 150 m (s150, balloon/ERA5 2016-21): v 0-150 m -3.6 %, no worse cell; freeze-held opt-in.
+- 17:4x BR10b/c: Mode F beats GRAM-UF on REV for every event (1-5 km spd +0.40, CI > 0); below 1 km Mode F over-forecasts tails 2x -> BR10d near-surface recal.
+- 18:0x BR10 REV: ours lose far less value than Earth-GRAM 2016 (+0.06..+0.15, CI > 0); climate mode <= station clim. Next BR10b on RK2 forecast cases.
+- 17:3x WT6b: taper = WT6 scores (candidate wt6b_taper), shift weaker. Freeze stack: ra78h_tz1k -> br17b_s4w70 -> wt6b_taper (opt-in).
+- 17:3x WT6 PASS (narrow): speed qmap 1-5 km closes last Earth-GRAM 2016 loss (tw spd>q90 1-5 km +2.7 -> -0.1 tie); small shear/miss cost -> WT6b taper + keep spread.
+- 17:2x BR17b PASS: candidate br17b_s4w70 (season x day/night, w 0.7): inv 0.27/0.26, bias 10 m +0.07, BLH50 -12.9/-11.2, T tie. Ship opt-in at freeze.
+- 17:1x BR17 PASS: lapse quantile map lqm50 inv share 0.25, T bias 10 m +0.13, BLH50 -8.9/-8.7 (base -3.3/-3.2), T CRPS tie. Next BR17b (w 0.7, season x day/night).
+- 16:5x BR17a: targets <= 2021 inv share 0.26 = truth; members 0.21 -> model limit; BR17 lapse quantile map (fit b5 2019-21) running.
+- 16:5x RK2j PASS: balloon spread-skill rho all-band u/v/T +0.73/+0.77/+0.74 vs GRAM-UF +0.19/+0.21/+0.34, all 15 cells CI > 0 (OPEN-01 evidence). Next BR17a.
+- 16:5x BR16b FAIL (head active, inv share 0.21, T bias 10 m +0.26): inversion line parked after 7 rungs. Checkup: next RK2j (balloon spread-skill, OPEN-01) -> BR17a (inversion ceiling diagnostic); D27 data row (GFS 2022).
+- 16:3x RK2i: Mode F + rep_sd + bias vs GRAM-UF: u -16.4, v -17.6, T -8.8 % (all CIs < 0); DEV headline.
+- 16:3x RK2h PASS: balloon-frame bias (median balloon-ERA5, 2016-21) on Mode F: T -3.0 % CRPS (all bands), RH -0.8; ships opt-in with rep_sd (rk2/rep_bias_2016_2021_uvtrh.npz).
+- 16:2x RK2f: inflate 1.2/1.3 CRPS flat, mix ties v1+rep; engression-as-default CLOSED (6 variants), stays opt-in.
+- 16:2x RK2d: engression+rep+a1.1 beats GRAM-UF (u -15, v -18, T -4 %) but not v1+rep (u -16, v -18, T -6, RH +1.8 % worse); default stays v1+rep; next: inflate 1.2/1.3 + mix arm.
+- 16:4x RK2e PASS: RH rep_sd -4.3 % CRPS vs balloons, miss .38 -> .14; full table rk2/rep_sd_2016_2021_uvtrh.npz (opt-in at freeze).
+- 16:3x rep_sd is balloon-truth only (Mode F val obs = ERA5): ship as separate opt-in table at freeze; RK2e needs RH balloon truth for RK2 cases first.
+- 16:2x BR5d FAIL (shear 1.5-1.9 pt worse); Ri line CLOSED after 4 rungs; BR16b next on the GPU.
+- 16:1x BR16 no-op FAIL (head never switched on at fine-tune lr); lr_mult added (opt-in, tested); BR16b (head x30) queued after BR5d; RH rep_sd 7-11 %RH measured, needs val arm.
+- 15:4x BR5c soft FAIL (no warm drift, no shear gain); BR5d (1 km, w 1.0) queued; BR16 benching.
+- 15:4x RK2c PASS: + balloon rep sd (2016-21 pairs) -> Mode F beats GRAM-UF u -16 / v -18 / T -6 %; rep_sd wired opt-in. Next RK2d (BR13e members), BR16 judging.
+- 15:3x RK2: Mode F beats Earth-GRAM 2026 UF on u/v by 15-16 %, ties T; too narrow vs balloons (miss .26-.37); widening -> T -5.5 %. Next RK2c (rep. sd from <= 2021 pairs). BR16 training.
+- 15:2x BR13f small PASS: a 1.1 inflation -0.05..-0.12 % CRPS all vars (BR13g wired: ck inflate, default off; set 1.1 at freeze); BR5c training, RK2 GRAM 79/90.
+- 15:1x checkup: BR5c training, RK2 GRAM-UF 45/90, BR16 queued; ANALYSIS written; next BR13f (CPU) + RK2 score.
+- 15:1x BR5b FAIL (ties, 10 m +0.53 K) -> BR5c (Ri wind-only, new opt-in flag + test) training; BR16 two-regime head built + test, queued; RK2 GRAM-UF 42/90.
+- 15:0x BR2 FAIL (warm +0.3..+0.65 K, inv share 0.21) -> BR16 next. RK2 built (CPU, no 22 GB gate): Mode F GFS/HRES arms done, GRAM-UF running; BR5b scoring.
+- 14:4x BR13e PASS (tails -1..-1.7 %, all-level -0.1..-0.4 %) -> Mode F candidate (freeze-held). BR2 retry scoring, BR5b training.
+- 14:3x BR4c TIE (null, head trained) -> attention line closed after 3 rungs. BR2 retry scoring, BR5b training, BR13e CPU.
+- 13:5x BR5 FAIL (warm bias +0.7 K at 10 m, shear not better); BR5b (ri 0.1) queued after BR4c. BR4c training, BR2 retry waits for RAM > 8 GB, BR13e on CPU.
