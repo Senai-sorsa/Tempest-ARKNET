@@ -85,7 +85,8 @@ def one_start(s, leads, member, levels, il, jl):
                     jobs.append((name, None, L, key, (a, b)))
     q_miss = [lv for lv in levels if lv < 100]  # spfh files stop at 100 hPa
     want = len(leads) * (5 * len(levels) + 4 - len(q_miss))
-    assert len(jobs) == want, f"{s}: {len(jobs)} records, want {want}"
+    if len(jobs) != want:  # archive gap for this start (e.g. 2016-04-05): caller drops the start
+        raise LookupError(f"{s}: {len(jobs)} records, want {want}")
     with ThreadPoolExecutor(4) as ex:
         msgs = list(ex.map(lambda j: get(f"{B}/{j[3]}", j[4]), jobs))
     vals = [decode(m, il, jl) for m in msgs]  # eccodes is not thread-safe: decode in this thread only
@@ -119,8 +120,13 @@ def month(name, member, every, il, jl):
     fields = {}
     for s, Ls in sorted(by_start.items()):
         assert s.year <= 2019, "GEFS v12 reforecast ends 2019"
-        for L, d in one_start(s, Ls, member, levels, il, jl).items():
+        try:
+            got = one_start(s, Ls, member, levels, il, jl)
+        except LookupError as e:
+            print(f"skip start {e}", flush=True); continue
+        for L, d in got.items():
             fields[(s, L)] = d
+    keep = [i for i in keep if (start[i].astype("datetime64[h]").astype(dt.datetime), int(lead[i])) in fields]
     rows = [(start[i].astype("datetime64[h]").astype(dt.datetime), int(lead[i])) for i in keep]
     out = {"start": start[keep], "lead_h": lead[keep], "valid": valid[keep], "level": level, "code": code}
     clipped = 0
