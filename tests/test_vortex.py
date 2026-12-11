@@ -100,3 +100,16 @@ def test_aud_e1_gap5_tables():
         assert g5[(h, d.strftime("%Y-%m-%d"))] == pytest.approx(g2[(h, (d - pd.Timedelta(days=3)).strftime("%Y-%m-%d"))])
     g10 = vortex.TABLES["vf50g10"]()   # AUD-E3: gap 10 on day d = gap 5 on day d - 5
     assert g10[("N", d.strftime("%Y-%m-%d"))] == pytest.approx(g5[("N", (d - pd.Timedelta(days=5)).strftime("%Y-%m-%d"))])
+
+
+def test_gx_i17c_index_tables():
+    with pytest.raises(ValueError):
+        vortex.parse("ixnao_l1")
+    if not os.path.exists(os.path.join(vortex.IX_DIR, "nao_daily.csv")):
+        pytest.skip("I17 index files not on disk")
+    for n in ("ixnao", "ixpna", "ixrmm1", "ixrmm2"):
+        t = vortex.TABLES[n]()
+        assert max(k[1] for k in t) < "2026" and t[("N", "2010-02-15")] == t[("S", "2010-02-15")]
+        v = np.array([w for (h, d), w in t.items() if h == "N" and "1991" <= d < "2021"])
+        assert abs(v.mean()) < 0.1 and 0.5 < v.std() < 1.1, n   # standardised daily values, smoothed by the 5-day mean
+    assert vortex.TABLES["ixnao"]()[("N", "2010-02-15")] < -1   # the strongly negative NAO of winter 2009-10

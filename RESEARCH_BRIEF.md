@@ -58,6 +58,16 @@ This file gives a researcher the measured state of the system: what works, what 
 - Rate on the laptop: one generator arm trains in about 1 h and is benched in about 40 min.
 - Larger runs go on a university A100 cluster with a limited service-unit budget: short capped trials first, full runs only after a local win.
 
+## Update 2026-12-10
+
+- **Final combination (draft for the freeze; nothing frozen).** Generator GX22k (seed 100), then RV1 V3 (mean shrink of u 0-1 km), then CM1c (station-climate member mix, weight 0.85 on the model). All three are opt-in; the defaults are unchanged. Sheet: `docs/FINAL_COMBINATION.md`. Every trial, gate and test since 2026-12-07 is summarised in `docs/TESTING_AND_RESULTS_2026-12-10.md`.
+- **GX22k** fixes weakness A3: the fine-tune no longer splices a frozen-base T draw above 11 km (`ft_anchor_fade` T = 3 km). It passes on seeds 100 and 200; seed 0 costs +0.7 % on two tail cells (seed noise).
+- **Leave-one-out:** every layer earns its place (dropping CM1c +1.4 % T 0-1 km, V3 +0.7 % u shear 0-1 km, GX22k +0.9 % vario v). Full stack vs the previous base: u 0-1 km -2.0 %, T 0-1 km -1.4 %, v 0-1 km -0.9 % (the strict gate wants -1.0; open decision D2).
+- **Earth-GRAM 2026, ratios only:** better in 12 of 15 cells, ties in the other 3, no cell worse.
+- **Independent truth:** ARM lidar and Cloudnet 0-2 km winds (never seen by the sonde bench) pass on 3 of 3 seeds. The 2019-21 bench passes on 2 of 3 seeds.
+- **Engineering:** 653 tests pass, 4 skip (they need data or models that are not on this branch). Opt-in runtime `tempest.output.stack_atmosphere.StackAtmosphere` matches the bench to 0.0. ONNX FP32/INT8 export passes. Speed 7.2x GRAM per profile on a flight path.
+- **Dead ends closed since 2026-12-07:** GX17 deep supervision, GX22 v1/b/i/j cross-height variants, GX-CS1 station-width inputs, PX1 premise, VS1 / VD1 dispersion strata, VM2 post-hoc member swaps. See `TRIED.md`.
+
 ## Update 2026-12-07
 
 - **Recipe:** `sb11s_i5f_rhmix025` (i5f_ft + SB11s upper-RH anchor), plus two post-hoc spread fixes: RA63b (layer-mean wind x1.1 above 2 km; miss .155 -> .123) and DN1b (density at 5 km x1.1; CRPS -1.0 %).

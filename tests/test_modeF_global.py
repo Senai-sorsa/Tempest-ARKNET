@@ -121,3 +121,60 @@ def test_t57c_lead_gate_limits_and_guard():
         mf._net(8 + 2 * D, 16, 2, gate=dict(xm=xm[:8 + 2 * D], xs=xs[:8 + 2 * D], ys=ys))
     with pytest.raises(ValueError):
         mf.train(fake_rows(600), "unused.pt", clim=None, epochs=1, lead_gate=True)
+
+
+def test_br13_lag_rows_and_two_member_train(tmp_path, monkeypatch):
+    """BR13 opt-in: rows(lag=True) adds the previous run (start - 12 h, lead + 12 h, same points) without changing any
+    other key; a lag checkpoint trains / scores on two members and is flagged; default rows / checkpoints carry no lag."""
+    from tempest.geo import global_store as gs
+    P, nh = 5, len(mf.HEIGHTS)
+    S = np.array(["2016-01-01T00", "2016-01-01T00", "2016-01-01T12", "2016-01-01T12", "2016-01-02T00"], "datetime64[h]")
+    L = np.array([12, 24, 12, 24, 12])
+    F = np.random.default_rng(0).normal(0, 1, (len(S), P, mf.D)).astype(np.float32)
+    pts = dict(lat=np.linspace(-40, 40, P), lon=np.linspace(0, 100, P))
+    for d in ("h", "e"):
+        (tmp_path / d).mkdir()
+    np.savez(tmp_path / "h" / "points.npz", **pts)
+    (tmp_path / "h" / "201601.npz").write_bytes(b"")
+    (tmp_path / "e" / "2016-01.npz").write_bytes(b"")
+    monkeypatch.setattr(gs, "points", lambda *_: pts)
+    monkeypatch.setattr(gs, "hres", lambda *_: dict(start=S, lead_h=L, valid=S + L.astype("timedelta64[h]")))
+    monkeypatch.setattr(gs, "month", lambda *a, **k: dict(valid_time=np.unique(S + L.astype("timedelta64[h]")), obs=True))
+    monkeypatch.setattr(mf, "hres_month", lambda *a: (dict(F=F), np.zeros(P)))
+
+    def prof(m, pts_, p, t=None, oro_m=None):
+        x = m["F"][t][:, p] if "F" in m else np.zeros((1, len(p), mf.D), np.float32)
+        return {v: x[..., i * nh:(i + 1) * nh] for i, v in enumerate(mf.PROFILE)}, None
+    monkeypatch.setattr(gs, "profiles", prof)
+    kw = dict(points=3, hres_store=str(tmp_path / "h"), store=str(tmp_path / "e"), log=lambda *_: None)
+    a, b = mf.rows(**kw), mf.rows(**kw, lag=True)
+    assert "fc_lag" not in a and all(np.array_equal(a[k], b[k]) for k in a)
+    # records 2 (01T12, 12 h) and 3 (01T12, 24 h) have the 01T00 run at lead + 12 h; record 4 (02T00, 12 h) has (01T12, 24 h)
+    n = len(a["lat"]) // len(S)
+    assert b["has_lag"].tolist() == [False] * 2 * n + [True] * n + [False] * n + [True] * n
+    rec = np.repeat(np.arange(len(S)), n)
+    for i in np.flatnonzero(b["has_lag"]):
+        j = {2: 1, 4: 3}[rec[i]]
+        p = int(np.flatnonzero(pts["lat"] == b["lat"][i])[0])
+        assert np.array_equal(b["fc_lag"][i], F[j, p]) and np.array_equal(b["fc"][i], F[rec[i], p])
+    assert np.array_equal(b["fc_lag"][~b["has_lag"]], b["fc"][~b["has_lag"]])
+    # BR13c: lag_h=24 -> only record 4 (02T00, 12 h) has a run a day earlier at lead + 24 h (01T00, 36 h): none here
+    c = mf.rows(**kw, lag=True, lag_h=24)
+    assert all(np.array_equal(a[k], c[k]) for k in a) and not c["has_lag"].any()
+    assert all(np.array_equal(b[k], mf.rows(**kw, lag=True, lag_h=12)[k]) for k in b)
+    r = fake_rows(2000)
+    r["fc_lag"] = (r["fc"] + np.random.default_rng(1).normal(0, 1, r["fc"].shape)).astype(np.float32)
+    k0 = dict(width=16, depth=1, epochs=1, device="cpu", log=lambda *_: None)
+    c0 = mf.train(r, str(tmp_path / "a.pt"), **k0)
+    c1 = mf.train(r, str(tmp_path / "b.pt"), **k0, lag=True)
+    assert "lag" not in c0 and c1["lag"] is True and c0["n_in"] == c1["n_in"]
+    df = mf.score(r, c1, years=(2016, 2021))
+    assert np.isfinite(df["crps_cor"]).all()
+    with pytest.raises(ValueError):
+        mf.score({k: v for k, v in r.items() if k != "fc_lag"}, c1, years=(2016, 2021))
+    # BR13b: one-member inputs unchanged in front, then the signed fc_lag - fc columns
+    x0, x2 = mf.lag_inputs(r), mf.lag_inputs(r, "delta")
+    assert np.array_equal(x2[:, :x0.shape[1]], x0) and np.allclose(x2[:, x0.shape[1]:], r["fc_lag"] - r["fc"])
+    c2 = mf.train(r, str(tmp_path / "c.pt"), **k0, lag="delta")
+    assert c2["lag"] == "delta" and c2["n_in"] == c0["n_in"] + mf.D
+    assert np.isfinite(mf.score(r, c2, years=(2016, 2021))["crps_cor"]).all()

@@ -54,3 +54,14 @@ def igra_holdout(pts, idx, frac=0.3, seed=0):
     sites = idx[is_igra(np.asarray(pts["igra"])[idx])]
     rng = np.random.default_rng(seed)
     return np.sort(rng.choice(sites, int(round(frac * len(sites))), replace=False)) if len(sites) else sites
+
+def station_folds(stations, years, exclude=(), k=5, seed=0, last_year=2021):
+    """DP0 leave-stations-out folds for checks INSIDE the fit years (rows with year <= last_year; never DEV stations).
+    stations / years: per-row arrays; exclude: station ids never put in a fold (pass the DEV station list).
+    -> fold id per row: 0..k-1, or -1 for excluded stations and rows after last_year. Same seed -> same folds."""
+    st, yr = np.asarray(stations).astype(str), np.asarray(years)
+    ok = ~np.isin(st, np.asarray(list(exclude), str)) & (yr <= last_year)
+    u = np.unique(st[ok])
+    perm = np.random.default_rng(seed).permutation(len(u))
+    fold_of = dict(zip(u[perm], np.arange(len(u)) % k))
+    return np.where(ok, [fold_of.get(s, -1) for s in st], -1).astype(int)

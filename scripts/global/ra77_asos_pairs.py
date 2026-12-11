@@ -33,13 +33,13 @@ def _check():
 
 def main(a):
     assert a.year in (2021, 2022, 2023), "DEV / selection years only"
-    dst = os.path.join(ROOT, "data", "kit", "rebuild", f"ra77_asos_pad_{a.year}.csv")
+    dst = os.path.join(ROOT, "data", "kit", "rebuild", f"ra77_asos_pad_{a.year}{a.suffix}.csv")
     if os.path.exists(dst):
         raise SystemExit(f"{dst} exists: never overwritten")
     c, _, _, _ = RB.load()
     c = c[pd.to_datetime(c.time_utc).dt.year == a.year]
-    st = pd.read_csv(os.path.join(ASOS, "stations.csv"))
-    st = st[[os.path.exists(os.path.join(ASOS, s, f"{a.year}.csv")) for s in st.id]]
+    st = pd.concat([pd.read_csv(os.path.join(d, "stations.csv")).assign(dir=d) for d in [ASOS] + a.extra_dir])   # DP2: --extra-dir adds D25 METAR
+    st = st[[os.path.exists(os.path.join(d, s, f"{a.year}.csv")) for s, d in zip(st.id, st.dir)]].drop_duplicates("id").reset_index(drop=True)
     rows, cache = [], {}
     for r in c.itertuples():
         d = km(r.lat, r.lon, st.lat.to_numpy(), st.lon.to_numpy())
@@ -48,7 +48,7 @@ def main(a):
             continue
         sid = st.id.iloc[j]
         if sid not in cache:
-            o = pd.read_csv(os.path.join(ASOS, sid, f"{a.year}.csv"), na_values=["M", "VRB", "T"], low_memory=False)
+            o = pd.read_csv(os.path.join(st.dir.iloc[j], sid, f"{a.year}.csv"), na_values=["M", "VRB", "T"], low_memory=False)
             o["t"] = pd.to_datetime(o.valid)
             for k in ("sknt", "drct", "tmpf"):
                 o[k] = pd.to_numeric(o[k], errors="coerce")
@@ -74,4 +74,6 @@ if __name__ == "__main__":
     ap.add_argument("--year", type=int, default=2022)
     ap.add_argument("--max-km", type=float, default=25.0)
     ap.add_argument("--max-min", type=float, default=40.0)
+    ap.add_argument("--extra-dir", nargs="*", default=[], help="DP2, opt-in: more METAR folders (id/<year>.csv + stations.csv), e.g. data/raw/asos_dev")
+    ap.add_argument("--suffix", default="", help="output name suffix, e.g. _d25 (default: the original file name)")
     main(ap.parse_args())

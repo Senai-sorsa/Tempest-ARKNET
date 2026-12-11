@@ -7346,3 +7346,3824 @@ Inversions are now in the members, but the members are 0.3-0.55 K too warm at 10
 3. RK2 as soon as RAM clears 22 GB.
 
 **Plan and data:** no MASTER_PLAN reorder (row 0bv already names RA78g -> agl-frame -> RK2). DATA_TO_GET: no new rows; RA78g/h use balloon data on disk.
+
+## WB-01 v2 closed, blueprint round BR, RA78h PARTIAL, FIN-4a TIE, BR13 premise PASS (2026-12-07 10:3x)
+
+- **WB-01 v2** (obs-weighted inversion taper): 2022 inversion wind -14.4 % vs EnKF -6.3 %, but on the 2023 selection year -26.8 vs EnKF -27.4 (no-inversion -42.4 vs -43.3, T -50.8 vs -55.3): FAIL. 7 variants, closed.
+- **BR12 premise** (ERA5 2019 fit, 2020 score, 400 points): Mode F's fixed 1.4 x 10 m wind at 100 m is too high in the common lapse regime (ERA5 median 1.14, 79 % of cases); a stability-binned ratio cuts 100 m vector RMSE 1.63 -> 1.25 m/s (-24 %). Opt-in code built; Mode F A/B on val 2021 running.
+- **RA78h** vs i5f_ft: BLH50 2023 / 2022 -3.3 / -3.2 % (vs -0.1 / -1.7), cov80 .59 / .56, T 0-1 km CRPS -3.4 % vs -2.4 % (vs t43), t46 otherwise tie, spread back near nominal (truth>q90 .065-.078 at 10-200 m). Inversion share 0.21 (truth 0.26, i5f_ft 0.19). PARTIAL: best near-surface arm so far, opt-in candidate (freeze-held).
+- **FIN-4a** antithetic noise pairs: inside the i5f_ft seed spread everywhere (u 0-1 km -3.6 vs -3.3 / -3.2). TIE, variant 1.
+- **BR13 premise**: lagged-run disagreement predicts HRES error size, Spearman 0.17-0.22 at 0-2 d rising to 0.27-0.46 at 8-10 d. Worth a Mode F input (Mode F sees one deterministic run today).
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 10:4x)
+
+**Status at 10:34:** GPU 41 C, 1 job starting (BR13b building inputs), RAM 10.5 GB free. Running: BR13b (Mode F, results/MF_global/br13b.log), BR1a balloon build (data/kit/rebuild/build_br1a_tfull.log, then train / bench). Nothing died or was memory-reaped. Finished since 08:4x: RA78h PARTIAL, FIN-4a TIE, WB-01 v2 closed, BR12 near-TIE, BR13a FAIL (all in MASTER_PLAN rows 0bx / 0by). Gemini review and the Earth-GRAM 2026 redefinition stay done; the T-series still waits behind the RA / BR slots.
+
+**1. What worked.**
+- RA78h is the best near-surface arm so far: BLH50 2023 / 2022 -3.3 / -3.2 % (i5f_ft -0.1 / -1.7), T 0-1 km CRPS -3.4 %, spread near nominal. Opt-in candidate, freeze-held.
+- Debiasing balloon departures per station x month (RA78g/h) removed the warm offset that blocked balloon T targets.
+- BR12 (binned 100 m ratio in Mode F): small wins at 150-300 m (-0.2..-0.6 %), a tie elsewhere. Opt-in only.
+
+**2. Not yet tried.**
+- Previous-run information in Mode F without hiding fc (BR13b, running).
+- Full-column debiased balloon T (BR1a, building).
+- A milder speed-scaled departure dose (BR8 at p 0.25).
+- BR4 / BR2 / BR5 / BR9 from the blueprint round.
+
+**3. Still needed to beat Earth-GRAM 2026.**
+- **OPEN-04, near surface:** best generator BLH is now -3.3 % vs -13.9 % for the station chain. Inversion share 0.21 vs truth 0.26 is the visible gap; BR1a is the next data-side step.
+- **Mode F flow dependence:** the lag cue is real (rho up to 0.46 at 8-10 d), but the first way of feeding it hurt. It needs an input form that keeps fc visible.
+- **OPEN-01 (balloons):** waits on RK2 (22 GB gate; 10.5 GB free).
+- **OPEN-03 (off-network):** parked on D24.
+
+**4. Next experiments.**
+1. BR13b verdict (judge on val 2021). If it ties, try BR13c: only |fc_lag - fc| plus has_lag (the error-size cue, without the signed change).
+2. BR1a gate (config header). If T 5-12 km still pays: BR1b with a T cap at 3 km.
+3. BR4 next in the GPU queue; BR10 / BR14 in CPU gaps.
+
+**Plan and data:** MASTER_PLAN row 0by added (order above). DATA_TO_GET: no new rows. BR13b / BR1a use data on disk; full-lead HRES runs for the BR13 tendency cue stay a nice-to-have under the existing D-rows (no download without OK).
+
+
+## BR13b PASS: Mode F sees the previous run's change (2026-12-07 10:4x)
+
+- **BR13a** (two-member DeepSets input): +3.3..+4.6 % worse on all levels, growing with lead. Cause: the target is obs - fc, but the input held only mean(fc, fc_lag) and their std, so fc was hidden. Closed as a design dead end.
+- **BR13b** (`--lag-delta`: one-member inputs + signed fc_lag - fc): -0.7..-1.0 % all levels for u / v / T / RH, -1.2..-1.5 % for u / v at 10-500 m, -0.9..-1.6 % at 0-8 d leads, ~0 at 8-11 d. A seed-1 twin repeats it; the seed-1 baseline ties to +-0.1 %. PASS on val 2021. Opt-in candidate: the eval and live paths still need the previous HRES run before adoption (freeze-held).
+
+
+
+## BR1a TIE, BR1b launched (2026-12-07 11:3x)
+
+BR1a (full-column debiased balloon T) vs ra78h_tz1k: every t46 cell level (T 5-12 km -0.5 vs -0.6 %, T 12-18 km -0.2 vs +0.1 %, T miss5-95 0.107 vs 0.112); BLH50 2023 / 2022 -3.1 / -3.0 vs -3.3 / -3.2 %, cov80 .58 / .56; member inversion share 0.21 (gate 0.22). Bias: 10 m +0.32 K, 1-7 km within 0.13 K, 9-11 km -0.13 / -0.14 K; truth>q90 1-3 km .094-.101 (RA78h .102-.116). Verdict TIE, not adopted.
+
+Target check (read-only): the fine-tune targets (uvrhT1kdb and uvrhTdb alike) have T(200 m) > T(10 m) in 26.0 % of 667,358 rows, members 21 %. The data carries the inversions; the loss does not reward them. BR1b adds the RA78e inversion-tail CRPS (weight 0.5, layers <= 500 m) to RA78h. RA78e had ERA5 T targets, so this is the first test on balloon T.
+
+
+
+## BR4 FAIL, BR1b PARTIAL, BR14 closed (2026-12-07 12:1x)
+
+| arm | BLH50 2023 / 2022 | cov80 | inv share | vario u / v / T | T 0-1 km | tw T<q10 0-1 | verdict |
+|---|---|---|---|---|---|---|---|
+| ra78h_tz1k (ref) | -3.3 / -3.2 | .59 / .56 | 0.21 | +1.0 / +0.7 / -1.1 | -3.4 | -3.1 | - |
+| br4_attn | -3.3 / -3.5 | .58 / .56 | 0.21 | +1.5 / +1.2 / -1.1 | -3.3 | -2.8 | FAIL (rung 1) |
+| br1b_invtail | -4.7 / -4.4 | .59 / .59 | 0.21 | +1.0 / +0.7 / -1.3 | -3.4 | -2.5 | PARTIAL |
+
+% vs t43_am_daily, DEV 2022-23. BR4 head-only fine-tune lost validation (1.1104 -> 1.1118). BR1b bias 10 m +0.24 K, 200 m -0.12 K, 1-11 km within 0.19 K; 10 m truth>q90 .078.
+
+BR14 (results/MF_global/br14_spreadskill*.log, br14b_recal_*.log): Mode F spread tracks skill (slope ~1.07); RH mid-levels flatter (0.83-0.89). The power-law sd recalibration gains nothing (|delta| <= 0.06 %), because the residual excess is in the tails (cov80 .80). Closed.
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 12:4x)
+
+Status 12:44: GPU 61 C, 84 %, 3.4 GB; RAM about 7.5 GB free. BR1c trained 12:43 (scoring), BR4b training (val drifting up, 1.1104 -> 1.1113 at step 1500), BR5 queued behind BR1c. Nothing died.
+
+1. **What worked.** RA78h stays the base (val 1.1103). BR1b (inversion-tail CRPS 0.5) gives the best BLH50 yet: -4.7 / -4.4 % (2023/2022) vs -3.3 / -3.2 for ra78h_tz1k, with bias inside 0.19 K. BR13b (Mode F with the previous run's change) PASS, -0.7 to -1.5 % CRPS on val 2021. BR14 showed Mode F spread already tracks skill (slope about 1.07, cov80 .80).
+2. **Not yet tried.** BR2 (diffusion-style denoising input, zero-init `ddm_in`), BR9, BR8 (p 0.25), BR13c (-24 h lag), BR10, a full (not head-only) fine-tune of the BR4 attention head, engression on Mode F tails (FC5a).
+3. **Still needed to beat Earth-GRAM 2026.** OPEN-04: member inversion share 0.21 vs 0.26 in the targets, unmoved by BR1a/BR1b; the loss sharpens BLH but not the count of inversions, so the count needs a structural fix (BR2 or a mixture/regime head), not more weight. Mode F tails: excess RMSE is heavy tails, not spread error (BR14b recal +-0.06 %), so tail shape needs FC5a engression. OPEN-01 waits on RK2 (22 GB RAM gate). OPEN-03 stays parked.
+4. **Next 2-3 experiments.** (a) Judge BR1c (weight 1.0); if inversion share still 0.21, stop the weight ladder for count and keep BR1b as the BLH arm. (b) BR5 (Ri CRPS) runs next on the GPU. (c) Build BR2 (opt-in plus test) and run it as the first structural try at inversion count; BR4b result decides a full fine-tune rung or close.
+
+DATA_TO_GET: no new rows (all next arms use data on disk).
+
+
+## BR1c FAIL; BR2 built and queued (2026-12-07 13:0x)
+
+**BR1c** (RA78h + inversion-tail CRPS weight 1.0; exp_BR1c*.log) vs ra78h_tz1k / BR1b:
+
+| arm | BLH50 2023 / 2022 | cov80 2023 / 2022 | member inv share | T 0-1 km | tw T<q10 0-1 km | verdict |
+|---|---|---|---|---|---|---|
+| ra78h_tz1k | -3.3 / -3.2 | .59 / .56 | 0.21 | -3.4 | -3.1 | base |
+| br1b_invtail (0.5) | -4.7 / -4.4 | .59 / .59 | 0.21 | -3.4 | -2.5 | PARTIAL |
+| br1c_invtail1 (1.0) | -4.9 / -4.5 | .60 / .59 | 0.21 | -3.1 | -1.3 | FAIL |
+
+% vs t43_am_daily, DEV 2022-23. BR1c also gives back u/v 0-1 km 0.2 pt and ushear_0_1 0.3 pt; bias 10 m +0.24 K, 200 m -0.14 K, 2 km -0.19 K; T miss5-95 .109. Doubling the weight buys 0.1-0.2 pt BLH and costs 1.8 pt in the cold tail. The inversion-tail loss has now run three times (RA78e, BR1b, BR1c), and the member inversion share never left 0.21. The weight ladder for the inversion count stops here. BR1b stays the BLH candidate (opt-in, freeze-held).
+
+**BR2 built** (opt-in): `Generator(ddm=dict(n))` adds a zero-init `ddm_in` = Linear(n + 1, width) after `inp`. train.py `ddm_p` (default 0 = off) gives that share of training rows a bridge state xs = [(1 - s) target + sqrt(s (1 - s)) noise, s] with s ~ U(0, 1). The other rows, and inference, get s = 1 (state 0), so inference is the plain network plus a learned constant: no random draw in the graph and no train/test mismatch. Test: tests/test_flags_off.py::test_br2_bridge_input_starts_plain_is_constant_at_inference_and_trains (13 passed, golden unchanged). Arm configs/rebuild/br2_bridge.toml = RA78h + ddm_p 0.5, same init (i5e_base), data and recipe. train_only lists every module so all weights train and only ddm_in may be missing from the start weights. Runner run_br2_bridge.sh, queued behind BR5 (run_br2_after_br5.sh). Gate vs ra78h_tz1k: member inversion share >= 0.23, or vario u/v >= 0.5 pt better, or BLH50 2023 >= 1 pt better; no t46 cell > 0.5 pt worse; |T bias| <= 0.15 K at 10-1000 m.
+
+
+## BR4b FAIL -> BR4c (joint training) queued (2026-12-07 13:1x)
+
+**BR4b** (attention head, 1 layer, lr 1e-4, head-only on ra78h_tz1k; exp_BR4b*.log): val 1.1119 vs 1.1104. Vs ra78h_tz1k: vario u +1.5 vs +1.0, vario v +1.1 vs +0.7 (both about 0.4-0.5 pt worse), every 0-1 km cell within 0.3 pt (tw T<q10 0-1 km -2.8 vs -3.1), BLH50 2023/2022 -3.4/-3.5 vs -3.3/-3.2, inversion share 0.21, bias 10 m +0.26 / 200 m -0.07 K. Gate FAIL (same pattern as BR4). Two head-only rungs both lose validation and add cross-height error: a head on a converged model only adds noise. **Rung 3, BR4c** (configs/rebuild/br4c_attn_full.toml): the same head trained jointly with the whole network from i5e_base on the RA78h recipe (train_only lists every module). It is queued after BR5 trains (run_br4c_after_br5.sh), beside BR2. If BR4c also fails vario, the attention line stops at 3 rungs as a proven dead end at this data size, because the head-only and joint versions fail the same way.
+
+
+## BR13c TIE; BR2 CUDA OOM -> retry (2026-12-07 13:3x)
+
+| arm | what | val 2021 vs br13b | verdict |
+|---|---|---|---|
+| BR13c | lag run a day earlier (start - 24 h, lead + 24 h), --lag-delta, has_lag share 0.90 | all cells within +-0.3 % (CI spans 0); lead 8-11 d T +0.6 % [+0.1, +1.2] | TIE -> closed variant, br13b stays |
+
+- BR13b itself (12 h) remains -0.7 to -1.5 % CRPS vs fc5g on every u/v level (judge log br13b_judge.log).
+- BR2 lost 28 min: CUDA out of memory at 13:32 while BR13c (Mode F `train`, device defaults to cuda) ran beside BR5 + BR2. Root cause = 3 GPU jobs, not RAM. Mode F runners are now CPU-pinned; BR2 retries behind its slot guard after BR5 scores.
+- Remaining lag ideas (BR13d candidates): lag spread as a feature only at short leads; lag on gust/shear targets. Low priority: the 24 h arm shows the extra signal is used up.
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 13:4x)
+
+Status 13:4x: GPU 60 C, 2 jobs (BR5 scoring, BR4c training), 6.9 / 12.2 GB; RAM about 13 GB free. BR5 trained 13:34; BR4c started 13:35; BR2 died 13:32 (CUDA OOM, my BR13c run was a 3rd GPU job), retry queued after BR5 scores; BR13c closed (TIE); BR13e running on CPU.
+
+1. **What worked.** RA78h stays the base (val 1.1103). BR1b (inversion-tail CRPS 0.5) is the BLH arm: BLH50 -4.7 / -4.4 % (2023 / 2022) vs -3.3 / -3.2 for ra78h_tz1k. BR13b (Mode F, previous-run change as input) PASS: -0.7 to -1.5 % CRPS on every u/v level, val 2021. FC5a-c engression PASS (small, RH only) on the shipped model.
+2. **Not yet tried.** Engression on the lag base (BR13e, running). A regime / mixture head for the inversion count. BR9 (TMCB occurrence penalty), BR8 at p 0.25, BR10. Closed this cycle: BR1c (weight ladder for inversions), BR13c (24 h lag adds nothing over 12 h), BR4 / BR4b (head-only attention).
+3. **Still needed to beat Earth-GRAM 2026.** OPEN-04: member inversion share 0.21 vs 0.26 in targets after three loss-weight tries: needs structure (BR2 now, then a regime head). Vertical coherence (vario u/v): the attention line is on its last rung (BR4c, joint training); if it fails the line closes as a dead end and vario stays on the low-rank noise path. Mode F tails: the excess error is tail shape, not spread (BR14b), which is BR13e's job. OPEN-01 still waits RK2 (needs 22 GB free RAM).
+4. **Next 2-3 experiments.** (a) Judge BR5 (Ri CRPS), BR4c and the BR2 retry as each scores. (b) BR13e vs br13b: if it passes, it becomes the Mode F candidate (freeze-held, no export). (c) If BR2 leaves the inversion share at 0.21, build a two-regime head (inversion / none, opt-in, zero-init) as BR16.
+
+Lesson: on this Windows torch an empty CUDA_VISIBLE_DEVICES does not hide the GPU; use -1.
+
+DATA_TO_GET: no new rows (all next arms use data on disk).
+
+
+## BR5 FAIL -> BR5b queued (2026-12-07 13:5x)
+
+| arm | ushear / vshear 0-1 | BLH50 2023 / 2022 | T 0-1 km | tw T<q10 / >q90 0-1 km | bias 10 / 200 m | verdict |
+|---|---|---|---|---|---|---|
+| ra78h_tz1k | -3.8 / -1.0 | -3.3 / -3.2 | -3.4 | -3.1 / -2.5 | +0.29 / -0.05 K | base |
+| br5_ri (0.3) | -3.6 / -0.5 | -1.9 / -2.9 | -2.6 | -5.5 / +3.1 | +0.71 / +0.35 K | FAIL |
+
+% vs t43_am_daily, DEV 2022-23 (exp_BR5*.log). Inversion share 0.21 / 0.20, cov80 .63 / .60 (higher than base .59 / .56, wider). The Ri loss warms the lowest 500 m by about 0.4 K and so trades the warm tail for the cold tail; shear does not improve. Rung 2 (BR5b) halves the warm push with weight 0.1; gate adds |T bias| <= 0.3 K at 10-200 m.
+
+
+## BR4c TIE -> attention line closed (2026-12-07 14:3x)
+
+| arm | vario u / v | ushear / vshear 0-1 | BLH50 2023 / 2022 | T 0-1 km | inv share | bias 10 / 200 m | verdict |
+|---|---|---|---|---|---|---|---|
+| ra78h_tz1k | +1.0 / +0.7 | -3.8 / -1.0 | -3.3 / -3.2 | -3.4 | 0.21 | +0.29 / -0.05 K | base |
+| br4c_attn_full | +1.0 / +0.7 | -3.8 / -1.0 | -3.4 / -3.1 | -3.4 | 0.21 | +0.29 / -0.05 K | TIE -> FAIL gate |
+
+% vs t43_am_daily, DEV 2022-23 (exp_BR4c*.log). The head trained (conv_out |w| up to 0.013 from zero init; member val 1.1102-1.1107 vs base 1.1104), so the null is real. With BR4 and BR4b this is the third failed rung (head-only at two lr/depths, then joint): the cross-height attention line closes as a dead end. vs dev_gram the model keeps the RA78h margins (T 0-1 km -16.0 %, vario v -9.5 %).
+
+
+## BR13e PASS (Mode F engression on the lag base) (2026-12-07 14:4x)
+
+| var | all-level CRPS % vs br13b | tail CRPS % (top 10 % abs(obs-fc)) | miss5-95 br13b -> br13e |
+|---|---|---|---|
+| u | -0.2 [-0.2, -0.1] | -1.1 [-1.3, -1.0] | .144 -> .138 |
+| v | -0.1 [-0.2, -0.1] | -1.3 [-1.4, -1.2] | .145 -> .137 |
+| T | -0.1 [-0.2, -0.1] | -1.0 [-1.1, -0.8] | .149 -> .144 |
+| RH | -0.4 [-0.5, -0.3] | -1.7 [-1.9, -1.6] | .136 -> .143 |
+
+Validation 2021 only, n 30000, M 50 (a calibrated 50-member ensemble misses more than 0.10 at 5-95). No level worse. BR13e = br13b frozen base + engression head K 32 (FC5a-c path), trained on CPU. It becomes the Mode F candidate; eval/export stay freeze-held.
+
+
+## BR2 FAIL; RK2 built (2026-12-07 15:0x)
+
+| arm (2023 DEV) | inv share 10-200 m | BLH50 % 2023 / 2022 | vario u / v % | ushear 0-1 % | T bias 10 / 200 / 1000 m |
+|---|---|---|---|---|---|
+| ra78h_tz1k | 0.21 | -3.3 / -3.2 | +1.0 / +0.7 | -3.8 | +0.29 / -0.05 / -0.02 K |
+| br2_bridge | 0.21 | -1.8 / -2.3 | +1.2 / +0.8 | -3.3 | +0.65 / +0.29 / +0.36 K |
+
+Truth inversion share 0.26 / 0.27. BR2 fails every gate leg; next rung BR16 (two-regime head).
+
+RK2 (Mode F vs Earth-GRAM 2026 UseForecast(GFS), 2023 DEV, 234 case-leads): opt-in `forecast=` in scripts/global/earthgram2024.py (test added). The 2023 open-data HRES case files carry 9 pressure levels and miss the tropical tropopause, so the primary Mode F arm uses the same GFS file as GRAM (13 training levels). Scoring after the GRAM run (scratchpad rk2_score.py).
+
+
+## BR5b FAIL; BR5c and BR16 queued (2026-12-07 15:1x)
+
+| arm (2023 DEV) | inv share | BLH50 % 2023 / 2022 | ushear / vshear 0-1 % | T 0-1 km % | T bias 10 / 200 / 500 m |
+|---|---|---|---|---|---|
+| ra78h_tz1k | 0.21 | -3.3 / -3.2 | -3.8 / -1.0 | -3.4 | +0.29 / -0.05 / +0.05 K |
+| br5b_ri01 | 0.21 | -2.8 / -2.9 | -3.8 / -0.8 | -3.3 | +0.53 / +0.18 / +0.22 K |
+
+All t46 cells tie; the warm shift fails the |bias| <= 0.3 K leg. BR5c detaches T in the Ri term (opt-in `ri_wind_only`, weight 0.3). BR16 (opt-in `regime` two-regime head, zero-init) is queued behind it.
+
+
+## 2-hr checkup + ANALYSIS (2026-12-07 15:1x)
+
+Status 15:11: GPU 64 C, 69 % util, 2.0 GB used (BR5c training); RAM 11.7 GB free. Running: BR5c (GPU, since 15:03), RK2 Earth-GRAM 2026 UseForecast run (CPU, 45 / 90 GFS files), BR16 runner waiting for BR5c. Finished since 13:4x: BR5 / BR5b FAIL, BR4c TIE (attention closed), BR2 FAIL, BR13e PASS. Nothing died.
+
+1. **What worked.** Local base stays ra78h_tz1k (ushear 0-1 -3.8 %, T 0-1 km -3.4 %, BLH50 -3.3 / -3.2 % vs t43). BR1b stays the BLH arm (BLH50 -4.7 / -4.4 %). Mode F: BR13b (lag-delta input) -0.7..-1.5 % CRPS u / v, then BR13e (engression K 32 on it) a further -0.1..-0.4 % overall and -1.0..-1.7 % in the tails, val 2021; BR13e is the Mode F candidate (freeze-held).
+2. **Not yet tried.** Two-regime head (BR16, queued). Ri on wind only (BR5c, running). BR9 (TMCB occurrence penalty), BR8 at p 0.25, BR10. RH-only spread fix for BR13e (BR13f). Closed: attention head (BR4 / BR4b / BR4c), bridge input (BR2, rung 1), Ri with T in the loss (BR5 / BR5b).
+3. **Still needed to beat Earth-GRAM 2026.** OPEN-04 inversions: member share 0.21 vs 0.26 after 3 loss tries and the bridge; structure (BR16) is next. Near-surface warm drift: every loss that touches T below 500 m (RA78f, BR2, BR5, BR5b) warms the 10 m level by 0.25-0.4 K; new terms should be wind-only or bias-anchored. OPEN-01 (forecast-mode parity): RK2 is the first like-for-like test against Earth-GRAM 2026 with a GFS mean; scoring follows the run. Vario u/v stays +1.0 / +0.7 % worse than t43 with no open line except low-rank noise.
+4. **Next 2-3 experiments.** (a) BR5c then BR16 on the GPU (gates in row 0cl). (b) RK2 score (CPU): Mode F (GFS 13-level and HRES-9 arms) vs Earth-GRAM 2026 UseForecast, relative % only. (c) BR13f: RH spread check on BR13e (CPU).
+
+DATA_TO_GET: D18 note added (13+ levels for 2023 HRES cases); no download.
+
+
+## BR13f: per-variable spread check on BR13e (2026-12-07 15:2x)
+
+Val 2021, n 10 000, M 50, inflation of member deviations by a, a picked on one site-half and judged on the other. Spread/skill .94-.96 for u / v / T / RH; a = 1.1 chosen on both halves for every variable; held-out CRPS -0.05..-0.12 % (CI excludes 0 except v). Verdict: small PASS, a uniform a = 1.1 opt-in sample-time inflation (BR13g); the RH miss gap is not fixed by spread. Log: results/MF_global/br13f.log.
+
+
+## RK2: Mode F vs Earth-GRAM 2026 UseForecast(GFS), 2023 DEV (2026-12-07 15:3x)
+
+234 case-leads (leads 24 / 120 / 240 h), fair CRPS % vs GRAM-UF, case bootstrap 95 % CI. Mode F v1 GFS-13: u -15 %, v -16 %, T -3 % (tie). Mode F miss5-95 .26-.37 vs GRAM-UF [GRAM value withheld] (ideal .10): too narrow vs balloons. RK2b widening (fit on half the cases, judged on the other): u -15.7 %, v -17.3 %, T -5.5 % [-10.0, -0.5], miss5-95 .16-.19. Logs: data/kit/rebuild/rk2/rk2_score.log, rk2b.log. Next RK2c (representativeness sd from <= 2021 balloon - ERA5 pairs).
+
+
+## RK2c: balloon representativeness sd, fit 2016-2021, scored on RK2 (2026-12-07 15:4x)
+
+% fair CRPS vs Earth-GRAM 2026 UseForecast, 2023 DEV, 234 case-leads: u -16.2 %, v -17.6 %, T -6.0 % [-10.5, -0.8]; miss5-95 .13-.17 (raw Mode F .24-.35). PASS, fitted outside DEV. Wired as opt-in rep_sd checkpoint key. Log: data/kit/rebuild/rk2/rk2c.log.
+
+
+## BR5c: Ri on wind only (2026-12-07 15:4x)
+
+FAIL (soft): shear 0-1 km 0.2 / 0.4 pt worse than ra78h_tz1k, BLH50 2023 tie (-3.4 vs -3.3), 2022 -4.2 vs -3.2; t46 all within 0.4 pt; T bias 10 m +0.30 K (no warm drift). Next rung BR5d: 1 km cap, weight 1.0. Logs exp_BR5c*.log.
+
+
+## BR16: two-regime head (2026-12-07 15:59)
+
+FAIL as a no-op: every t46 cell within 0.1 pt of ra78h_tz1k, BLH50 2023 -3.3 (tie), inversion share 0.21, T bias 10 m +0.28 K. The zero-init head stayed near zero at the fine-tune lr (mean |w| 0.003). BR16b reruns it with the head at x30 lr (new opt-in lr_mult). Logs exp_BR16*.log.
+
+
+## BR5d: wind-only Ri, weight 1.0, 1 km (2026-12-07 16:16)
+
+FAIL: shear 0-1 km u / v 1.9 / 1.5 pt worse than ra78h_tz1k, near-surface T tails 1.1-1.4 pt worse, BLH50 2023 -3.9 vs -3.3. Ri line closed (4 rungs, wrong-signed dose-response). Logs exp_BR5d*.log.
+
+
+## RK2e: balloon representativeness term for RH (2026-12-07 16:4x)
+
+PASS: fixed rule fit on 2016-2021 balloon - ERA5 pairs (RH 7-11 %RH), scored once on 2023 DEV balloon RH: Mode F v1 RH CRPS -4.3 % [-5.0, -3.6] (every band better), miss5-95 0.383 -> 0.139. Valid only against soundings (Mode F's own validation is against ERA5), so it ships opt-in. Log data/kit/rebuild/rk2/rk2e.log.
+
+
+## RK2d: BR13e engression vs Gaussian v1 on GFS case-leads, vs Earth-GRAM 2026 UseForecast (2026-12-07 16:2x)
+
+All arms beat GRAM-UF on u / v by 13-18 % CRPS. Best engression arm (e+rep+a1.1): u -15.4, v -18.3, T -4.4 (CI touches 0); Gaussian v1+rep: u -16.2, v -17.6, T -6.0. RH: engression +1.8 % worse than v1+rep. rep_sd cuts engression miss5-95 from 0.28-0.45 to 0.15-0.20, and inflate 1.1 to 0.12-0.17. Default stays v1+rep; engression stays opt-in with rep_sd + inflate 1.1. Log data/kit/rebuild/rk2/rk2d.log.
+
+
+## RK2f: engression inflate 1.2 / 1.3 and a mixed arm (2026-12-07 16:2x)
+
+Inflate 1.2 / 1.3 leave CRPS flat (u -15.6, v -18.0 to -18.3, T -4.8 % vs GRAM-UF) and only raise coverage. The 50 / 50 mix with Gaussian v1+rep ties v1+rep (u -16.3 vs -16.2, v -18.5 vs -17.6, T -5.7 vs -6.0, RH +0.7 % worse). Engression-as-default is closed after 6 variants; it stays opt-in. Log data/kit/rebuild/rk2/rk2f.log.
+
+
+## RK2h: balloon-frame bias term for Mode F (2026-12-07 16:3x)
+
+PASS: a fixed median(balloon - ERA5) shift per variable x height (2016-2021 pairs) on top of rep_sd improves Mode F v1 vs 2023 DEV balloons: T -3.0 % CRPS [-3.9, -2.2] (every band better, 12-18 km -6.4), RH -0.8, u -0.2, v 0. Ships opt-in with rep_sd at freeze (held). Log data/kit/rebuild/rk2/rk2h.log.
+
+
+## RK2i: Mode F + rep_sd + rep_bias vs Earth-GRAM 2026 UseForecast (2026-12-07 16:3x)
+
+u -16.4 %, v -17.6 %, T -8.8 % CRPS (all CIs below 0; T gains 2.8 points from the bias term). DEV headline only. Log data/kit/rebuild/rk2/rk2i.log.
+
+
+## BR16b: two-regime head with lr x30 (2026-12-07 16:4x)
+
+FAIL: the head trains (weights 10x BR16's) but the inversion share stays 0.21 (truth 0.26) and T bias at 10 m +0.26 K; all other scores within noise of ra78h_tz1k. Inversion-share line parked after 7 rungs. Logs data/kit/rebuild/exp_BR16b*.log.
+
+## ANALYSIS (2026-12-07 16:5x, 2-hr checkup)
+
+**State.** GPU idle (40 C), RAM 12.6 GB free; chain_H finished (BR16b scored 16:47), nothing running or died. Gemini blueprint review: only by-design items open (7, 24, 33 -> 80 km build; 22 -> next spread-format change; 18 -> user). T-series T1 / T3 decided; Earth-GRAM 2026 redefinition = MASTER_PLAN §1.1 (a) parity + (b) OPEN-01..14, unchanged.
+
+**(1) What worked (adopted or freeze-held candidates).**
+- Rocketry vs Earth-GRAM 2026 UseForecast (RK2 line, 2023 DEV, 234 case-leads, % fair CRPS): Mode F v1 raw u -14.7 / v -16.5 / T -2.6 (tie) -> + rep_sd (RK2c) -16.2 / -17.6 / -6.0 -> + rep_bias (RK2h, RK2i) -16.4 / -17.6 / -8.8, all CIs below 0. RH: rep_sd -4.3 % (RK2e), bias -0.8 %. Both terms fixed from 2016-2021 balloon - ERA5 pairs, opt-in, balloon frame only.
+- Mode F BR13e (lag delta + engression): val 2021 CRPS -0.1..-0.4 %, tails -1.0..-1.7 %; inflate 1.1 (BR13f) small PASS. Freeze-held, opt-in.
+- Generator base ra78h_tz1k: BLH50 -3.3 / -3.2 vs t43, T 0-1 km -16 % vs Earth-GRAM 2016, u / v 0-1 km -6.5 %.
+
+**(2) Not yet tried.** Flow-dependent spread on balloons (spread-skill correlation, the OPEN-01 claim itself, measured only on ERA5 so far); whether the inversion share is reachable from the fine-tune targets at all; a second DEV year for RK2 (needs D27); post-hoc member-level lapse mapping (training-free).
+
+**(3) Still needed to beat Earth-GRAM 2026.** OPEN-01: spread follows the weather - claimed, needs the balloon spread-skill number (RK2j). OPEN-04: near-surface inversions under-made (0.21 vs 0.26) - 7 training rungs failed, needs a diagnosis before more GPU time. OPEN-05: tails - the one loss left vs Earth-GRAM 2016 is tw spd>q90 1-5 km +2.4 % (WT line, 5 variants failed). RK2 T 5-12 km CI still touches 0 (more cases: D27). OPEN-12/13/14 (30-80 km) wait for the 80 km build.
+
+**(4) Next experiments.** RK2j (CPU now) -> BR17a inversion-ceiling diagnostic (CPU) -> BR17 lapse map only if BR17a says model limit. Data: D27 (GFS 2022 DEV cases).
+
+
+## RK2j: spread-skill on balloons, Mode F + rep_sd + rep_bias vs Earth-GRAM 2026 UseForecast (2026-12-07 16:5x)
+
+PASS. Per case-lead and band: spread = mean ensemble/predictive sd, error = mean |mean - sounding|; Spearman rho with 500-draw case bootstrap (seed 0).
+
+| var | band km | Mode F rho | GRAM-UF rho | Mode F minus GRAM-UF |
+|---|---|---|---|---|
+| u | all | +0.73 | [GRAM value withheld] | higher, CI above 0 |
+| v | all | +0.77 | [GRAM value withheld] | higher, CI above 0 |
+| T | all | +0.74 | [GRAM value withheld] | higher, CI above 0 |
+| T | 12-18 | +0.61 | [GRAM value withheld] | higher, CI above 0 |
+| v | 0-1 | +0.42 | [GRAM value withheld] | higher, CI above 0 |
+
+All 15 variable x band cells favour Mode F with CI above 0; top/bottom spread-tercile error ratio 2.7-3.2 (Mode F) vs [GRAM value withheld]. Log data/kit/rebuild/rk2/rk2j.log.
+
+
+## BR17a: inversion share in the fine-tune targets (2026-12-07 16:5x)
+
+Targets 1991-2021 have a 10-200 m inversion share of 0.26 (0.25-0.27 by year), like the DEV soundings; ra78h_tz1k members give 0.21. So the gap is a model limit: next BR17, a training-free member lapse quantile map fit on 2019-21.
+
+
+## BR17: member lapse quantile map, day / night (2026-12-07 17:1x)
+
+PASS. Fit on b5 (2019-21): member vs sonde 10-200 m inversion share day 0.18 / 0.19, night 0.27 / 0.43.
+
+| arm | inv share | T bias 10 m | BLH50 2023 / 2022 | T CRPS 0-1 km vs t43 |
+|---|---|---|---|---|
+| ra78h_tz1k | 0.21 | +0.29 K | -3.3 / -3.2 | -3.4 % |
+| br17_lqm50 | 0.25 | +0.13 K | -8.9 / -8.7 | -3.3 % |
+| br17_lqm | 0.28 | -0.03 K | -12.5 / -10.1 | -3.0 % |
+| truth / dev_clim | 0.26-0.27 | | -16.5 / -20.4 (clim) | |
+
+Wind unchanged by construction; all t46 T cells tie with ra78h_tz1k. Logs data/kit/rebuild/exp_BR17*.log.
+
+
+## BR17b: lapse map variants (2026-12-07 17:2x)
+
+PASS. Same fit set (b5 2019-21). DEV 2023 / 2022.
+
+| arm | inv share | T bias 10 m | BLH50 vs t43 | T CRPS 0-1 km |
+|---|---|---|---|---|
+| ra78h_tz1k | 0.21 | +0.29 K | -3.3 / -3.2 | -3.4 % |
+| br17_lqm50 (2 cls, w 0.5) | 0.25 | +0.13 K | -8.9 / -8.7 | -3.3 % |
+| br17b_w70 (2 cls, w 0.7) | 0.27 / 0.26 | +0.07 K | -10.2 / -9.3 | -3.2 % |
+| br17b_s4w50 (4 cls, w 0.5) | 0.25 | +0.14 K | -9.4 / -9.1 | -3.3 % |
+| **br17b_s4w70 (4 cls, w 0.7)** | 0.27 / 0.26 | +0.07 K | **-12.9 / -11.2** | -3.2 % |
+
+Candidate br17b_s4w70: shares on truth, bias halved twice, BLH 4x the base gain, T CRPS within noise. Logs data/kit/rebuild/exp_BR17b*.log.
+
+
+## WT6: member wind-speed quantile map 1-5 km (2026-12-07 17:3x)
+
+PASS (narrow). On br17b_s4w70; fit b5 2019-21. tw spd>q90 1-5 km vs Earth-GRAM 2016: base +2.7 % worse, wt6_qm50 +1.0 % tie, wt6_qm100 -0.1 % tie. u/v CRPS unchanged; ushear_0_1 vs t43 -3.8 -> -3.5 %; miss5-95 u 0.118 -> 0.122, v 0.122 -> 0.125 (nominal 0.118). With BR17b + WT6 no t46 cell is worse than Earth-GRAM 2016. Logs data/kit/rebuild/exp_WT6*.log.
+
+
+## WT6b: tapered map and spread-keeping shift (2026-12-07 17:3x)
+
+Taper (750 m and 5500 m at half weight): identical scores to WT6 (tw spd>q90 1-5 km vs Earth-GRAM 2016 -0.1 %). Shift (all members moved by the mapped median change): +0.9 % (half the gain), miss5-95 u 0.120. Shear 0-1 km cost (-3.8 -> -3.5 % vs t43) is the same in all, so it comes from the shrink at 1 km. Candidate wt6b_taper. Log data/kit/rebuild/exp_WT6b.log.
+
+
+## BR10: relative economic value vs Earth-GRAM 2016 (2026-12-07 18:0x)
+
+Cost-loss value of member probabilities for station-climatology tail events, DEV 2022-23. Mean REV (alpha <= 0.5) minus Earth-GRAM 2016: wt6b_taper +0.063 (speed > q90 1-5 km), +0.133 (speed > q90 0-1 km), +0.143 (T < q10 0-1 km), all CIs above 0. Earth-GRAM 2026 climate mode is worse than 2016 on the two 0-1 km events. No climate-mode arm beats the station's own climatology (REV <= 0 at most alpha), so decision value has to come from the forecast path. Log data/kit/rebuild/exp_BR10_rev.log.
+
+
+## BR10b/c: decision value on the forecast cases (2026-12-07 17:4x)
+
+RK2 case-leads (2023 DEV, 234). Mean REV (alpha <= 0.5), Mode F + rep_sd + rep_bias minus Earth-GRAM 2026 UseForecast: speed > q90 1-5 km +0.40 [+0.22, +0.59] (Mode F +0.20 absolute, +0.58 at 24 h), speed > q90 0-1 km +0.71, T < q10 0-1 km +0.39 (CIs above 0). Aloft Mode F is reliable (mean p 0.119 vs base 0.120); below 1 km it over-forecasts tail events about 2x (speed members +0.4 m/s, T -0.6 K vs soundings), so both forecasts are worse than station climatology there. Next BR10d: near-surface recalibration of Mode F fit on <= 2021 balloon cases. Logs data/kit/rebuild/rk2/br10b.log, br10c.log.
+
+
+## BR10d: balloon-frame speed scale below 150 m for Mode F (2026-12-07 18:0x)
+
+Mode F members are too fast at 10-100 m against soundings (median ratio 1.21-1.45). A fixed per-height factor from the 2016-2021 balloon pairs (balloon / ERA5 median speed, 0.78-0.96 at 10-150 m), applied to u, v mean and sd up to 150 m: v CRPS 0-150 m -3.6 % (CI below 0), 0-1 km -1.5 %, u tie, no worse cell; speed > q90 0-1 km event over-forecast 0.169 -> 0.131 (base 0.083), REV -0.33 -> -0.24. Applying it up to 1.5 km hurt u 1-5 km (+0.5 %). Logs data/kit/rebuild/rk2/br10d*.log.
+
+
+## ST1 / OPEN-03: site-type split of the candidate stack (2026-12-07 17:5x)
+
+wt6b_taper vs Earth-GRAM 2016 on DEV 2022-23, split by site type (station-bootstrap CI). Mountain (4 stations): u 0-1 km -23.7 %, v 0-1 km -10.4 %, T 1-12 km -5 to -9 %, T 0-1 km tie (wide CI), v 12-18 km +1.6 % (small loss). Coastal (22): every cell better or tie, T 0-1 km -16.3 %. Inland (18): T 0-1 km -18.2 %, other cells better or tie. No site class where the stack loses broadly; open items are mountain near-surface T (small sample) and lower-stratosphere v. Log data/kit/rebuild/exp_ST1_site.log.
+
+
+## ST2: why v 12-18 km only ties Earth-GRAM 2016 (2026-12-07 18:1x)
+
+The ensemble-mean v error at 12-18 km is the same for every climate arm and for the station balloon climatology (rmse 9.04-9.10 m/s), and spread/skill is 0.94-1.03, so the tie is the climatological limit for meridional wind, not a fault. u wins because the QBO input moves the zonal mean. Gains for v aloft come from forecast mode only. Log data/kit/rebuild/exp_ST2_vdiag.log.
+
+## GX1/GX2: lead-ramp climatology router and Student-t members for Mode F (2026-12-08)
+
+RK2 case-leads (2023 DEV, 234), nothing fitted. Base arm: Mode F v1 + rep_sd + rep_bias + s150, 100 Gaussian draws. GX1 mixes the arm with the station balloon climatology by moments, s = (1-w) mean_f + w mean_c + sqrt(1-w) dev_f + sqrt(w) dev_c, with a cosine w(lead). Ramp 8-14 d (w = 0.25 at 240 h) is better at 240 h in u 0-1 km (-6.6 %), u 1-5 km (-3.8 %), v 0-1 km (-3.2 %), T 0-1 km (-6.2 %) and T 5-12 km (-3.6 %), all with CIs below 0, and no cell is worse. REV is up for every event and lead (240 h speed > q90 1-5 km: -0.18 -> -0.11). Ramp 5-14 d also passes, with wider CIs. Ramp 3-12 d fails (240 h T 12-18 km +17 %). Verdict: PASS for r8-14 as an opt-in candidate (freeze-held). With only 3 leads it is in effect one 240 h weight, so it needs a check on the D28 2021 cases before any default.
+
+GX2 replaces the Gaussian draws with variance-matched Student-t draws, ladder nu 5.5 / 8 / 12 / 20. CRPS gets worse in step with tail weight (about +1 % at nu 5.5, +0.1-0.2 % at nu 20). Tail REV goes up only because the event probabilities fall toward the base rate. The Gaussian tails are not too thin; the low-level REV gap is an over-forecast bias, which BR10e addresses. Closed. Log data/kit/rebuild/exp_GX12.log.
+
+## GX3/GX4: aloft theta floor and orographic drag post-steps (2026-12-08)
+
+DEV 2022-23 on the T46 bench, vs wt6b_taper, station-block CIs. GX3 applies a pairwise, theta-sum-conserving adjustment above 1 km so that no level pair has a theta gradient below G (0.8, 0.4, 0 K/km). The members have twice the soundings' share of near-neutral or unstable pairs aloft (4.2 % vs 2.2 % below 0.8 K/km), but the adjustment moves T by only about 0.02 K. All CRPS cells tie. The tail-weighted T cells at 5-18 km improve 0.1-0.2 % (CI below 0). The pre-set rule also asked for 1-5 km T<q10 to improve, and it tied. Verdict: harmless physics-consistency option (G = 0 removes only super-adiabatic layers), no skill value. GX6 (in-model Ri diffusion) is parked.
+
+GX4 multiplies u and v below 4 km (C1 cosine taper) by an exponential of four terrain terms: ETOPO roughness tf_sd8, east and north RMS slope, and tf_tpi8. The scalars are fit on b5 2019-21; a fitted constant was not applied. Even in-sample the fit gains only 0.06 %. On DEV every cell ties, including the rough quarter (264 cases, 11 stations), and vario v is +0.2 % worse there. The I5d directional slope inputs already capture what a static drag law could add. Closed. Logs data/kit/rebuild/exp_GX3.log, exp_GX4.log.
+
+
+## BR10e: near-surface correction of the Mode F balloon arm (2026-12-08)
+
+Fit on the 30 D28 cases of 2021 (87 case-leads after Mode F GFS inference, truth from b5_truth). Judged on the 234 RK2 case-leads of 2023. The correction acts below 500 m through a cosine taper: wind mean and spread are scaled, T gets an offset and a spread scale, all fitted by Gaussian CRPS on 2021 only. The T part passes. It cuts T CRPS by 1.4 % at 0-150 m and 0.9 % at 0-1 km (CIs below 0), no other cell changes, and the REV for T<q10 0-1 km rises from -0.055 to -0.001. The wind part shrinks both mean and spread by about 24 % and 11 % at the surface. That pulls the spd>q90 0-1 km probability from 0.131 to 0.092 (base rate 0.083) and lifts its REV from -0.235 to -0.160, but u CRPS at 0-150 m gets 3.5 % worse (CI above 0). Halving or quartering the wind part passes the no-worse-cell rule, with point estimates still worse for u. The wind part is held until it can be refit on more pre-2022 cases. The 2021 surface T bias is small (-0.06 K at 10 m), so the -0.9 K target in the handover is not seen with this arm. Logs data/kit/rebuild/rk2/br10e_fit.log and br10e_fit_wvar.log.
+
+## GX1 re-check on D28 2021 (2026-12-08)
+
+The r8-14 lead-ramp router was rerun unchanged on the 29 D28 cases of 2021, an earlier year than the 2023 cases it was judged on. Only 240 h changes (the weight is 0 at 24 and 120 h). There, u 0-1 km improves 10.2 %, T 0-1 km 10.6 % and T 1-5 km 9.7 %, all with CIs below 0, and no cell is worse. The REVs for low-level wind and cold events rise. Upper-level strong-wind REV at 240 h dips a little (0.124 to 0.083). The earlier r5-14 ramp gains more near the surface but is noisier aloft, so r8-14 stays the candidate. Log data/kit/rebuild/exp_GX1_d28.log.
+
+## BR10e wind part: per-lead fits (2026-12-08)
+
+Fitting the wind correction separately for each lead shows that, on 2021, Mode F over-forecasts the near-surface wind mean at every lead and more at long lead (speed scale 0.90 at 24 h, 0.68 at 120 h, 0.58 at 240 h). On the 2023 cases the shrink removes the tail-probability bias and roughly halves the REV deficit for strong low-level wind, especially combined with GX1. But it makes u at 0-150 m worse in point terms at 24 and 120 h, with CIs spanning 0. Eight wind variants now share this trade-off. The wind part stays held until it can be fit on more pre-2022 cases. Log data/kit/rebuild/rk2/br10e_wlead.log.
+
+## GX8: site shift without torch (2026-12-08)
+
+The site-elevation shift used to import the generator sampler, which imports torch, so a torch-free install could not shift a forecast to the launch-site height. It now takes the lapse rate and the saturation-pressure formula from the numpy-only core and loads the sampler only for the old "fade1500" method. Across 24 test cases the shifted profiles are identical to before, bit for bit. With torch blocked, the default method imports and runs. A new package test guards this. The package tests pass, 25 of 25.
+
+## GX9: perturbation-scale knob (2026-12-08)
+
+The global runtime can now widen or narrow its ensemble on request, like Earth-GRAM's perturbation scale. Each member is moved toward or away from the ensemble mean by the chosen factor after the climatology blend, and humidity stays between 0 and 100 %. The default factor of 1 leaves the output identical, bit for bit. On the real model at Cape Canaveral, the member spread came out at exactly the chosen factor (0, 0.5, 1.5 and 2 times), and a factor of 0 gives the single mean profile. It is a tool for stress-testing a vehicle design, not a skill change. Two unit tests guard it.
+
+## GX13: air viscosity and conductivity (2026-12-08)
+
+The thermodynamics module can now give the viscosity and heat conductivity of air from temperature, with the formulas and constants of the US Standard Atmosphere 1976. They match its tables at sea level and at the tropopause to better than 0.1 %. Nothing that already existed changed. A flight simulation needs these for Reynolds-number drag corrections. The GX9 spread knob is now also reachable from the tempest_arknet package; with its default the call is unchanged.
+
+## GX10: rare-load importance sampling (2026-12-08)
+
+The aim was to estimate a 1-in-1000 load (strong low-level shear, or a Max-Q load proxy) with at least 10 times less variance than plain Monte Carlo, using the same number of runs. Twelve variants were tried, each checked against a one-million-draw brute-force answer. Tilting the generator's random inputs directly did not help: every version of that was as noisy as plain sampling or worse. Subset simulation, which walks the random inputs step by step into the rare region, gave 2 to 4 times less variance. The existing M9 method, which re-weights a large cheap pool by a simple wind measure, gave about 6 times for shear and 2 times for the load proxy. None reached the 10 times target. The rare cases come from many layers, the heavy-tail factor and the member choice all at once, so one simple shift of the inputs cannot reach them. With a cheap generator, re-weighting a big pool stays the better tool. The idea stays open for two last variants before it is closed.
+
+## GX11: interpolating between columns, synthetic check (2026-12-08)
+
+When a trajectory passes between two model columns, each member must be blended from both. A straight average makes the members too similar, losing 5 to 28 % of the spread. On synthetic fields with a known correlation, a blend that interpolates the ensemble mean by kriging and rescales each member's departure to keep the spread (VPK) kept the spread and the shear spread within 1 %. It also scored as well as or slightly better than the textbook answer (kriging plus random noise), with no extra random draw. The plain spread-keeping blend without the kriged mean was worse once the columns were more than one correlation length apart. Next is the same check on real ERA5 hourly fields, as part of H9c.
+
+## GX12: freezing levels and icing flags (2026-12-08)
+
+Each member profile can now report every height where it crosses 0 C, not only the first. That matters when a warm layer aloft gives two or three crossings. Two flags were added per level as well: saturated air, and an icing-risk proxy (between -20 and 0 C with high humidity). Unit tests cover a plain profile, a warm layer aloft, profiles with no crossing, and batches. On the 2022-23 development balloons, the lead model's freezing level beats the station climatology by 2.5 % in CRPS, with a well-matched spread. The icing flag has no score yet. Pilot reports (D30) are now on disk for that check.
+
+## 2026-12-08: GX16 chain kernel, structure-function step (Matern-3/2 FAIL, free-nu Matern PASS)
+
+Rule (MASTER_PLAN 0dt): 1 / 3 / 12 h member-change sd closer to the ERA5 hourly store than the OU chain. Data D29 (era5_g2 hourly 9x9 boxes, centre point), 6 sites x u / v / t x 850 / 500 / 250 hPa = 54 series; anomalies from a (month, hour) mean fitted 1991-2021; kernels fitted on <= 2021 structure functions S(L) = 1 - r(L); judged on 2022-23 by the change sd at 1 / 3 / 12 h (relative error). Script data/kit/rebuild/gx16_structure.py (self-check; --v2 / --v3 opt-in).
+
+Mean |relative change-sd error| at 1 / 3 / 12 h:
+
+| kernel | fit lags | 1 h | 3 h | 12 h | closer than OU (share of 54) |
+|---|---|---|---|---|---|
+| OU | 6 / 12 / 24 h | 0.668 | 0.254 | 0.045 | - |
+| Matern-3/2 | 6 / 12 / 24 h | 0.484 | 0.360 | 0.101 | 0.67 / 0.33 / 0.26 |
+| OU | 1-24 h | 0.652 | 0.244 | 0.042 | - |
+| Matern-3/2 | 1-24 h | 0.481 | 0.356 | 0.100 | 0.67 / 0.31 / 0.19 |
+| Matern free nu | 1-24 h | 0.129 | 0.051 | 0.040 | 0.94 / 0.87 / 0.50 |
+| OU + Matern-3/2 mix | 1-24 h | 0.304 | 0.063 | 0.043 | 0.96 / 0.93 / 0.46 |
+
+OU overstates the 1 h change sd by +26 to +110 %; Matern-3/2 understates it by 35-64 %. Fitted nu 0.50-1.28, median about 0.7. Matern-3/2 as written in the rule: FAIL. Free-nu Matern: PASS on the structure step. Since nu < 1 is not Markov, v3 tests a 2-OU mixture (runtime-carriable) and a shared nu 0.7.
+
+## 2026-12-08: GX15 Huber clip of observations before the EnKF, c = 3 (FAIL, T spikes)
+
+Rule (set before the run): clean DEV pairs no band worse (90 % paired-bootstrap CI lower bound > 0 = worse); with 8-sigma spikes on 5 % of cases (20 draws, sigma = empirical obs-minus-truth sd) the 50-1000 m CRPS growth under EnKF+Huber must be < 0.5 x the growth under plain EnKF, for u, v and T. Script data/kit/rebuild/gx15_huber.py (self-check). Prior i5f_ft; RA77 ASOS real pairs; EnKF from scripts/global/rebuild_obs_eval.py with 3 km localisation.
+
+| year | pairs | clean worst band (Huber vs EnKF) | spike ratio u | v | T | verdict |
+|---|---|---|---|---|---|---|
+| 2022 | 84 | v 50-1000 +0.38 % [-0.03, +1.14] | 0.20 | 0.16 | 0.73 | FAIL (T) |
+| 2023 | 82 | v 50-1000 +0.02 % [+0.00, +0.06] | 0.56 | 0.57 | 0.80 | FAIL (T, u, v; clean v hair-trigger) |
+
+The clip cuts the wind spike damage by 5-6x in 2022 but only about 2x in 2023, and T only by 20-27 %. The clean cost is nil in practice. Next variants: c = 2 (running), per-variable c, s with inflated spread.
+
+## 2026-12-08: GX16 v3 and the opt-in runtime kernel CHAIN_MIX
+
+v3 (same 54 D29 series and rule as above), mean |relative change-sd error| at 1 / 3 / 12 h:
+
+| kernel | 1 h | 3 h | 12 h |
+|---|---|---|---|
+| 2-OU mixture | 0.653 | 0.239 | 0.040 |
+| Matern nu 0.7 (shared) | 0.188 | 0.099 | 0.043 |
+| OU + Matern-3/2 (v2, per series) | 0.304 | 0.063 | 0.043 |
+
+A mixture of OU terms cannot fix 1 h: each has S(L) ~ L at short lags, while ERA5 shows S ~ L^1.4. The OU + Matern-3/2 mixture is Markov (Matern-3/2 is CAR(2)) and gets most of the free-nu gain at 3 h.
+
+Runtime: `CHAIN_MIX = None` in tempest/output/global_atmosphere.py (default: OU path unchanged). Set to (w, tau_h, ell_h), for example (0.4, 30, 31), to step eps with the exact OU + CAR(2) transition; the extra state lives in the chain dict and is dropped when the place changes. tests/test_chain_mix.py checks unit variance and the lag-1 / lag-2 correlation against the kernel (PASS); existing chain tests 8/8 PASS.
+
+## 2026-12-08: GX15 variant sweep (clip / reject / per-variable)
+
+Rule as in the c = 3 run (no clean band worse by the 90 % paired CI; spike ratio < 0.5 for u, v, T). Options added to data/kit/rebuild/gx15_huber.py, opt-in with self-check: `c=u,v,T` and `reject=1` or `reject=u,v,T` (background check: an obs more than c prior-predictive sd from the ensemble mean is dropped; other variables are clipped).
+
+| variant | 2022 ratios u / v / T | 2022 clean | 2023 ratios u / v / T | 2023 clean |
+|---|---|---|---|---|
+| clip 3 | 0.20 / 0.16 / 0.73 | ok | 0.56 / 0.57 / 0.80 | v 50-1000 +0.02 % |
+| clip 2 | 0.12 / 0.10 / 0.51 | ok | 0.32 / 0.37 / 0.58 | v 50-1000 +0.73 % |
+| clip 1.5 | 0.08 / 0.07 / 0.39 | v 50-1000 +8.5 % | 0.21 / 0.26 / 0.43 | v 50-1000 +2.9 % |
+| clip 3, 3, 1.5 | **0.20 / 0.16 / 0.40 PASS** | ok | 0.56 / 0.57 / 0.43 | u 1000-5000 +0.11 % |
+| reject 3 | 0.03 / 0.03 / 0.55 | ok | 0.12 / 0.18 / 0.50 | u 50-1000 +3.3 %, v +1.3 % |
+| reject 4 | 0.03 / 0.03 / 0.71 | ok | 0.38 / 0.35 / 0.71 | ok |
+| reject winds 3, clip T 1.5 | **0.03 / 0.03 / 0.38 PASS** | ok | 0.12 / 0.18 / 0.42 | u 50-1000 +3.4 %, v +1.1 % |
+| reject winds 4, clip T 1.5 | **0.03 / 0.03 / 0.38 PASS** | ok | 0.38 / 0.34 / 0.43 | u 1000-5000 +0.11 % [+0.01, +0.22] |
+
+Winds: reject at a wide gate. T: clip tight (2023 clean T 50-1000 m improves 3.1 %). The best variant passes 2022 and misses 2023 only on one +0.11 % band, which shows up in every T-clip variant and looks like the T clip moving u through the EnKF cross-covariance. Strict verdict: FAIL; not closed. Variants were picked on these DEV years.
+
+## 2026-12-08: GX15 T-gate scan
+
+Winds rejected at 4 sd, T clipped at 1.5 / 1.75 / 2 sd (same rule):
+
+| T gate | 2022 ratios u / v / T | 2022 | 2023 ratios u / v / T | 2023 clean |
+|---|---|---|---|---|
+| 1.5 | 0.03 / 0.03 / 0.38 | PASS | 0.38 / 0.34 / 0.43 | u 1000-5000 +0.11 % [+0.01, +0.22] |
+| 1.75 | 0.03 / 0.03 / 0.44 | PASS | 0.38 / 0.35 / 0.50 | u 1000-5000 +0.05 % [+0.00, +0.11] |
+| 2 | 0.03 / 0.03 / 0.50 | FAIL (T) | 0.38 / 0.35 / 0.57 | ok |
+
+A monotone trade-off: no T gate meets both halves of the rule in 2023. Last test on this path: T observations kept out of the wind update (tnox=1).
+
+## 2026-12-08: GX15 PASS with T kept out of the wind update (candidate)
+
+Variant: reject wind obs beyond 4 sd, clip T obs at 1.5 sd, and zero the gain from T observations to u / v in the robust arm (`tnox=1`). Baseline: plain EnKF, unchanged. Same rule as before.
+
+| year | spike ratios u / v / T | worst clean band (Huber vs EnKF) | verdict |
+|---|---|---|---|
+| 2022 | 0.03 / 0.03 / 0.38 | T 50-1000 +1.06 % [-1.62, +4.23] | PASS |
+| 2023 | 0.38 / 0.34 / 0.43 | u 1000-5000 +0.43 % [-0.23, +1.22] | PASS |
+
+The +0.11 % u band of the earlier variants is gone, so it came from T observations moving u through the ensemble cross-covariance. This is the 10th variant and was picked on these years, and the clean CIs are wide; treat as a candidate to confirm (other spike sizes, more pairs), not as adopted.
+
+## 2026-12-08: GX15 spike-size check, idea closed as a gross-error check
+
+Candidate from 0ef (reject winds 4 sd, clip T 1.5 sd, T obs not updating winds). Rule set before the run: 6-sigma spikes must pass the same rule in both years; 4 sigma reported only.
+
+| spike | 2022 ratios u / v / T | 2023 ratios u / v / T | clean |
+|---|---|---|---|
+| 8 sigma (0ef) | 0.03 / 0.03 / 0.38 | 0.38 / 0.34 / 0.43 | ok |
+| 6 sigma | 0.04 / 0.04 / 0.44 | 0.67 / 0.62 / 0.56 | ok |
+| 4 sigma | 0.14 / 0.06 / 0.52 | 0.84 / 0.90 / 0.72 | ok |
+
+6 sigma fails in 2023. The spikes shift a whole profile, so only the ensemble can flag them, and with the wide 2023 prior spread a 4-6 sigma offset is indistinguishable from a forecast miss. GX15 is closed after 12 variants: useful as a gross-error (about 8 sigma and up) guard with no clean cost, not as a general robust update. Single-level spikes were not tested.
+
+## 2026-12-08: GX11 real D29 check (VP-Kriging between anchor columns)
+
+Rule (0dt, set before the run): candidate pooled midpoint sd ratio in [0.99, 1.01] and CRPS vs kriging+noise <= +2 SE at every spacing, in both 2022 and 2023. Data: D29 era5_g2 boxes (6 sites, 0.25 deg, u / v / T at the levels <= 850 hPa). Anchors sit k grid steps either side of the box centre, N-S and E-W. Members are 50 random hours of a DEV month, and the truth is one more held-out hour. All fits use 2012-21 data.
+
+| spacing A-B | year | VPK CRPS vs k+n | VPfit | KAfit | sd ratio (VPK / KAfit / k+n) | shear sd ratio (KAfit / k+n) |
+|---|---|---|---|---|---|---|
+| 0.5 deg | 2022 | +0.0000 +- 0.0002 | -0.0001 | -0.0001 | 0.999 / 0.999 / 1.000 | 0.993 / 0.994 |
+| 1 deg | 2022 | **+0.0014 +- 0.0006** | +0.0000 | -0.0001 | 0.997 / 0.998 / 1.000 | 0.981 / 0.991 |
+| 2 deg | 2022 | +0.0006 +- 0.0011 | -0.0008 | -0.0011 | 0.995 / 0.995 / 1.000 | 0.955 / 1.001 |
+| 0.5 deg | 2023 | -0.0000 +- 0.0002 | -0.0002 | -0.0002 | 0.999 / 0.999 / 0.999 | 0.993 / 0.994 |
+| 1 deg | 2023 | +0.0009 +- 0.0005 | +0.0002 | +0.0002 | 0.997 / 0.998 / 0.998 | 0.980 / 0.989 |
+| 2 deg | 2023 | +0.0015 +- 0.0011 | +0.0011 | +0.0009 | 0.995 / 0.995 / 0.999 | 0.956 / 0.998 |
+
+- Linear interpolation loses spread as spacing grows (sd 0.973 at 2 deg) and scores worst on CRPS (+0.007 to +0.012).
+- VPK assumes the two anchors have equal variance. That costs it the 2022 1 deg cell, so it FAILS.
+- Fitting the factor per level fixes this: VPfit and KAfit PASS.
+- All the VP-type methods lose about 4.5 % of shear spread at 2 deg, because one scalar factor per level cannot rebuild the M residual's vertical structure. Kriging plus noise drawn from the fitted residual level covariance keeps it (0.998).
+
+Verdict: GX11 PASSES with KAfit / VPfit. Recommendation for H9c: use kriging + residual-covariance noise, with KAfit as the noise-free fallback. At 0.25-2 deg the columns are strongly correlated, so every method is close; the differences are about 0.1 % of CRPS.
+
+## GX16 generator check (2026-12-08)
+
+Rule (0ec): with CHAIN_MIX the decoded member-change sd ratio (members / ERA5 D29 hourly) is closer to 1 than with the OU chain, and change CRPS is not worse, at 1 / 3 / 12 h.
+
+| lag | MIX closer to 1 | change CRPS MIX vs OU |
+|---|---|---|
+| 1 h | 36 / 54 | -0.80 % |
+| 3 h | 47 / 54 | -2.20 % |
+| 12 h | 53 / 54 | -7.18 % |
+
+u500 1 h sd ratio OU / MIX: canaveral 1.11 / 1.09, fairbanks 1.18 / 1.19, hilo 1.04 / 1.05, lamont 0.97 / 1.00, saltlake 0.66 / 0.69, vandenberg 0.75 / 0.77.
+
+Verdict: PASS. The remaining 1 h error is per-site amplitude of the generator, not the temporal kernel. CHAIN_MIX stays opt-in. Log exp_GX16_gen.log.
+
+## GX14 solar inputs: build (2026-12-08)
+
+Rule (before the run): gx14_sol vs ra78h_tz1k on DEV 2022-23. T 0-1 km CRPS better (CI < 0), no t46 cell worse (CI), member inversion share not lower.
+
+Build: three analytic columns (cos SZA, its hourly change, hours since sunset) from lat / doy / solar hour; overlay npz with 667 358 rows; train.py opt-in init_widen fine-tunes from i5e_base with the new input weights at 0 (start model output identical, test). Bench computes the same columns from the bundle inputs. Defaults bit-for-bit (golden test PASS).
+
+Status: chained after GX5 (run_gx14.sh); results to follow.
+
+## GX20 INT8 export, per-tensor vs per-channel (2026-12-08)
+
+Rule (before the run): |CRPS rel change| mean-abs <= 0.3 %, shear q99.9 change <= 1 % vs FP32.
+Setup: ra78h_tz1k, tempest/export_onnx.py export + gates, 2000 rows of 2021 (fit file has no DEV rows; relative check), m = 100.
+
+| variant | CRPS mean-abs | worst column | shear q99.9 | size |
+|---|---|---|---|---|
+| per-tensor | +0.009 % | 0.072 % | +0.10 % | 32.6 MB |
+| per-channel | +0.008 % | 0.035 % | +0.09 % | 32.7 MB |
+
+Verdict: PASS for both. Per-channel is not needed. Nothing shipped (freeze-held).
+
+## GX21 sub-grid turbulence below the grid (2026-12-08)
+
+Rule (before the run): 2022 and 2023 separately: increment sd ratio in [0.9, 1.1] in all 9 cells (3 bands x 200 / 300 / 500 m) and mean |excess-kurtosis error| < grid-only.
+Truth: GRUAN RS41 1 s flights, holdout ids skipped. Fit 2017-21 (2382 flights), judge 2022 (887) / 2023 (937).
+
+| year | grid-only kurt err | G kurt err | P kurt err | sd ratio range (G, P) |
+|---|---|---|---|---|
+| 2022 | 0.895 | 0.818 | 0.348 | 0.957-1.027 |
+| 2023 | 0.770 | 0.790 | 0.330 | 0.949-1.023 |
+
+Verdict: P PASS, G FAIL (Gaussian draws are too light-tailed; G loses to grid-only in 2023). Patchy lognormal amplitude is the sub-grid model to keep. Next: opt-in wiring for flight-sim outputs; at 50 m in 0-2 km, P is over-kurtotic (report-only scale).
+
+## GX10 v5 / v6: M9 pool tilt, 100 repeats (2026-12-08)
+
+Rule (0dt): within own 95 % CI of 1M brute force, VR >= 10x vs crude, better than M9. Coverage >= 90 / 100 read as consistent with 95 %.
+
+| version | target | tilt | VR vs crude | covers /100 | bias |
+|---|---|---|---|---|---|
+| v5 | qalpha | 2 | 15.7x | 92 | +1.1 % |
+| v5 | qalpha | 3 | 15.5x | 84 | |
+| v5 | shear03 | 2 | 34.3x | 83 | |
+| v5 | shear03 | 3 | 43x | 78 | |
+| v6 poolse | qalpha | 2 | 15.7x | 94 | +1.1 % |
+| v6 poolse | shear03 | 2 | 34.3x | 90 | +1.2 % |
+
+Verdict: qalpha PASS, shear03 PARTIAL (coverage at the edge). Adding the pool-fraction variance (poolse) fixed most of the under-coverage. Kept open for one CI variant on shear03.
+
+## GX5 fair variogram pair weights, variant 1 (2026-12-08)
+
+Rule (0dv): gx5b / gx5c beat gx5a by >= 1 pt on vario u / v; no CRPS / shear 0-1 cell worse than ra78h_tz1k (CI).
+
+| model | vario u vs t43 | vario v vs t43 | ushear 0-1 | BLH50 2023 |
+|---|---|---|---|---|
+| ra78h_tz1k | +1.0 % | +0.7 % | -3.8 % | -3.3 |
+| gx5a index, w 0.1 | +1.0 % | +1.2 % | -3.8 % | -3.4 |
+| gx5b floor 250 m | +1.0 % | +1.1 % | -3.8 % | -3.8 |
+| gx5c floor 500 m | +1.0 % | +1.2 % | -3.8 % | -3.5 |
+
+Verdict: FAIL. All four models are within 0.1 pt of each other on every CRPS cell, so the weight-0.1 term barely moved the fine-tune. Not closed: v2 at weight 1.0 (gx5d index, gx5e floor 250 m) is queued after GX14.
+
+## GX21 v2: smoothed patchy sub-grid draws (2026-12-08)
+
+Rule v2 (before the run): Ps passes the 0el rule in both years, and its mean |kurt error| over all 15 cells is below P's in both years.
+
+| arm | 9-cell kurt err 2022 / 2023 | 15-cell kurt err 2022 / 2023 | 50 m 0-2 km kurt (truth 3.69 / 2.63) |
+|---|---|---|---|
+| grid only | 0.935 / 0.786 | | 21.4 / 11.7 |
+| G | 0.850 / 0.793 (FAIL) | 1.047 / 1.006 | 1.67 / 0.84 |
+| P | 0.411 / 0.388 | 0.578 / 0.648 | 5.34 / 5.24 |
+| Ps | 0.462 / 0.406 | 0.479 / 0.365 | 5.21 / 2.94 |
+
+Verdict: Ps PASS (v2 rule); P still PASS on the v1 rule. The 50 m excess of P came mostly from comparing unsmoothed draws with smoothed sonde wind. Next: opt-in wiring of P for flight-sim outputs.
+
+## GX14 analytic solar inputs, variant 1 (2026-12-08)
+
+Rule (0ej): T 0-1 km CRPS better (CI < 0), no t46 cell worse, inversion share not lower, vs ra78h_tz1k on DEV 2022-23.
+
+| model | T 0-1 km vs t43 | ushear 0-1 | BLH50 2023 / 2022 | inversion share |
+|---|---|---|---|---|
+| ra78h_tz1k | -3.4 % | -3.8 % | -3.3 / -3.2 | 0.21 |
+| gx14_sol | -3.4 % | -3.8 % | -3.2 / -3.2 | 0.21 |
+
+Verdict: FAIL (tie). New input weights reached norm 0.13-0.18 vs a median 1.57, so the model found little new information in them; solar geometry is already implied by lat, doy and solar hour. Next: CPU premise check of residual dependence on sol_night / sol_cosz before any retrain.
+
+
+## GX10 v7: log-scale CI (2026-12-08)
+
+Rule (set before the run): on shear03 at tilt 2, the log-CI covers at least 92/100 with VR >= 10x.
+
+Result: **FAIL** by 1. Log-CI 91/100, normal CI 90/100. Mean own sd / emp sd 0.95, VR 34.3x, bias +1.2 %, ESS 161.
+
+The own sd is only about 5 % too small. The 1M brute-force truth has its own sd of about 3e-5, roughly 40 % of the estimator sd, so a check against it under-covers by construction. v8 (opt-in `poolse_tr`) adds the truth sd in quadrature. Rule: >= 92/100 on BOTH targets, VR >= 10x.
+
+
+## GX14 premise check: residual diurnal error (2026-12-08)
+
+Rule (set before the run): the premise holds if T 0-1 km day-minus-night bias |d| > 0.3 K with a 95 % bootstrap CI that excludes 0, or the day/night CRPS ratio CI excludes 1. Day = local solar hour 9-17, night = 21-05, DEV 2022-23 only.
+
+| arm | n day/night | bias day / night (K) | d (CI) | CRPS ratio (CI) |
+|---|---|---|---|---|
+| ra78h_tz1k | 373/236 | +0.18 / -0.08 | +0.26 [-0.29, +0.82] | 1.041 [0.90, 1.20] |
+| gx14_sol | 373/236 | +0.17 / -0.06 | +0.23 [-0.28, +0.76] | 1.042 [0.91, 1.20] |
+
+**FAIL**: the base model shows no day/night error that solar inputs could fix. The v1 fine-tune tied, and its sol weights stayed small (norm 0.13-0.18 vs a median of 1.57). This fits the premise result. Bench sol fill was checked against the training values (max diff 0), so the tie is not a wiring bug. **GX14 closed as a proven dead end.** Script: data/kit/rebuild/gx14_premise.py.
+
+
+## GX21 wiring: opt-in sub-grid wind for flight-sim outputs (2026-12-08)
+
+Rule (set before the run): the default stays bit-for-bit; with `subgrid=True`, u and v change only between the 44 model heights, and every other column is untouched. The 200 m increment sd of the added part in 2-10 km is within 10 % of the value GX21 P implies: 1.743 x sqrt(1.018^2 - 0.596^2) = 1.44 m/s. The output carries a quality flag, and the package tests pass.
+
+Result: **PASS**. Self-check sd 1.47 m/s (+2 %). The new `test_subgrid_is_opt_in` and 26/26 tempest_arknet tests pass.
+
+The new module is `tempest_arknet/subgrid.py`, with GX21 P params fitted on 2017-21. `_sample` pops `subgrid` (default False) and adds the flag `subgrid-wind-gx21-statistical-not-model-output`. Limit: the amplitudes are fitted on GRUAN wind smoothed to about 100 m, so structure below 100 m is likely under-stated. A refit on raw 1 s winds would fix that if it matters. It only matters when step_m < the node spacing; the default 250 m step gets it only between the coarser nodes.
+
+
+## I18: wind along the launch azimuth vs Earth-GRAM 2026 (2026-12-08)
+
+Component c = u sin(az) + v cos(az), az clockwise from north. The table gives the model / Earth-GRAM 2026 CRPS ratio (lower = we win). DEV 2022-23, 44 stations, 1056 cases. Ratios only.
+
+Rule (set before the run): the premise "eastward launches face u, where we win; northward face v, where we tie" holds if, in 5-12 km, ratio(az 90) is below ratio(az 0) by at least 2 pts and the station-block bootstrap 95 % CI of the difference excludes 0.
+
+| az | 0-1 km | 1-5 km | 5-12 km | 12-18 km |
+|---|---|---|---|---|
+| 0 (north) | 0.940 | 0.994 | 0.999 | 1.011 |
+| 45 | 0.936 | 0.998 | 1.004 | 0.995 |
+| 90 (east) | 0.937 | 0.999 | 0.983 | 0.955 |
+| 135 | 0.942 | 0.998 | 0.988 | 0.969 |
+
+(ra78h_tz1k; all 12 azimuths at 15 deg steps are in the script output.)
+
+**FAIL by the rule; the direction is confirmed.**
+- ra78h_tz1k: -1.6 pts, CI [-3.3, 0.0].
+- dev_model (shipped bundle): -1.2 pts, CI [-2.7, +0.1].
+
+The effect is larger at 12-18 km: 4.5 % ahead for east-west, 1 % behind for north-south. That band was not gated, so it is reported only. The near-surface gain (about 6 %) does not depend on azimuth. For users: polar and northward launches get no edge over Earth-GRAM 2026 above 1 km; the v component aloft is the place to improve. That links to I19, the joint (u, v) score per band, which is next.
+
+
+## I19: joint (u, v) energy score per band vs Earth-GRAM 2026 (2026-12-08)
+
+Energy score of the 2-D wind vector at each level, and of the vector shear between adjacent levels (per km). Values are ra78h_tz1k / dev_gram26m ratios (lower = we win), with station-block bootstrap 95 % CIs. DEV 2022-23, 44 stations, 1056 cases.
+
+Rule (set before the run): PASS if the wind-vector ES ratio CI is below 1 in at least 3 of 4 bands. Shear is reported, not gated.
+
+| band | wind vector | vector shear |
+|---|---|---|
+| 0-1 km | 0.939 [0.904, 0.968] | 0.849 [0.824, 0.875] |
+| 1-5 km | 0.997 [0.987, 1.007] | 0.958 [0.948, 0.967] |
+| 5-12 km | 0.994 [0.984, 1.003] | 0.958 [0.951, 0.965] |
+| 12-18 km | 0.982 [0.969, 0.993] | 0.989 [0.981, 0.997] |
+
+**FAIL, 2/4**: the 1-5 and 5-12 km vectors tie. **Finding:** vector shear wins every band with a CI below 1 (4-15 %). Earth-GRAM 2026 matches our level-by-level wind in the mid-troposphere, but its profiles are less realistic in the vertical. For loads and dispersion, which depend on shear, this is our clearest edge over Earth-GRAM 2026 above 1 km. The mid-troposphere tie lines up with I18: v aloft is where to gain.
+
+
+## GX10 v8: coverage that counts the truth's own noise (2026-12-08)
+
+The brute-force truth (1M draws) has sd sqrt(p(1-p)/1e6), about 3e-5, roughly 40 % of the estimator's sd. Checking |est - truth| against the estimator's sd alone therefore under-covers by construction.
+
+Rule v8 (set before the run, in the gx10_m9.py docstring): |est - truth| <= 1.96 sqrt(own sd^2 + truth sd^2) in at least 92/100 repeats on BOTH targets, with VR >= 10x.
+
+| target | covers | VR | own sd / emp sd | bias | ESS |
+|---|---|---|---|---|---|
+| shear03 | 92/100 | 34.3x | 0.95 | +1.2 % | 161 |
+| qalpha | 94/100 | 15.7x | 0.98 | +1.1 % | 175 |
+
+**PASS, with a caveat.** The estimator is the same as in v6. Only the check changed, and it is the statistically correct one. shear03 passes exactly at the threshold, and its own sd is still about 5 % small. Before anyone relies on the M9 pool-tilt CIs, rerun shear03 against a 10M truth (truth sd ~1e-5), where the v7 check alone should reach >= 92/100. GX10 moves from open to PASS (candidate): it is an opt-in rare-load tool, and nothing ships.
+
+
+## I19b: why the 1-12 km wind ties Earth-GRAM 2026 (2026-12-08)
+
+Per component and band: the ra78h_tz1k / Earth-GRAM 2026 ratios of CRPS and of the ensemble-mean RMSE, spread/skill for both models, and the model's |bias| / RMSE. DEV 2022-23.
+
+Rule (set before the run): "dispersion cause" if v's spread/skill at 1-5 or 5-12 km is outside [0.9, 1.1] while u's is inside [0.95, 1.05]; otherwise "information cause".
+
+| comp | band | CRPS ratio | RMSE(mean) ratio | spread/skill ours / GRAM26 | abs(bias)/RMSE |
+|---|---|---|---|---|---|
+| u | 1-5 km | 1.000 | 1.003 | 1.04  / [GRAM value withheld] | 0.04 |
+| u | 5-12 km | 0.983 | 0.987 | 1.01  / [GRAM value withheld] | 0.07 |
+| u | 12-18 km | 0.954 | 0.952 | 0.98  / [GRAM value withheld] | 0.09 |
+| v | 1-5 km | 0.994 | 0.998 | 1.03  / [GRAM value withheld] | 0.03 |
+| v | 5-12 km | 0.999 | 1.002 | 1.03  / [GRAM value withheld] | 0.03 |
+| v | 12-18 km | 1.011 | 1.010 | 0.98  / [GRAM value withheld] | 0.03 |
+
+(0-1 km: both components 0.94, spread/skill 1.00-1.02.)
+
+**Verdict: information cause.** Our spread is calibrated everywhere (1.01-1.04), and bias is small. Wherever we tie, the CRPS ratio follows the ensemble-mean RMSE ratio almost exactly. Recal, widening or shape changes cannot close the 1-12 km gap. Only a better-informed mean can: new predictors (I17 teleconnection indices) or forecast information (Mode F leads). This agrees with the model-side-first policy, and it is the reason to ask for I17's small download.
+
+
+## GX10 v9: importance-sampling coverage against a 10M-draw truth (2026-12-08)
+
+shear03, tilt 2, pool 450k, 100 replicates. The truth comes from 10M crude draws, replacing 1M.
+
+Rule (set before the run): the truth-noise CI covers >= 92/100 AND p(10M) is within 2 truth sd(1M) of p(1M).
+
+- truth 10M 9.741e-04 vs 1M 9.630e-04 (+0.36 truth sd): **pass**. The IS mean of 9.746e-04 (bias +0.1 %) agrees, so the v7/v8 "bias" was noise in the 1M truth.
+- VR vs crude: 34.7x. ESS: 161.
+- Coverage: own CI 91/100, log CI 90/100, truth-noise CI 91/100: **fail by 1**.
+- mean own sd / empirical sd = 0.95: the standard error is about 5 % too small, as expected when a few heavy weights dominate (ESS 161).
+
+**Verdict: FAIL (edge).** The estimator is unbiased and gives a large variance reduction; only its interval is slightly too narrow, and the v8 pass (92/100) was luck. GX10 stays open. Next variant: a batch-means SE, or a t quantile with ESS-based df, keeping the same rule.
+
+## GX19 - PLE terrain encoding (plan, 2026-12-08)
+
+Idea (parked Gemini, terrain): replace the single linear terrain inputs with a quantile piecewise-linear encoding so the net can bend its response in rough terrain. Built as an overlay (scripts/global/add_ple_feature.py): 5 terrain columns (elev_site, oro_m, sdor, slor, tpi_m) -> 8 bins each, edges = quantiles of rows with year <= 2021, soft log clamps outside the edges (no hard saturation for out-of-range terrain). The PLE columns are appended to the raw inputs (deviation from the plan text 'instead of'; keeps i5e_base weights usable via init_widen).
+
+Training: new opt-in train option init_widen_lr (default 1.0, code path a no-op). With init_widen it multiplies each optimizer step on the appended input columns by k (here 10), because GX14 showed zero-init appended columns barely move at lr 1e-4. Self-check: the AdamW step on the slice is exactly k x and other columns unchanged. Checkpoint meta carries ple_edges; Sampler exposes them; rebuild_bench.py rebuilds the PLE columns from the bench conditions (names asserted).
+
+Rule (set before the run): vs ra78h_tz1k on DEV 2022-23: no t46 cell worse (CI); rough quarter u/v/T 0-1 km not worse and at least one better by >= 0.5 pt with CI < 0; OOD terrain x2/x3 mean shift <= 1.5x and spread ratio within x1.5 of ra78h_tz1k, all finite; BLH50 2023 not worse.
+
+Smoke (20 steps, 1 member): val crps u 0.382 v 0.496 T 0.181 (sanity only); OOD on smoke: ra78h_tz1k x2 1.081/0.997, x3 1.803/1.004; gx19_smoke x2 1.054/0.980, x3 1.798/0.972 -> PASS. Real run queued after the GX5 v2 chain (one GPU job at a time).
+
+## GX5 v2 - variogram weight 1.0 (result, 2026-12-08) and v3 plan
+
+Rule (0en v2, set before the run): gx5e (1/physical separation, floor 250 m) beats gx5d (1/index separation) by >= 1 pt on vario u or v, or either beats ra78h_tz1k by >= 1 pt; no CRPS or shear 0-1 cell worse (CI); BLH50 2023 CI < 0.
+
+Result (DEV 2022-23, n 1056, % vs t43_am_daily): vario u ra78h_tz1k +1.0, gx5d +1.2, gx5e +1.2; vario v +0.7, +2.1, +2.0. All CRPS cells within 0.1 pt of ra78h_tz1k; ushear 0-1 -3.8 / -3.7 / -3.7; miss rates equal; BLH50 2023 -3.3 / -3.9 / -3.9 m (CI < 0), cov80 0.59 / 0.63 (gx5e). **FAIL** (variant 2): a 10x heavier variogram term moved vario v the wrong way by ~1.4 pt.
+
+Why (CORRECTED in the 0fa section below: the t46 vario is rebuild_exp.vario with 1/index weights, so this paragraph is wrong): the scored variogram (tempest/scoring/score.py variogram_score) sums all height pairs with equal weight and uses the plain (not fair) ensemble mean, in physical units. The training term weights pairs by 1/separation (near pairs dominate) and subtracts the fair-correction, which favours wider pair spread than the plain score rewards. The loss and the metric disagree, so a stronger loss can worsen the metric.
+
+v3 (no new code; vario_floor_km = 20 km > any separation gives uniform weights): gx5f_w1uni (uniform, fair) and gx5g_w1unip (uniform, plain = same form as the score). Rule set now: either beats ra78h_tz1k by >= 0.5 pt on vario u or v; no CRPS or shear 0-1 cell worse (CI); miss5-95 u / v not up by > 0.01; BLH50 2023 CI < 0. Chain data/kit/rebuild/run_gx5v3.sh (after GX19), results exp_GX5v3.log / exp_GX5v3_blh.log.
+
+## GX5 v2 diagnosis and v3 arms (2026-12-08)
+
+Correction to the 0ez section above: the t46 vario (scripts/global/rebuild_exp.py vario) uses 1/index-separation weights, physical units and the plain ensemble mean; tempest/scoring/score.py is a different (uniform-weight) scorer not used by t46. So index weights were already matched.
+
+Diagnosis (CPU, existing bench files, DEV 2022-23, case bootstrap 500): band parts of the t46 vario (self-check: they sum to rebuild_exp.vario, also with a NaN level).
+
+| arm vs ra78h_tz1k | vario v all | 0-1 km pairs | 1-5 km | 5-18 km | vario u all |
+|---|---|---|---|---|---|
+| gx5d (idx, w 1.0) | +1.3 [+1.0,+1.7] | +0.0 | +1.8 | +1.9 | +0.2 [+0.1,+0.3] |
+| gx5e (phys 250 m) | +1.3 [+1.0,+1.6] | +0.1 | +1.7 | +1.8 | +0.2 |
+
+Fair vs plain changes each cell by <= 0.1 pt (100 members, Var/m is tiny). Seed noise from three existing seed pairs (i5f_ft, i5e_ft, sb11h vs their _s100): |delta| <= 0.1 pt on vario u and v, CIs include 0. So the v2 loss is real, sits in the 1-18 km pairs, and is not fairness or seed noise.
+
+The remaining mismatch is units: the loss sees standardised profiles (each level sd 1), the score physical ones (upper-level wind sd several times the low-level sd). v3 arms (rule 0ez v3 unchanged: either beats ra78h_tz1k by >= 0.5 pt on vario u or v, no CRPS / shear 0-1 cell worse (CI), miss5-95 u/v not up by > 0.01, BLH50 2023 CI < 0):
+- gx5f_w1uni: uniform pair weights (floor 20 km), fair.
+- gx5g_w1vphys: index weights + new opt-in vario_phys (s25_losses.make_terms(ps=...); pair differences in physical units divided by the variable's mean level sd; default False, path unchanged). tests/test_vario_phys.py 3/3 (default ignores ps; per-variable constant sd = identity; general sd = hand-scaled variogram); test_init_widen 3/3.
+Chain run_gx5v3.sh relaunched (after GX19). Script: session scratchpad gx5_diag.py.
+
+## GX19 v1 result / GX10 v10 (2026-12-08)
+
+**GX19 v1 (0fb), rule 0ey.** gx19_ple (8-bin PLE of 5 terrain columns, init_widen_lr 10) vs ra78h_tz1k, DEV 2022-23.
+
+| check | result |
+|---|---|
+| full DEV direct | u 0-1 km -0.4 % (CI<0); no cell worse |
+| rough quarter (264 cases, 11 stations) | u 0-1 -0.6 (tie), v 0-1 -0.1, T 0-1 -0.4 (tie), T 1-5 -0.5 % better; nothing worse |
+| BLH50 2023 | -3.6 [-6.3, -1.1] vs -3.3 (not worse) |
+| OOD terrain x2 / x3 | 1.078/1.017, 1.805/1.048 vs 1.079/1.006, 1.813/1.011: PASS |
+
+Verdict: FAIL, near-miss (variant 1). The rough-quarter clause needs >= 0.5 pt with CI<0 on u/v/T 0-1 km; u is -0.6 but its CI spans 0. Weight check: the PLE columns in the input layer reached rms 0.0637 (old columns 0.0634), so the lr boost worked; a bigger boost is not the lever. Variant 2: 16 bins (gx19b_ple16, overlay _ple16, edges fit on <= 2021 rows), same rule. Caveat: 11 rough stations make the station-block CI wide.
+
+**GX10 v10 (0fc).** shear03, pool tilt 2, R = 300 repeats against the 10M truth: truth-noise CI covers 279/300 (rule >= 276), own-CI 278, log-CI 277, bias +0.3 %, VR 35.4x, ESS 171. PASS. qalpha passed in v6/v8, so GX10 closes as PASS (opt-in pool tilt + poolse SE).
+
+## GX12b: icing-risk proxy vs PIREPs (plan, 2026-12-08)
+
+Rule (MASTER_PLAN 0fd), set before the run: the icing_flags proxy on the nearest real sounding must separate PIREP icing from PIREP no-icing with Peirce skill >= 0.20 (station-block CI > 0) and beat a temperature-only flag (CI > 0, both DEV years). This checks the proxy's definition; scoring generator members needs an RH bench (later). Script data/kit/rebuild/gx12_pirep.py, log exp_GX12b.log.
+
+## GX12b result: icing-risk proxy vs PIREPs (2026-12-08)
+
+21,722 PIREP icing / no-icing statements (2022-23, 0.63 icing) matched to the nearest 00/12 UTC sounding at 102 US / Canada stations (data/kit/rebuild/gx12_pirep.py; logs exp_GX12b.log, exp_GX12b_v2.log). Peirce skill (POD - POFD), station-block CI.
+
+| flag | PSS all [CI] | diff vs T-only (-20..0 C, +0.270) | 2022 / 2023 diff | verdict |
+|---|---|---|---|---|
+| v1 RH_liq >= 85 % (shipped default) | +0.236 [+0.186,+0.268] | -0.034 [-0.084,-0.002] | -0.015 / -0.050 | FAIL |
+| v2a RH_ice >= 100 % | +0.156 [+0.122,+0.185] | -0.114 [-0.153,-0.080] | -0.099 / -0.127 | FAIL |
+| v2b T - Td <= 4 K | +0.331 [+0.285,+0.362] | +0.061 [+0.015,+0.092] | +0.066 / +0.055 | PASS |
+
+Report only: RH-cut sweep is monotone (70 % +0.34 ... 98 % +0.05): sonde RH reads low in cold cloud, so strict saturation cuts miss most icing. tdd4 beats T-only in every height band (0.3-1.5 km +0.43 vs +0.37, 3-5 km +0.28 vs +0.14). Now opt-in icing_flags(tdd_max=4.0); default unchanged. Not yet: generator-member icing probability (needs RH in the DEV bench), PIREP intensity (MOD+ only).
+
+### GX12c: icing flag vs moderate-or-worse PIREPs (2026-12-08)
+
+Rule (set before the run): on moderate-or-worse (MOG) vs explicit NEG reports, with light-only reports dropped, the tdd4 flag beats the T-only flag with a station-block bootstrap diff CI > 0, AND tdd4 POD(MOG) >= POD(light).
+
+Data: 21722 PIREP-sounding matches at 102 USM/CAM stations, DEV 2022-23 only. NEG/light/MOG = 8030/10974/2718. MOG = MOD/SEV/HVY anywhere in the text, so LGT-MOD counts as MOG. Script: `data/kit/rebuild/gx12_pirep.py --mog`; log: `exp_GX12c.log`.
+
+| arm | Peirce | diff vs T-only |
+|---|---|---|
+| tdd4, all | +0.352 [+0.296,+0.394] | +0.071 [+0.017,+0.111] |
+| tdd4, 2022 | +0.365 | +0.094 [+0.035,+0.135] |
+| tdd4, 2023 | +0.340 | +0.051 [-0.000,+0.099] |
+
+POD: tdd4 hits 0.663 of light and 0.689 of MOG reports (POFD 0.338). The RH85 proxy hits 0.435 and 0.475. Every height band is better than T-only: 300-1500 m +0.472/+0.388, 1500-3000 m +0.391/+0.317, 3000-5000 m +0.248/+0.127, 5000-9000 m +0.326/+0.255.
+
+**Verdict: PASS.** The skill of the tdd4 flag holds for the reports that matter most and rises slightly. Caveats: 2023 alone just touches 0, and POD barely rises with severity (+0.026), so the flag marks where icing can happen, not how severe it is.
+
+### GX12d v1: can the sounding grade icing severity? (2026-12-08)
+
+Rule (set before the run): a physics-chosen flag (T in -10..0 C and T-Td <= 2 K at the report level, not tuned) separates moderate-or-worse from light-only PIREPs with Peirce CI > 0, and the point estimate is > 0 in both years.
+
+Result on 13692 light+MOG matches (DEV 2022-23): Peirce +0.011 [-0.023,+0.042]; POD 0.29 vs POFD 0.28; 2022 +0.013, 2023 +0.010. By band: 300-1500 m +0.069, 1500-3000 m 0.000, 3000-5000 m -0.042, 5000-9000 m -0.013. Script: `gx12_pirep.py --sev2`; log: `exp_GX12d.log`.
+
+**Verdict: FAIL v1.** Conditions at one level in a 00/12 UTC sounding up to 100 km away carry no severity signal. This fits GX12c, where POD barely rose from light to MOG. Severity likely depends on the amount of liquid water, which a single-level RH cannot show. v2 plan: the depth of the saturated (T-Td <= 2 K) -15..0 C layer around the report, which stands in for the liquid-water path. It needs a re-match that keeps profile features. The idea stays open (1 variant failed).
+
+### GX12d v2: saturated cold-layer depth as a severity signal (2026-12-08)
+
+Rule: same as 0ff, set before the run. The flag is a saturated (T-Td <= 2 K) -15..0 C layer at least 1000 m deep within +-1.5 km of the report level; the 1000 m cut-off was fixed in advance. Script: `gx12_pirep.py --sev3`, with the new `sat_depth()` helper and its self-test. Cache: `gx12_pirep_match_sev2.csv`. Log: `exp_GX12d_v2.log`.
+
+Result on 13692 light+MOG matches: Peirce +0.059 [+0.025,+0.089] (POD 0.49, POFD 0.43); 2022 +0.070, 2023 +0.050, both CIs > 0. Every height band is > 0 (+0.101/+0.053/+0.014/+0.054). Report only, MOG share by depth bin: 0 m 0.184 (n 4344), 1-500 m 0.156, 500-1000 m 0.185, 1-2 km 0.226 (n 3798), > 2 km 0.209.
+
+**Verdict: PASS v2, but weak.** A deep saturated cold layer raises the MOG share by about a quarter, which fits a liquid-water-path explanation, where the single-level v1 flag found nothing. The skill is too small for a severity product on its own. It is kept as a diagnostic and stays out of `thermo.py`. Next: combine it with the tdd4 flag as a 3-level output (none / light-possible / MOG-possible) and test that later on the model's members.
+
+### I23: local gravity and geodesy outputs (2026-12-08)
+
+Rule (set before the run): WGS84 Somigliana gravity at the equator and pole within 1e-9 of 9.7803253359 / 9.8321849378; the height series at 45 deg, 10 km within 0.05 % of the 0.3086 mGal/m free-air gradient; geocentric radius = a at the equator and b at the pole; geocentric latitude of 45 deg = 44.80757 +- 1e-4 deg; the default `gravity()` unchanged bit-for-bit.
+
+Built: `thermo.gravity_wgs84(lat_deg, h)` and `thermo.geocentric(lat_deg)`, plus WGS84 constants. Both are opt-in: `column()` still uses the spherical `gravity()` with g0 = 9.80665. Test: `tests/test_thermo.py::test_wgs84_gravity_and_geocentric_i23`; all 8 thermo tests pass.
+
+**Verdict: PASS.** I23 is an output helper; wiring it into tempest_arknet and the readers is left for the pre-freeze output pass with I20-I22. The Earth-GRAM gravity / radius comparison is not run yet.
+
+Report only, a finding for the model side: the fixed g0 is off by -0.27 % at the equator and +0.24 % at 80 deg at 10 km. In hypsometric terms that shifts derived pressure at 10 km by about +0.38 % (equator) to -0.35 % (80 deg). That is large enough to check against measured balloon pressure, so the next item is GX24.
+
+### GX5 v3 result: variogram-weight retrain closed (2026-12-08)
+
+Rule (0ez, set before the run): gx5f_w1uni or gx5g_w1vphys beats ra78h_tz1k by >= 0.5 pt on vario u or v; no CRPS or shear 0-1 km cell worse (CI); miss5-95 u/v not up by > 0.01; BLH50 2023 CI < 0. Logs: `exp_GX5v3.log`, `exp_GX5v3_blh.log`.
+
+| vs t43 (DEV n 1056) | ra78h_tz1k | gx5d_w1idx | gx5f_w1uni | gx5g_w1vphys |
+|---|---|---|---|---|
+| vario u | +1.0 % | +1.2 % | +1.2 % | +1.3 % |
+| vario v | +0.7 % | +2.1 % | +2.1 % | +2.1 % |
+| crps u 0-1 km | -3.3 % | -3.4 % | -3.4 % | -3.3 % |
+| miss5-95 v | 0.122 | 0.123 | 0.123 | 0.123 |
+
+BLH50 2023: gx5f -3.6 [-6.0,-0.9], gx5g -3.6 [-6.0,-0.9], ra78h -3.3. No CRPS or shear cell is worse.
+
+**Verdict: FAIL; GX5 closed.** Six variants over three versions failed: v1 at weight 0.1, v2 gx5d/gx5e, v3 gx5f/gx5g. Index, uniform and physical-separation pair weights give the same scores to 0.1 pt, so the fair-variogram term is not binding in this fine-tune. The 1.4 pt vario v loss against ra78h_tz1k is common to every gx5 fine-tune. It comes from the fine-tune itself (data, schedule or start point), not from the loss term. A different lever, not a further weight, would be needed: for example, tracing which part of the fine-tune moves vario v. It is not queued.
+
+### GX24: latitude-aware geopotential-to-height check on GRUAN GPS (2026-12-08)
+
+Rule (0fi, set before the run): the WGS84 latitude-aware conversion beats the spherical-g0 conversion on mean |station AGL bias| at 10 km in both the |lat| >= 50 and |lat| <= 30 groups (station-block bootstrap CI < 0), and no level is worse by > 2 m. Report-only: if the g0 bias is < 5 m everywhere, a rebuild is not worth it. Script `data/kit/rebuild/gx24_gravity_height.py` (h5py read, Newton inverse of the I23 `gravity_wgs84` integral, round-trip self-check < 1e-3 m). Log `exp_GX24.log`. Truth: the RS41-GDP GPS `alt_amsl`, with AGL measured from the first sample so the station elevation cancels.
+
+| group (10 km AGL) | n stations | mean abs bias g0 | WGS84 | diff [95 % CI] |
+|---|---|---|---|---|
+| abs lat >= 50 | 9 | 17.5 m | 0.0 m | -17.5 [-21.1, -12.5] |
+| abs lat <= 30 | 5 | 21.5 m | 0.0 m | -21.4 [-25.3, -17.6] |
+| all | 26 | 12.0 m | 0.0 m | -12.0 [-15.4, -8.7] |
+
+The g0 error grows linearly with height and changes sign with latitude: +20.6 m at BAR (71N), +24.1 m at NYA (79N), -15.1 m at TEN (28N) and -27.0 m at SNG (1N) at 10 km; -54 m at SNG at 20 km. Near 45 deg it is close to zero (PAY +1.1 m). WGS84 stays within 0.3 m at every station and level.
+
+**Verdict: PASS.** Tempest's IGRA and ERA5 height grids put tropical levels about 27 m too low and polar levels about 24 m too high at 10 km. At a 6.5 K/km lapse this is about 0.2 K in T, and a small shift in wind and shear at fixed heights. It is a systematic truth-and-input misplacement, not noise. Fixing it needs an opt-in latitude-aware `geometric_height` plus a rebuild of the height stores and a retrain or re-score, which is a user decision (Questionstoasklater.md). The default is unchanged.
+
+### GX19 v2: 16-bin PLE terrain encoding passes 0ey (2026-12-08)
+
+Rule (0ey, set before v1): against ra78h_tz1k on DEV 2022-23, no t46 cell worse (CI); in the rough-terrain quarter (tf_sd8 >= 82 m), u, v and T at 0-1 km are not worse and at least one is better by >= 0.5 pt with CI < 0; OOD terrain at x2 and x3 gives a mean shift <= 1.5x and a spread ratio within x1.5 of ra78h_tz1k, all finite; BLH50 2023 not worse. Chain `run_gx19b.sh`. Logs: `exp_GX19b*.log` and `exp_GX19b_ood16.log`.
+
+| vs ra78h_tz1k | gx19_ple (v1, 8 bins) | gx19b_ple16 (v2) |
+|---|---|---|
+| full DEV u 0-1 km | -0.4 % better | -0.5 % better |
+| full DEV ushear 0-1 | -0.3 tie | -0.5 % better |
+| rough quarter u 0-1 km | -0.6 tie | **-0.9 % better** |
+| rough quarter v / T 0-1 km | -0.1 / -0.4 tie | -0.0 / -0.4 tie |
+| rough quarter T 1-5 km | -0.5 better | -0.5 better |
+| rough quarter v 12-18 / bwind v high | tie / tie | +0.3 / +0.5 % worse |
+| BLH50 2023 vs t43 | -3.6 | -3.6 [-6.4, -0.6] (ra78h -3.3) |
+| OOD x3 shift / spread | 1.827 / 1.042 | 1.795 / 1.018 (ra78h 1.811 / 1.006) |
+
+The OOD script asserted that the model's input names were a prefix of the 8-bin overlay, so it failed on the 16-bin model. I fixed this with an opt-in `GX19_DATA` env (the default path is unchanged) and reran it on the ple16 overlay. It PASSES.
+
+**Verdict: PASS (variant 2).** Every clause of 0ey holds. The gain is small (under 1 pt) and is mostly u 0-1 km over rough terrain. The rough quarter has only 11 stations, so its CI is weak, and two cells outside the rule got slightly worse aloft (v 12-18 km +0.3 %, bwind v high +0.5 %). Next is a seed repeat (gx19c, same config, new seed), so the gain is not mistaken for retrain noise. It is not adopted. Adoption would join the freeze list, which needs the user's OK.
+
+### GX24b: post-hoc WGS84 regrid vs exact rebuild (2026-12-08)
+
+Rule (before run): the regrid of the g0-frame store must leave at most 0.2 x the g0 error (rms vs an exact lat-aware rebuild from raw ERA5) in every u/v/T band. Script `gx24b_regrid_check.py`, log `exp_GX24b.log` (2021-01, all 7483 store points, every 4th day).
+
+| band | u ratio | v ratio | T ratio |
+|---|---|---|---|
+| 1-5 km | - | 0.49 | 0.11 |
+| 5-12 km | 0.35 | 0.42 | 0.09 |
+| 12-18 km | 0.30 | 0.37 | 0.21 |
+
+FAIL for wind: re-interpolation between 13-ish levels cannot fully recover the exact profile. But the whole frame error is tiny (rms <= 0.13 m/s or K at 12-18 km), so GX24c measures what it costs in score before any rebuild.
+
+### GX24c: the g0 height frame costs < 0.2 % CRPS (2026-12-08)
+
+Rule (before run): if correcting the frame at output time gains < 0.2 % CRPS in every u/v/T band, a data rebuild plus retrain is not needed (the fix can gain at most what moving the frame gains); >= 0.5 % in any band means a full rebuild. Script `gx24c_score_impact.py`, log `exp_GX24c.log`; DEV 2022-23 rows only.
+
+| var, band | benched | vs real-height truth | output fix |
+|---|---|---|---|
+| u 12-18 km | 4.861 | -0.21 % | -0.05 % |
+| v 12-18 km | 4.692 | -0.27 % | +0.00 % |
+| T 5-12 km | 1.963 | -0.07 % | -0.13 % |
+| T 12-18 km | 1.858 | -0.79 % | -0.15 % |
+
+PASS: no rebuild needed for accuracy. The model already scores slightly better against real-height truth, so the frame mostly shifts the benchmark, not the forecast. Lat-aware options stay opt-in for future builds.
+
+### GX25: audit for other fixed errors like the height frame (2026-12-08)
+
+Rules (before each run): GX25 flags a split cell when its mean error (truth - ensemble mean) has a station-block CI excluding 0 and is >= 10 % of the band CRPS. GX25b calls a flag a fixed data/sign/unit/time error only if it survives a slope fit and the 1991-2020 climate bank does not show it too. GX25c (IGRA <= 2021 only) tests a u trend: worth a model test only if the extrapolation to 2022.5 is >= +0.4 m/s with CI > 0. Scripts `gx25_bias_audit.py`, `gx25b_bias_cause.py`, `gx25c_u_trend.py`; logs `exp_GX25*.log`.
+
+| check | result |
+|---|---|
+| u 5-12 / 12-18 km, all cases | +0.83 / +0.85 m/s; climate bank +0.72 / +0.71; slope 0.95 / 1.02 -> year anomaly, not an error |
+| v, T all cases | no flag; T model bias <= 0.19 K (climate bank +0.4 K warm) |
+| afternoon v 0-1 km | station-local (Cape Town -5.1, Antarctic coast -3.3 m/s), others mixed sign -> no sign error |
+| u trend <= 2021 | -0.002 m/s per decade; 2022.5 +0.02 [-0.20, 0.26]; DEV shift = 1.7 sd of annual noise -> FAIL |
+
+No fixed error found besides the height frame (GX24). Parked: v ensemble-mean slope 0.78-0.82 at 5-18 km (the mean moves more than the truth), a calibration idea for later.
+
+### GX26: balloon-vs-ERA5 convention audit (2026-12-08)
+
+Rules (before run): GX26 flags a var/band when corr < 0.8, std ratio obs/ERA5 outside 0.85-1.15, or a mean departure >= 0.5 m/s or K in a lat band (n >= 2000). GX26b calls the warm low-level T departure a height-frame effect if it regresses on dz = station elev - grid orography with slope -8..-4 K/km and a dz=0 intercept within 0.2 K. Data: `balloon_pairs.npz`, years <= 2021 only. Scripts `gx26_pairs_audit.py`, `gx26b_T_dz.py`; logs `exp_GX26*.log`.
+
+| check | result |
+|---|---|
+| u, v corr / std ratio | 0.89-0.99 / 1.02-1.05: no sign, rotation or unit error |
+| u, v mean departure by lat band | at most 0.18 m/s abs |
+| T 0-5 km departure | +0.3 to +0.55 K (flag N30-60) |
+| GX26b T 1-5 km vs dz | +0.18 K - 5.7 K/km x dz (854 stations): frame; the rest is the usual sonde-ERA5 offset |
+| T 12-18 km tropics | -0.67 K: known ERA5 warm tropical tropopause vs sondes |
+
+PASS for conventions. The T offsets are physical and already learned (GX25: DEV model T bias <= 0.19 K). No data rebuild needed.
+
+### GX24d: output-only height-frame fix (2026-12-08)
+
+The user asked for the output-only fix. `tempest_arknet` `profile()` / `monte_carlo()` take `height_frame="wgs84"` (opt-in; default `"g0"` = past behaviour bit-for-bit). It regrids every model-level field to true lat-aware heights with `wgs84_regrid` (p and rho in log space) before the altitude columns, and flags `height-frame-wgs84-gx24d` in `info["quality"]`.
+
+Rule (before the run): the default and `"g0"` are identical to before; `"wgs84"` changes values above 5 km by more than 0 but less than 60 m of lapse; the ground is untouched; p still falls with height; a bad value raises; every tempest_arknet and GX24 test passes. Result: new `test_height_frame_is_opt_in` passes, 32 of 32 tests pass. **PASS.** Expected score effect (GX24c): up to 0.15 % CRPS (T 12-18 km). The full data rebuild stays planned for V3 and the pre-freeze base rebuild.
+
+### GX19c: GX19 v2 seed repeat (2026-12-08)
+
+Same recipe as gx19b_ple16 (PLE terrain encoding, 16 bins), seed 100. Rule 0ey, fixed before the run.
+
+Full DEV (1056 cases, 44 stations): no cell worse; u 1-5 km -0.5 % (CI<0); u 0-1 km -0.4 % tie (seed 0 had -0.5 % better). Rough-terrain quarter (264 cases, 11 stations): u 0-1 -0.7 % tie, v 0-1 0.0 %, T 0-1 -0.8 % tie; ushear 0-1 -1.0 % better; outside the rule, tw spd>q90 12-18 km +1.0 % worse. OOD terrain x2/x3 PASS. BLH50 tie.
+
+**FAIL (seed repeat).** The rough-quarter clause needs a 0-1 km cell at least 0.5 pt better with CI<0; none is. The sign repeats but the gain is inside seed noise, so GX19 does not go to the freeze list. Closed: three variants, effect below 1 %.
+
+### Data phase plan (2026-12-08)
+
+The user set a 2-day data phase before the combined tests. Plan: `docs/plans/DATA_PHASE_PLAN.md`. Each arriving dataset gets its planned experiments with rules fixed in advance (DP0-DP9), and past FAILs / near-misses are revisited (RV1-RV7). Locks per dataset are listed there: the ARM lidar runs to 2026, so 2024-26 files are filtered out by name before opening. METAR, PIREP and Cloudnet (2022-23) are scoring only. Then comes the combined-tests phase, whose entry list is the held PASSes plus whatever passes here.
+
+### DP0 station-holdout split (2026-12-08)
+
+- New `station_folds` in `tempest/geo/points.py`: k station folds over rows <= 2021, chosen stations excluded (-1).
+- Rule (before): excluded stations and rows after 2021 never get a fold; folds disjoint; same seed gives the same split. Test `tests/test_dp0_station_folds.py` passes.
+- Note from first use (RV1): B5 2019-21 and DEV 2022-23 share the same 44 stations, so excluding DEV stations leaves nothing; on B5 the folds are by station only (all rows <= 2021, no DEV year used).
+- **PASS** (tool, no score).
+
+### DP1 BR10e wind refit on D28 + D28b (2026-12-08)
+
+- Data: GFS Mode F rows 2019-21 (D28 2021 + D28b 2019-20, 177 rows, 59 cases) mapped to B5 truth; judged on RK2 2023 (234 case-leads). Base: BR10e A T-only, with and without the GX1 router.
+- Rule (set before): no cell worse (CI); u 0-150 m all-lead not worse (point); REV spd>q90 0-1 km bias moves toward 0.
+- Out-of-time (fit 2019-20, apply 2021, u+v 0-500 m): 24 h +2.77 % (does not transfer), 120 h -3.29 %, 240 h -0.49 %.
+
+| arm (u 0-150 m all leads) | no GX1 | with GX1 | REV (no GX1, base -0.235) |
+|---|---|---|---|
+| V1 pooled | +1.23 | +1.67 | -0.200 |
+| V2 per-lead | +0.79 | +1.16 | -0.176 |
+| V3 mean-only | +1.43 | +1.81 | -0.190 |
+| V4 24 h only | +0.41 | +0.42 | -0.232 |
+| V5 per-lead half | **-0.05** | +0.20 | -0.199 |
+| V6 120+240 h | +0.38 | +0.74 | -0.179 |
+| V7 120+240 h half | **-0.19** | +0.06 | -0.200 |
+
+- No cell worse anywhere; no cell better with CI < 0 (best: v 0-150 m -0.8 %, CI [-2.0, +0.5]).
+- V6/V7 were added after the out-of-time check, but also after seeing 2023 scores, so they are not fully independent.
+- **FAIL as a stand-alone (7 variants; the two passes vanish with GX1, which is in the stack).** The 24 h wind fit is the part that hurts. V7 enters the combined test as an optional layer; more D28-type data (more 2019-21 cases) is the way to firm it up.
+
+### RV1 ensemble-mean shrink toward station climatology (2026-12-08)
+
+- Idea (GX25): on DEV the truth moves only part of the way the ensemble mean moves away from climatology. Shrink the mean, keep the spread: X' = X - (1-k)(mean X - clim mean).
+- Fit k on B5 2019-21 (ra78h_tz1k members, station clim bank from own balloons <= 2020); judge on DEV 2022-23. Script `data/kit/rebuild/rv1_vshrink.py` (self-check), logs `rv1_vshrink_b.log`.
+- Rule (set before): v 5-12 or 12-18 km >= 0.5 pt better with station-block CI < 0; no u/v/T band worse; DP0 out-of-station refit on B5 not worse (v 5-18 km).
+- Premise holds on both sets: slope of truth anomaly on ens-mean anomaly v 5-12 km 0.69 (B5) / 0.52 (DEV), v 12-18 0.53 / 0.49, u 0-1 0.32 / 0.44.
+
+| variant | k (0-1/1-5/5-12/12-18) | DEV CRPS % [CI], CI<0 cells | DP0 | verdict |
+|---|---|---|---|---|
+| V1 v one k 5-18 | v -/-/.58/.58 | v 12-18 -0.62 [-0.98,-0.28] | -0.34 | PASS |
+| V2 v per band | v .40/.40/.66/.50 | v 12-18 -0.62 [-1.06,-0.21] | -0.34 | PASS |
+| V3 u+v per band | u .40/.62/.70/.84, v as V2 | u 0-1 -1.49, u 1-5 -0.89, v 5-12 -0.39, v 12-18 -0.62 | -0.34 | **PASS (best)** |
+| V4 v 5-18 per lat | v .57 | v 12-18 -0.53 [-0.95,-0.10] | -0.32 | PASS |
+| V5 V2 half | v .70/.70/.83/.75 | all v bands CI<0, max -0.50 | -0.27 | FAIL (size) |
+
+- No cell worse in any variant. T untouched.
+- Caveats: B5 is in-sample for ra78h_tz1k; k at the grid edge 0.40 for u 0-1 and v 0-5 km (RV1b extends the grid to 0); likely overlaps with rep_bias (both pull toward station climate) - the combined test must judge V3 on top of rep_bias.
+- **PASS -> combined-test entry (V3).**
+
+
+## RV1b - mean shrink, k floor 0 (2026-12-08)
+
+**Pass rule (set before):** the free-floor V3 must beat RV1 V3 (k floor 0.40) in at least one cell with no cell worse.
+
+**Run:** `RV1_KMIN=0.0` with data/kit/rebuild/rv1_vshrink.py. Log: data/kit/rebuild/rv1b_kmin0.log. The default grid floor stays 0.40.
+
+| Band | k (floor 0.40) | k (floor 0) | DEV V3, floor 0.40 | DEV V3, floor 0 |
+|---|---|---|---|---|
+| u 0-1 km | 0.40 | 0.32 | -1.49 % | -1.49 % |
+| v 0-1 km | 0.40 | 0.14 | -0.43 % | +0.07 % |
+| v 1-5 km | 0.40 | 0.36 | -0.45 % | -0.42 % |
+
+Other cells are identical. DP0 out-of-station gives the same -0.34 %.
+
+**Verdict: FAIL.** On B5 the v 0-1 km slope is 0.11, while DEV's is 0.62. A free k therefore overfits B5 near the surface, and the 0.40 floor acts as regularisation. Keep RV1 V3 with the 0.40 floor as the combined-test entry.
+
+Side note: RV1 V5 (half-strength v) is the only variant with all four v cells at CI<0. It failed only the 0.5-pt aloft margin, so it is a fallback if V3 clashes with rep_bias in the combined tests.
+
+
+## DP9 - thermals physics check with D22 sshf (2026-12-08)
+
+**Pass rule (set before):**
+- w* is 0 at night and over the ocean gate;
+- the median daytime summer w* at Lamont is 1-3 m/s;
+- sigma_w / w* at 0.5 z_i is 0.5-0.7;
+- the self-check passes.
+
+**Run:** scripts/global/dp9_thermals_check.py (read-only; nothing is wired into Tempest). Log: data/kit/rebuild/dp9_thermals.log. Box-centre cell, hourly 2022-23. ERA5 blh is not on disk for these boxes, so z_i is a dry-parcel estimate from the pressure-level temperature (2 m theta + 0.5 K). Day = solar 11-16 h, night = solar 22-04 h.
+
+| Box | Land fraction | Night H>0 | Summer day w* median (m/s) | z_i median (m) | Peak solar hour |
+|---|---|---|---|---|---|
+| Lamont | 1.00 | 3.6 % | 1.70 | 1490 | 13 |
+| Salt Lake | 0.72 | 40.7 % | 2.83 | 2927 | 13 |
+| Fairbanks | 1.00 | 5.5 % | 1.75 | 1530 | 12 |
+| Hilo | 0.81 | 24.1 % | 1.55 | 983 | 12 |
+| Canaveral | 0.28 (ocean gate) | 77.3 % | 0 | 246 | - |
+| Vandenberg | 0.53 | 22.2 % | 0.40 | 29 | 13 |
+
+The nearest pure-ocean cells at Hilo, Canaveral and Vandenberg have an ungated daytime w* of 0.26-0.42 m/s (H 5-7 W/m2). The gate sets it to 0. sigma_w / w* at 0.5 z_i is 0.64.
+
+**Verdict: PARTIAL.** The core physics passes: the Lamont magnitude, the afternoon peak at Lamont and Salt Lake, the sigma_w shape and the self-check. The strict rule "w* = 0 at night" fails at mixed land-water cells, where warm water gives upward H at night (Salt Lake 41 %, Hilo 24 %, Vandenberg 22 %). Not dropped: V2 adds a solar-elevation night gate and land-fraction weighting, and then re-checks.
+
+Caveats:
+- The parcel z_i is coarse, because pressure levels are about 0.7 km apart above 850 hPa.
+- The Vandenberg z_i of 29 m is the marine layer.
+- There is still no truth for sigma_w; that needs the Cloudnet-w sshf in Questionstoasklater.
+
+
+## DP9b - thermals V2 with a night gate (2026-12-08)
+
+**Pass rule (from DP9):**
+- the night w*>0 share is 0 at every box (hours with the midnight sun up are allowed);
+- daytime medians are unchanged;
+- all DP9 checks still pass.
+
+**Run:** `dp9_thermals_check.py --night-gate` (opt-in): w* = 0 when the solar elevation is below 0 deg. The self-check now also tests solar elevation at Lamont: about 77 deg at June noon, and below 0 at midnight. Log: data/kit/rebuild/dp9b_nightgate.log.
+
+**Result:**
+- The night w*>0 share is 0 at Lamont, Salt Lake, Hilo, Canaveral and Vandenberg.
+- Fairbanks is 0.2 %: summer hours in the solar 22-04 h window when the sun is above the horizon.
+- Summer day w*, z_i and peak hours are identical to DP9.
+
+**Verdict: PASS.** If thermals are ever wired into the product, the design is: opt-in, ocean gate (land fraction < 0.5) plus night gate, default off.
+
+Physics caveat: upward H at night over warm water (Salt Lake lake cell, Hilo) is real convection. The gate is right for launch sites over land, but would understate sigma_w over water. The skill score still needs truth (the Cloudnet-w sshf question).
+
+
+## DP2 - RA77i vs RA77b with the D25 METAR stations (2026-12-08)
+
+**Pass rule (set before):** on u, v and T at 50-1000 m, at least one variable is at least 1 pt better with a case CI below 0, and none is more than 0.5 pt worse.
+
+**Run:** data/kit/rebuild/run_dp2.sh benches both models on ra77_asos_pad_<y>_d25.csv. Scoring only, with no refit. scripts/global/dp2_paired.py gives paired case and station bootstraps. Log: data/kit/rebuild/dp2_paired.log.
+
+| Cell (50-1000 m) | 2022 (290 cases, 25 stations) | 2023 (282 cases, 24 stations) |
+|---|---|---|
+| u | +0.92 % [-1.33, +3.22] | -2.10 % [-4.46, +0.18] |
+| v | +0.95 % [-1.06, +2.98] | +0.81 % [-1.01, +2.75] |
+| T | **-9.72 %** [-12.88, -6.32] | **-9.95 %** [-12.91, -6.72] |
+
+Aloft (1-18 km) all cells are within ±1.1 %. T at 5-18 km in 2023 is -0.71 % with CI<0.
+
+**Verdict: FAIL on the "none worse" clause.**
+- The T gain is confirmed on 3.5x more cases. The station CI is also below 0, and the CI width shrank from 10.7 to about 6.5 pt.
+- v costs about +0.9 % in both years. u is mixed. All wind CIs span 0.
+
+Not dropped: DP2b retries with the wind obs trusted less (sigma multiplier 4 and 8, T kept at 8), to keep the T gain without the wind cost.
+
+
+## DP2b - RA77i with the wind obs trusted less (2026-12-08)
+
+**Pass rule (set before):**
+- T at 50-1000 m is at least 1 pt better, with CI<0, in both years;
+- u and v at 50-1000 m are each no more than 0.5 pt worse in both years.
+
+Run: data/kit/rebuild/run_dp2b.sh. Log: data/kit/rebuild/dp2b_paired.log.
+
+| Variant | u 2022 | u 2023 | v 2022 | v 2023 | T 2022 | T 2023 |
+|---|---|---|---|---|---|---|
+| w2t8 (DP2) | +0.92 | -2.10 | +0.95 | +0.81 | -9.72* | -9.95* |
+| w4t8 | +8.29+ | +0.91 | +8.11+ | +6.34+ | -10.18* | -10.80* |
+| w8t8 | +20.33+ | +8.86+ | +18.73+ | +15.39+ | -9.35* | -10.49* |
+
+Marks: * = CI<0, + = CI>0. Values are % vs RA77b.
+
+**Verdict: FAIL.** A larger wind sigma costs a great deal of wind skill, and T is unaffected. The wind cost therefore falls as the wind obs are trusted more. Next: DP2c with w1t8 and w1.5t8.
+
+
+## DP2c - RA77i with the wind obs trusted more (2026-12-08)
+
+**Pass rule:** as DP2b. T at 50-1000 m is at least 1 pt better with CI<0 in both years; u and v at 50-1000 m are each no more than 0.5 pt worse in both years.
+
+Run: data/kit/rebuild/run_dp2c.sh. Log: data/kit/rebuild/dp2c_paired.log.
+
+| Variant | u 2022 | u 2023 | v 2022 | v 2023 | T 2022 | T 2023 |
+|---|---|---|---|---|---|---|
+| w1t8 | +0.11 | -0.50 | -0.43 | +0.20 | -8.52* | -8.87* |
+| w1.5t8 | +0.06 | -1.67* | -0.18 | +0.10 | -9.26* | -9.49* |
+| w2t8 (DP2) | +0.92 | -2.10 | +0.95 | +0.81 | -9.72* | -9.95* |
+
+Marks: * = CI<0. Values are % vs RA77b at 50-1000 m.
+
+Aloft for w1.5t8, all u, v and T cells at 1-18 km are within +0.4 %. T at 1-5 km is -1.0 / -1.1 %, and T at 5-18 km in 2023 is -0.76 % with CI<0.
+
+**Verdict: PASS for both.** The wind cost of w2t8 disappears when the wind obs sigma is 1-1.5, and almost all of the T gain stays. Pick **w1.5t8** for the combined tests, with w1t8 as the fallback. Both years are DEV, so the pick is made on DEV, like every other combined-test entry.
+
+
+## DP2d - RA77i T obs-sigma sweep at wind 1.5 (2026-12-08)
+
+**Pass rule (set before):**
+- T at 50-1000 m is at least 0.5 pt better than w1.5t8 in both years;
+- u and v at 50-1000 m are each no more than 0.5 pt worse than RA77b.
+
+Run: data/kit/rebuild/run_dp2d.sh. Log: data/kit/rebuild/dp2d_paired.log.
+
+| Variant | u 2022 | u 2023 | v 2022 | v 2023 | T 2022 | T 2023 |
+|---|---|---|---|---|---|---|
+| w1.5t4 | +0.08 | -1.56* | -0.19 | -0.01 | -8.01* | -8.10* |
+| w1.5t8 (DP2c) | +0.06 | -1.67* | -0.18 | +0.10 | -9.26* | -9.49* |
+| w1.5t16 | +0.11 | -1.76* | -0.10 | +0.28 | -9.83* | -10.17* |
+
+Marks: * = CI<0. Values are % vs RA77b at 50-1000 m.
+
+**Verdict:**
+- **t16: PASS, narrowly.** It gains 0.57 and 0.68 pt over t8, and the wind stays within the limit.
+- **t4: FAIL.**
+
+The T gain rises with the T sigma. DP2e (t32) checks where it levels off.
+
+The pick moves to w1.5t16, with w1.5t8 as the fallback. Caveat: this is the 12th obs-sigma variant chosen on DEV, so the extra 0.6 pt is optimistic, and the T CI is wider at t16 (width 7.9 vs 6.2 pt).
+
+
+## DP2e - RA77i T obs-sigma 32 (2026-12-08)
+
+**Rule:** as DP2d. T is at least 0.5 pt better than the current pick (w1.5t16) in both years, and u and v are each no more than 0.5 pt worse than RA77b.
+
+**Result** (50-1000 m vs RA77b):
+- u: +0.23 / -1.83 %;
+- v: +0.06 / +0.51 %;
+- T: -9.63 / -10.06 %.
+
+The CI widths on T are 9.9 / 9.1 pt, against 7.9 / 7.5 at t16. Log: data/kit/rebuild/dp2e_paired.log.
+
+**Verdict: FAIL.** T no longer improves past t16, and v reaches the limit in 2023.
+
+The sweep is closed: 7 obs-sigma variants on the D25 pad. Entry for the combined tests: **RA77i w1.5t16**, with w1.5t8 as the fallback.
+
+
+## DP3 - Boundary-layer wind truth at Lamont, ARM lidar (2026-12-08)
+
+**Rule (set in DATA_PHASE_PLAN before the run):** T59 says the station climatology beats Tempest for u/v at 0-1 km. It is confirmed if Tempest/clim CRPS at u or v 0-1 km is above 1 with the 95 % CI above 1. Otherwise the sonde gap is a sampling artefact and is closed; if confirmed, DP4 is the fix.
+
+**Setup:** ARM SGP Doppler-lidar wind profiles (sgpdlprofwind4newsC1), 300 cases in 2022-23 at 00/12 UTC. Model ra78h_tz1k. Clim reference: USM00074646, about 1 km away. CIs come from day-block resampling (271 blocks).
+
+**Result** (Tempest/clim CRPS):
+- u 0-1 km: 1.005 [0.987, 1.022];
+- v 0-1 km: 1.003 [0.984, 1.024];
+- u 1-2 km: 0.971 [0.948, 0.996];
+- v 1-2 km: 1.016 [0.982, 1.049].
+
+Log: data/kit/rebuild/dp3_arm_lidar.log.
+
+**Verdict: NOT CONFIRMED.** On independent lidar truth, Tempest ties the climatology at 0-1 km instead of losing to it, so T59 is closed as a sampling artefact of the sonde comparison. DP4 is not needed for T59. The model still has no skill over the climatology near the surface at Lamont, which is a separate, weaker finding.
+
+
+## DP5 interim - Boundary-layer wind truth at Cloudnet sites (2026-12-08)
+
+**Rule (set in DATA_PHASE_PLAN before the run):** T59 is confirmed if Tempest/clim CRPS at u or v 0-1 km is above 1 with the site-block CI above 1.
+
+**Setup:** Cloudnet Doppler-lidar wind, 2022-23, 40 cases per site-year. 15 sites, 1160 cases, 86 % with a clim reference (nearest non-holdout IGRA station within 200 km). Granada and Mindelo have no reference. Juelich is partial; Lindenberg, Potenza, Vehmasmaki and Warsaw are not in yet (download still running). Model ra78h_tz1k.
+
+**Result** (Tempest/clim CRPS, site-block CI):
+- u 0-1 km: 1.004 [0.979, 1.027];
+- v 0-1 km: 1.015 [0.980, 1.059];
+- u 1-2 km: 1.028 [1.005, 1.055], worse than clim (Uto 1.17, Hyytiala 1.12, Sodankyla 1.12);
+- v 1-2 km: 1.019 [0.982, 1.068].
+
+Logs: data/kit/rebuild/dp5_cases_interim.log and dp5_cloudnet_interim.log.
+
+**Verdict: NOT CONFIRMED (interim).** At 0-1 km Tempest ties the station climatology, which agrees with DP3 at Lamont, so T59 stays closed as a sampling artefact. The u 1-2 km loss is a new signal outside the rule cell, driven by the Nordic sites. It is rechecked in the full rerun, not acted on yet.
+
+
+## S1 - Stack check: RV1 mean shrink on the GX19b terrain model (2026-12-08)
+
+**Rule (set before the run):** RV1 V3 on gx19b_ple16 passes the RV1 rule (v 5-12 or 12-18 km at least 0.5 pt better with station-block CI < 0, no band worse, DP0 out-of-station check not worse), AND its v gain is within +-50 % of the gain on ra78h_tz1k (0fu). Then the two layers add.
+
+**Setup:** gx19b_ple16 benched on the B5 cases (2019-21) to fit k; judged on DEV 2022-23 (1056 cases, 44 stations). rv1_vshrink.py got an opt-in RV1_MODEL setting; the default run is unchanged.
+
+**Result** (V3 vs the model's own raw CRPS; ra78h_tz1k value from 0fu in brackets):
+- v 12-18 km: -0.63 % [-1.04, -0.20] (-0.62);
+- v 5-12 km: -0.37 % (-0.39);
+- u 0-1 km: -1.14 % [-1.89, -0.32] (-1.49);
+- u 1-5 km: -0.75 % (-0.89);
+- T: unchanged; no cell worse; DP0 -0.33 %.
+
+**Verdict: PASS.** The v gain is the same on both models, so RV1 and GX19 add. At u 0-1 km the RV1 gain is about 3/4 of its size on ra78h, so the two overlap slightly there (GX19 alone gives about -0.5 %). Both stay in the combined entry list.
+
+
+## I17 / RV7 - Climate indices in the analog step (2026-12-08)
+
+**Rule (set before the run):** a variant passes if v CRPS at 1-5 or 5-12 km is at least 1 % better with station-block CI < 0 on DEV 2022-23. The idea closes if every variant fails. Index files are cut at <= 2023 on load.
+
+**Variants** (change vs the base analog, %):
+- all indices x0.5: v 1-5 -0.17, v 5-12 -0.17; u 12-18 -0.24 (CI < 0);
+- all x1: v 1-5 -0.09, v 5-12 -0.33 [-0.66, -0.01]; u 5-12 -0.62, u 12-18 -0.82, v 12-18 -0.42, T 5-12 -0.40 (all CI < 0);
+- all x2: v 1-5 -0.42, v 5-12 -0.51 [-1.12, +0.05]; T 0-1 +1.83 [+0.70, +2.99], worse;
+- teleconnections x1: v 5-12 -0.28; u 1-5 -0.34, u 5-12 -0.42, u 12-18 -0.65 (CI < 0);
+- MJO x1: no cell better except v 12-18 -0.22.
+
+Log: data/kit/rebuild/i17_index_analog.log.
+
+**Verdict: FAIL, closed after 5 variants.** No variant gets v at 1-5 or 5-12 km to 1 % better. The indices give a small real gain aloft (u 5-18 km about -0.6 to -0.8 % at x1), well under the bar, and doubling the weight hurts near-surface T. The indices are not the missing information behind the 1-12 km wind tie with GRAM.
+
+
+## DP5b/c - The u 1-2 km loss at the Nordic Cloudnet sites (2026-12-08)
+
+**Question:** in the DP5 interim run (0g4), Tempest lost to the station climatology at u 1-2 km, driven by Uto (1.17), Hyytiala and Sodankyla (1.12). Is that a model fault?
+
+**Rules (each set before its run):**
+- v1: a model fault if the pooled Nordic Tempest u bias at 1-2 km is above 0.5 m/s with a day-block CI excluding 0, or Tempest spread/skill is below 0.8.
+- v2 (added after v1 showed clim shares the bias): Tempest's own fault only if the Tempest-minus-clim ensemble-mean difference is above 0.5 m/s with CI excluding 0.
+- v3: confirmed if, on the DEV sonde bench at >= 60 N, Tempest-minus-clim is above +0.3 m/s with station-block CI > 0 and Tempest/clim CRPS is above 1.
+
+**Results:**
+- v1: pooled Nordic (183 pairs, 171 of them Sodankyla) Tempest u bias +3.85 [+3.15, +4.52], spread/skill 1.43. Clim: +3.35 [+2.73, +3.92], 1.59. Uto has 1 pair and Hyytiala 11, so their ratios are noise. Other sites: Tempest +0.72, clim +0.75.
+- v2: Tempest-minus-clim u at the Nordic sites +0.63 [+0.37, +0.84]; at the other sites -0.09 [-0.22, +0.03].
+- v3: >= 60 N bench (8 stations, 192 cases) -0.14 [-0.54, +0.25], Tempest/clim CRPS 0.976 [0.954, 1.006]. Not confirmed.
+
+Logs: data/kit/rebuild/dp5b_nordic.log and dp5c_highlat_bench.log.
+
+**Verdict: PARTIAL, mostly a truth-sample artefact.** Tempest and the climatology both miss the lidar by about +3.5 m/s and are both too wide for it. The 1-2 km lidar returns at Sodankyla come from weak-wind (likely clear-sky) days, so both references look bad. A small Tempest-only westerly excess (+0.6 m/s) remains at the Nordic sites, but it does not show on the high-latitude sonde bench. Nothing to fix now; recheck in the full DP5 rerun.
+
+**Side finding:** on the DEV sonde bench below 60 N, u 1-2 km Tempest/clim CRPS is 1.049 [1.024, 1.075]. This needs comparing with the T59 record before anything is done about it.
+
+
+## DP10 - Tempest vs station climatology by band on the DEV sonde bench (2026-12-08)
+
+**Rule (set before):** flag each cell where Tempest/clim CRPS is above 1 with the station-block CI above 1. A flag above 1 km that is not already in the T59 record (0-1 km) becomes a new open item.
+
+**Setup:** ra78h_tz1k against the own-station 1991-2020 balloon climatology, DEV 2022-23 (1056 cases, 44 stations).
+
+**Result** (Tempest/clim CRPS, 95 % CI):
+
+| var | 0-1 km | 1-2 km | 2-5 km | 5-12 km | 12-18 km |
+|---|---|---|---|---|---|
+| u | **1.022** [1.005, 1.039] | **1.021** [1.002, 1.041] | 1.003 | 0.981 | 0.950 |
+| v | 1.006 | 1.003 | 0.996 | 0.998 | 1.002 |
+| T | 0.998 | 0.978 | 0.961 | 0.941 | 0.900 |
+
+Log: data/kit/rebuild/dp10_clim_table.log.
+
+**Verdict: 2 flags, u only.** u 0-1 km is the known T59 gap, now down to +2.2 %. u 1-2 km (+2.1 %) is new and opens an item. v ties the climatology everywhere and T beats it above 2 km. The 1.049 seen below 60 N in 0g7 is a subset of this.
+
+**Reading:** the loss to the climatology is a u problem below 2 km. RV1 V3 alone (u 0-1 -1.49 %, u 1-5 -0.89 %) should close most of it; the stack check comes in the combined phase.
+
+
+## DP10 follow-up - RV1 V3 against the station-climatology flags (2026-12-08)
+
+**Rule (set before):** PASS if with RV1 V3 applied both u 0-1 and u 1-2 km Tempest/clim CIs reach 1 or below, with no v or T cell newly flagged above 1.
+
+**Setup:** rv1_vshrink.py gets an opt-in RV1_CLIMTAB=1 setting; the default output is unchanged. It prints Tempest/clim CRPS by DP10 band for the raw and V3-shrunk DEV members, with station-block 95 % CI, scored with the NaN-aware EG.crps as in DP10. Run on ra78h_tz1k and gx19b_ple16 (S1 stack).
+
+| model | u 0-1 raw | u 0-1 V3 | u 1-2 raw | u 1-2 V3 |
+|---|---|---|---|---|
+| ra78h_tz1k | 1.022 [1.006, 1.038] | 1.006 [0.997, 1.016] | 1.023 [1.004, 1.044] | 1.008 [0.994, 1.024] |
+| gx19b_ple16 | 1.016 [1.001, 1.032] | 1.005 [0.995, 1.014] | 1.019 [1.001, 1.039] | 1.007 [0.993, 1.022] |
+
+v with V3: 0.992-1.000 in every band on both models; T unchanged (V3 does not touch T). No new flags.
+
+**Verdict: PASS on both models.** V3 turns both u losses into ties; GX19b + V3 is the closest to 1.
+
+**Process note:** the first pass scored the clim bank with the fair CRPS, which returns NaN for any cell with a missing member (82 % of cells). That dropped most cases and gave a wrong table (u 2-5 km 1.106). The raw row did not reproduce 0g8, which caught it. Switched to EG.crps.
+
+Logs: data/kit/rebuild/rv1_climtab_ra78h.log, data/kit/rebuild/rv1_climtab_gx19b.log.
+
+
+## RV1 V6 - per-season mean shrink (2026-12-08)
+
+**Rule (set before):** V6 (V3 fit per season, southern hemisphere shifted 6 months, k fit on B5 <= 2021) passes the RV1 rule AND beats V3 by >= 0.3 pt on u 0-1 or u 1-5 km, with no cell more than 0.3 pt worse than V3 and the DP0 out-of-station check not worse than V3.
+
+**Setup:** opt-in RV1_SEASON=1 in rv1_vshrink.py (default output unchanged; season map self-checked: Jan NH -> DJF, Jul -> JJA, Apr -> MAM, Jan SH -> JJA). Model ra78h_tz1k, judged on DEV 2022-23.
+
+| % CRPS vs raw [95 % CI] | u 0-1 | u 1-5 | v 5-12 | v 12-18 | DP0 v 5-18 |
+|---|---|---|---|---|---|
+| V3 | -1.49 [-2.26, -0.64] | -0.89 [-1.46, -0.33] | -0.39 [-0.75, -0.02] | -0.62 [-1.03, -0.18] | -0.34 |
+| V6 | -1.58 [-2.29, -0.81] | -1.00 [-1.62, -0.38] | -0.19 [-0.54, +0.22] | -0.46 [-0.86, -0.04] | -0.26 |
+
+**Verdict: FAIL.** The gain over V3 is 0.1 pt on u, and v aloft and DP0 lose 0.1-0.2 pt. The seasonal k values sit close to the pooled ones, so there is no seasonal structure to exploit; splitting by season only adds fit noise. RV1 stays V3. All 6 listed RV1 variants have now been run.
+
+Log: data/kit/rebuild/rv1_v6_season.log.
+
+
+## RV8 - Does the RV1 shrink overlap rep_bias? Within-station slope (2026-12-08, 2-h review)
+
+**Rule (set before):** within-station slope (truth anomaly on ensemble-mean anomaly, both demeaned per station) >= 0.9 in most u/v bands at 5-18 km means the RV1 shrink is mostly a fixed station-offset effect and overlaps rep_bias. <= 0.85 means a genuine mean overshoot, and RV1 should add on top of rep_bias.
+
+**Setup:** read-only; anomalies vs own-station clim bank; B5 2019-21 (<= 2021) and DEV 2022-23; ra78h_tz1k and gx19b_ple16. Self-check on synthetic data with large station offsets and true slope 1: pooled 0.12, within 1.02.
+
+| ra78h_tz1k | B5 pooled | B5 within | DEV pooled | DEV within |
+|---|---|---|---|---|
+| u 0-1 | 0.32 | 0.42 | 0.44 | 0.57 |
+| u 1-5 | 0.66 | 0.69 | 0.48 | 0.51 |
+| u 5-12 | 0.72 | 0.73 | 0.71 | 0.72 |
+| u 12-18 | 0.83 | 0.87 | 0.83 | 0.84 |
+| v 0-1 | 0.11 | 0.14 | 0.62 | 0.71 |
+| v 1-5 | 0.33 | 0.43 | 0.53 | 0.52 |
+| v 5-12 | 0.69 | 0.77 | 0.52 | 0.49 |
+| v 12-18 | 0.53 | 0.57 | 0.49 | 0.48 |
+
+gx19b_ple16 matches within 0.02 in every cell.
+
+**Verdict:** genuine overshoot. Removing station offsets raises the slope by at most 0.13, so RV1 and rep_bias act on different parts of the error. The overlap risk for the combined stack drops from red to amber (u 12-18 within 0.87 is near the line).
+
+**Model-side note:** the overshoot is there in-sample too (B5 is inside the training years), so it is a learned overshoot of the mean anomaly against balloon truth, not drift. This points at the ERA5-vs-balloon representativeness theme (I7), and is the target for a model-side twin of RV1.
+
+Log: data/kit/rebuild/rv8_within_slope.log; script data/kit/rebuild/rv8_within_slope.py.
+
+
+## RV9 - Is the RV1 slope just member-sampling noise? (2026-12-08)
+
+**Rule (set before):** split each 100-member ensemble into two halves; r = cov(half-mean A, half-mean B) / var(full mean) is the slope a calibrated model with finite members would show. slope / r >= 0.9 in most u/v bands means the RV1 slope is a sampling artefact and RV1m (model-side twin) is dropped; <= 0.8 in most means a real overshoot and RV1m goes ahead.
+
+**Setup:** read-only; anomalies vs own-station clim, demeaned per station and level; B5 2019-21 (<= 2021) and DEV 2022-23; ra78h_tz1k and gx19b_ple16. Synthetic self-check: slope 0.62, r 0.63, theory 0.64.
+
+| ra78h_tz1k slope / r | u 0-1 | u 1-5 | u 5-12 | u 12-18 | v 0-1 | v 1-5 | v 5-12 | v 12-18 |
+|---|---|---|---|---|---|---|---|---|
+| B5 | 0.58 | 0.90 | 0.87 | 0.94 | 0.20 | 0.66 | 1.14 | 0.73 |
+| DEV | 0.76 | 0.64 | 0.84 | 0.92 | 0.97 | 0.69 | 0.68 | 0.59 |
+
+r ranges 0.68-0.94. gx19b_ple16 matches within 0.03.
+
+**Verdict: real overshoot, RV1m goes ahead.** 9 of 16 cells are <= 0.8 and only 4 are >= 0.9. About 1 - r (6-32 %) of the RV1 shrink is member-sampling noise, which only post-processing or more members can remove; the rest is a learned overshoot and is the model-side target. A model-side fix can therefore close only part of RV1's gain, so RV1 stays in the stack even if RV1m passes.
+
+Log: data/kit/rebuild/rv9_member_noise.log; script data/kit/rebuild/rv9_member_noise.py.
+
+
+## RV10 - Are the B5 cases in ra78h_tz1k's training rows? (2026-12-08)
+
+**Why:** RV9 found very low B5 ensemble-mean slopes (u 0-1 0.58, v 0-1 0.20) and called them in-sample. This check tests that label before RV1m is designed.
+
+**Rule (set before):**
+- If >= 50 % of B5 cases are training rows, the overshoot is learned on fitted data, and RV1m targets the loss.
+- If < 20 % are, it is generalisation, and RV1m targets regularisation.
+- In between counts as mixed.
+
+**Method:**
+- Match each B5 case to the fine-tune rows (rebuild_balloon_ft_uvrh) at the same store point (+-0.2 deg) and time (+-1 h).
+- Fine-tune cond lat/lon are the 0.25-deg store grid point, not the station position. A first pass at +-0.01 deg matched nothing.
+- Masks come from tempest.generator.train.split with val_block_frac 0.1 on years <= 2021.
+
+**Results:**
+
+| split | cases | share |
+|---|---|---|
+| train | 83 | 5.4 % |
+| val | 9 | 0.6 % |
+| gap | 2 | 0.1 % |
+| no row | 1444 | 93.9 % |
+
+All 44 / 44 B5 stations have training rows at other times. The fine-tune keeps only the store's one hour per day, so most 00/12 UTC soundings never become rows.
+
+**Verdict:**
+- The low B5 slopes are not memorised cases. They show the overshoot at seen sites on unseen days, which is the same setting as DEV 2022-23.
+- RV1m therefore targets the loss: a penalty on the ensemble-mean anomaly overshoot.
+- Testing it does not need a station holdout.
+
+Log: data/kit/rebuild/rv10_b5_insample.log. Script: data/kit/rebuild/rv10_b5_insample.py. Per-case split: data/kit/rebuild/rv10_b5_split.csv.
+
+
+## RV11 - Does the fine-tune make the ensemble-mean overshoot? (2026-12-08)
+
+**Why:** RV1m needs a target. If the balloon fine-tune causes the slope / r < 1 overshoot, cheap regularisation of the fine-tune (fewer steps, more weight decay) is the first fix. If the ERA5-trained base already has it, only a loss term can address it.
+
+**Rule (set before):**
+- If ra78h's ratio is >= 0.10 below i5e_base in >= 5 of 8 u/v cells, the fine-tune makes it.
+- If they are within 0.05 in >= 5 of 8 cells, the overshoot is inherited.
+- Anything else counts as mixed.
+
+**Method:** DEV 2022-23 within-station slope and split-half r, using the rv9 statistics and its self-check. Models: i5e_base, i5f_ft and ra78h_tz1k, 100 members each.
+
+**Results (slope / r):**
+
+| model | u 0-1 | u 1-5 | u 5-12 | u 12-18 | v 0-1 | v 1-5 | v 5-12 | v 12-18 |
+|---|---|---|---|---|---|---|---|---|
+| i5e_base | 0.69 | 0.63 | 0.83 | 0.93 | 0.88 | 0.64 | 0.67 | 0.55 |
+| i5f_ft | 0.76 | 0.65 | 0.85 | 0.93 | 0.98 | 0.72 | 0.71 | 0.59 |
+| ra78h_tz1k | 0.76 | 0.64 | 0.85 | 0.93 | 0.99 | 0.71 | 0.71 | 0.59 |
+
+The ra78h ratio is lower than the base in 0 of 8 cells and within 0.05 of it in 5 of 8.
+
+**Verdict:** the overshoot is inherited from the ERA5-trained base, and the balloon fine-tune slightly reduces it. Fine-tune regularisation cannot fix it, so RV1m stays a loss term. It is tried in the fine-tune first, because that is cheap, and moves to base training only if it works.
+
+Log: data/kit/rebuild/rv11_base_vs_ft.log. Script: data/kit/rebuild/rv11_base_vs_ft.py.
+
+
+## DP5 full - Multi-site boundary-layer wind truth, Cloudnet lidar (2026-12-08)
+
+**Rule (set before, as for the interim 0g4):** T59 is confirmed if Tempest/clim CRPS at u or v 0-1 km is above 1 with the site-block CI above 1. The 0-2 km bands are reported.
+
+**Setup:** All Cloudnet wind sites with at least the minimum file count in 2022-23: 17 sites and 1320 cases, 82 % with a clim reference. Lindenberg (31 files) and Potenza (69) were below the minimum and skipped. Model ra78h_tz1k (100 members, raw). Site-block CI.
+
+**Result** (Tempest/clim CRPS):
+- u 0-1 km: 1.000 [0.980, 1.020];
+- v 0-1 km: 1.000 [0.986, 1.050];
+- u 1-2 km: 1.022 [0.998, 1.048] (interim 1.028 [1.005, 1.055]);
+- v 1-2 km: 1.016 [0.982, 1.062].
+
+**Nordic check (u 1-2 km):** Sodankyla holds 171 of the 183 Nordic pairs. There both Tempest (+4.03 m/s) and the climatology (+3.56 m/s) are biased the same way, so the truth is the likely cause: few valid lidar gates above 1 km in polar winter. Outside the Nordic sites, T-minus-clim is -0.06 [-0.19, +0.06].
+
+Log: data/kit/rebuild/dp5_full.log.
+
+**Verdict: NOT CONFIRMED (final).** Tempest ties the station climatology at 0-1 km across 17 European sites, as at Lamont (DP3). T59 stays closed. The interim 1-2 km loss lost its CI with the full data, and the Nordic part looks like a truth-side issue. Not acted on.
+
+
+## DP7 - Week-2 damping on a second model, GEFS v12 control (2026-12-08)
+
+**Rule (set before, DATA_PHASE_PLAN):** At 168-240 h the damping found on HRES (0bw) must have the same sign on the GEFS control and be within a factor of 2. If so, the GX1 lead-ramp router is model-agnostic.
+
+**Setup:**
+- scripts/global/dp6_gefs.py rows pairs the GEFS control (data/raw/gefs_rf_global/c00) with HRES on the same starts, leads and store points against the ERA5 store, 2016-19.
+- 685,720 rows (p300); 42,680 non-finite rows dropped.
+- The damping slope alpha(lead) = cov / var of the forecast anomaly is fitted per variable x height band on 2016-18 and applied to 2019.
+- The clim is the 2016-18 obs mean per lat zone x month x column.
+
+**Result at 240 h** (2019 MSE change, HRES / GEFS):
+- u 0-1 km: -26 / -31 %;
+- v 0-1 km: -35 / -38 %;
+- v 5-12 km: -32 / -35 %;
+- T 1-5 km: -8 / -9 %;
+- RH 1-5 km: -27 / -30 %;
+- RH 12-18 km: -32 / -49 % (the largest ratio, 1.5).
+
+Across 168-240 h every cell has the same sign, and the gain ratio is 0.9-1.6. GEFS alpha is slightly lower, as expected for the weaker model.
+
+Log: data/kit/rebuild/dp7_damp.log.
+
+**Verdict: PASS.** The week-2 anomaly damping is not an HRES quirk, so the GX1 lead-ramp router stays a freeze candidate. Side note: humidity anomalies are already over-amplified at 24 h for both models (RH 0-1 km -18 %), which fits the BR rh-damping results.
+
+## 0gh DP9 skill: thermals sigma_w vs Cloudnet w_sd (2023 DEV)
+
+Script: `scripts/global/dp9_cloudnet_skill.py` (has a self-check; reads the CDS ZIP sshf files through a temp dir). Rule set before the run: pooled Spearman > 0.3, median pred/obs ratio in [0.5, 2], and log-RMSE at least 10 % below a constant-median baseline.
+
+| variant | n | rho | ratio | lRMSE | const | scaled |
+|---|---|---|---|---|---|---|
+| base (H>50, zi>300, 0.2-0.8 zi) | 1400 | 0.35 | 1.91 | 0.95 | 0.65 | 0.62 |
+| H>150, zi>600 | 509 | 0.20 | 2.29 | 1.10 | 0.61 | 0.61 |
+| rms pooling | 1400 | 0.36 | 1.78 | 0.88 | 0.65 | 0.62 |
+| 0.3-0.6 zi | 1350 | 0.29 | 1.96 | 1.02 | 0.66 | 0.66 |
+| all combined | 509 | 0.19 | 2.29 | 1.16 | 0.70 | 0.69 |
+
+By site (base): Juelich rho 0.64 and ratio 1.29, so the flat site is close. Granada (2.7x) and Payerne (2.1x) are the complex-terrain sites. Mindelo has n=9 (marine, little flux).
+
+Result: **FAIL**. The diurnal and day-to-day timing has real signal, but sigma_w is about 2x too strong where the ERA5 grid point flux and blh do not represent the valley or plateau site. A 10-min window also misses some low-frequency variance, which explains part of the gap but not 2x. A site scale cannot be fitted under the lock (Cloudnet starts in 2022). Next variants: a terrain-roughness damping from orography sd (fit on Lamont/ARM <= 2021 if a w record exists), and Hyytiala once its sshf arrives.
+
+## 0gi DP4 ARM Lamont lidar map (fit 2016-21, judge DEV 2022-23)
+
+Script: `scripts/global/dp4_arm_map.py` (has a self-check). Input is the armfit bench of ra78h_tz1k: 480 cases at Lamont, 80 per year. Each map is per height up to 2 km, members -> a + b*mean + s*(m - mean). Rule set before the run: u or v 0-1 km at least 0.5 pt better with a day-block CI below 0.
+
+| var | best variant | 0-1 km | 1-2 km |
+|---|---|---|---|
+| u | affs k100/k400 | -0.4 % [-1.5, +0.9] | -0.2 % [-1.2, +0.8] |
+| v | affs k0 | -0.8 % [-2.4, +0.8] | -2.0 % [-5.1, +1.0] |
+
+The raw u bias in the fit set (+0.50 m/s, 0-1 km) is nearly gone in the judge set (+0.06), so a bias map has nothing stable to correct. The fitted slopes b < 1 for v (0.61-0.80) point the right way but do not reach significance on 271 days.
+
+Result: **NOT CONFIRMED**. The post-model map is closed for u after 8 variants. For v, the slope-shrink direction is consistent; the model-side form of it is the running RV1m (mean-slope loss).
+
+## 0gj RV1 V3 on independent boundary-layer truth (Cloudnet + ARM lidar, DEV 2022-23)
+
+Script: `data/kit/rebuild/rv1_on_cloudnet.py`. Log: `data/kit/rebuild/rv1_on_cloudnet.log`. k is refit on B5 (<= 2021) exactly as in rv1_vshrink.py: u 0-1 0.40, u 1-5 0.62, v 0-1 0.40, v 1-5 0.40.
+
+Rule (set before): no u/v 0-1 / 1-2 km band worse (block CI > 0) on either truth set, and Cloudnet u 0-1 km point-better.
+
+| variant | cn u0-1 | cn u1-2 | cn v0-1 | cn v1-2 | arm u0-1 | arm u1-2 | arm v0-1 | arm v1-2 | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| V3 full | +0.20 | -0.61 | -0.63 | -1.02 | -0.36 | +0.45 | -0.06 | -0.87 | FAIL (u0-1 point) |
+| V3 half | -0.04 | -0.36 | -0.42 | -0.65 | -0.30 | +0.17 | -0.15 | -0.63 | PASS |
+| v only | 0 | 0 | -0.63 | -1.02 | 0 | 0 | -0.06 | -0.87 | FAIL |
+| v only half | 0 | 0 | -0.42 | -0.65 | 0 | 0 | -0.15 | -0.63 | FAIL |
+
+All CIs span 0, and no cell is worse in any variant.
+
+What it shows: the shrink is safe out of region, and it helps v slightly on lidar truth. But the u 0-1 km gain seen on the sonde bench (-1.49 %) is absent against lidar. Two readings fit this: (a) the sonde-bench gain partly comes from sondes and the station-clim bank sharing launch-site representativeness; (b) k = 0.40 at the grid edge over-shrinks for the lidar sites. Half strength removes the u 0-1 point loss. The half variant was chosen after the full run, so it counts as a lead, not a confirmation. For the combined test, the S1 entry should carry V3 half for u 0-1 km as the safer option.
+
+Also found here: the fill-value bug fixed in 0gk (the first run showed +0.00 % because the fill cells dominated the sums).
+
+## 0gk DP5 Cloudnet truth fill-value fix and rescore
+
+Two Warsaw cases had the netCDF default fill value (9.969e36) in u and v at the four lowest heights (8 cells per component). They entered `cn_truth.npz` because profile_at averaged the raw values. In the 0gf score, these cells dominated the Warsaw site sums of both Tempest and clim CRPS, and so the pooled 0-1 km ratio was pinned at 1.000.
+
+Fix in `scripts/global/dp5_cloudnet_cases.py`:
+- `profile_at` now drops values with abs >= 150 m/s (WMAX) before the time mean. The self-check gained a fill sample that must be dropped.
+- `score()` masks the same values at load, because the existing truth file is never overwritten.
+
+Rescore (log `data/kit/rebuild/dp5_rescore_fillfix.log`):
+
+| band | 0gf | corrected |
+|---|---|---|
+| u 0-1 | 1.000 [0.980, 1.020] | 0.999 [0.972, 1.023] |
+| u 1-2 | 1.022 [0.998, 1.048] | 1.022 [0.998, 1.048] |
+| v 0-1 | 1.000 [0.986, 1.050] | 1.015 [0.982, 1.061] |
+| v 1-2 | 1.016 | 1.016 [0.982, 1.062] |
+
+The verdict is unchanged: NOT CONFIRMED, T59 stays closed. The ARM truth has no fills (max 24.7 m/s), so DP3 and DP4 are unaffected. Lesson: every new truth reader needs a physical-range mask. DP9 reads w_sd from the w10 npz, which already uses n-weighted means; checked there, max w_sd is plausible.
+
+## 0gl DP9 failure dig: why sigma_w is 2x too strong vs Cloudnet
+
+Diagnostic: `scripts/global/dp9_cloudnet_skill.py` gains opt-in variants `tot=1` (hourly total variance) and `sdmax=` (spike cap); default output is unchanged. A scratch binning script gives the profile of the observed w_sd / w* against z/zi.
+
+**Profile shape (median obs w_sd / w*, H > 50 W/m2):**
+
+| z/zi | Granada | Juelich | Payerne | Lenschow |
+|---|---|---|---|---|
+| 0.15 | 0.33 | 0.51 | 0.36 | 0.63 |
+| 0.35 | 0.26 | 0.50 | 0.33 | 0.68 |
+| 0.55 | 0.21 | 0.45 | 0.27 | 0.62 |
+| 0.85 | 0.19 | 0.40 | 0.22 | 0.41 |
+| 1.25 (above zi) | 0.24 | 0.45 | 0.17 | 0 |
+
+What this shows:
+1. The 2x gap cannot come from the forcing: sigma_w goes as (H zi)^(1/3), so it would need an 8x error in H.zi.
+2. About half of it is sampling. The Cloudnet 10-min w_sd leaves out eddies slower than 10 min. Adding the variance of the 10-min means (hourly total) takes the pooled ratio from 1.91 to 1.44.
+3. Above zi the observed sd stays at 0.2-0.45 w*. That is lidar noise plus gravity waves, a floor that the model (0 above zi) does not have.
+4. The rest is site-specific. At the flat sites the formula holds: Juelich ratio 1.15, rho 0.69, log-RMSE 0.35 vs 0.41 for a constant; Hyytiala (H1 only) 1.21 / 0.65 / 0.43 vs 0.46. At the complex-terrain sites it does not: Payerne 1.45, Granada 2.07. The ERA5 grid-cell flux and blh do not describe a valley or plateau site.
+
+Best variant (tot=1, sdmax=5, 0.1-0.5 zi): pooled n 1622 (with Hyytiala), rho 0.41, ratio 1.41, log-RMSE 0.69 vs constant 0.56. The pooled verdict is still **FAIL** after 8 variants. The flat-site split was made after seeing the data, so it is a lead, not a pass.
+
+What can still be taken from it:
+- The thermals output is usable at flat sites. Mark it with a terrain caveat; it stays opt-in.
+- A terrain gate (damping by orography sd) needs w truth <= 2021 to fit under the lock. The ARM SGP Doppler-lidar vertical-stare w stats are a small ARM order (question filed).
+- A noise floor (about 0.3 m/s above zi) is a physics option to test once that truth exists.
+
+## 0gm DP4 failure dig: why the Lamont bias does not carry over
+
+Scratch diagnostic on armfit (2016-21, 480 cases) and arm (2022-23, 300 cases): the ensemble-mean bias at 0-1 km per year and per launch hour, for ra78h_tz1k and for the station-clim bank.
+
+| year | u model bias | u clim bias | model - clim |
+|---|---|---|---|
+| 2016 | -0.32 | -0.45 | +0.13 |
+| 2017 | +0.85 | +0.70 | +0.15 |
+| 2018 | +1.27 | +1.01 | +0.26 |
+| 2019 | +0.94 | +0.61 | +0.33 |
+| 2020 | +1.28 | +1.06 | +0.22 |
+| 2021 | -0.72 | -1.01 | +0.29 |
+| 2022 (DEV) | -0.50 | -0.61 | +0.11 |
+| 2023 (DEV) | +0.72 | +0.44 | +0.28 |
+
+What it shows:
+1. The model's bias moves with the clim bias every year. It is the year's weather anomaly at Lamont (sample-mean u ranges from -0.5 to +1.6 m/s between years), which a climate-conditioned sampler shares. It is not a model error, so a bias map fitted on 2016-21 (+0.50) is just the mean of 6 anomalies and does not transfer.
+2. Year-to-year SD of the bias is about 0.8 m/s. With 6 years the standard error of a fitted bias is about 0.33 m/s, so no correction below about 0.5 m/s can be fitted from this data. That is also the size of every candidate correction.
+3. Model minus clim is steady at +0.1 to +0.3 m/s. The model is slightly more westerly than the station sondes at Lamont, but that is a difference between two predictions, not against truth.
+4. Per-year anomaly slopes are noise (-0.5 to +1.7). Pooled they sit at 0.5-0.8, which is the RV1 signal already handled by V3 / RV1m.
+
+The DP4 map is closed (8 variants plus this dig). The ARM fine-tune variant is dropped unless RV1m shows the slope term helps u 0-1 km, because the only stable signal in this data is the slope.
+
+Side reading for DP5 (Eriswil v 1.18): Eriswil sits in a pre-Alpine valley and its clim reference is the Payerne sonde, so channelled flow favours neither side. This is a representativeness case, not a fix.
+
+## 0gn DP5 / RV1-on-truth failure dig: three Cloudnet lidars give wrong winds
+
+**Question.** Why do the per-site Tempest/clim ratios on Cloudnet lidar truth scatter from 0.89 to 1.18? Why did RV1 V3 fail on this truth (0gj) when it passes on balloons?
+
+**Rule (set before).** The dig is INFORMATIVE if one factor explains the per-site ratio, meaning |Spearman| ≥ 0.6 with the RMSE ratio, the |bias| gap or the spread ratio. Otherwise the verdict is NO SINGLE CAUSE.
+
+### Step 1: decomposition (cn_ra78h_tz1k vs cn_clim, 0-1 km)
+
+The per-site ratio follows the ensemble-mean error, not the spread:
+
+| | Spearman with RMSE ratio | with \|bias_T\| − \|bias_C\| | with spread ratio |
+|---|---|---|---|
+| u | +0.99 | +0.65 | +0.13 |
+| v | +0.95 | +0.85 | −0.28 |
+
+Two sites had huge biases shared by Tempest and clim alike:
+- eriswil: v −6.6 / −5.7 m/s.
+- leipzig: u +3.7 / +3.7 m/s.
+
+When both forecasts are off by the same large amount, the truth is the suspect.
+
+### Step 2: truth-quality check
+
+Method: the daily mean wind at 0.8-2 km AGL, compared between pairs of sites. Each pair gives a complex regression turn and a speed gain.
+
+| pair | distance | n days | turn | gain |
+|---|---|---|---|---|
+| leipzig vs leipzig-lim (same time, 0-1 km) | co-located | 16 cases | **+179°** | 0.97 (corr u −0.98, v −0.97) |
+| eriswil vs payerne | 76 km | 86 | **+85°** | 0.95 |
+| sodankyla vs kenttarova | 70 km | 156 | +1° | **0.11** |
+| control: cabauw vs juelich | ~200 km | 86 | −2° | 0.95 |
+| control: palaiseau vs chilbolton | ~400 km | 606 | −0° | 0.82 |
+| control: leipzig-lim vs juelich | ~420 km | 228 | −7° | 0.85 |
+| control: warsaw vs leipzig-lim | ~600 km | 409 | +4° | 0.63 |
+| control: payerne vs palaiseau | ~450 km | 575 | +18° | 0.73 |
+| control: hyytiala vs uto | ~280 km | 285 | −18° | 0.65 |
+
+The leipzig turn is steady at about 165-180° in every month from 2022-07 to 2023-10. The eriswil turn is steady at 80-89° in every month from 2022-12 to 2023-12.
+
+leipzig and eriswil carry the same instrument PID: they are one mobile HALO StreamLine, so this is a heading (azimuth) offset that was never corrected.
+
+sodankyla's retrieval gives a median speed of 1.0 m/s at 300-800 m, against 8.7 m/s at kenttarova. Its coverage is also low (0.51 at 0-300 m), so it looks like a noise-floor retrieval.
+
+### Step 3: rescore without the three faulty lidars
+
+DP5, Tempest / clim CRPS (`--drop-sites leipzig,eriswil,sodankyla`; dp5_rescore_dropfaulty.log):
+
+| band | all sites (0gk) | clean |
+|---|---|---|
+| u 0-1 | 0.999 [0.972, 1.023] | 1.002 [0.984, 1.022] |
+| u 1-2 | 1.022 [0.998, 1.048] | 1.016 [0.994, 1.042] |
+| v 0-1 | 1.015 [0.982, 1.061] | 0.992 [0.980, 1.005] |
+| v 1-2 | 1.016 [0.982, 1.062] | 0.994 [0.978, 1.012] |
+
+RV1 V3 vs raw on Cloudnet (rv1_on_cloudnet.log):
+
+| variant | u 0-1 | u 1-2 | v 0-1 | v 1-2 | verdict |
+|---|---|---|---|---|---|
+| 0gj all sites, full | +0.20 % | | | | FAIL |
+| drop leipzig+eriswil, full | −0.38 [−1.06, +0.27] | −0.90 [−1.72, −0.25] | −0.15 | +0.04 | PASS |
+| drop 3, full | −0.32 [−1.11, +0.33] | −0.67 [−1.38, −0.12] | +0.00 | +0.05 | PASS |
+| drop 3, half | −0.30 [−0.72, +0.03] | −0.39 [−0.75, −0.11] | −0.10 | −0.12 | PASS |
+
+### What this showed
+
+- The 0gj FAIL came from bad truth. RV1 V3 at full strength helps u at 0-1 and 1-2 km on clean lidar truth and is never worse anywhere. The post-hoc half-strength choice from 0gj is withdrawn: full V3 goes into the combined test.
+- DP5 is still a tie with station clim at 0-1 km (u 1.002). v now leans better (0.992, CI just reaching 1).
+- The ensemble-mean error sets the per-site ranking, which again points at mean-shrink work (RV1 / RV1m), not at spread.
+- The faulty sites should also be reported to the data provider (outward contact; asked in Questionstoasklater.md).
+
+**Changes, all opt-in with defaults bit-for-bit:**
+- `scripts/global/dp5_cloudnet_cases.py --drop-sites`. Checked: with no flag, the output equals dp5_rescore_fillfix.log line for line.
+- `data/kit/rebuild/rv1_on_cloudnet.py` argv `dropbad` / `dropsod`.
+
+**Verdict: INFORMATIVE.**
+
+Addendum (0g7): 171 of the 183 Nordic u 1-2 km pairs in 0g7 came from Sodankyla, whose lidar speeds are ~0.1x its neighbour's. The 'weak-wind selected sample' and the Tempest-minus-clim +0.63 m/s there are this truth fault. The clean set leaves uto 1.17 and hyytiala 1.12 at u 1-2 km on few pairs, so 0g7 is closed as a truth artefact.
+
+## 0go RV1m-a: the ensemble-mean loss term collapses the spread, and why
+
+**Setup.** The ra78h_tz1k fine-tune recipe plus `mean_mse_weight = 0.5`: the squared error of the ensemble mean, in standardised units. Training ran 2026-12-08 from 22:13 to 22:28 (15 min, 4 seeds, ≤ 2021). It was scored on the DEV 2022-23 t46 bench (n = 1056).
+
+**Rule (set before).** DEV u 0-1 and u 1-5 km ≥ 0.5 pt better with CI < 0; no t46 cell more than 0.5 pt worse; the B5 slope moves toward 1.
+
+**Result (vs t43 base; ra78h_tz1k in brackets).**
+
+| cell | rv1m_a | ra78h |
+|---|---|---|
+| u 0-1 | +0.0 % | −3.3 % |
+| u 1-5 | +2.5 % worse | +0.2 % |
+| v 0-1 | +1.8 % worse | −1.8 % |
+| v 1-5 / 5-12 / 12-18 | +3.6 / +3.1 / +3.5 % worse | ties |
+| bwind u/v low/high | +3.8 .. +5.9 % worse | ties |
+| T 0-1 | −3.1 % | −3.4 % |
+| tw spd>q90 0-1 | −17.0 % | −13.5 % |
+| miss5-95 u / v / T | 0.242 / 0.301 / 0.184 | 0.118 / 0.122 / 0.112 |
+
+DEV within-station slope (rv1m_a_slope.log):
+- u: 0.68 / 0.59 / 0.73 / 0.87, up from 0.61 / 0.52 / 0.71 / 0.86 (0-1 / 1-5 / 5-12 / 12-18 km).
+- v: 0.85 / 0.62 / 0.57 / 0.57, up from 0.74 / 0.53 / 0.49 / 0.47.
+- The member split-half r rose from 0.80 to 0.91.
+
+The mean did move toward the conditional mean, but the members became nearly alike. During training the validation spread/skill fell from 0.77 to 0.68 for v.
+
+**Verdict: FAIL (spread collapse).**
+
+**Why it happened.** With M members, the squared error of the sample mean has expectation (μ − y)² + σ²/M. The plain term therefore lowers its loss by shrinking σ, which the CRPS alone would not do.
+
+The in-batch slope penalty (RV1m-b) has the same flaw. Member noise in the mean inflates its variance and pulls the slope below 1, so a smaller spread "fixes" the slope.
+
+Synthetic check (M = 4; σ is the member sd):
+
+| σ | plain MSE | fair MSE | plain slope penalty | fair slope penalty |
+|---|---|---|---|---|
+| 0.5 | 1.061 | 0.999 | 0.004 | 0.0003 |
+| 1.0 | 1.262 | 1.009 | 0.042 | 0.0005 |
+| 2.0 | 2.034 | 1.038 | 0.259 | 0.0010 |
+
+**Fix (opt-in).** `mean_fair = true` in `tempest/generator/train.py`:
+- `mean_mse` subtracts the unbiased var / M;
+- `mean_slope_penalty` takes var / M out of the slope's denominator.
+
+The default is unchanged: `tests/test_flags_off.py` passes 16/16, and `tests/test_mean_fair.py` is new.
+
+**Next.**
+- RV1m-c (fair MSE, weight 0.5) and RV1m-d (fair slope, weight 0.5) are queued after DP8 in `data/kit/rebuild/run_rv1m2.sh`.
+- Rule: as RV1m-a, plus miss5-95 u/v/T within 0.02 of ra78h_tz1k.
+- RV1m-b (plain slope) is running now and is the control. If the explanation is right, it collapses too.
+
+## 0gp I17b: the climate-index analog gain holds out of time (2021)
+
+**Why.** 0g6 closed I17 because no variant reached its bar (v 1-5 / 5-12 at least 1 % better). It did show a small, CI-clean gain in upper-air u with all indices at x1 on DEV. That pattern was seen on DEV, so it had to be checked on data never used for DEV before acting on it.
+
+**Setup.** `scripts/global/i17b_oot2021.py`:
+- Queries: 3000 random rows of the 2021 training store; the truth is each row's own ERA5 target.
+- Analog library: all store rows from 2020 or earlier (908,345). Only data up to 2021 is read.
+- k = 100. The inputs, index weights and helpers are the same as 0g6 (imported from `i17_index_analog.py`).
+- CI: bootstrap over 53 week blocks, because the indices change by day.
+
+**Rule (set before).** all x1 replicates if u 5-12 or u 12-18 is at most -0.5 % with CI < 0, and no 0-1 km cell is more than 0.5 % worse with CI > 0.
+
+**Result (CRPS change vs the analog without indices, % [95 % CI]).**
+
+| variant | u 0-1 | u 1-5 | u 5-12 | u 12-18 | v 5-12 | T 0-1 | T 1-5 | verdict |
+|---|---|---|---|---|---|---|---|---|
+| all x1 | -0.65 [-1.03,-0.29] | -0.86 [-1.32,-0.42] | -0.55 [-0.89,-0.20] | -0.84 [-1.17,-0.52] | -0.30 [-0.57,-0.01] | -0.16 [-0.51,+0.20] | -0.49 [-0.92,-0.09] | **REPLICATES** |
+| all x2 | -0.70 | -1.38 | -1.04 | -1.50 | -0.78 | **+1.49 [+0.62,+2.36]** | +0.23 | NO (T 0-1, and v 0-1 +0.55) |
+| tele x1 | -0.33 | -0.50 | -0.30 | -0.41 | -0.34 | -0.22 | -0.42 | NO (below 0.5) |
+
+**Reading.**
+1. The indices carry real, if small (~0.5-0.9 %), large-scale regime information that the 72 generator inputs lack. The gain is not a DEV fluke: it shows on 2021 with ERA5 truth, and the T 0-1 harm at x2 also shows on both sets.
+2. MJO adds to the teleconnections: tele x1 gives about half the all x1 gain, while MJO alone did nothing in 0g6.
+3. Too much weight on the indices pulls in analogs from the right regime but the wrong local boundary layer. x1 is the balance.
+4. On DEV the gain was mostly aloft. On 2021 it is at every height for u. The DEV balloon truth may be noisier near the ground.
+
+**Next (model-side, per the memory note).** GX-I17c:
+- Add the 6 indices (5-day trailing mean, standardised on 1991-2020, cut at 2023 or earlier) as opt-in conditioning inputs.
+- Fine-tune from ra78h_tz1k on rows up to 2021, and judge on DEV with the t46 bench.
+- Rule to be set before: u 1-5 or u 5-12 at least 0.5 pt better with CI < 0, and no t46 cell more than 0.5 pt worse.
+- Cost: a store column, a bench input and one GPU run, queued after RV1m-c/d.
+
+Log: `data/kit/rebuild/i17b_oot2021.log`.
+
+*Script note:* the first run stalled because `d["target"]` on a compressed npz re-reads the whole array on every access. It is now read into memory once.
+
+## 0gq RV1m-b: the plain slope penalty collapses the spread too (the control for 0go)
+
+**Setup.** ra78h_tz1k recipe plus `mean_slope_weight = 0.5`: the in-batch least-squares slope of the obs on the ensemble mean, pulled to 1, on u and v. Training ran 22:45-23:01 and scoring finished at 23:18. Benches: DEV 2022-23 t46 (n 1056) and `rv11_base_vs_ft.py rv1m_b` (`data/kit/rebuild/rv1m_b_slope.log`).
+
+**Rule (set before).** As RV1m-a. Prediction written in 0go before this result: the spread collapses, because member noise in the M-member mean inflates its variance and so pulls the slope below 1.
+
+**Result.**
+
+| cell (vs t43) | rv1m_b | rv1m_a | ra78h_tz1k |
+|---|---|---|---|
+| u 0-1 | -0.8 % tie | +0.0 | -3.3 |
+| v 0-1 | +5.8 % worse | +1.8 | -1.8 |
+| v 1-5 / 5-12 / 12-18 | +12.0 / +13.1 / +7.3 % worse | +3.6 / +3.1 / +3.5 | ties |
+| vario v | +21.7 % worse | | +0.7 |
+| T 0-1 | -3.0 % | -3.1 | -3.4 |
+| miss5-95 u / v / T | 0.175 / **0.465** / 0.113 | 0.242 / 0.301 / 0.184 | 0.118 / 0.122 / 0.112 |
+
+DEV within-station slope (u then v; 0-1 / 1-5 / 5-12 / 12-18 km):
+- rv1m_b: u 0.73 / 0.61 / 0.69 / 0.85, v 0.79 / 0.63 / 0.66 / 0.61.
+- ra78h: u 0.61 / 0.52 / 0.71 / 0.86, v 0.74 / 0.53 / 0.49 / 0.47.
+- The split-half r for v is 0.94-0.96: the members are almost the same.
+
+**Verdict: FAIL, as predicted.** The 0go explanation is confirmed by a second, independent loss form:
+1. Both plain mean-based terms buy their slope gain by shrinking the spread.
+2. The slope form shrinks it harder, especially for v.
+3. T, which carries no penalty term, is unchanged (miss 0.113), so the effect is the loss term and not noise in training.
+
+**What it tells us.** "Make the ensemble mean less overconfident" cannot be done with a plain mean-based loss next to the CRPS: the cheapest way to lower it is to narrow the members. Any mean-calibration term must use the var/M-corrected (fair) form.
+
+**Next.** RV1m-c (fair mean MSE) and RV1m-d (fair slope), both weight 0.5, are queued after DP8 (`run_rv1m2.sh`). Rule: as RV1m-a, plus miss5-95 u/v/T within 0.02 of ra78h_tz1k.
+
+## 0gr I17b2: how much of the index gain is new to the generator?
+
+**Why.** The production generator already sees `ad`, the daily AO (N) / AAO (S) 5-day mean added in T43. The 0gp analog space did not include it, so 0gp's gain could partly be information the model already has.
+
+**Setup.** As 0gp (2021 queries vs a library from 2020 or earlier, k 100, week blocks), run with `--increment`. The base is the analog plus AO and AAO at x1. Each variant adds indices on top.
+
+**Rule (set before).** GX-I17c gets a GPU run only if all6 vs ao+aao gives u or v 1-5 / 5-12 / 12-18 at least 0.3 % better with CI < 0, and no 0-1 km cell is more than 0.3 % worse with CI > 0.
+
+**Result (% vs the analog + AO/AAO, with 95 % week-block CI).**
+
+| variant | u 0-1 | u 1-5 | u 5-12 | u 12-18 | v 5-12 | T 0-1 | T 5-12 |
+|---|---|---|---|---|---|---|---|
+| all6 (adds NAO, PNA, MJO) | -0.31 [-0.56,-0.04] | -0.42 [-0.64,-0.20] | -0.34 [-0.55,-0.10] | -0.42 [-0.63,-0.22] | -0.15 tie | +0.08 tie | -0.33 [-0.55,-0.11] |
+| + NAO, PNA | +0.02 | -0.06 | -0.09 | +0.00 | -0.19 tie | +0.02 | -0.17 tie |
+| + MJO | -0.17 tie | -0.24 [-0.43,-0.03] | -0.18 [-0.32,-0.03] | -0.27 [-0.46,-0.10] | +0.07 | +0.14 | -0.20 |
+
+**Verdict: PASS (narrow).**
+
+**Reading.**
+1. About half of the 0gp gain (u -0.55..-0.86 %) is AO / AAO, which the generator already uses.
+2. What is left is about 0.3-0.4 % on u at every height and comes mostly from MJO. NAO and PNA add nothing alone but help next to MJO, probably as regime context for the tropical signal.
+3. v and T 0-1 km do not move.
+4. This is a small effect and sets the ceiling for GX-I17c. A generator can sometimes use inputs better than a k-NN analog, but the GX14 lesson is that zero-initialised new columns barely move in a 3000-step fine-tune.
+
+**Next.** GX-I17c:
+- Build: an overlay store with `nao`, `pna`, `rmm1`, `rmm2` (5-day mean, standardised on 1991-2020), and a bench fill for DEV from the same table (files cut at 2023 or earlier).
+- Config: ra78h_tz1k recipe + `init_widen` + `init_widen_lr` as GX19.
+- Rule (to be fixed in the config header before the run): u 1-5 or u 5-12 at least 0.3 pt better with CI < 0, and no t46 cell more than 0.3 pt worse.
+- Queued after RV1m-c/d (one GPU job at a time).
+- Caveat for shipping: at run time the model would need daily indices. That is fine for past and analysis dates, but in forecast mode the indices would themselves be forecasts.
+
+Log: `data/kit/rebuild/i17b2_increment.log`.
+
+## 0gs DP6: GEFS control as a second model for Mode F
+
+**Setup.**
+- Rows: paired 2016-19 rows, same starts, leads and store points for HRES and the GEFS v12 reforecast control (D26), truth = ERA5 store.
+- Training: one Mode F arm per variant, trained 2016-17, early stop on 2018, judged on 2019 (untouched).
+- Arms:
+  - A: HRES only.
+  - B: two-member summary.
+  - C: delta input (HRES plus the GEFS - HRES difference).
+  - G: GEFS only.
+
+**Rule (set before, DATA_PHASE_PLAN).** The 2019 spread/skill ratio moves toward 1, and CRPS at 120 / 240 h is not worse, with at least 0.5 pt better on one wind band (CI < 0).
+
+**Result (CRPS % vs A, 95 % day-block CI; all CIs exclude 0).**
+
+| lead | u | v | T | RH | ss A / C |
+|---|---|---|---|---|---|
+| 0-2 d | -4.9 | -4.5 | -4.8 | -4.3 | 0.86 / 0.87 |
+| 2-5 d | -4.7 | -4.3 | -5.3 | -3.3 | 0.84 / 0.84 |
+| 5-8 d | -3.8 | -3.1 | -4.6 | -2.0 | 0.85 / 0.83 |
+| 8-10 d | -2.4 | -1.5 | -3.7 | -1.2 | 0.84 / 0.81 |
+
+- B is worse on wind, +1.6 to +9.6 %.
+- G is much worse, +5 to +27 %: the GEFS control alone is a weaker driver than HRES.
+
+**Verdict.** The CRPS clause passes strongly for C. The spread clause fails as written, because spread/skill drops 0.02-0.03 at 5-10 d. 0gt shows that this clause measured a biased statistic.
+
+**Reading.** Feeding the second model as a difference (C) gives 1-5 % on every cell. Feeding it as a summary (B) hurts, so the form of the input matters. This is the BR13b delta form again.
+
+Logs: data/kit/rebuild/dp6_judge.log, train_dp6_{A,B,C,G}.log.
+
+## 0gt DP6c: C's gain after a per-arm spread scale
+
+**Why.** In 0gs every arm had spread/skill 0.81-0.86, and C did not move it toward 1. Two questions: is the C gain real once both arms are calibrated, and are the arms under-dispersed at all?
+
+**Setup.** Opt-in `dp6_gefs.py judge --inflate` (the default judge is unchanged). Per arm, per lead band x variable: k = RMSE / mean sd on 2018 (the validation year), applied to the 2019 sd.
+
+**Rule (set before).** PASS if C still beats A by at least 0.5 pt on a wind band with CI < 0, no cell is worse, and spread/skill is 0.9-1.1 for both arms.
+
+**Result.**
+- C vs A is unchanged: -5.0 / -4.6 / -5.0 / -4.5 % (u / v / T / RH) at 0-2 d down to -2.4 / -1.6 / -3.7 / -1.2 at 8-10 d. All CIs are below 0 and no cell is worse.
+- Spread/skill is now 0.98-1.02 for both arms.
+- The scale made each arm worse in absolute CRPS, e.g. A u 0-2 d 0.908 -> 0.915.
+
+**Verdict: PASS.**
+
+**Reading.**
+1. The C gain is not a spread artefact.
+2. The arms were not under-dispersed. The statistic mean(sd) / RMSE is biased low whenever sd varies from row to row, because E[sd] < sqrt(E[sd^2]). Pushing it to 1 over-inflates, and CRPS gets worse.
+3. Lesson for future rules: judge spread with RMS sd / RMSE or PIT, not mean sd.
+4. Do not add a spread multiplier to the Mode F arms.
+5. Open: the GEFS reforecast ends in 2019, so production use needs real-time GEFS, an operations and data question.
+
+Log: data/kit/rebuild/dp6c_judge.log.
+
+## 0gu DP8: the GX1 router on the DP6 Mode F arms
+
+**Setup.** GX1 lead-ramp climatology router (`tempest.forecast.router.ramp`) on top of the DP6 arms, 2019. The climatology side is a Gaussian with the 2016-18 obs mean and sd per lat zone x month x column. Ramps r8-14, r5-14 and r10-15 on arm G (GEFS) and arm A (HRES).
+
+**Rule (set before).** No cell worse, and u / T 0-1 km at 240 h better with CI < 0.
+
+**Result (cells worse with CI > 0).**
+
+| arm | r8-14 | r5-14 | r10-15 |
+|---|---|---|---|
+| G (GEFS) | 17 (240 h T0-1 +7.5 %) | 44 (240 h T0-1 +49.7 %) | 0 (no weight before 240 h) |
+| A (HRES) | 22 (240 h T0-1 +8.1 %) | 48 (240 h T0-1 +52.9 %) | 0 |
+
+**Verdict: FAIL.** It fails on HRES as well, so the failure is about the trained arm, not about GEFS (cause in 0gv).
+
+Log: data/kit/rebuild/dp8_router.log.
+
+## 0gv DP8b: the Mode F arm is already damped
+
+**Setup.** Read-only diagnostic (scratchpad dp8b_slope.py). Anomaly slope alpha = cov(m - clim, y - clim) / var(m - clim) on 2019, per lead band x variable x height band. Computed for the arm means (A, G) and the raw forecasts. The climatology is the same as DP7.
+
+**Rule (set before).**
+- Arm alpha 0.9-1.1 at 5-10 d: the arm already damps, and the router damps twice (explains DP8).
+- Arm alpha < 0.8: the router should have helped, so the cause is elsewhere.
+
+**Result (8-10 d).**
+
+| | u 0-1 / 1-5 / 5-12 / 12-18 | v | T | RH |
+|---|---|---|---|---|
+| raw HRES | 0.52 / 0.60 / 0.69 / 0.84 | 0.42-0.59 | 0.86-0.91 | 0.48-0.64 |
+| arm A | 0.91 / 0.94 / 0.96 / 0.98 | 0.93-0.98 | 0.96-0.98 | 0.87-0.96 |
+| raw GEFS | 0.47 / 0.55 / 0.64 / 0.80 | 0.37-0.51 | 0.83-0.86 | 0.44-0.61 |
+| arm G | 0.87 / 0.91 / 0.96 / 0.98 | 0.90-0.92 | 0.96-0.97 | 0.85-0.96 |
+
+**Verdict: explained.**
+
+**Reading.**
+1. A Mode F arm trained on these leads learns the week-2 damping by itself.
+2. A clim router on top damps twice, hence DP8.
+3. DP7 (0gg) measured the raw forecasts, which do need damping, so DP7 PASS and DP8 FAIL agree.
+4. Implication for GX1: its gain on the production Mode F model means that model is under-damped at week 2.
+5. Model-side next step (DP8c): measure the production model's alpha. If it is below 0.9, retrain with week-2 leads weighted like the DP6 arms instead of adding a router.
+
+Log: data/kit/rebuild/dp8b_slope.log.
+
+## 0gw GX-I17c build: daily NAO / PNA / MJO inputs for the generator
+
+**Why.** I17b2 (0gr) found about 0.35 % on u at every height from NAO + PNA + MJO beyond the AO / AAO input the generator already has.
+
+**Build (opt-in; defaults unchanged).**
+- `tempest/ingest/vortex.py`: `ix_table(name)` plus the TABLES / DAILY keys `ixnao`, `ixpna`, `ixrmm1`, `ixrmm2`.
+  - 5-day mean ending 2 days back (the ad / vf50 timing), standardised on 1991-2020.
+  - One global value, used for both hemispheres.
+  - Rows after 2025 are dropped on read (2026 lock).
+  - Existing tables are unchanged. Self-check: `tests/test_vortex.py::test_gx_i17c_index_tables`.
+- `scripts/global/add_index_features.py`: overlay store `data/train/rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ix.npz`.
+  - Never overwrites; asserts rows are 2021 or earlier.
+  - 667,358 rows, no missing values.
+  - Means -0.01 / -0.01 / +0.02 / +0.00, sd 0.93 / 0.92 / 0.96 / 0.98.
+- The bench fills the new columns through the existing TABLES lookup, with no bench change.
+- `configs/rebuild/gx_i17c.toml`: ra78h_tz1k recipe + init_widen + init_widen_lr 10 (as GX19).
+- Chain `data/kit/rebuild/run_gx_i17c.sh` waits for RV1m2, then runs train, bench and scores (t46 + DEV block-CI vs ra78h_tz1k and gx19b_ple16).
+
+**Rule (set before, in the config header).** vs ra78h_tz1k on DEV 2022-23: PASS if u 1-5 or u 5-12 km CRPS is at least 0.3 pt better with station-block CI < 0, and no t46 cell is more than 0.3 pt worse.
+
+**Tests.** test_vortex.py + test_flags_off.py: 26 passed.
+
+**Caveat.** In forecast mode the indices would themselves be forecasts. This run measures the climate-mode value only.
+
+## 0gx DP8c: the production Mode F arm is under-damped at 240 h
+
+**Why.** 0gv showed that a Mode F arm trained and run on the same source learns the week-2 damping, so the router hurts (DP8). But GX1 r8-14 passed on the production balloon arm (0dn, 0dq). Is that arm under-damped?
+
+**Setup.** Read-only diagnostic (scratchpad dp8c_alpha.py; nothing fitted).
+- Arm: Mode F v1 + rep_bias + s150 (the GX1 arm), RK2 2023 DEV, 234 case-leads (78 per lead).
+- alpha = cov(m - clim, y - clim) / var(m - clim) against balloon truth.
+- clim = station balloon climatology mean, the same as the GX1 router.
+- Case-bootstrap CI. Self-check: a synthetic slope of 0.6 is recovered.
+
+**Rule (set before).** alpha < 0.9 at 240 h in most cells means the arm is under-damped and the GX1 gain is the missing damping. alpha near 1 means GX1 works for another reason.
+
+**Result (alpha, 0-1 / 1-5 / 5-12 / 12-18 km).**
+
+| lead | u | v | T |
+|---|---|---|---|
+| 24 h | 0.99 / 0.98 / 1.02 / 0.96 | 1.00 / 1.04 / 1.00 / 0.98 | 0.83 / 0.96 / 0.97 / 0.96 |
+| 120 h | 0.95 / 1.05 / 1.01 / 0.97 | 0.85 / 0.95 / 0.93 / 0.98 | 0.75 / 0.95 / 0.92 / 0.94 |
+| 240 h | 0.30 / 0.50 / 0.75 / 0.78 | 0.70 / 0.77 / 0.95 / 0.62 | 0.47 / 0.66 / 0.69 / 0.75 |
+
+Raw fc at 240 h: 0.19-0.61. The 240 h CIs are wide; T 5-18 km and u 1-5 km exclude 1.
+
+**Verdict: under-damped at 240 h.** The GX1 gain is the missing week-2 damping.
+
+**Reading.**
+1. This ties DP7, DP8 and GX1 together. Arms trained on the source they run on (DP6, ERA5 truth) learn the damping.
+2. The DEV arm runs on GFS forecasts (modef_v1_gfs) against balloons, and keeps 25-70 % too much anomaly at 240 h.
+3. T 0-1 km is also under-damped at 24-120 h (0.75-0.83): a near-surface balloon-representativeness effect, the BR10e T theme.
+4. Model-side next step (MF-src idea): train or fine-tune Mode F on the source it runs on, with week-2 leads in the loss, then re-check alpha. GX1 should then become neutral. Until then GX1 r8-14 stays the held candidate.
+
+Log: data/kit/rebuild/dp8c_alpha.log.
+
+## 0gy DP8d: source mismatch makes a Mode F arm under-damped and biased
+
+**Why.** 0gx found the production arm under-damped at 240 h. Hypothesis: it is run on a forecast source it was not trained on. DP6 has both arms, so test it directly.
+
+**Setup.** Read-only (scratchpad dp8d_mismatch.py).
+- Arm A (trained on HRES inputs) run on GEFS-control inputs, vs arm G (trained on GEFS).
+- DP6 2019 test rows, ERA5 truth. Climatology and alpha as 0gv; Gaussian CRPS with day-block bootstrap CI.
+
+**Rule (set before).** Confirmed if A-on-GEFS 8-10 d alpha < 0.9 in most wind cells while G stays >= 0.9, and A-on-GEFS CRPS is worse than G.
+
+**Result, 8-10 d (alpha A-on-GEFS / G; band 0-1 / 1-5 / 5-12 / 12-18 km).**
+
+| var | alpha | CRPS A-on-GEFS vs G |
+|---|---|---|
+| u | 0.82/0.87, 0.86/0.91, 0.91/0.96, 0.94/0.98 | +1.0, +0.9, +1.2, +1.4 % |
+| v | 0.80/0.90, 0.80/0.90, 0.78/0.90, 0.84/0.92 | +0.8, +0.6, +1.0, +1.1 % |
+| T | 0.93/0.97, 0.93/0.96, 0.94/0.97, 0.91/0.97 | +5.2, +2.5, +3.0, +11.0 % |
+| RH | 0.90/0.96, 0.84/0.89, 0.78/0.85, 0.87/0.93 | +3.5, +1.2, +1.7, +17.8 % |
+
+All CRPS CIs > 0. At 0-2 d the penalty is wind +1.3..+4.5 %, T +17..+39 %, RH 12-18 km +82 %. At 0-2 d alpha is ~1 for both.
+
+**Verdict: confirmed.** Wind alpha < 0.9 in 6 of 8 cells; G >= 0.9 in 7 of 8 (u 0-1 km 0.87).
+
+**Reading.**
+1. Mismatch shows up two ways: week-2 under-damping (alpha falls with lead) and a source-specific mean bias (the big short-lead T/RH penalty, where alpha is ~1, so it is bias, not damping).
+2. This explains 0gx: the production arm sees GFS at run time.
+3. Supports MF-src (model-side): train or fine-tune Mode F on its run-time source with week-2 leads in the loss. The router (GX1) is the fallback until then.
+4. G's own u 0-1 km 0.87 shows some near-surface damping is left even when matched.
+
+Log: data/kit/rebuild/dp8d_mismatch.log.
+
+## 0gz DP8e: a GFS-family arm is not better damped on DEV GFS
+
+**Why.** 0gy confirmed that source mismatch under-damps an arm. Before building MF-src, test the cheapest proxy: DP6 arm G was trained on GEFS v12 reforecasts (FV3, the GFS model family). Run it on the DEV GFS cases.
+
+**Setup.** Read-only (scratchpad dp8e_proxy.py).
+- RK2 2023 DEV GFS cases, 234 case-leads (78 per lead 24 / 120 / 240 h), inputs as the production arm (fc, lat, lon, oro, valid, lead).
+- Arms: production Mode F v1 (fc + mu; no rep_bias / s150, which do not move a demeaned slope), DP6 G, DP6 A, raw fc.
+- alpha vs balloon truth, clim = station balloon clim mean (as 0gx); case-bootstrap CI.
+
+**Rule (set before).** Supported if G's 240 h median abs(1 - alpha) over the 12 u/v/T cells is >= 30 % below production's, and G's 24 h alpha is in 0.85-1.15 in >= 10 of 12 cells.
+
+**Result, 240 h alpha (0-1 / 1-5 / 5-12 / 12-18 km).**
+
+| arm | u | v | T |
+|---|---|---|---|
+| production | 0.29 / 0.49 / 0.75 / 0.78 | 0.67 / 0.77 / 0.95 / 0.62 | 0.47 / 0.66 / 0.68 / 0.72 |
+| DP6 G | 0.30 / 0.52 / 0.70 / 0.68 | 0.58 / 0.33 / 0.54 / 0.58 | 0.44 / 0.55 / 0.62 / 0.72 |
+| DP6 A | 0.29 / 0.50 / 0.62 / 0.74 | 0.38 / 0.32 / 0.65 / 0.63 | 0.45 / 0.54 / 0.59 / 0.71 |
+| raw fc | 0.19 / 0.37 / 0.35 / 0.54 | 0.28 / 0.28 / 0.34 / 0.41 | 0.41 / 0.57 / 0.52 / 0.61 |
+
+Median abs(1 - alpha) at 240 h: production 0.32, G 0.44 (+36 %). G 24 h in range: 11 of 12. CIs at 240 h are wide (e.g. u 0-1 km about -0.2 to 0.8).
+
+**Verdict: FAIL.**
+
+**Reading.**
+1. Every Mode F arm roughly halves the raw over-confidence but still keeps 0.3-0.7 of the anomaly at 240 h vs balloons.
+2. Source mismatch (0gy) is real, but it is not the main cause of the DEV week-2 under-damping. A GFS-family arm does not fix it.
+3. The DP6 / DP8b alphas (0.87-0.98) used a coarse 5-band clim, so they may be too kind. Checked in 0h0.
+4. Model-side idea that follows: the arms have no clim input, so they cannot damp toward a local clim. DP10 retrains arm G with the existing clim-prior input.
+
+Log: data/kit/rebuild/dp8e_proxy.log.
+
+## 0h0 DP8f: a local clim lowers the arms' week-2 alpha, but less than the rule
+
+**Why.** 0gv and 0gy took the anomaly against a 5 lat band x month clim. That clim leaves local, persistent signal in the anomaly, which a forecast predicts well. This could push alpha toward 1. 0gz measured 0.3-0.7 vs a station clim on DEV.
+
+**Setup.** Read-only (scratchpad dp8f_clim.py). DP6 2019 rows, 8-10 d, arms G, A-on-GEFS and raw fc. Clim from 2016-18 obs at 5 bands, 20 deg and 10 deg boxes x month (10 deg covers 98 % of rows; empty cells fall back to the band clim). Self-check: the band key reproduces the band clim exactly.
+
+**Rule (set before).** Inflation confirmed if G's median 8-10 d wind alpha (8 cells) falls by >= 0.10 with the 10 deg clim.
+
+**Result, 8-10 d median wind alpha.**
+
+| clim | G | A-on-GEFS | raw |
+|---|---|---|---|
+| 5 bands | 0.91 | 0.83 | 0.49 |
+| 20 deg | 0.87 | 0.80 | 0.47 |
+| 10 deg | 0.84 | 0.77 | 0.42 |
+
+At 10 deg, G: u 0.75 / 0.79 / 0.84 / 0.85, v 0.79 / 0.83 / 0.87 / 0.86, T 0.87-0.91, RH 0.71-0.80.
+
+**Verdict: not confirmed** (drop 0.069 < 0.10), but the fall is steady with resolution.
+
+**Reading.**
+1. The coarse clim explains part of the gap, not all of it. With a local clim, even the matched arm keeps 15-25 % too much week-2 anomaly (u 0-1 km 0.75).
+2. 0gv's 'the arms are already damped' holds only in part. The router still double-damped there, because the band-clim router target was too coarse as well.
+3. The A vs G gap (0gy) is unchanged at every clim.
+4. The DEV 0.3-0.7 (0gz) is lower still: station clim, balloon truth, and 78 cases per lead.
+5. Model-side next step: DP10 gives the net the clim-prior input (T49 / T57 found it helps at 6-10 d), so it can learn where to damp toward.
+
+Log: data/kit/rebuild/dp8f_clim.log.
+
+## 0h1 RV1m-c: the fair slope term keeps the spread but does not move the slope
+
+**Why.** 0go (ensemble-mean term) and 0gq (plain slope penalty) both collapsed the spread, because member noise in the M-member mean inflates its variance. RV1m-c uses the fair form, which corrects for that noise, to test whether a model-side slope fix can work without hurting spread.
+
+**Rule (set before).** As RV1m-a: DEV u 0-1 and u 1-5 CRPS >= 0.5 pt better than ra78h_tz1k with CI < 0, no t46 cell more than 0.5 pt worse, DEV within-station slope (RV9 slope / r) closer to 1. Added: miss5-95 for u/v/T within 0.02 of ra78h_tz1k.
+
+**Result (DEV 2022-23, CRPS change vs t43_am_daily).**
+
+| cell | ra78h_tz1k | rv1m_c |
+|---|---|---|
+| u 0-1 | -3.3 % | -3.2 % |
+| u 1-5 | +0.2 % | +0.1 % |
+| v 1-5 | -0.0 % | -0.2 % |
+| vario v | +0.7 % | +0.4 % |
+| T 0-1 | -3.4 % | -3.2 % |
+
+miss5-95 u / v / T: rv1m_c .117 / .123 / .111, ra78h_tz1k .118 / .122 / .112.
+
+DEV slope / r (RV9 split-half method, 100 members):
+
+| | u 0-1 | u 1-5 | u 5-12 | u 12-18 | v 0-1 | v 1-5 | v 5-12 | v 12-18 |
+|---|---|---|---|---|---|---|---|---|
+| ra78h_tz1k | 0.76 | 0.64 | 0.84 | 0.92 | 0.97 | 0.69 | 0.68 | 0.59 |
+| rv1m_c | 0.70 | 0.65 | 0.87 | 0.93 | 0.95 | 0.72 | 0.71 | 0.58 |
+
+**Verdict: FAIL on gain (a tie).** The spread is safe this time, which confirms the 0go / 0gq diagnosis: the fair form removes the collapse. But at this weight the term barely acts. The slope ratio moves less than 0.06 in any band, with no consistent direction, so the overshoot is untouched.
+
+**Next.** Not closed (variant 3 of the RV1m family). Weight scan 0.1 / 1.0 (RV1m-d is training), then, if the slope still does not move, apply the term to the band-wise anomaly vs station clim instead of the raw profile.
+
+Logs: data/kit/rebuild/exp_rv1m_c.log, data/kit/rebuild/rv1m_c_slope.log (scratchpad rv1m_slope.py reuses rv9_member_noise.stats).
+
+## 0h2 Combined-tests prep: entry list completed, stack rule fixed before any run
+
+**Why.** DATA_PHASE_PLAN schedules the combined-tests phase for the evening of day 2 (2026-12-09). The entry list from 2026-12-08 was missing several held PASSes, and no stack rule had been written yet. The rule must be set before the stacked runs.
+
+**Added entries:**
+- DP2 obs head RA77i w1.5t16 (fallback w1.5t8);
+- BR10d s150;
+- BR13e tails;
+- BR13b previous-run change (needs a live feed);
+- RV1 V3 at half strength for u 0-1 km (0gj).
+
+Queue items (GX-I17c, DP10, RV1m-d / e) enter only after their own PASS. An RV1m PASS replaces RV1 V3 instead of stacking on it, because both act on the same mean-anomaly slope.
+
+**Stack rule (set before):**
+- Bench stack on DEV 2022-23 vs ra78h_tz1k:
+  - no cell worse with CI > 0;
+  - u, v and T 0-1 km each >= 1 pt better, at least two with CI < 0;
+  - miss5-95 within 0.02.
+- Mode F stack on RK2 2023:
+  - no cell worse;
+  - 240 h u/T 0-1 km CI < 0;
+  - REV spd>q90 0-1 km bias not further from 0.
+- Leave-one-out: a layer stays only if removing it costs >= 0.2 pt in some cell.
+- The freeze still needs the user's OK.
+
+No run in this item; details in docs/plans/DATA_PHASE_PLAN.md.
+
+## 0h3 RV1m-d: FAIL (tie), and why the RV1m mean terms cannot act
+
+**Rule (set before):** as RV1m-c. u 0-1 or u 1-5 >= 0.5 pt better with CI < 0; no t46 cell > 0.5 pt worse; DEV slope/r moves toward 1; miss5-95 u/v/T within 0.02 of ra78h_tz1k.
+
+**Result (exp_rv1m_d.log, rv1m_d_slope.log):**
+
+| cell | ra78h_tz1k | rv1m_d |
+|---|---|---|
+| u 0-1 | -3.3 % | -3.2 % |
+| u 1-5 | +0.2 % | +0.3 % |
+| vario u | +1.0 % | +1.5 % |
+| v 0-1 | -1.8 % | -1.7 % |
+| T 0-1 | -3.4 % | -3.2 % |
+| tw spd>q90 0-1 | -13.5 % | -14.2 % |
+
+DEV slope/r is unchanged (u .76 .64 .84 .93, v .94 .69 .70 .59). v miss5-95 is .141 vs .122 (+.019, at the edge), and miss1-99 v is .049 vs .037. Verdict: FAIL, a tie on gain with a narrower v.
+
+**Root cause (rv1m_rawslope.log).** The loss sees standardised raw profiles (these configs have no anom_clim). Within a training batch the raw slope of truth on the ensemble mean is already about 1 (u .94-1.04, v .79-.98). The DEV overshoot (slope u .43-.83, v .49-.63) lives in the anomaly from climatology, which carries only 7-17 % of u variance and 33-57 % of v variance. A raw mean-MSE or raw slope term therefore cannot see it. The fair mean-MSE also has the same optimum as CRPS, which explains the RV1m-a..d ties.
+
+**Next variant (RV1m-e, queued after DP10 in run_rv1m3.sh).** New opt-in `mean_slope_clim` in tempest/generator/train.py:
+- the slope term runs on anomalies vs a harmonic climatology (same fit as AV21) built from training rows <= 2021 only;
+- the lookup uses each row's raw lat / lon / doy / hour, carried beside the batch, because ignore_inputs zeroes lat / lon in the network input;
+- points with < 44 training rows (35 points, 588 rows) take the nearest fitted point;
+- the denominator is floored at 5 % of the target's in-batch anomaly variance; without the floor a 4-step smoke run blew up to loss 1e7, with it the loss is 1.59 -> 1.58.
+
+The default stays bit-for-bit (weight 0 = no term; the raw slope path keeps no floor). Self-checks: tests/test_mean_fair.py::test_mean_slope_clim (the anomaly slope sees an overshoot hidden from the raw slope) and an in-code shape/finite check of the lookup. Config configs/rebuild/rv1m_e.toml: mean_slope_weight 0.5, mean_fair, mean_slope_clim; same rule as RV1m-c.
+
+## 0h4 GX-I17c: daily teleconnection inputs: PASS
+
+**Setup.** The ra78h_tz1k recipe, plus four daily index inputs appended at zero-init weight (init_widen, lr x10, as GX19): CPC NAO and PNA, and BoM MJO RMM1 / RMM2. Each is a 5-day mean ending 2 days before the row time, standardised on 1991-2020. Premise: the I17b2 out-of-time analog (0gr).
+
+**Rule (set before, 0gs):** vs ra78h_tz1k on DEV 2022-23, PASS if u 1-5 or u 5-12 km is >= 0.3 pt better with station-block CI < 0, and no t46 cell is > 0.3 pt worse.
+
+**Bench fix.** The first bench stopped at a 2024-03 case: the local RMM file ends on 2024-02-24 (BoM stopped updating it). New opt-in flag `rebuild_bench.py --ix-fill0` sets a missing index to 0 (its 1991-2020 mean) for case years >= 2024 only. Those rows are never scored; DEV rows are unchanged.
+
+**Result.**
+
+| cell (vs t43) | ra78h_tz1k | gx_i17c |
+|---|---|---|
+| u 0-1 | -3.3 % | -3.6 % |
+| u 1-5 | +0.2 % | -0.3 % |
+| u 5-12 | -0.2 % | -0.5 % |
+| T 5-12 | -0.6 % | -1.0 % |
+| jetmax 5-16 | -0.5 % | -0.9 % |
+| tw T<q10 1-5 | -1.5 % | -2.4 % |
+
+Station-block CI vs ra78h_tz1k (all 1056 DEV cases): u 1-5 -0.4 % and u 5-12 -0.3 %, both CI < 0. The worst cells are tw T>q90 0-1 km (+0.2 pt) and v 12-18 (+0.1 %, CI > 0). Miss rates are unchanged.
+
+**Verdict: PASS.** The margin is small (0.3-0.5 pt), so a seed check comes next, and the combined-stack leave-one-out decides whether it stays.
+
+**Caveats.**
+- These are analysis indices (climate mode). In forecast mode they would themselves be forecasts.
+- BoM RMM stops in 2024-02, so live use needs a replacement MJO index. The download question is in Questionstoasklater.md.
+- Side note: dev_vs.py prints 'rough-terrain quarter' even with ALLDEV=1. n = 1056 is all of DEV (1584 bench cases x 2/3).
+
+## 0h5 DP10: Mode F clim-prior input: near-miss
+
+**Setup.** DP6 arm G (GEFS-reforecast inputs), retrained with the clim_global table (fitted on 1991-2015) as an extra clim-prior input, vs plain arm G. Scored on the DP6 2019 rows against ERA5, with a day-block bootstrap CI.
+
+**Rule (set before):** PASS if the 8-10 d CRPS is better with CI < 0 in >= 8/16 var x band cells, and no lead x cell is > 0.5 % worse with CI > 0.
+
+**Judge fix.** The alpha diagnostic uses a 10 deg x month climatology from 2016-18. 34 of 172,540 test rows fell in an empty cell, and the judge stopped. Those rows are now left out of alpha only; the rule does not use alpha.
+
+**Result (CRPS %, G_clim vs G).**
+
+| cell | 0-2 d | 2-5 d | 5-8 d | 8-10 d |
+|---|---|---|---|---|
+| u 0-1 | -1.8 | -2.3 | -3.2 | -4.2 |
+| v 0-1 | -1.9 | -2.4 | -2.9 | -3.5 |
+| T 0-1 | -5.0 | -4.5 | -5.1 | -6.7 |
+| RH 0-1 | -7.1 | -6.5 | -7.2 | -7.8 |
+| u 5-12 | +0.3 | +0.4 | +0.1 | -0.8 |
+| RH 12-18 | **+0.8** | +0.2 | -0.5 | -1.0 |
+
+At 8-10 d, 14 of 16 cells are better with CI < 0, and the regression slope alpha moves toward 1 in every cell (u 0-1 0.75 -> 0.86, RH 0-1 0.79 -> 0.94).
+
+**Verdict: NEAR-MISS (rule FAIL).** One cell breaks the rule: RH 12-18 km at 0-2 d, +0.8 % [+0.6, +1.0]. The u / v 5-12 km cells at 0-5 d are also slightly worse (+0.3..+0.4), but under 0.5. The clim prior helps the low levels at every lead and costs a little aloft at short leads, where the forecast already carries the information.
+
+**Next.** DP10-b seed check (G_s1 vs G_clim_s1, the same rule), running on CPU. If the bad cell stays, try a model-side variant that limits the clim prior aloft at short leads.
+
+## 0h6 RV1m-e: anomaly slope term: FAIL
+
+**Setup.** ra78h_tz1k recipe + the fair slope term (weight 0.5) on anomalies from a harmonic climatology fitted on training rows <= 2021 (new opt-in `mean_slope_clim`, rel floor 0.05).
+
+**Rule (set before, 0h3).** As RV1m-c: u 0-1 or u 1-5 >= 0.5 pt better with CI < 0; no t46 cell > 0.5 pt worse; DEV slope/r toward 1; miss5-95 u/v/T within 0.02 of ra78h_tz1k.
+
+**Result.**
+- DEV within-station slope (u 0-1 / 1-5 / 5-12 / 12-18): 0.47 / 0.50 / 0.66 / 0.86; v: 0.60 / 0.44 / 0.44 / 0.44. Baseline: u 0.43-0.83, v 0.49-0.63. No consistent move.
+- Spread collapsed: miss5-95 u 0.144, v 0.158, T 0.152 (ra78h_tz1k 0.118 / 0.122 / 0.112).
+- CRPS ratio vs Earth-GRAM: u 0-1 -6.5 -> -5.0 %, v 1-5 -1.6 -> -0.5 %, v 12-18 +0.5 -> +1.8 % (worse). Gains only in tw T<q10 (1-5 km -5.7 -> -7.8 %).
+
+**Verdict: FAIL.** The term finally sees anomalies but still does not fix the DEV slope, and it costs spread.
+
+**Diagnosis.** In the training sample the anomaly slope is already near 1 (the network fits it in-sample). The DEV overshoot is an out-of-time gap, so an in-sample penalty has nothing to correct; its only effect is to pull member means together, which narrows the ensemble.
+
+**Next.** RV1m is at variant 5. One more test before closing: an out-of-time version (fit on years <= 2016, apply the slope term only on a 2017-2021 block), which can see the gap. If that also ties, close RV1m as a proven dead end for loss-side fixes, and keep RV1 V3 (post-hoc) as the slope fix.
+
+## 0h7 GX-I17c seed check (running)
+
+**Setup.** Paired seed-100 retrain of both arms: ra78h_tz1k_s100 (baseline) and gx_i17c_s100. Same data and recipes; only `seed` changes. Bench gx with --ix-fill0 (2024+ rows only). Score: t46 with both seed pairs, and DEV block-CI gx_i17c_s100 vs ra78h_tz1k_s100.
+
+**Rule (set before).** CONFIRMED if, in the seed-100 pair, u 1-5 or u 5-12 is >= 0.2 pt better with CI < 0 and no t46 cell is > 0.3 pt worse. Otherwise the 0h4 gain is treated as seed noise and GX-I17c leaves the combined-tests list (not closed: variants NH-only, MJO-only, lr 3 / 30 remain).
+
+**Result.** Pending (chain_GXI17c_s100.log).
+
+## 0h8 RV1m diagnostic: out-of-time slope and the floored term (corrects 0h6)
+
+**Question.** 0h6 claimed the DEV overshoot is an out-of-time gap that an in-sample penalty cannot see. That was not measured. This checks it.
+
+**Method.** Read-only. Rebuild the `split()` validation blocks (val_block_frac 0.1). Make u/v profiles as the cumsum of the step targets. Fit a point x month climatology from 150k training rows. Take the slope of the truth anomaly on the K = 16 ensemble-mean anomaly. Plain = cov / var(mean); fair = cov / (var(mean) - mean member var / K). Self-check: member-noise toy gives 0.5 plain, 1.0 fair.
+
+**Result (ra78h_tz1k, fair slope, train rows / held-out blocks).**
+
+| | u 0-1 | u 1-5 | u 5-12 | u 12-18 | v 0-1 | v 1-5 | v 5-12 | v 12-18 |
+|---|---|---|---|---|---|---|---|---|
+| train | .86 | .90 | .87 | .75 | .75 | .75 | .62 | .70 |
+| held-out | .81 | .94 | 1.04 | .88 | 1.00 | .99 | 1.02 | .99 |
+
+- No in-sample vs held-out gap; RV9 also shows no <= 2021 vs DEV gap. The 0h6 diagnosis was wrong.
+- The plain slope of ~0.5 is mostly member noise in a 16-member mean.
+- rv1m_e training fair slope: u .74-.80, v .63-.69, i.e. further from 1 than the baseline.
+
+**Why the term pushed the wrong way (toy check, floor_toy.py).** On step-level anomaly columns the fair denominator is often below the 0.05 x var(y) floor. With `torch.maximum`, no gradient then flows through the denominator; the only path is through cov, scaled by 1 / floor. Toy: above the floor the step moves the mean the right way (cov .592 -> .602); floored, the penalty is 12x larger and the step shrinks the mean (cov .148 -> .143). The term amplifies batch noise instead of correcting the slope. Not a sign bug.
+
+**Decision.** RV1m-f (out-of-time) dropped: no premise. One last variant, RV1m-f': slope on band-pooled profile anomalies (cumsum per height band, not per step column), fair, no floor. Queued after the GPU is free; then close RV1m (7 variants). RV1 V3 (post-hoc) stays the slope fix.
+
+## 0h9 DP10-b: clim prior, second seed: FAIL (near-miss, seed-confirmed)
+
+**Setup.** Arm G with the <= 2015 1-degree climatology as a prior vs plain arm G, second seed. Judge: dp10_judge.py.
+
+**Rule (set before).** >= 8/16 cells at 8-10 d better with CI < 0, and no lead x cell > 0.5 % worse with CI > 0.
+
+**Result.**
+- 8-10 d: 14/16 cells better with CI < 0. Alpha toward 1 in every cell. Low levels 2-8 % better at every lead.
+- Bad: RH 12-18 km at 0-2 d +0.7 % [+0.4, +1.0]; v 5-12 km at 8-10 d +0.5 % [+0.2, +0.8].
+
+**Verdict: FAIL** (one cell past the limit, one at it). The gain is real across seeds; the cost is the prior pulling short leads in the dry stratosphere. Variant 2 of DP10.
+
+**Note.** The chain's judge step failed on a path stripped of backslashes by eval; rerun by hand with the same inputs. New chains use forward-slash C:/ paths.
+
+## 0ha DP10c: clim prior with a learned lead gate (running)
+
+**Why.** DP10/DP10-b fail only at short leads (RH 12-18 km 0-2 d) and one mid cell; T57c's learned gate (g .06 -> .24 over 0-10 d) lets the prior act mostly at long leads.
+
+**Change.** `scripts/global/dp6_gefs.py`: `LEAD_GATE = False` (opt-in), CLI `--lead-gate`; train_arm passes it to mg.train (which raises if a gate is asked for without a clim prior); preds rebuild the gate from the checkpoint. Default path unchanged.
+
+**Rule (set before).** G_climlg vs G (seed 0): >= 8/16 cells at 8-10 d better with CI < 0, and no lead x cell > 0.5 % worse with CI > 0.
+
+**Result.** Pending (chain_DP10c.log).
+
+## 0hb DP10c result: lead-gated clim prior: FAIL
+
+**Rule (set before, 0ha).** G_climlg vs G (seed 0): >= 8/16 cells at 8-10 d better with CI < 0, and no lead x cell > 0.5 % worse with CI > 0.
+
+**Result.**
+- 8-10 d: 14/16 better with CI < 0; the largest gains are at the surface (u0-1 -4.4, v0-1 -3.7, T0-1 -6.7, RH0-1 -7.9 %). Alpha toward 1 in every cell.
+- 0-2 d: RH 12-18 km +1.0 % [+0.8, +1.3] (the only failing cell). v 5-12 km at 8-10 d +0.4 %, u/v 5-12 km at 0-5 d +0.2..+0.3 %.
+
+**Verdict: FAIL.** The learned gate does not remove the short-lead cost; it is slightly worse than the ungated prior (+0.8 / +0.7 % in DP10 / DP10-b). The cost is specific to the stratospheric RH prior at all three runs.
+
+**Next.** DP10d: keep the prior but make the RH >= 12 km prior columns constant (no information).
+
+## 0hc DP10d: clim prior without stratospheric RH (running)
+
+**Why.** All three DP10 runs fail only on RH 12-18 km at 0-2 d (+0.7..+1.0 %); every other cell is within the limit and 14/16 cells gain at 8-10 d.
+
+**Change.** `scripts/global/dp6_gefs.py`: `CLIM_DROP = ()` (opt-in), CLI `--clim-drop VAR:MIN_M`. `_drop_clim` zeroes the mean and scale terms of those columns in the loaded table, so `cg.predict` returns a constant (mu 0, sd 1) there; Mode F treats training-constant columns as 0 (A-23). Train and score use the same drop (judge argv[4]). Self-check on 500 random points: the 13 RH >= 12 km columns are constant, all other columns bit-for-bit equal. Default (no flag) unchanged.
+
+**Rule (set before).** As DP10: G_climnrh vs G (seed 0), >= 8/16 cells at 8-10 d better with CI < 0 and no lead x cell > 0.5 % worse with CI > 0. A PASS needs a seed-1 confirmation before it joins the combined list.
+
+**Result.** Pending (chain_DP10d.log).
+
+## 0hd DP10d result: clim prior without the RH >= 12 km columns: FAIL
+
+**Rule (set before, 0hc).** As DP10.
+
+**Result.** 8-10 d: 14/16 better with CI < 0. 0-2 d RH 12-18 km +0.8 % [+0.6, +1.1] (DP10 +0.8, DP10-b +0.7, DP10c +1.0). Other short-lead cells within limits (u5-12 +0.3, T5-12 +0.2).
+
+**Verdict: FAIL.** Removing the RH prior above 12 km does not remove the RH 12-18 km cost. The network uses other prior columns to change its stratospheric RH at short leads, or the cost is a side effect of the extra inputs.
+
+**Next.** DP10e: make every prior column (u, v, T, RH) at >= 12 km constant (`--clim-drop u,v,T,RH:12000`; the option now takes a comma list; self-check: 52 columns constant, rest bit-for-bit). If that still fails, the cost is from the low-level prior or the input count, and DP10 closes as a near-miss with the post-hoc per-cell option left to the combined phase.
+
+## 0he DP10e: clim prior below 12 km only (running)
+
+**Rule (set before).** As DP10 (>= 8/16 cells at 8-10 d better with CI < 0; no lead x cell > 0.5 % worse with CI > 0). PASS needs a seed-1 confirmation. FAIL: DP10 closes as a seed-confirmed near-miss after 5 variants (plain x2 seeds, lead gate, no upper RH prior, no upper prior).
+
+**Result.** Pending (chain_DP10e.log).
+
+## 0hf GX-I17c seed check: CONFIRMED
+
+**Rule (set before, 0h7).** In the seed-100 pair, u 1-5 or u 5-12 >= 0.2 pt better with CI < 0, and no t46 cell > 0.3 pt worse.
+
+**Result (DEV 2022-23, n 1056, gx_i17c_s100 vs ra78h_tz1k_s100).**
+- Better with CI < 0: u 0-1 -0.3 %, u 1-5 -0.3 %, jetmax 5-16 -0.4 %, bwind u high -0.4 %, tw spd>q90 5-12 km -0.6 %, tw T<q10 1-5 km -1.2 %.
+- Worse with CI > 0: v 5-12 +0.1 %, bwind v high +0.2 % (both within 0.3). tw T>q90 12-18 km +0.5 % is a tie (CI includes 0).
+- t46 vs t43 (both seeds): u 1-5 -0.9 -> -1.3 % (s100) and -0.7 -> -1.2 % (s0); u 5-12 -1.8 -> -2.1 % in both.
+- Miss5-95: u .117 -> .119, v .125 -> .126, T .112 equal.
+
+**Verdict: CONFIRMED.** The gain repeats across seeds, small (0.3-0.5 pt on mid-level u). GX-I17c joins the combined-tests list.
+
+**Caveat.** The MJO RMM input ends 2024-02-24; the model is usable in climate mode (no live indices) or after a replacement MJO index is approved (question already in Questionstoasklater.md).
+
+## 0hg RV1m-f': band-mean slope term without the floor (running)
+
+**Why.** 0h8: the 0.05 floor in RV1m-e cut the gradient through the denominator and scaled the cov path by 1/floor, so the term amplified batch noise. (Correction to 0h8: the term already works on standardised profile columns via phys_std, not on step columns; the floor mechanism is unchanged.)
+
+**Change.** `tempest/generator/train.py`: `mean_slope_penalty` takes optional `groups` (average s and y within each column group first) and `min_share` (leave out columns whose denominator is below that share of y's variance, instead of flooring). New opt-in config `mean_slope_band` (needs mean_slope_clim): 16 groups = u/v/T/RH x 0-1/1-5/5-12/12-18 km, min_share 0.1. Default path unchanged: tests/test_mean_slope_band.py 4/4 (default equals the old formula; groups + mask; masked group finite; gradient grows a too-small mean); golden / flags-off tests 20/20. Config configs/rebuild/rv1m_f.toml = rv1m_e + mean_slope_band.
+
+**Rule (set before).** As RV1m-c/e, plus: training fair slope (scratchpad oot_slope.py) closer to 1 than ra78h_tz1k in >= 6 of 8 u/v bands. FAIL closes RV1m after 7 variants; RV1 V3 (post-hoc) stays the slope fix.
+
+**Result.** Pending (chain_RV1mf.log).
+
+## 0hh DP10e result: FAIL; DP10f placebo added
+
+**Rule (set before, 0he).** As DP10: >= 8/16 cells at 8-10 d better with CI < 0, and no lead x cell > 0.5 % worse with CI > 0. FAIL closes DP10 as a near-miss.
+
+**Result (DEV, seed 0, clim prior >= 12 km dropped for u/v/T/RH).**
+- 8-10 d: 14/16 cells better with CI < 0 (u 0-1 -4.5, v 0-1 -3.8, T 0-1 -6.7, RH 0-1 -7.9 %); v 5-12 +0.2 % tie.
+- 0-2 d: RH 12-18 km +1.0 % [+0.7, +1.2] -> one cell > 0.5 % worse with CI > 0 -> **FAIL**.
+- Every DP10 variant gives the same cell: +0.8 (DP10), +0.7 (seed 1), +1.0 (lead gate), +0.8 (no RH >= 12 km), +1.0 (no prior >= 12 km). Removing the upper prior does not remove the cost.
+
+**DP10f placebo (diagnostic, before closing).** Same arm G training with every prior column constant (--clim-drop u,v,T,RH:0), so the prior adds nothing. Interpretation set before the run:
+- RH 12-18 at 0-2 d >= +0.5 % with CI > 0 -> the cost is fit/seed noise between arm-G runs; this judge cell's 0.5 % limit is below the noise.
+- Near 0 -> the cost is real and comes from the low-level prior.
+DP10 closes after DP10f either way (6 variants).
+
+## 0hi RV1m-f' result: FAIL; RV1m closed
+
+**Rule (set before, 0hg).** As RV1m-c/e, plus training fair slope closer to 1 than ra78h_tz1k in >= 6/8 u/v bands.
+
+**Result (DEV 2022-23, n 1056, rv1m_f vs ra78h_tz1k).**
+- CRPS: u 0-1 +1.7 % worse, u 12-18 +0.6, v 0-1 +0.5, T 1-5 +1.2, T 5-12 +0.7, T 12-18 +1.2 %; ushear 0-1 +1.6 %, tw spd>q90 5-12 +1.0, tw T>q90 1-5 +2.3 % worse. Only tw T<q10 0-1 -3.2 % better.
+- Miss5-95: u .118 -> .128, v .122 -> .118, T .112 -> .132 (outside the 0.02 limit).
+- Training fair slope (oot_slope.py), rv1m_f vs ra78h_tz1k: u 0-1 .70/.86, u 1-5 .83/.90, u 5-12 .78/.87, u 12-18 .76/.75, v 0-1 .73/.75, v 1-5 .77/.75, v 5-12 .69/.62, v 12-18 .72/.70 -> closer to 1 in 4/8 (rule needs 6).
+
+**Verdict: FAIL; RV1m CLOSED (7 variants: a, b, c, d, e, f, f').** Removing the floor did not help: the band-mean term moves the training slope away from 1 for u below 12 km, so a training-time slope penalty is a proven dead end for this model. RV1 V3 (post-hoc) stays the slope fix. `mean_slope_band` stays in train.py as an opt-in flag (default off, tests pass).
+
+## 0hj S2: GX19b + GX-I17c in one model (running)
+
+**Why.** Both input additions passed their own rule and their seed check (GX19b 0fk/0fq: u 0-1 and u 1-5 -0.5 %; GX-I17c 0h4/0hf: u 1-5 -0.3 %, u 5-12). The stack rule needs them tested together: terrain and large-scale circulation should be independent information, so the gains should add.
+
+**Setup.** `scripts/global/add_index_features.py` applied to the ple16 store -> `rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ple16_ix.npz` (168 columns: 78 ple + 4 ix). Self-check: ple16 columns and ix columns bit-equal to their source stores. Config = gx_i17c body (identical to gx19b_ple16 apart from comments): i5e_base init, init_widen, init_widen_lr 10, seed 0, fit <= 2021. Chain data/kit/rebuild/run_s2.sh.
+
+**Rule (set before).** vs ra78h_tz1k on DEV 2022-23 (n 1056, station-block CI): no t46 cell > 0.3 pt worse with CI > 0; u 0-1 and u 1-5 each at least as good as the better single within 0.1 pt; miss5-95 u/v/T within 0.02; and head-to-head vs gx19b_ple16, u 1-5 better with CI < 0. PASS -> S2 becomes the model layer of the stack (then leave-one-out). FAIL -> keep gx19b_ple16; variants next (lr 3 / 30 on the new columns, ix NH-only).
+
+**Result.** Pending (chain_S2.log).
+
+## 0hk DP10f placebo: cost is real; DP10 closed
+
+**Rule (set before, 0hh).** RH 12-18 km at 0-2 d >= +0.5 % with CI > 0 -> the DP10 cost is noise between arm-G runs; near 0 -> real, from the prior below 12 km. DP10 closes either way.
+
+**Result.** Arm G retrained with every prior column constant vs arm G: all cells at all leads within +-0.2 % (RH 12-18 0-2 d +0.2 % [+0.1, +0.3]); 8-10 d 0/16 better. Run-to-run noise is about 0.2 pt, well below the +0.7..+1.0 % seen in every DP10 variant.
+
+**Conclusion.** The short-lead RH 12-18 km cost is real and comes from the prior below 12 km: DP10e removed every prior column >= 12 km and still gave +1.0 %. The network uses low-level climatology to shift upper-level RH at short leads, where the forecast is already better.
+
+**Verdict: DP10 CLOSED as a near-miss (6 variants: DP10, -b, c, d, e, f).** Long-lead gain is large and repeatable (8-10 d 14/16 cells better, 0-1 km RH/T about -7 %), so it is parked, not dropped: a future variant needs a structural change (the prior allowed to act only on outputs below about 12 km, or only beyond 5 d), not a column drop.
+
+## 0hl DP10g: cell router between arm G and the clim-prior arm (running)
+
+**Why.** DP10f (0hk) showed the DP10 cost is real: the prior helps 8-10 d a lot (14/16 cells) but costs RH 12-18 km at 0-2 d. Dropping prior columns did not fix it, because the network routes low-level prior information into upper outputs. Routing at the output instead lets each lead x var x height cell take the clim-prior arm only where it helps.
+
+**Method.** For each of 64 cells (4 leads x 4 vars x 4 bands) a mixture weight w on the G_clim forecast is picked on 2018 (DP6 validation year) by mean CRPS: grid 0, 0.1, ..., 1 ('mix') or {0, 1} ('hard'). The judge year 2019 is not used for the choice. CRPS of the two-Gaussian mixture is exact (`crps_mix2`, its own self-check plus w = 0 / 1 reduce to the plain arms). No training: uses dp6_G, dp6_G_clim (seed 0) and dp6_G_s1, dp6_G_clim_s1.
+
+**Rule (set before).** DP10 rule on 2019 in both seeds: >= 8/16 cells at 8-10 d better with CI < 0 and no lead x cell > 0.5 % worse with CI > 0. PASS -> Mode F stack list, checked on RK2 2023 with the stack rule. FAIL -> variants (w per lead only, per var only, coarser grid).
+
+**Result.** Pending.
+
+## 0hm 2-hour review (04:5x) and S2 seed twin
+
+**Since the last review.** RV1m closed after 7 variants (0hi: RV1m-f' failed every part; RV1 V3 stays). DP10 closed as a near-miss after 6 variants (0hh DP10e FAIL; 0hk placebo shows the cost is real, noise about 0.2 pt). New: S2 (0hj, GX19b + GX-I17c in one model; bench restarted after a missing --ix-fill0 flag, a chain-script slip, no lock touched) and DP10g (0hl, output-side cell router between G and G_clim, weights fit on 2018).
+
+**Housekeeping.** Stale status cells on rows 0h4, 0h5, 0h8, 0h9 now point to their closing rows.
+
+**Queue (re-ranked).** 1 S2 score; 2 S2 seed twin (queued); 3 DP10g (running); 4 if S2 passes: leave-one-out and RV1 V3 refit on the S2 model; 5 if DP10g passes: RK2 2023 Mode F stack check. GX5 stays closed (0fj).
+
+**S2 seed twin rule (set before).** Same rule as 0hj with the seed-100 singles; S2 enters the stack only if both seeds pass.
+
+## 0hn DP10g router result (PASS) and DP10h control
+
+**Result.** The cell router passes the DP10 rule in all four runs (2019 judge year, weights fit on 2018).
+
+| Run | 8-10 d cells better (CI < 0) | Cells > 0.5 % worse |
+|---|---|---|
+| mix, seed 0 | 16/16 | 0 |
+| mix, seed 1 | 16/16 | 0 |
+| hard, seed 0 | 14/16 | 0 |
+| hard, seed 1 | 14/16 | 0 |
+
+The mix improves every cell at every lead in both seeds: 0-2 d T0-1 -5.2 %, RH0-1 -7.4 %, and even RH 12-18 -0.5 % (the DP10 problem cell); 8-10 d u0-1 -4.4 %, T0-1 -6.8 %, RH0-1 -7.9 %. Chosen weights on G_clim are 0.4-0.9. The hard router picks plain G at short-lead mid-level cells and RH 12-18 0-2 d, ties on v5-12 and v12-18 at 8-10 d.
+
+**Caveat.** A mixture of two models also gains from plain ensembling, not only from the prior. The interior weights (0.4-0.6) in mid-level cells hint at that.
+
+**DP10h control (rule set before running).** Control C = mix(G, G_s1), two plain seeds, same per-cell weight fit on 2018. Router R = mix(G, G_clim). PASS if R beats C in >= 8/16 cells at 8-10 d with CI < 0 and no lead x cell > 0.5 % worse with CI > 0. PASS -> the prior adds value beyond ensembling and the router goes to the RK2 2023 Mode F stack check. FAIL -> the gain is mostly ensembling; next variant would be a 3-member mix (G, G_s1, G_clim).
+
+## 0ho S2 result, seed 0 (PASS)
+
+S2 puts the GX19b terrain-percentile features (ple16) and the GX-I17c index features into one model, trained the same way as both singles (init i5e_base, widened).
+
+All four parts of the 0hj rule pass on the DEV 2022-23 rough-terrain quarter (n 1056).
+
+| Cell, vs ra78h_tz1k | gx19b_ple16 | gx_i17c | S2 |
+|---|---|---|---|
+| crps u 0-1 km | -0.5 | -0.3 | **-0.8** |
+| crps u 1-5 km | -0.2 | -0.4 | **-0.6** |
+| u shear 0-1 km | -0.5 | -0.2 | **-0.7** |
+| vario T | -0.1 | -0.2 | **-0.4** |
+| worst cell | +0.1 | +0.1 | +0.2 tie |
+
+Head to head vs gx19b_ple16: u 1-5 km -0.4 % with CI < 0 (rule part 4), T 5-12 -0.4, jetmax -0.4, bwind u -0.4. Three v cells are +0.1 % worse with CI > 0 (v 5-12, v 12-18, bwind v high), well under the 0.3 limit. Miss rates move by at most 0.001.
+
+Against Earth-GRAM 2016 (ratios), S2 is the best or tied-best column in most rows (u 0-1 -7.2 %, T 0-1 -15.9 %).
+
+**Next.** The seed-100 twin (0hm) started on its own; S2 joins the stack only if it passes too. If both pass: leave-one-out and an RV1 V3 refit on the S2 model.
+
+## 0hp DP10h control (PASS): the router gain is the prior, not ensembling
+
+Control C mixes plain G with its second seed G_s1, weights per cell fit on 2018 like the router. On 2019 C gains only 0.1-0.4 % over G in every cell (weights about 0.5). The router R = mix(G, G_clim) beats C in all 16 cells at 8-10 d and in every cell at every lead, with every 95 % CI below 0.
+
+| 8-10 d, R vs C | u | v | T | RH |
+|---|---|---|---|---|
+| 0-1 km | -4.1 | -3.5 | -6.4 | -7.7 |
+| 1-5 km | -2.1 | -1.2 | -1.8 | -2.0 |
+| 5-12 km | -1.2 | -0.2 | -1.5 | -1.4 |
+| 12-18 km | -2.2 | -0.7 | -1.3 | -1.4 |
+
+So the DP10g gain is real prior information. Ensembling explains at most about 0.3 points of it.
+
+**DP10i (rule set before running).** Weights fit on one year could be lucky. Swap the roles: fit w on 2019, judge on 2018, mix mode, both seeds. PASS if the DP10 rule (>= 8/16 cells at 8-10 d better with CI < 0, none > 0.5 % worse with CI > 0) holds in both seeds. Both years are fitting-era (<= 2021), no lock touched.
+
+## 0hq DP10k: router transfer to HRES Mode F (rule set before running)
+
+The DP10 line used GEFS reforecast rows (2016-19). The shipped Mode F is trained on HRES rows (train 2016-20, val 2021, test 2022). Existing checkpoints give a matched pair: ref_p100 (no prior) and t49_clim_p100 (T49, clim prior fit <= 2020), plus seed twins ref_s1_p100 and t49_s1_p100. T49 alone was a small gain at 6-10 d (-0.2 to -1.0 %).
+
+DP10k mixes the two arms per lead x var x height band with w fit on 2021 and judges 2022 (DEV year, allowed). **Rule:** vs the plain arm, >= 8/16 cells at 8-10 d better with CI < 0 and no lead x cell > 0.5 % worse with CI > 0, in both seed pairs. The log also shows the router vs the clim arm alone, to see whether mixing adds anything beyond T49. CPU only, read-only, one Mode F eval at a time (nothing else is running Mode F).
+
+## 0hr DP10i year swap (PASS): the router weights are stable
+
+Weights fit on 2019 and judged on 2018 (the reverse of DP10g). Both seeds pass 16/16 at 8-10 d, and not one cell at any lead gets worse. Gains match DP10g: 8-10 d u 0-1 km -5.0 / -5.1 %, T 0-1 km -6.4 / -6.3 %, RH 0-1 km -8.4 / -8.6 %. The chosen weights are within 0.1 of the 2018 fit (0.4 mid-level v up to 0.9 near-surface T and RH).
+
+**Status of the DP10 line in the GEFS study.** The cell router is confirmed three ways: it passes on 2019 (0hn), it beats a seed-ensemble control (0hp) and it passes with the years swapped (0hr). Next: does it carry over to the shipped HRES Mode F (DP10k, 0hq, running)?
+
+## 0hs DP10k result (PASS): the router carries over to HRES Mode F
+
+Mixing the plain HRES Mode F model (ref_p100) with the T49 clim-prior model per lead x var x height band, weights fit on 2021, judged on 2022 (DEV). Both seed pairs pass 16/16 at 8-10 d, and every cell at every lead beats the plain arm with CI < 0.
+
+| 8-10 d vs plain arm (seed pair 0 / 1) | u | v | T | RH |
+|---|---|---|---|---|
+| 0-1 km | -3.9 / -3.7 | -3.4 / -3.8 | -5.0 / -6.0 | -6.6 / -6.8 |
+| 1-5 km | -2.3 / -2.1 | -1.7 / -1.9 | -1.5 / -1.8 | -2.0 / -2.1 |
+| 5-12 km | -1.0 / -1.1 | -1.0 / -1.1 | -1.7 / -0.9 | -1.4 / -1.5 |
+| 12-18 km | -1.5 / -1.8 | -0.9 / -1.2 | -1.6 / -1.5 | -1.7 / -1.6 |
+
+Short leads gain too (0-2 d RH 0-1 km -5.3 / -4.7 %, T 0-1 km -3.7 / -3.4 %). The router also beats the T49 model alone in every cell (-0.3 to -2.6 %). Weights sit at 0.3-0.8, nearer 0.5 than in the GEFS study.
+
+**Caveat.** On HRES, T49 alone was a small gain (6-10 d -0.2 to -1 %), yet the mix gains 2-6 % at 0-2 d. Mixing two different nets is also an ensemble, and here that part may be larger than in the GEFS study.
+
+**DP10l control (rule set before running).** C = mix(ref_p100, ref_s1_p100), two plain seeds, same weight fit on 2021, judged 2022. PASS if the router beats C in >= 8/16 cells at 8-10 d with CI < 0 and no lead x cell is > 0.5 % worse with CI > 0. PASS -> the prior adds value on HRES. FAIL -> on HRES most of the gain is ensembling, and the cheaper option is a seed ensemble.
+
+## 0ht DP10l result (FAIL, one clause): the prior beats seed ensembling on HRES, except upper T at short lead
+
+Control C mixes two plain seeds (ref_p100, ref_s1_p100) with the same per-cell weight fit on 2021; judged on 2022 (DEV). C alone gains 0.3-3.2 % over the plain arm (largest at 0-2 d T 12-18 km, -3.2 %).
+
+Router R vs C at 8-10 d: 15/16 cells better with CI < 0 (u0-1 -3.2, v0-1 -2.8, T0-1 -4.4, RH0-1 -5.7 %; only u5-12 -0.2 has CI touching 0). The gain over C grows with lead and is largest in the 0-1 km band.
+
+Rule FAIL because 0-2 d T 12-18 km is +1.1 % [+0.8, +1.3] worse than C (also 2-5 d T12-18 +0.5, 0-2 d RH1-5 +0.4, u5-12 +0.3 with CI > 0). There the second plain seed helps more than the clim prior.
+
+**Reading.** The DP10k gain on HRES is not only ensembling: most of it at long lead and near the ground is the prior. At short lead in the upper band the seed ensemble wins.
+
+**DP10m rule (set before running).** M3 = 3-member Gaussian mixture of P, the second plain seed and the clim arm, weights on a 0.1 simplex grid per lead x var x band cell, fit on 2021, judged 2022. PASS if M3 beats C in >= 8/16 cells at 8-10 d with CI < 0 and no lead x cell is > 0.5 % worse than C or than R with CI > 0.
+
+## 0hu DP10m result (PASS): a 3-member mix fixes the one weak cell of the router
+
+M3 mixes the plain HRES Mode F net P, a second plain seed S and the T49 clim-prior net Q. Weights are on a 0.1 simplex grid per lead x var x height band, fit on 2021 and judged on 2022 (DEV). The baselines are C = mix(P, S) and R = mix(P, Q), with 2-member weights also fit on 2021.
+
+M3 beats C in 16/16 cells at 8-10 d with CI < 0, and in every cell at every lead. No cell is worse than C or R.
+
+| 8-10 d, M3 vs C (%) | u | v | T | RH |
+|---|---|---|---|---|
+| 0-1 km | -3.3 | -2.8 | -4.4 | -5.8 |
+| 1-5 km | -1.8 | -1.3 | -1.1 | -1.4 |
+| 5-12 km | -0.6 | -0.7 | -1.0 | -0.9 |
+| 12-18 km | -1.1 | -0.7 | -1.0 | -0.9 |
+
+The DP10l miss is gone: at 0-2 d, T 12-18 km is -0.4 % vs C and -1.5 % vs R, with the seed weight at 0.7. Over R, M3 adds 0-1.5 %, mostly at 5-18 km and short lead; at low levels and long lead it ties R. The clim weight is 0.6-0.8 near the ground and 0.3-0.4 aloft.
+
+**Reading.** The two sources of gain are separate: the clim prior helps near the ground and at long lead, and the seed ensemble helps aloft at short lead. Shipping this is a Mode F product change (three nets per call), so it is a question for the user.
+
+**DP10n rule (set before running).** The same script on the other seed pair: plain ref_s1_p100, clim t49_s1_p100, second seed ref_p100. Same rule: >= 8/16 cells at 8-10 d better than C with CI < 0, and 0 lead x cells > 0.5 % worse than C or R with CI > 0.
+
+## 0hv DP10n result (PASS): the 3-member mix replicates on the other seed pair
+
+Same script as DP10m, with the other seed pair (plain ref_s1_p100, clim t49_s1_p100, second plain seed ref_p100). Weights fit on 2021, judged on 2022 (DEV).
+
+It passes 16/16 at 8-10 d vs C with CI < 0, and no lead x cell is worse than C or R.
+
+| 8-10 d, M3 vs C (%) | u | v | T | RH |
+|---|---|---|---|---|
+| 0-1 km | -3.0 | -2.9 | -5.0 | -6.0 |
+| 1-5 km | -1.6 | -1.3 | -1.0 | -1.6 |
+| 5-12 km | -0.8 | -0.6 | -0.6 | -0.9 |
+| 12-18 km | -1.3 | -0.8 | -1.1 | -1.1 |
+
+The weights are close to DP10m: clim 0.7-0.8 near the ground, 0.4-0.5 aloft. So both seed pairs pass, and the result is not tied to one seed.
+
+**DP10o rule (set before running).** Fewer weights to ship: one P/S/Q simplex per lead band, fit on 2021 by the sum over the 16 cells of the CRPS ratio to P. The pooled mix is preferred if it still beats C in 16/16 cells at 8-10 d with CI < 0 and loses <= 0.3 % vs per-cell M3 in every lead x cell (point value).
+
+## 0hw S2 seed twin result (PASS): S2 becomes the stack's model layer
+
+Twin of S2 with seed 100 (s2_gx19b_i17c_s100), scored against the seed-100 singles on the DEV 2022-23 rough-terrain quarter (n 1056, 44 stations). Rule 0hm = the 0hj rule with the seed-100 singles.
+
+| vs ra78h_tz1k_s100 (%) | gx19c_ple16_s100 | gx_i17c_s100 | S2 twin |
+|---|---|---|---|
+| crps u 0-1 km | -0.5 | -0.3 | -0.7 |
+| crps u 1-5 km | -0.3 | -0.3 | -0.6 |
+| ushear 0-1 | -0.5 | -0.2 | -0.7 |
+| bwind u low | -0.3 | -0.3 | -0.7 |
+| tw T<q10 0-1 km | -0.9 | -0.4 | -1.4 |
+
+- No cell is worse with CI > 0. The largest point value is +0.6 (tw T>q90 12-18 km), a tie.
+- Head-to-head vs gx19c_ple16_s100: u 1-5 km -0.3 % better with CI < 0. Also u 0-1 -0.3, T 5-12 -0.3, jetmax -0.5, tw spd>q90 5-12 -0.7 %, and no cell worse.
+- Miss rates match the singles within 0.001.
+
+Both seeds pass, so S2 (PLE16 terrain + daily NAO/PNA/RMM indices in one fine-tune) is the stack's model layer. Leave-one-out is already covered: each single is S2 minus one layer, and both lose to S2 on u. Caveat: the MJO RMM file ends in 2024-02, so the live use of the index inputs waits on the open MJO download question.
+
+**Next.** RV1 V3 refit on the S2 model (S1 recipe), GPU.
+
+## 0hx S3 stack check queued: RV1 V3 mean shrink on the S2 model
+
+S2 passed on both seeds (0hw), so the next stack layer is RV1 V3 (per-band mean shrink). The recipe is the same as S1 (0g5): a B5 bench of the S2 model on members <= 2021, k refit on it (RV1_MODEL opt-in, default unchanged), judged on DEV 2022-23. The B5 bench uses --ix-fill0, which only fills index inputs for 2024+ cases that are never scored.
+
+**Rule (set before running).** V3 on S2 passes the RV1 rule (v 5-12 or 12-18 km >= 0.5 pt better with station-block CI < 0, no band worse, DP0 not worse), and its v gain is within +-50 % of the S1 gain on gx19b (v 12-18 -0.63 %). PASS -> the layers still add. FAIL -> keep S2 and V3 apart in the entry list, then try V3 on u only.
+
+## 0hy DP10o result (FAIL): one weight set per lead is too coarse
+
+One P/S/Q simplex per lead band (4 weight sets instead of 64), fit on 2021 by the CRPS ratio to P summed over the 16 cells, judged on 2022 (DEV).
+
+The pooled mix still beats the seed-pair control C in 16/16 cells at 8-10 d with CI < 0. But it loses more than 0.3 % against the per-cell mix in 4 lead x cells:
+
+| Cell | Pooled vs per-cell M3 (%) |
+|---|---|
+| RH 0-1 km, 0-2 d | +0.68 |
+| RH 0-1 km, 5-8 d | +0.50 |
+| RH 0-1 km, 2-5 d | +0.43 |
+| T 12-18 km, 0-2 d | +0.36 |
+
+The pooled clim weight (0.4-0.6) is too low for RH near the ground, which wants 0.6-0.8, and the 0-2 d T aloft cell wants more seed weight. The weights differ by height more than by variable.
+
+**DP10p rule (set before running).** One simplex per lead x height band, shared by u/v/T/RH (16 weight sets). Same rule: 16/16 better than C at 8-10 d with CI < 0, and no lead x cell > 0.3 % worse than per-cell M3.
+
+## 0hz DP10p result (FAIL by one cell): pooling per lead x height band nearly matches per-cell weights
+
+One P/S/Q simplex per lead x height band, shared by u/v/T/RH (16 weight sets instead of 64), fit on 2021, judged on 2022 (DEV).
+
+At 8-10 d it matches the per-cell mix: 16/16 better than C (u0-1 -3.3, T0-1 -4.4, RH0-1 -5.8 %). The RH 0-1 km losses of DP10o are gone, because the 0-1 km band now gets clim weight 0.6-0.7.
+
+One lead x cell still breaks the 0.3 % bar: 0-2 d T 12-18 km is +0.36 % [+0.29, +0.44] vs per-cell M3. That cell wants seed weight 0.7, while the pooled 12-18 km band gives 0.4. All other cells are within 0.3 %.
+
+**DP10q rule (set before running).** The other axis: one simplex per var x height band, shared by all leads (16 sets). Same rule. If DP10q fails too, pooling closes: per-cell weights (64 x 3 numbers) passed on both seed pairs and are the ship form.
+
+## 0i0 DP10q result (PASS): one weight set per variable x height band is enough
+
+One P/S/Q simplex per var x height band, shared by all four lead bands (16 weight sets), fit on 2021, judged on 2022 (DEV).
+
+It beats the seed-pair control C in 16/16 cells at 8-10 d with CI < 0 (u0-1 -3.3, T0-1 -4.4, RH0-1 -5.8 %, the same as per-cell). No lead x cell is more than 0.3 % worse than the per-cell mix; the worst is 0-2 d T 12-18 km at +0.15 %.
+
+| Weights P / S / Q | 0-1 km | 1-5 km | 5-12 km | 12-18 km |
+|---|---|---|---|---|
+| u | .1/.2/.7 | .3/.2/.5 | .2/.4/.4 | .2/.3/.5 |
+| v | .2/.2/.6 | .3/.3/.4 | .3/.4/.3 | .3/.3/.4 |
+| T | .2/.1/.7 | .4/.2/.4 | .2/.4/.4 | .1/.5/.4 |
+| RH | .2/.1/.7 | .3/.3/.4 | .3/.3/.4 | .3/.3/.4 |
+
+**Reading.** The weights depend on height and variable, hardly on lead. Pooling across leads keeps the full gain, while pooling across variables (DP10p) or heights (DP10o) does not. With 16 weight sets the mix is simpler to ship and less likely to overfit 2021.
+
+**Replication rule (set before running).** The same script and rule on seed pair 1 (plain ref_s1_p100, clim t49_s1_p100, second seed ref_p100). If both pass, the 16-set var x band form is the ship form for the shipping question.
+
+## 0i1 DP10q-s1 result (PASS): the 16-set weight form replicates
+
+The same per var x height band pooling on seed pair 1 (plain ref_s1_p100, clim t49_s1_p100, second seed ref_p100), fit on 2021, judged on 2022 (DEV).
+
+It beats C in 16/16 cells at 8-10 d with CI < 0 (u0-1 -3.0, T0-1 -5.0, RH0-1 -6.0 %), and no lead x cell is more than 0.3 % worse than the per-cell mix (worst +0.17 %). The weights are close to seed pair 0 (clim 0.6-0.7 at 0-1 km).
+
+**Pooling line closed.** Per-lead weights fail on RH near the ground (DP10o). Per lead x band weights fail by one cell (DP10p). Per var x band weights pass on both seed pairs. If the 3-member Mode F mix is shipped, the ship form is 16 P/S/Q weight sets (one per var x height band), fit on 2021. The shipping question in Questionstoasklater.md is updated.
+
+## 0i2 S3 result (PASS): RV1 V3 still adds on top of the S2 model
+
+The RV1 per-band mean shrink was refit on the S2 model's B5 members (<= 2021; RV1_MODEL opt-in, default unchanged) and judged on DEV 2022-23 (1056 cases, station-block CI).
+
+| V3 on ... (% CRPS) | u 0-1 | u 1-5 | v 5-12 | v 12-18 | DP0 |
+|---|---|---|---|---|---|
+| S2 model (this run) | -1.01* | -0.64* | -0.41* | -0.68* | -0.32 |
+| gx19b_ple16 (S1, 0g5) | -1.14 | -0.75 | -0.37 | -0.63 | -0.33 |
+
+(* station-block CI < 0.) No cell is worse. The v 12-18 km gain is within +-50 % of S1, so the shrink and the S2 model layer add. The k values hardly move (u 0.40/0.66/0.72/0.84, v 0.40/0.40/0.68/0.52). All 5 shrink variants pass the RV1 rule on S2.
+
+**Stack so far.** S2 model (PLE16 terrain + daily NAO/PNA/RMM indices) + RV1 V3 mean shrink. The MJO-index live-feed question stays open.
+
+## 0i3 DP10r (PASS): the 3-member weights hold in both halves of 2022
+
+The DP10q ship form (one P/S/Q simplex per var x height band, fit on 2021) was judged separately on Jan-Jun and Jul-Dec 2022 (DEV, ~56k rows each, day-block CI). A 2023 check is not possible: mfg_rows holds 2016-2022 only, and 2021 is the only year outside model training, so no other fit year is valid.
+
+Rule (set first): each half >= 14/16 8-10 d cells beat C with CI < 0 and no lead x cell > 0.3 % worse than C.
+
+| 8-10 d, % vs C | u 0-1 | v 0-1 | T 0-1 | RH 0-1 | wins | bad |
+|---|---|---|---|---|---|---|
+| Jan-Jun | -3.6 | -2.9 | -4.7 | -5.8 | 16/16 | 0 |
+| Jul-Dec | -3.1 | -2.7 | -4.0 | -5.8 | 16/16 | 0 |
+
+The gain is the same in both seasons; the worst cell anywhere is 0-2 d RH 1-5 km at +0.0. The ship question in Questionstoasklater.md stands with this extra support.
+
+## 0i5 2-hour review (06:5x) and CM1 start
+
+All rows 0hn-0i3 are logged in the three places. Two CPU items run: DP10s (does a 4th Mode F net add to the 3-member mix) and CM1, a new transfer of the DP10m mixing lesson to the sonde bench: mix the S2 + RV1 V3 members with the station's own 1991-2020 balloon members, weight per var x band fit on B5 (<= 2021), judged on DEV 2022-23. Premise: Tempest and station climatology tie at u/v 0-2 km (0g8), the case where a two-source mixture gains most. Rule (set first): >= 2 of u/v/T 0-1 km >= 0.5 pt better with CI < 0, no cell > 0.3 pt worse with CI > 0.
+
+## 0i4 DP10s (PASS, small): a 4th net (clim-prior seed 2) adds to the 3-member Mode F mix
+
+M4 = plain P + plain seed 2 S + clim Q + clim seed 2 Q1, one weight set per var x height band (shared by leads), fit on 2021, judged on 2022 (DEV) against the DP10q 3-member form M3. Rule (set first): >= 8/16 8-10 d cells better with CI < 0, no lead x cell > 0.3 % worse.
+
+| % vs M3 | u 0-1 | v 0-1 | T 0-1 | RH 0-1 | 8-10 d wins | worst cell |
+|---|---|---|---|---|---|---|
+| 0-2 d | -0.45 | -1.13 | -0.75 | -0.31 | | |
+| 8-10 d | -0.30 | -0.45 | -1.02 | -0.81 | 15/16 | +0.11 (T5-12 2-5 d) |
+
+Near the ground the weights move onto the two clim-prior nets (0.1/0.1/0.4/0.4); aloft they stay spread. Dropping the second plain seed instead (M3b) loses aloft (T 12-18 0-2 d +0.96 %), so both families matter. The gain over M3 is a fifth to a quarter of M3's own gain over the seed pair, for one more net per call (4 vs 3). Only one seed set exists for this check (no third plain/clim pair). Added to the ship question as an option.
+
+## 0i6 CM1 (FAIL, 1/3) and CM1b start: clim-member mixture on the sonde bench
+
+| % CRPS vs S2 + RV1 V3, DEV 2022-23 | 0-1 km | 1-5 km | 5-12 km | 12-18 km |
+|---|---|---|---|---|
+| u (w) | -0.37 (0.00) | -0.10 (0.85) | 0.00 (1.00) | +0.01 (0.90) |
+| v (w) | +0.01 (0.00) | 0.00 (1.00) | 0.00 (1.00) | +0.01 (0.25) |
+| T (w) | **-2.85** (0.40) | **-0.42** (0.80) | -0.06 (0.85) | -0.30 (0.85) |
+
+(bold: station-block CI < 0; w = weight on the model.) Rule (0i5): >= 2 of u/v/T 0-1 km >= 0.5 pt better with CI < 0 -> only T passes, so FAIL; no cell is worse. Two readings: T near the ground gains clearly from clim members; at u/v 0-1 km the fit chose pure clim and it ties the model on DEV. The fit set is suspect: the B5 clim bank holds 1991-2020 balloons, so each 2019-20 case can sit in its own bank (the rv1_vshrink note), which favours the clim arm in the fit. CM1b refits on the 524 B5 cases from 2021 only (no self-membership), same rule.
+
+## 0i7 CM1b (PASS on marginal CRPS): clean-fit clim-member mixture helps T and u near the ground
+
+Fit on the 524 B5 cases from 2021 only (their launches cannot be in the 1991-2020 bank), judged on DEV 2022-23 (1042-1043 cases, 44 stations, station-block CI), against S2 + RV1 V3.
+
+| % CRPS (w on model) | 0-1 km | 1-5 km | 5-12 km | 12-18 km |
+|---|---|---|---|---|
+| u | **-0.72** (0.55) | 0.00 (1.00) | 0.00 (1.00) | -0.05 (0.95) |
+| v | +0.01 (0.00) | 0.00 (1.00) | 0.00 (1.00) | 0.00 (1.00) |
+| T | **-2.71** (0.35) | **-0.28** (0.90) | -0.00 (0.80) | -0.28 (0.90) |
+
+Rule (0i5): 2/3 near-ground cells >= 0.5 pt better with CI < 0, none worse -> PASS. Against CM1 the u 0-1 weight moved from 0 to 0.55 once the self-membership leak was removed, which supports that reading. v 0-1 km still picks pure clim and ties, i.e. the model adds nothing over clim there.
+
+**Not yet usable as a layer.** The weights differ by band, so a sampler would join model and clim pieces of different profiles at 1 km; shear and variogram scores are not in this judge. CM1c (next): one w per variable over the whole profile (each member is a whole model or whole clim profile), scored with the t46 cells including shear.
+
+## 0i8 CM1c (PASS): whole-profile clim-launch mixture helps near-ground and profile shape, no cell worse
+
+Each member is either a whole model profile (S2 + RV1 V3) or a whole station-clim launch (u, v and T from the same launch); cases with fewer than 10 valid launches keep the model. w fit on the 524 B5 2021 cases by exact fair mixture CRPS over 0-18 km (each var normalised by its w = 1 score). Judged on DEV 2022-23 (1056 cases, 44 stations) with rebuild_exp.report, station-block CI. Script data/kit/rebuild/cm1c_profile.py (self-check: w = 1 reproduces the model, w = 0 the clim launches, < 10 launches stay model).
+
+| Cell (% vs model) | cm1c_joint (w 0.85 all) | cm1c_var (u 1.00, v 1.00, T 0.75) |
+|---|---|---|
+| crps u 0-1 | **-0.5 better** | 0.0 tie |
+| crps T 0-1 | **-1.4 better** | **-2.0 better** |
+| vario u / v / T | **-0.6 / -0.9 / -1.0 better** | 0 / 0 / **-1.4 better** |
+| minT_5_18 | **-0.7 better** | -0.6 tie |
+| ushear / vshear 0-1 | -0.5 tie / -0.0 tie | ties |
+| worst cell | +0.3 tie (bwind u high) | +0.1 tie |
+| miss5-95 u / v / T | 0.115 / 0.122 / 0.106 (model 0.115 / 0.122 / 0.112) | 0.115 / 0.122 / 0.104 |
+
+Rule (set before): PASS for both. The whole-launch form removes the CM1b splice caveat, and it is the first CM1 form that also improves the variogram (profile shape) of all three variables. The joint form is the coherent pick (one member = one physical profile). Next: put cm1c_joint into the combined stack gate (S2 + RV1 V3 + CM1c, 0h2 rule).
+
+## 0i9 Stack gate S2 + RV1 V3 + CM1c (FAIL by one cell): every layer adds, v 0-1 km short of 1 pt
+
+Script data/kit/rebuild/stack_cm1c.py (reuses cm1c_profile.arm / fit_w / build; V3 k and CM1c w refit on B5 2021 for each arm). DEV 2022-23, 1056 cases, 44 stations, against ra78h_tz1k.
+
+| Cell (% vs ra78h_tz1k) | full | -CM1c | -V3 | -S2 |
+|---|---|---|---|---|
+| crps u 0-1 | **-2.2** | -1.7 | -2.0 | -1.9 |
+| crps v 0-1 | -0.7 tie | -0.5 tie | **-0.8** | -0.6 tie |
+| crps T 0-1 | **-1.3** | +0.1 tie | **-1.6** | **-1.4** |
+| vario u / v / T | **-1.1 / -1.0 / -1.3** | -0.4 / -0.1 / -0.4 | -1.2 / -1.2 / -1.5 | -1.0 / -0.9 / -1.0 |
+| ushear / vshear 0-1 | **-2.1 / -1.9** | -1.6 / -1.8 | -1.6 / -0.9 | -1.8 / -2.0 |
+| worst cell | -0.1 tie | +0.2 worse (v 5-12) | tie | tie |
+
+0h2 rule: no cell worse, miss5-95 within 0.006, 2/3 near-ground cells >= 1 pt with CI < 0, but v 0-1 km is only -0.7 % (tie) -> FAIL by one cell. Leave-one-out keeps all three layers: dropping CM1c costs 1.42 pt (T 0-1), V3 0.96 pt (vshear 0-1), S2 0.35 pt (u 1-5). The stack is consistent and has no losses; the gap is v near the ground, where neither the model nor the shrink beats the clim much (CM1b picked w = 0 there). Next: a v 0-1 km follow-up (model-side first), then rerun this gate.
+
+## 0ia SB1 station mean-bias shift (FAIL): near-ground station errors do not persist across years
+
+Diagnostic (DEV 2022-23, 0-1 km): the 0i9 stack's ensemble mean beats the station-clim mean by only ~1 % RMSE (v 4.91 vs 4.96 m/s; u 5.04 vs 5.08), with a small mean bias (v +0.12 m/s, up to +0.17 at 500 m). The CRPS gains of 0i9 come from distribution shape, not from the mean.
+
+Test: shift every member by the station's mean B5 (2019-21) stack error per height, shrunk by n / (n + n0). Script data/kit/rebuild/sb1_stationbias.py (self-check on the shrunk station mean).
+
+| vs 0i9 full stack | sb_n0 | **sb_n20** (rule) | sb_n60 |
+|---|---|---|---|
+| crps v 0-1 | +1.0 tie | +0.2 tie | +0.0 tie |
+| crps u 0-1 | +1.3 tie | +0.3 tie | -0.1 tie |
+| crps T 0-1 | +0.6 tie | -0.3 tie | -0.4 tie |
+| cells worse (CI > 0) | 15 | 8 (ushear 0-1 +1.3) | 0 |
+
+Rule: FAIL. The score improves steadily as the shift shrinks to zero, so the 2019-21 station errors are noise for 2022-23. Three shrink levels give the same answer, so this line is closed as a proven dead end. v 0-1 km needs new information in the model (near-surface / synoptic conditioning), which belongs to GX5 prep, not to post-processing. 0i9 stays open on that point.
+
+## 0ib BS1 near-surface speed scale on the bench stack (FAIL, no effect)
+
+BR10d fixed too-fast Mode F members at 10-100 m. Here the same median-ratio scale is fit on the B5 2021 stack and applied to the DEV 2022-23 stack (script data/kit/rebuild/bs1_speedscale.py, self-check on a known 0.5 ratio).
+
+| | 10 m | 50 m | 100 m | 150 m | 1 km |
+|---|---|---|---|---|---|
+| bench stack scale | 0.88 | 0.92 | 0.94 | 0.98 | 0.91 |
+| Mode F BR10d scale | 0.85 | 0.78 | 0.87 | 0.96 | - |
+
+| vs 0i9 full stack | bs_150 (rule) | bs_500 | bs_1000 |
+|---|---|---|---|
+| crps v 0-1 | +0.0 tie | +0.0 tie | +0.1 tie |
+| crps u 0-1 | +0.1 tie | +0.1 tie | +0.1 tie |
+| worst cell | tie | tie | ushear 0-1 +0.5 worse |
+
+Rule: FAIL. The bench members are only slightly fast near the ground and fixing it changes nothing, so the Mode F wind bias is a Mode F (forecast-input) issue, not a generator one. With SB1 (0ia) this closes the post-processing route for v 0-1 km on the bench; 0i9 stays open for a model-side input.
+
+## 0ic 2-hour review (09 Dec) + CM1d started
+
+Since the last review the 30-min cycles produced CM1b (0i7, PASS marginal), CM1c (0i8, PASS), the stack gate (0i9, FAIL by v 0-1 km only) and two closed post-processing follow-ups (0ia SB1, 0ib BS1). All are logged in the three places.
+
+Queue: (1) CM1d, CM1c on the S2 seed-100 twin (does the gain hold on a second seed?); (2) Mode F RK2 2023 half of the 0h2 gate; (3) a model-side near-surface input for v 0-1 km, with no premise yet, so no GPU retrain was started. GX5 stays closed. A question on the 0h2 v 0-1 km bar in climate mode went to Questionstoasklater.md.
+
+## 0id CM1d: CM1c holds on the S2 seed-100 twin (PASS)
+
+Rule (set before the run, in 0ic): the seed twin passes the CM1c rule; the fitted joint weight is within 0.10 of 0.85; the T 0-1 km gain is within +-50 % of -1.4 %.
+
+Result on DEV 2022-23 (1056 cases, 44 stations), weights fit on B5 2021 (524 cases): joint w 0.90. u 0-1 km -0.4 %, T 0-1 km -1.0 %, variogram u/v/T -0.5/-0.7/-0.7 %, all better; v 0-1 km -0.1 % tie; nothing worse; miss5-95 moves at most 0.005. The per-variable weights (1, 1, 0.75) again give T 0-1 km -2.1 % and vario T -1.4 %.
+
+So the CM1c gain is not a seed accident. It is smaller on the twin (w 0.90 vs 0.85), as expected for a better-spread seed. Caveat: the 2021 fit cases sit inside S2's training span, so the weight is fit on in-sample model output.
+
+## 0ie CM1e: is the CM1c weight biased by the in-sample 2021 fit? (rule FAIL, benign)
+
+The CM1c weight is fit on B5 2021 cases, which are inside S2's training years. To see what that does, the same joint objective (fair mixture CRPS over 0-18 km, each variable normalised by its w = 1 score) was swept on DEV 2022-23. This is a diagnostic only. The DEV-best weight is not used to build anything.
+
+Rule (set before): for both seeds the DEV-best w is within 0.10 of the 2021-fit w, and the DEV objective at the fit w is within 0.2 % of the DEV best.
+
+| seed | 2021-fit w | DEV-best w | DEV cost at fit w |
+|---|---|---|---|
+| 1 | 0.85 | 0.75 | +0.04 % |
+| 100 | 0.90 | 0.75 | +0.10 % |
+
+The rule fails on the weight test for seed 100 (gap 0.15). The direction is the useful part. On 2021, the model scores better than it does on unseen years, so the fit puts more weight on the model. On DEV, a bit more climatology helps. CM1c's DEV gains are therefore conservative, not inflated by the in-sample fit. The DEV curve is flat (0.75-0.85 within 0.04 %), so the cost of the bias is tiny.
+
+No change: w = 0.75 comes from DEV and must not be adopted. Possible follow-up: a fit year outside S2 training that is also outside the 1991-2020 clim bank. None exists at or before 2021, so this stays a note for the freeze-time fit.
+
+## 0if Mode F stack gate (0h2 Mode F half), RK2 2023 DEV: FAIL on one small criterion
+
+Base is the shipped Mode F balloon arm (v1 + rep_bias, sd with rep_sd). Three layers, each of which passed alone, were stacked on it: s150 (BR10d near-ground speed ratio), T10e (BR10e form A T-only, fit on D28 2021) and GX1 (cosine router to station clim, 8-14 d ramp). Leave-one-out was run, with the same random draws in every arm. The DP2 head is not a Mode F layer (it is the RA77 obs-head), so it is left out. Nothing is fitted on DEV.
+
+Rule (0h2, set before). I read the REV criterion as both speed events, 0-1 and 1-5 km: no cell worse with CI > 0; 240 h u and T 0-1 km CI < 0; the spd>q90 event probability bias no further from 0 than base; LOO keeps a layer only if removing it costs >= 0.2 pt.
+
+| check | result |
+|---|---|
+| cells worse, CI > 0 | none |
+| 240 h u 0-1 / T 0-1 | -7.5 % [-11.1, -4.0] / -6.7 % [-10.9, -2.6] |
+| other CI < 0 | 240 h v0-1 -4.0, u1-5 -3.8, T5-12 -3.6; 120 h v0-1 -1.8, T0-1 -1.1 |
+| spd>q90 0-1 km bias | +0.085 -> +0.042 (better) |
+| spd>q90 1-5 km bias | -0.0010 -> -0.0057 (further from 0: **fail**) |
+| T<q10 0-1 km bias | +0.087 -> +0.078 |
+| LOO cost | s150 +2.8 (v0-1 24 h), T10e +1.2 (T0-1 24 h), GX1 +7.1 (u0-1 240 h): keep all |
+
+The only failing item is the 1-5 km speed-event bias. It comes from GX1 at 240 h and is 0.5 pt of probability. If the 0h2 REV criterion meant the 0-1 km event (the one BR10e targeted), the stack passes. That reading is a decision for the user (Questionstoasklater.md). Next variants, in case the strict reading holds: a GX1 ramp only <= 5 km, and GX1 r10-14.
+
+## 0ig GX1 variants in the Mode F stack: a strict pass exists, but the full-height router is the better stack
+
+The 0if stack failed the strict reading only on the spd>q90 1-5 km probability bias. I tested GX1 variants inside the stack with the strict 0if rule, set before. A variant passes if the whole stack passes the rule; among passes, the best 240 h u/T 0-1 km mean wins. I also added a case-bootstrap CI on the change in |bias|. The opt-in knobs are GX_A (ramp start day) and GX_TOP (top height of the router); the defaults reproduce 0if exactly.
+
+| variant | spd>q90 1-5 km bias | strict rule | 240 h aloft gains |
+|---|---|---|---|
+| full height (0if) | -0.0010 -> -0.0057 | FAIL | u1-5 -3.8, T5-12 -3.6 (CI < 0) |
+| <= 12 km | -0.0057 | FAIL | as full, u12-18 -0.4 |
+| <= 5 km | -0.0057 | FAIL | u1-5 -3.8 |
+| <= 1 km | -0.0016 | FAIL (1000 m is in the 1-5 km event) | u1-5 -0.5 |
+| **<= 750 m** | -0.0010 (unchanged) | **PASS** | none (0) |
+| ramp from 10 d | not judged: no-op at 240 h (day 10) | - | - |
+
+All variants keep 240 h u0-1 -7.5 %, v0-1 -4.0 % and T0-1 -6.7 %.
+
+The CI shows that the full-height failure is noise. The change in |spd>q90 1-5 km bias| is +0.0047 with 95 % CI [-0.0068, +0.0060]. The 0-1 km speed event (-0.044 [-0.050, -0.038]) and the T<q10 event (-0.009) improve for real.
+
+Reading: the <= 750 m router passes the strict rule, but it buys that by dropping real week-2 gains aloft to avoid a bias move that cannot be told apart from zero. It was also picked on 2023, which adds a small selection risk. My recommendation to the user: read the REV criterion with its CI (or as 0-1 km) and keep the full-height stack; <= 750 m is the fallback if the strict reading holds. Added to the 0if question.
+
+## 0ih VS1: is the v 0-1 km gap a station-climate shape problem? (FAIL, variant 1)
+
+Climate mode has no weather-state inputs, so the remaining v 0-1 km gap in the bench stack (0i9: -0.7 % vs the -1.0 % bar) can only come from how well the model knows each station's near-surface wind climate. Premise test before any model-side input: pick the stations where station balloon climatology beats S2 + RV1 V3 on v 0-1 km in B5 2021 (clim <= 0.95 x model, >= 3 cases), then route v below 1 km at those stations to the clim launches on DEV 2022-23.
+
+Rule (set before): PASS if the routed arm improves DEV v 0-1 km by >= 0.3 pt with station-block CI < 0, and >= 2/3 of the picked stations are clim-better on DEV as well.
+
+Result: 6 stations picked (AYM00089664, CHM00051644, GMM00010618, INM00042182, KSM00047155, SPM00008383). Routed vs model: -0.17 % [-0.37, +0.00]. 4/6 stay clim-better on DEV (2-3 % each), 2 flip slightly (< 1 %). Overall DEV v 0-1 km: model 2.527, clim 2.561.
+
+Reading: the station effect persists but is small. Even a perfect station-shape input would buy about 0.2 pt, short of the 0.3 pt still missing in 0i9. Not closed (1 variant). Next variants: per-station soft weight (CM1c w per station, shrunk to the joint w) instead of a hard route; pick on 2019-21 with the in-bank caveat; then stop if still < 0.3 pt.
+
+## 0ii 2-hour review + VS1b per-station CM1c weight (FAIL)
+
+Review: rows 0id-0ih are each logged in all three places. Both stack gates now wait on the user: the Mode F stack on the REV criterion reading (0if/0ig), and the bench stack on the v 0-1 km bar (0i9). GPU idle, RAM fine, but no GPU item has a premise. GX5 is closed, and the Mode F source retrain (MF-src) needs GFS training inputs that are not on disk.
+
+VS1b (VS1 variant 2): per-station soft weight. Each station gets its own CM1c joint weight, fit on its B5 2021 cases by the same objective and shrunk to the joint w (0.85) with N0 = 12. This is applied to S2 + RV1 V3 and compared with cm1c_joint on DEV 2022-23.
+
+Rule (set before): PASS if v 0-1 km is >= 0.3 pt better than cm1c_joint with CI < 0 and no cell is > 0.3 pt worse with CI > 0.
+
+Result: v 0-1 km +0.2 % (tie), T 0-1 km -0.4 % (tie), vario v -0.2 % (better), nothing worse. 43 of 44 stations move (shrunk w 0.40-0.90). With only 12 cases per station in 2021 the raw weights scatter from 0 to 1, and the shrunk ones do not carry to DEV. Per-station climate weighting does not reach the v 0-1 km gap. VS1 has 2 variants; one more (2019-21 pick) before closing.
+
+## 0ij VS1c station pick on B5 2019-21 (FAIL, VS1 closed)
+
+VS1 variant 3. Same as 0ih, but the routed stations are picked on B5 2019-21 (1538 cases, all <= 2021) instead of 2021 alone. Caveat: 2019-20 cases sit inside the 1991-2020 station clim bank, which favours clim in the pick. New opt-in env var VS1_YEARS; the default (2021) reproduces 0ih.
+
+Rule (set before, same as 0ih): PASS if DEV v 0-1 km is >= 0.3 pt better with CI < 0 and >= 2/3 of the picked stations persist.
+
+Result: only one station passes the pick (SPM00008383; DEV n 24). Routed vs model +0.01 % [+0.00, +0.04], 0/1 persist. FAIL. Even with the in-bank lean toward clim, three years of data pick 1 station where 2021 alone picked 6, so the 0ih picks were mostly 2021 noise.
+
+VS1 is closed after 3 variants: 2021 pick -0.17 % (0ih), per-station soft weight +0.2 % (0ii), 2019-21 pick +0.01 % (0ij). Station-level routing to climate tops out near 0.2 pt on v 0-1 km, below the 0.3 pt bar. The v 0-1 km gap needs a model-side input.
+
+## 0ik VD1 v 0-1 km dispersion premise (FAIL, variant 1)
+
+After VS1 closed (0ij), the next question for a model-side v 0-1 km input is whether the gap is a spread problem. VD1 computes the spread-skill ratio (ensemble SD over the error of the ensemble mean, member-count corrected) below 1 km for S2 + RV1 V3 on B5 2021 and on DEV 2022-23. It also fits one spread scale k on B5 2021 (members stretched about the ensemble mean, v < 1 km only, grid 0.6-1.6) and applies it on DEV.
+
+Rule (set before): premise PASS if the DEV gain is >= 0.3 pt fair CRPS with station-block CI < 0 AND both spread-skill ratios sit on the same side of 1 by >= 5 %.
+
+Result: spread-skill 1.021 on B5 2021 and 0.998 on DEV. The fitted k is 1.00, so DEV is unchanged (+0.00 %); the DEV-best k would be 1.05 (diagnostic only). Overall, v 0-1 km dispersion is already calibrated, so a global variance term is not the fix. FAIL, variant 1. Next variants: dispersion conditional on day/night, season and wind regime, where errors can cancel in the pooled ratio.
+
+## 0il VD1b conditional v 0-1 km dispersion (FAIL, variant 2)
+
+VD1 found pooled v 0-1 km dispersion calibrated. VD1b checks whether errors cancel across conditions. The cases are split by local solar day (06-18 h) or night and by warm or cold half-year (hemisphere-aware). For each stratum it computes the spread-skill ratio on B5 2021 and DEV 2022-23, fits a spread scale k on B5 2021, and applies it on DEV.
+
+Rule (set before): premise PASS if the stratified-k arm improves DEV v 0-1 km by >= 0.3 pt with station-block CI < 0 AND >= 2 strata are persistently off (same side of 1 by >= 5 % in both periods).
+
+| stratum | n B5 2021 | n DEV | spread-skill B5 | spread-skill DEV | k fit |
+|---|---|---|---|---|---|
+| night-cold | 111 | 210 | 1.048 | 0.918 | 0.95 |
+| night-warm | 101 | 218 | 1.043 | 0.982 | 0.90 |
+| day-cold | 156 | 308 | 0.994 | 1.010 | 1.10 |
+| day-warm | 156 | 320 | 1.024 | 1.076 | 1.05 |
+
+Result: no stratum is persistently off; night-cold flips from over- to under-dispersed between years. The stratified k makes DEV worse: +0.20 % [+0.00, +0.41]. FAIL. Conditional dispersion moves from year to year by about as much as the signal, so it is not a stable model error. Next variant: dispersion by near-ground wind-speed regime.
+
+## 0im VD1c v 0-1 km dispersion by wind regime (FAIL, VD1 closed)
+
+VD1 variant 3. The cases are split into terciles of the forecast ensemble-mean wind speed below 1 km (cuts fit on B5 2021: 1.82 and 3.45 m/s). For each tercile the script computes the spread-skill ratio on B5 2021 and DEV 2022-23, fits a spread scale k on B5 2021 and applies it on DEV. New opt-in env var VD1_STRATA=speed in vd1b_condspread.py; the default reproduces 0il.
+
+Rule (set before, same as 0il): premise PASS if DEV v 0-1 km is >= 0.3 pt better with CI < 0 AND >= 2 strata are persistently off by >= 5 %.
+
+| tercile | n B5 2021 | n DEV | spread-skill B5 | spread-skill DEV | k fit |
+|---|---|---|---|---|---|
+| calm | 175 | 361 | 1.085 | 0.983 | 1.00 |
+| mid | 174 | 353 | 1.083 | 0.978 | 1.00 |
+| windy | 175 | 342 | 0.945 | 1.030 | 1.05 |
+
+Result: every tercile flips side between 2021 and DEV; the stratified k gives +0.00 % [-0.06, +0.07]. FAIL.
+
+VD1 is closed as a proven dead end after 3 variants (pooled 0ik, day/night x season 0il, wind regime 0im). Every dispersion signal is inside the 2021-vs-DEV swing of about 5-10 %, so the v 0-1 km spread is calibrated as far as this sample can show. The v 0-1 km gap lies in the ensemble mean or distribution shape, not the spread. A model-side input for it still has no premise.
+
+## 0in 2-hour review + VM1 mean vs shape of the v 0-1 km gap (PASS, arm B)
+
+Review: rows 0ij-0im are each logged in all three places. GPU idle (32 C). VS1 (station route) and VD1 (spread) are closed. No GPU retrain has a premise yet, so the larger item this cycle is the CPU diagnostic VM1.
+
+VM1 swaps parts of the S2 + RV1 V3 ensemble below 1 km with the station climatology, on B5 2021 and on DEV 2022-23:
+
+- A: model anomalies + clim mean.
+- B: clim anomalies + model mean.
+- Bs: B rescaled to the model spread (shape only).
+- W: model anomalies rescaled to the clim width (width only).
+
+Rule (set before): premise PASS for an arm if DEV v 0-1 km is >= 0.3 pt better with station-block CI < 0 AND B5 2021 is also >= 0.3 pt better.
+
+| arm | B5 2021 | DEV 2022-23 [CI] |
+|---|---|---|
+| A clim mean | +0.06 % | +0.93 % [+0.39, +1.59] |
+| B clim anomalies | -0.92 % | -0.70 % [-1.20, -0.22] |
+| Bs shape only | -0.21 % | +0.08 % [-0.25, +0.44] |
+| W width only | -0.17 % | -0.33 % [-0.76, +0.12] |
+
+Result: arm B passes. The model's ensemble mean is better than the climatological mean (A is worse), but the station climatology's anomaly distribution beats the model's. Neither width alone nor shape alone carries the gain; it needs the whole anomaly distribution (station-specific width together with skew and tails). This is the first premise for a model-side v 0-1 km input: station-climate v anomaly quantiles as a conditioning feature. Before any GPU retrain, VM2 checks whether B still gains on top of the CM1c joint stack (which already mixes in clim launches) and whether it holds for u and T 0-1 km.
+
+## 0io VM2 arm B on top of the CM1c joint stack (FAIL, variant 1)
+
+VM1 (0in) found that the station climatology's anomaly distribution, put around the model's ensemble mean below 1 km (arm B), beats the model's own anomalies. VM2 checks whether that gain survives on top of the cm1c_joint bench stack (S2 + RV1 V3 + CM1c joint), which already mixes in whole clim launches. Arms: B on v only (Bv), on u and v (Buv), on u, v and T (Buvt). The var set is picked on B5 2021: B gains there for u (-0.59 %), v (-0.62 %) and T (-0.34 %), so Buvt is the judged arm.
+
+Rule (set before): PASS if the picked arm improves crps v or u 0-1 km by >= 0.3 pt vs cm1c_joint with station-block CI < 0, no reported cell is > 0.3 pt worse with CI > 0, and miss5-95 u/v/T moves <= 0.02.
+
+Result (Buvt vs cm1c_joint, DEV): crps v 0-1 km -0.4 % better, T 0-1 km -0.7 % better, u 0-1 km -0.4 % tie. But vario u / v / T are +2.8 / +3.4 / +2.5 % worse, ushear_0_1 +3.5 % and vshear_0_1 +3.1 % worse, and bwind v low +1.3 % worse. miss5-95 moves <= 0.007. FAIL.
+
+Reading: splicing clim anomalies below 1 km under model members above 1 km breaks the vertical coherence of each member, and the borrowed anomalies carry the wrong 0-1 km shear. On top of CM1c the marginal-CRPS gain shrinks from 0.7 to 0.4 %. This is the case for the model-side version (a learned conditioning feature keeps each member coherent). Next post-hoc variants before that: whole-profile clim anomalies (each member one coherent launch) and a tapered blend across the 1 km seam.
+
+## 0ip VM2b coherent climate anomalies on top of CM1c (FAIL, post-hoc VM2 closed)
+
+VM2 variants 2-3. VM2 v1 (0io) spliced clim anomalies below 1 km and broke vertical coherence. Two coherent versions, both on u, v and T, on top of cm1c_joint, DEV 2022-23:
+
+- Ball: model ensemble mean + whole-profile clim anomalies (each member is one clim launch's anomaly profile).
+- Btap: clim anomalies weighted 1 below 500 m, tapering linearly to 0 at 2 km, model anomalies above (judged arm, set before the run).
+
+New opt-in env var VM2_VAR=coherent; the default reproduces 0io.
+
+Rule (same as 0io): PASS if crps v or u 0-1 km is >= 0.3 pt better with CI < 0, no cell is > 0.3 pt worse with CI > 0, and miss5-95 moves <= 0.02.
+
+Result. Ball fixes the coherence problem (vario and 0-1 km shear neutral) and gains v 0-1 km -0.4 %, T 0-1 km -0.7 % and bwind u low -0.7 %. But v 1-5 km is +0.6 % worse and bwind v low / high +0.6 / +0.7 % worse; miss5-95 rises up to 0.009. Btap ties u/v 0-1 km and gains T 0-1 km -0.7 %, but vario u/v is +0.8 / +1.1 % worse, v 1-5 km +0.5 %, T 1-5 km +0.4 % and bwind v low +1.5 % worse. FAIL.
+
+Post-hoc VM2 is closed after 3 variants (splice, whole profile, taper). Any clim anomaly pasted onto the model gains at most about 0.4 pt on v 0-1 km over CM1c and costs either aloft skill or member coherence. The 0in premise stands only for a model-side route: condition the generator on station-climate anomaly quantiles so that it learns the near-ground spread shape while keeping members coherent. That is a GPU retrain and needs a capped trial plan first.
+
+## 0iq GX-CS1 plan: station anomaly-shape inputs for the generator
+
+This is the model-side route left open by 0in (station-clim anomalies beat the model's) and 0ip (pasting them on post hoc costs coherence or aloft skill).
+
+Inputs: 12 new columns ss_{u,v,T}_{sd,q10,q50,q90}. For each station, month and launch slot (+-2 h), they describe the distribution of the 0-1 km mean anomaly of the station's own 1991-2020 balloons about their station-month mean. Training rows (all <= 2021) get leave-own-year-out values so a launch never sees itself; DEV and bench cases use the full 1991-2020 bank.
+
+How it differs from T54 (not adopted, 2026-12-03): T54 fed ERA5 1-deg climatological mean and log-SD at all heights and was aimed at 12-18 km. GX-CS1 feeds the station balloon spread shape (width, skew, tails) near the ground, which is what 0in identified.
+
+Build: scripts/global/add_station_shape_feature.py appends the columns to a copy of the S2 store (never overwrites; self-check that the leave-year-out and full-bank values agree closely and that no 2022+ rows exist). An opt-in 'ss_' hook in rebuild_bench.py fills the same columns for bench cases; no other path changes. configs/rebuild/gxcs1.toml is the S2 recipe initialised from s2_gx19b_i17c with init_widen.
+
+Cap: one 3000-step fine-tune (about 16 min; S2 took 15.5 min), start only with GPU < 75 C and RAM > 6 GB, one GPU job at a time.
+
+Rule (set before): vs S2 on DEV 2022-23, PASS if crps v 0-1 km is >= 0.3 pt better with station-block CI < 0 and no t46 cell is > 0.3 pt worse with CI > 0. Second gate: the gain must survive under CM1c joint (>= 0.2 pt). FAIL leads to variants: sd only, quantiles only, v only, lr 3 / 30, a 1981-2020 bank.
+
+## 0ir GX-CS1 build and launch
+
+This carries out the plan in 0iq. One change, decided before any result: the fine-tune starts from i5e_base, exactly as S2 did, instead of from the S2 weights. Starting from S2 would add another 3000 training steps on top of S2 and blur the comparison. With this choice the only difference from S2 is the 12 ss_ input columns. s2_gx19b_i17c_s100 is the seed-noise reference.
+
+Pieces:
+- scripts/global/add_station_shape_feature.py builds the overlay. Its self-check uses a skewed synthetic bank and tests leave-year-out and the +-2 h launch slot. The full run also asserts that every row is before 2022 and that leave-year-out values stay within 25 % of the full-bank values.
+- rebuild_bench.py has an opt-in ss_ hook. It does nothing unless the model has ss_ inputs, so existing models bench exactly as before.
+- configs/rebuild/gxcs1.toml has the same body as the S2 config (checked with diff).
+- data/kit/rebuild/run_gxcs1.sh waits until the overlay is fully written, the GPU is below 75 C and free RAM is above 6 GB. It then trains, benches, and scores t46 and the DEV block CI against S2.
+
+The rule is unchanged from 0iq. The result will go in a new row.
+
+## 0is 2-h review
+
+Work since the last review: 0ij to 0ir. VS1 and VD1 are closed. VM1 passed with arm B. The post-hoc VM2 route is closed. GX-CS1 was planned (0iq) and launched (0ir). Every result has its three log entries. Row 0iq is now marked done by 0ir.
+
+Re-ranked queue:
+1. GX-CS1 gate 1 against S2. The overlay build runs at about 2 s per station, so about 30 min, followed by the 16-min training run.
+2. GX-CS1 gate 2, now scripted: data/kit/rebuild/stack_gxcs1.py and run_gxcs1_g2.sh. After gate 1 is scored, it benches gxcs1 on B5 2021 and compares the S2 stack with the gxcs1 stack, both with V3 and CM1c refit on B5 2021. The rule is from 0iq: v 0-1 km at least 0.2 pt better with CI < 0, and no cell worse with CI > 0.
+3. If GX-CS1 fails: the 0iq variants (sd only, v only, lr 3 / 30).
+4. GX5 v3 (0ez / 0fa) stays parked, since the GPU is reserved for GX-CS1 and only one GPU job runs at a time.
+
+No new decision is needed from the user; the open questions are unchanged.
+
+## 0it PX1: do the GX-CS1 width inputs tell S2 anything new?
+
+This was run before the GX-CS1 result. For each DEV 2022-23 case it compares S2's own 0-1 km v width (the SD of the member 0-1 km means) with the station's balloon width ss_v_sd (full 1991-2020 bank). It then asks whether the ratio of the two predicts where the station climatology beats S2 (the fair CRPS gap).
+
+Rule (set before): PASS if the Spearman rho between log(ss_v_sd / model width) and the gap is >= 0.15 with a station-block CI > 0.
+
+Result: **FAIL.**
+- S2's width already tracks the station width closely: rho +0.88 [+0.82, +0.92], median 4.10 vs 4.06 m/s.
+- The ratio does not predict the gap: rho -0.07 [-0.14, -0.00].
+
+Reading: S2 already knows how wide each station's 0-1 km v distribution is. If GX-CS1 gains anything, it must come from the quantile (shape) columns. If gate 1 fails, the first variant will be quantiles only. This is a premise check, so nothing is closed.
+
+Log: data/kit/rebuild/px1_ss_premise.log.
+
+## 0iu GX-CS1 gate 1: a tie everywhere; variant 2 (quantiles only) launched
+
+gxcs1 trained in 16.4 min with exactly the S2 recipe plus the 12 ss_ columns. Scored on DEV 2022-23 against S2 with a station-block CI.
+
+Rule (0iq, set before): v 0-1 km at least 0.3 pt better with CI < 0, and no t46 cell more than 0.3 pt worse with CI > 0.
+
+Result: **FAIL**, a tie everywhere.
+- v 0-1 km -0.1 %; u and v shear 0-1 km -0.2 %; T 1-5 km -0.2 %. All ties.
+- Only tail cells moved: speed > q90 at 1-5 km is 0.3 % better; T < q10 at 1-5 and 5-12 km is 0.6 and 0.4 % worse.
+- Miss rates are unchanged, and the t46 columns for S2 and gxcs1 agree within 0.4 pt.
+
+Why: the input weights on the ss_ columns are not small. Their median column norm is 1.41, against 1.56 for the original bundle inputs (0.45 for the ple columns, 0.60 for the ix columns). The model did use the columns and found nothing new in them. The information is redundant, not under-trained, so the lr 3 / 30 variants are dropped as a dead end. This matches PX1 (0it), which found that S2 already knows each station's width.
+
+Variant 2 is launched: gxcs1b_q keeps only the 9 quantile columns (ss_*_sd dropped) and uses the same recipe. The bench hook now accepts an ordered subset of the ss_ columns, which changes nothing for existing models. Gate 2 (the CM1c stack) for gxcs1 is still running.
+
+Logs: data/kit/rebuild/exp_GXCS1_devvs.log and data/kit/rebuild/chain_GXCS1b.log.
+
+## 0iv GX-CS1 gate 2 and variant 2: closed as a dead end
+
+Gate 2 compared the S2 stack with the gxcs1 stack, both with V3 and CM1c refit on B5 2021, on DEV 2022-23. Every cell is a tie: v 0-1 km -0.1 %, T 1-5 km -0.1 %, u shear 0-1 km -0.1 %. Miss rates agree within 0.001.
+
+Variant 2, gxcs1b_q (the 9 quantile columns only, same recipe), was scored against S2 and gxcs1:
+- v 0-1 km -0.1 % against S2 and -0.0 % against gxcs1, both ties.
+- u 0-1 km -0.3 % better (CI < 0 against S2 only).
+- T < q10 at 1-5 km is 0.6 % worse against S2 and 0.7 % worse against gxcs1.
+
+That is the same pattern as gxcs1.
+
+Verdict: **FAIL**, and GX-CS1 is closed as a proven dead end rather than an under-fit. Three pieces of evidence point the same way:
+1. PX1 (0it): S2's width already correlates 0.88 with the station width.
+2. The ss_ input weights are full-size (0iu), so the model used the columns.
+3. Three trained or stacked arms all tie.
+
+A v-only variant would use a subset of inputs already shown redundant, and the lr variants were dropped in 0iu.
+
+Conclusion: the v 0-1 km gap from 0i9 is not caused by station climatological shape that the model lacks.
+
+## 0iw GX17 deep supervision: option built, run launched
+
+GX17 (a Gemini idea, low priority) adds the training score on extra heads after the intermediate blocks, so that early blocks learn useful features.
+
+The new trainer option is `deep_sup_weight` in tempest/generator/train.py. It is opt-in:
+- The default is 0, which builds no heads, adds no hooks and draws no extra random numbers.
+- With a weight above 0, each member gets a LayerNorm + Linear head after blocks 1 to depth-1. The heads join the optimizer before the cosine scheduler.
+- Forward hooks feed the block outputs to the heads, and the same score is averaged over the heads.
+- The EMA copy is taken before the hooks, so it carries none. The heads are never saved.
+
+Smoke test (20 steps, 4 members): it trains, the checkpoint has no aux keys, and Sampler loads it. The test caught two bugs, both fixed:
+1. Late binding in the hook lambda sent every member's outputs into the last member's dict.
+2. A param group added after LambdaLR made the scheduler fail.
+
+The run, gx17_ds, uses the S2 recipe unchanged plus `deep_sup_weight = 0.3`.
+
+Rule, set before the run: against S2 on DEV 2022-23, **PASS** needs all three of:
+- at least one t46 cell 0.3 pt or more better with block CI < 0;
+- no t46 cell more than 0.3 pt worse with CI > 0;
+- shear and variogram not worse beyond the S2 seed gap.
+
+The result is pending (chain_GX17.log).
+
+Correction: the 0is review called GX5 (variogram weight) parked. It was closed in 0fj after 6 variants.
+
+## 0ix 2-h review (2026-12-09 ~16:50)
+
+Since the last review (0is):
+- 0it PX1 failed.
+- 0iu and 0iv closed GX-CS1 as a proven dead end: three arms tie.
+- 0iw built the GX17 deep-supervision option, smoke-tested it (two bugs fixed) and launched gx17_ds.
+
+Every result from 0it to 0iw has its §7 row, section and To-do line. Row 0is is closed because its queued gate 2 ran in 0iv.
+
+Re-ranked queue:
+1. The GX17 result. Its run is the larger item for this review, and the GPU holds one job.
+2. If GX17 fails: a weight-0.1 variant and a last-block-only variant before closing it.
+3. GX18, the BL 4-anchor bridge basis.
+
+No new decisions for the user. The open questions in Questionstoasklater.md are unchanged.
+
+## 0iy PX2: GX18 premise check (BL-to-upper-air leak)
+
+GX18 would replace the cumsum profile build with a 4-anchor basis in the boundary layer, so that BL noise cannot leak upward. Before any GPU retrain, PX2 checked whether S2 shows such a leak at all.
+
+Method, on DEV 2022-23: for u, v and T, the correlation of member deviations (member - ensemble mean), averaged over <= 2.5 km against 12-18 km, compared with the same correlation for obs residuals (obs - ensemble mean). A reliable ensemble has the two equal. The CI comes from a station-block bootstrap.
+
+Rule, set before the run: the premise holds if |member corr| - |obs corr| >= 0.10 with CI > 0 for any variable.
+
+| var | member corr | obs resid corr | excess [95 % CI] | 11 km seam roughness, members / obs |
+|---|---|---|---|---|
+| u | +0.139 | +0.302 | -0.163 [-0.229, -0.094] | 0.97 |
+| v | +0.183 | +0.315 | -0.132 [-0.194, -0.074] | 1.10 |
+| T | -0.095 | -0.248 | -0.153 [-0.233, -0.083] | 1.03 |
+
+Verdict: **FAIL**. There is no leak: the members are less coupled across heights than the observations, and the 11 km seam is about as rough as in the obs. GX18 is parked, not closed; it reopens only if a later model shows a positive excess.
+
+Side finding: the members carry less BL-to-upper-air coupling than the obs residuals. Part of the obs correlation is shared case error that members should not copy, so this is a lead for a later variogram / energy-score check, not a defect yet.
+
+## 0iz GX17 variant 1 fails; variant 2 launched
+
+gx17_ds is the S2 recipe plus `deep_sup_weight = 0.3`. It trained 3000 steps in 31 min, about twice the S2 time, because of the extra heads.
+
+Against S2 on DEV 2022-23 (block CI), no cell is better. These are worse with CI > 0:
+
+| cell | gx17_ds vs S2 | S2 seed gap (s2_s100 vs S2) |
+|---|---|---|
+| T 5-12 km | +0.4 % | -0.0 % |
+| T 12-18 km | +0.3 % | +0.1 % |
+| vario T | +0.4 % | -0.0 % |
+| tw T>q90 0-1 km | +1.5 % | +0.0 % |
+| tw T<q10 5-12 km | +0.8 % | +0.2 % |
+
+The u and v cells are all ties (vario v -0.1 %). Miss rates move by 0.003 or less.
+
+Verdict: **FAIL** under the 0iw rule. The T losses are well beyond the seed gap, so they are real. A likely reading: the early-block heads pull the shared trunk toward coarse features and some T detail is lost.
+
+Variant 2, gx17b_ds01, uses weight 0.1 with everything else the same and the same rule. If it fails too, the next variant puts a head on the last block only, and then GX17 closes.
+
+## 0j0 PX3: where S2 lacks cross-height coupling
+
+PX2 (0iy) found S2 members less coupled between the boundary layer and 12-18 km than the obs residuals. PX3 maps this over six band pairs (0-1, 1-5, 5-12 and 12-18 km). It runs on DEV 2022-23 and, separately, on B5 (the <= 2021 fit-side cases), so that any fix could be fit on <= 2021 data.
+
+Under exchangeability (a reliable ensemble), the member-deviation correlation and the obs-residual correlation estimate the same number. Excess = |member corr| - |obs corr|; a negative excess means missing coupling.
+
+Rule, set before the run: actionable if, for some variable, at least 2 pairs have excess <= -0.10 with CI < 0 on DEV, and the same pairs have excess < 0 with CI < 0 on B5.
+
+Pairs that meet the rule:
+
+| var | pair | member corr | obs corr | DEV excess [CI] | B5 excess |
+|---|---|---|---|---|---|
+| u | 1-5 / 12-18 | +0.22 | +0.45 | -0.23 [-0.29, -0.16] | -0.24 |
+| u | 5-12 / 12-18 | +0.45 | +0.76 | -0.31 [-0.34, -0.27] | -0.30 |
+| v | 1-5 / 12-18 | +0.33 | +0.49 | -0.16 [-0.21, -0.10] | -0.09 |
+| v | 5-12 / 12-18 | +0.57 | +0.78 | -0.22 [-0.24, -0.19] | -0.20 |
+| T | 0-1 / 12-18 | -0.05 | -0.16 | -0.11 [-0.18, -0.04] | -0.11 |
+| T | 1-5 / 12-18 | -0.17 | -0.42 | -0.24 [-0.34, -0.16] | -0.21 |
+
+For T 5-12 / 12-18 km the sign is wrong: members +0.11 against obs -0.24, but the CI is wide. The tropospheric pairs are, if anything, slightly over-coupled (+0.04 to +0.13).
+
+Verdict: **ACTIONABLE**. The deficit is between 12-18 km and the troposphere, on DEV and on the fit years alike. The 12-18 km member noise is too independent of the troposphere: for wind, the jet coupling; for T, the tropopause see-saw (a warm troposphere goes with a cold lower stratosphere).
+
+Next is PX4, a value probe. It couples the 12-18 km member deviations linearly to the 5-12 km deviations, fit on B5 <= 2021 with variance kept, and scores DEV variogram / energy score and the t46 cells. If the gain is >= 0.3 pt, a model-side route follows (memory: model first, post-processing as backup).
+
+## 0j1 GX17 variant 2 fails; PX4 shows the coupling deficit is worth score
+
+### GX17 variant 2 (gx17b_ds01, deep_sup_weight 0.1)
+
+Against S2 on DEV 2022-23:
+- Better: tw spd>q90 0-1 km -0.5 %, bwind u low -0.3 %.
+- Worse with CI > 0: T 12-18 km +0.3 %, vario T +0.2 %, tw T>q90 0-1 km +0.8 %, tw T<q10 5-12 km +0.6 %, tw T<q10 12-18 km +1.1 %.
+
+The S2 seed gap on those cells is 0.0 to 0.4 %. Verdict: **FAIL** under the 0iw rule. The harm is about half of weight 0.3's. Variant 3 (gx17c_ds003, weight 0.03, same rule) checks whether a tiny weight keeps the wind-tail gain without the T harm.
+
+### PX4: value probe for the PX3 coupling deficit
+
+For each 12-18 km level, the member deviation is split into a part explained by the member's source-band deviation and a residual. The source band is 5-12 km for u and v, and 1-5 km for T. The two parts are re-mixed so that the correlation with the source band equals the obs-residual correlation, while the per-level member variance and the ensemble mean stay the same.
+
+All coefficients are fit on B5 (<= 2021). At 12 km, the u coupling factor goes from +0.81 to +0.90; at 18 km, from +0.02 to +0.31. The T factors become about -0.3 instead of -0.1 to -0.17.
+
+Rule, set before the run: worth a model-side route if a variogram score or a 12-18 km CRPS cell is >= 0.3 pt better with CI < 0 and no cell is > 0.3 pt worse with CI > 0.
+
+| arm | vario u | vario v | tw T<q10 12-18 km | jetmax 5-16 km | verdict |
+|---|---|---|---|---|---|
+| variant 1, 12-18 km | -1.0 % | -0.6 % | -0.4 % | +0.8 % worse | FAIL |
+| variant 2, 14-18 km | -0.8 % | -0.5 % | -0.2 % tie | +0.3 % tie | **PASS** |
+
+In variant 2, every other cell is a tie and the miss rates are unchanged.
+
+The PX3 deficit is real and worth variogram score. Coupling the 12-14 km levels moves the jet maximum, so those levels stay out.
+
+Next: a model-side route to the same coupling (memory: model first). The PX4 transform stays as the post-processing backup. It is opt-in and not shipped.
+
+## 0j2 2-h review (18:53)
+
+All results since the last review are logged three ways: 0iy (PX2), 0iz (GX17 v1), 0j0 (PX3), 0j1 (GX17 v2 and PX4).
+
+GX17 v3 (weight 0.03) is training on the GPU; it is this cycle's larger item. Queue order:
+1. Score GX17 v3; close GX17 on a FAIL.
+2. PX4 year-robustness check inside the <= 2021 data.
+3. Design a model-side route to the 14-18 km coupling.
+4. GX18 stays parked.
+
+No new question for the user.
+
+## 0j3 PX4 holds across years
+
+The 14-18 km coupling transform was refit on B5 2019-20 only. A separate fit on 2021 was run for comparison. The year filter is opt-in (PX4_FITYRS); by default the script still fits on all B5 years.
+
+Rule, set before the run: robust if the 2019-20 fit still passes the 0j1 rule on DEV and g differs from the 2021-only fit by at most 0.15 at every level.
+
+**Coefficients.** The largest gap from the 2021 fit:
+
+| variable | g gap | a gap |
+|---|---|---|
+| u | 0.037 | 0.032 |
+| v | 0.031 | 0.035 |
+| T | 0.076 | 0.031 |
+
+**DEV 2022-23 scores** for the 2019-20 fit against S2:
+- Better (CI < 0): vario u -0.7 %, vario v -0.6 %.
+- Ties: vario T, jetmax +0.3 %.
+- No worse cell.
+- Miss rates unchanged, except T 1-99 going from 0.034 to 0.035.
+
+Verdict: **PASS**. The deficit is a stable model property, not a quirk of one year. Next: design a model-side route and run it on the GPU after GX17 v3.
+
+## 0j4 PX4 starting at 13 km fails on the jet
+
+This variant moves the start of the coupling band to 13 km, between the 12 km version (FAIL) and the 14 km version (PASS). It is fit on B5 (<= 2021) and scored on DEV 2022-23.
+
+Rule, set before the run: the 0j1 rule, and it replaces the 14 km version only if the u-variogram gain beats it by >= 0.2 pt with jetmax still a tie.
+
+Result against S2:
+- vario u: -0.9 % (the 14 km version gets -0.8 %).
+- vario v: -0.6 % (14 km: -0.5 %).
+- jetmax 5-16 km: +0.6 % worse, CI > 0.
+
+Verdict: **FAIL**. The extra gain is 0.1 pt, and the jet harm starts once the 13-14 km levels are coupled. The band stays at 14-18 km. A model-side route has to keep its coupling at 14 km or above, or protect the jet maximum.
+
+## 0j5 GX17 variant 3 passes narrowly; a seed twin will decide
+
+Variant 3 is gx17c_ds003: deep supervision with weight 0.03 on the S2 recipe. It was scored against S2 on DEV 2022-23 under the 0iw rule.
+
+- tw spd>q90 0-1 km: -0.3 % better, CI < 0.
+- Every other cell: tie.
+- Variograms (u, v, T): tie.
+- Miss rates: unchanged.
+
+By the rule this is a **PASS**. It is marginal, though. The S2 seed twin (s2_gx19b_i17c_s100) gets -0.2 % on the same cell by itself, and -0.3 % on ushear 0-1, so the gain is about the size of seed noise.
+
+Across the three weights, the harm shrinks as the weight drops (0.3 -> 0.1 -> 0.03), while the small near-surface wind-tail gain stays.
+
+Rule for the seed twin, set before the run: confirmed if gx17c_ds003_s100 against s2_gx19b_i17c_s100 also has at least one cell >= 0.3 pt better with CI < 0, no cell > 0.3 pt worse with CI > 0, and tw spd>q90 0-1 km better in both seeds. Otherwise GX17 closes.
+
+## 0j6 PX4 holds in both seasons
+
+The 14-18 km coupling transform (fit on B5 <= 2021) was scored on DEV 2022-23 split into two halves:
+- local warm half: April-September;
+- local cold half: the other six months.
+
+Months are flipped south of the equator. The season split is an opt-in DEVSEASON setting in the scratch dev_vs.py; unset, the script runs as before.
+
+Rule, set before the run: season-robust if vario u is at least 0.3 pt better (CI < 0) in both halves and no cell is more than 0.3 pt worse (CI > 0) in either.
+
+| half | n | vario u | vario v | other better cells | worse cells |
+|---|---|---|---|---|---|
+| warm | 538 | -0.8 % | -0.5 % (tie) | vario T -0.1 % | none |
+| cold | 518 | -0.7 % | -0.5 % | T 12-18 km CRPS -0.1 % | none |
+
+Verdict: **PASS**. The coupling gain holds across years (0j3) and across seasons. It goes to the model-side route once the GX17 seed twin frees the GPU.
+
+## 0j7 2-h review (02:28)
+
+Rows 0j3-0j6 are logged in all three places; 0j3 is closed by 0j6. The GX17c seed twin finished training at 02:28 and is now benching and scoring; it is this cycle's larger item.
+
+Queue:
+1. Score the twin and adopt or close GX17 by the 0j5 rule.
+2. GX22, a model-side coupling route. Design: an opt-in cross-block variogram loss on member deviations, taken only between the source band and 14-18 km. It targets the PX4 deficit directly, avoids the whole-profile weight that failed in GX5, and leaves 12-14 km (the jet, 0j4) alone. Smoke test, then one capped GPU trial.
+3. The PX4 transform stays the opt-in backup.
+4. GX18 stays parked.
+
+No new question for the user.
+
+## 0j8 GX22: a model-side route to the cross-height coupling
+
+GX22 adds an opt-in training term, `cross_vario_weight`. Its default is 0, which leaves training unchanged.
+
+The term is a variogram score taken only on pairs that join a variable's source band to 14-18 km:
+- u and v: source band 5-12 km;
+- T: source band 1-5 km.
+
+These are the pairs where PX3 found the members under-coupled, and where the PX4 transform gained vario u -0.8 % and vario v -0.5 % across years (0j3) and seasons (0j6). The 12-14 km levels are left out because coupling them hurt the jet maximum (0j4).
+
+Checks:
+- `tests/test_cross_vario.py`: the pairs stay within one variable and inside their bands; an ensemble with the truth's coupling scores better than an uncoupled one; members equal to the truth score 0.
+- The new test plus the existing s25 and vario_phys tests: 68 passed, with the defaults byte-identical.
+- A 20-step CPU smoke run on the real training store ran clean.
+
+The first arm is gx22_xv03: the S2 recipe plus weight 0.3 with the fair estimator. It is queued behind the GX17c seed twin.
+
+Rule, set before the run: PASS against S2 on DEV 2022-23 if vario u or v is >= 0.3 pt better with CI < 0, beyond the S2 seed gap, and no cell is > 0.3 pt worse with CI > 0. On a FAIL, weights 0.1 and 1.0 and band variants come next.
+
+## 0j9 GX17 closed: the seed twin does not reproduce the gain
+
+gx17c_ds003_s100 (deep supervision at weight 0.03, seed 100) was scored against S2 seed 100 on DEV 2022-23 under the 0j5 rule.
+
+- tw spd>q90 0-1 km: -0.0 %, a tie. Seed 0 had -0.3 %.
+- tw T>q90 0-1 km: +0.6 % worse, CI > 0.
+- tw T<q10 0-1 km: +0.6 % worse, CI > 0.
+- No better cell; the variograms tie.
+
+Verdict: **FAIL**. GX17 is closed after five arms: weights 0.3, 0.1 and 0.03, the 0.03 seed twin, and the dose-response read. The harm shrinks with the weight, and the only gain does not reproduce across seeds. The deep_sup_weight option stays in train.py, opt-in with default off.
+
+The GPU now runs GX22 v1 (gx22_xv03, start 02:47).
+
+## 0ja GX22 v1 fails: the cross variogram moved the coupling the wrong way
+
+gx22_xv03 (S2 plus a fair cross-band variogram at weight 0.3) was scored against S2 on DEV 2022-23.
+
+- vario u: +0.3 % worse; vario v: +1.7 % worse (CI > 0).
+- crps v 1-5 km and bwind v high: -0.1 %, within noise.
+
+The member-vs-obs correlation check (gx22_diag.log):
+
+| Pair | S2 members | GX22 members | Obs |
+|---|---|---|---|
+| u 5-12 / 12-18 km | +0.45 | +0.42 | +0.76 |
+| v 5-12 / 12-18 km | +0.57 | +0.44 | +0.78 |
+| T 1-5 / 12-18 km | -0.17 | -0.13 | -0.42 |
+
+Verdict: **FAIL**. The variogram term can be lowered by changing spread or means, and it is only weakly sensitive to correlation, so training weakened the coupling instead of raising it.
+
+## 0jb GX22b launched: match the correlation directly
+
+New opt-in term `cross_corr_weight` in s25_losses: on the same cross pairs, the squared gap between the batch correlation of member deviations and that of the obs residuals (detached). This is the quantity PX4 matched as post-processing. Self-check added to tests/test_cross_vario.py (66 pass); CPU smoke run fine. Rule set before the run: PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap, no cell > 0.3 pt worse, and member corr u or v rises toward obs by >= 0.05.
+
+## 0jc GX22b fails the same way, and the cause is the anchor splice
+
+gx22b_cc10 (S2 plus the new correlation-matching term at weight 1.0) was scored against S2 on DEV 2022-23.
+
+- vario u +0.3 %, vario v +1.3 % worse (CI > 0); crps u 12-18 km +0.3 % worse; tw T>q90 1-5 and 5-12 km +0.7 % worse.
+- crps v 12-18 km -0.2 % better.
+
+Member-vs-obs correlation, 5-12 / 12-18 km:
+
+| Model | u | v |
+|---|---|---|
+| S2 | +0.45 | +0.57 |
+| S2 seed 100 | +0.44 | +0.57 |
+| GX17c (no cross term) | +0.45 | +0.57 |
+| GX22 v1 (variogram) | +0.42 | +0.44 |
+| GX22b (corr match) | +0.42 | +0.44 |
+| Obs | +0.76 | +0.78 |
+
+Two different losses gave the same drop, and seeds move it by only 0.01. So the target was wrong, not the loss. The fine-tune sets ft_anchor_zmin = 11 km with ft_anchor_frac = 1: every training target above 11 km is replaced by an independent draw from the frozen init model (the taper only shifts the offset at the seam). That target has little coupling across the seam, and both cross terms learned to match it.
+
+Verdict: **FAIL**, root cause found.
+
+## 0jd GX22c launched: score the cross term against the pre-splice data
+
+New opt-in `cross_on_data` (train.py + s25_losses): the cross terms score against the data target as it was before the splice. Everything else, including the main CRPS, still sees the spliced target. Default False keeps the old path. Self-check `_ydata` added (4 tests pass); CPU smoke run fine and its loss differs from GX22b, so the path is live. Same rule as 0jb.
+
+## 0je GX22c fixes the coupling; the tails pay for it
+
+gx22c_ccd10 (correlation matching at weight 1.0, scored against the data from before the anchor splice) was scored against S2 on DEV 2022-23.
+
+Member-vs-obs correlation:
+
+| Pair | S2 members | GX22c members | Obs |
+|---|---|---|---|
+| u 5-12 / 12-18 km | +0.45 | +0.70 | +0.76 |
+| v 5-12 / 12-18 km | +0.57 | +0.75 | +0.78 |
+| T 1-5 / 12-18 km | -0.17 | -0.34 | -0.41 |
+
+- vario u -1.1 %, vario v -1.0 % better (CI < 0); the S2 seed gap is 0.0.
+- 7 cells more than 0.3 pt worse (CI > 0): tw T<q10 12-18 km +1.0, tw spd>q90 12-18 km +0.8, tw spd>q90 5-12 km +0.7, tw T>q90 0-1 km +0.7, tw T<q10 5-12 km +0.6, tw T<q10 1-5 km +0.5, crps T 0-1 km +0.4.
+
+Verdict: **FAIL (near-miss)** under the rule set before the run. This confirms the 0jc root cause: once the cross term sees the pre-splice data, the coupling moves almost all the way to the observations. The largest coupling gain any model change has given so far. The tail cost is the open problem.
+
+## 0jf GX22d launched: same at weight 0.3
+
+The 2-hour review's larger item. Same rule. The chain now also runs the coupling diagnostic itself.
+
+## 0jg Why GX22c lost the tails, and GX22e queued
+
+GX22c's miss rates all fell below S2's: u 1-99 0.036 -> 0.032, v 1-99 0.037 -> 0.033, u 5-95 0.116 -> 0.112, T 5-95 0.112 -> 0.106. The member sd at 16 km rose about 4 % (u 7.68 -> 8.00). The correlation term is scale-free, so the extra width is a side effect: the ensemble grew wider while it learned the coupling. The cells GX22c lost are the threshold-weighted tail CRPS cells, which punish extra width.
+
+New opt-in `cross_vars` (train.py + s25_losses.cross_pairs): which variables the cross_corr pairs use; None keeps u, v and T. GX22e runs GX22c with u and v only, since GX22c's worst cell was a T tail (tw T<q10 12-18 km +1.0). Self-check added (5 tests pass); CPU smoke fine. It is queued after GX22d (weight 0.3). Same rule as 0jf.
+
+## 0jh Does GX22c's coupling gain survive the bench stack?
+
+Rule (set before): GXstack (GX22c + V3 + CM1c, refit on B5 2021) vs S2stack: PASS if a vario u or v gain >= 0.3 pt with CI < 0 and no cell > 0.3 pt worse with CI > 0. DEV 2022-23, n = 1056. The B5 bench of gx22c_ccd10 had to be built first (rebuild_bench.py --tag b5, CPU).
+
+Result: FAIL, narrow. vario u -0.7 %, vario v -0.8 % (both CI < 0), crps v 12-18 km -0.3 %, ushear_0_1 -0.3 %. Two cells came out just over the bar: crps T 0-1 km +0.3 % and vshear_0_1 +0.3 % (CI > 0). Miss rates are all lower than S2stack (u 5-95 0.115 -> 0.111, v 0.122 -> 0.117, T 0.106 -> 0.100). Reading: the coupling gain survives the stack at about two thirds of its raw size (raw -1.1 / -1.0 %), and the cost moves to the near surface. Next: GX22d (weight 0.3) and GX22e (u/v only) are the variants that may drop the T cost.
+
+## 0ji GX22d in the bench stack: PASS
+
+Rule (set before, same as 0jh): GX22d + V3 + CM1c vs the S2 stack; PASS if a vario u or v gain >= 0.3 pt with CI < 0 and no cell > 0.3 pt worse with CI > 0. DEV 2022-23, n = 1056. V3 and CM1c are refit on B5 2021 for each arm.
+
+Result: PASS. vario u -0.7 %, vario v -0.8 % (CI < 0), crps v 12-18 km -0.3 %, ushear_0_1 -0.3 %. The cells that came out worse with CI > 0 stay within the bar: crps T 0-1 km +0.2 %, vshear_0_1 +0.3 %. Miss rates are slightly lower than the S2 stack (u 5-95 0.115 -> 0.111, T 0.106 -> 0.103), so GX22d is less widened than GX22c (T 0.100).
+
+Seed check: S2 seed 100 stacked the same way gives vario u +0.2 %, v +0.2 %, crps T 0-1 +0.5 % and vario T +0.3 % against the S2 stack. So the GX22d vario gain is about 1 pt beyond the seed gap, and its T 0-1 cost is smaller than a reseed. GX22d (weight 0.3) keeps GX22c's stacked coupling gain at a lower near-surface cost.
+
+Not shipped: the raw DEV read (0jf: tails, t46) is still running in chain_GX22d, and a shipping decision is the user's.
+
+## 0jf GX22d: cross_corr weight 0.3
+
+Rule (set before): PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap and no cell > 0.3 pt worse (CI > 0). Raw DEV 2022-23, n = 1056.
+
+Result: FAIL, but milder than GX22c. vario u -1.0 %, vario v -1.0 % (CI < 0; the S2 seed gap is 0.0 on both), and every crps cell ties. The cost sits in the threshold-weighted tails: tw spd>q90 5-12 km +0.6 %, 12-18 km +0.6 %, tw T>q90 0-1 km +0.5 %, tw T<q10 12-18 km +0.5 %, tw T>q90 1-5 km +0.4 % (GX22c's worst was +1.0 %).
+
+Coupling (gx22_diag): 5-12/12-18 km u 0.70, v 0.75 against obs 0.76 / 0.78, the same as GX22c at a third of the weight. Miss rates fell less than GX22c's (u 5-95 0.116 -> 0.113, T 0.112 -> 0.109).
+
+Reading: weight 0.3 is enough to learn the coupling, and the width side effect shrinks with the weight but does not vanish. The stack (0ji) passes because its rule has no tw cells. Next variants: weight 0.1, and a spread counterweight that holds the member sd at S2's level.
+
+## 0jj GX22f queued: cross_corr weight 0.1
+
+The tail cost scales with the weight (GX22c at 1.0: worst tw cell +1.0 %; GX22d at 0.3: +0.6 %), while 0.3 already matches the observed 5-12/12-18 km coupling. GX22f (weight 0.1, otherwise GX22d) tests whether the vario gain holds with the tw tails inside the 0.3 pt bar. Rule (set before): PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap and no cell > 0.3 pt worse (CI > 0). It is queued after GX22e (chain_GX22f.log).
+
+## 0jk GX22d stacked, tail cells included
+
+Rule (set before): PASS if a vario u or v gain >= 0.3 pt with CI < 0 and no cell, tw cells included, > 0.3 pt worse with CI > 0. The stack script gained an opt-in `tw` argument (default unchanged). DEV 2022-23, n = 1056.
+
+Result: FAIL. The tails come out worse with CI > 0: tw spd>q90 5-12 km +0.5 %, 12-18 km +0.7 %, tw T>q90 0-1 km +0.4 %, 1-5 km +0.4 %, tw T<q10 12-18 km +0.6 %. The vario gain stays (u -0.7 %, v -0.8 %).
+
+The seed reference changes the reading. S2 seed 100, stacked the same way, fails the same rule: tw spd>q90 12-18 km +0.6 %, tw T>q90 1-5 km +0.7 % (CI > 0), crps T 0-1 km +0.5 %, vario T +0.3 %, and no vario gain. A reseed alone moves the tw cells by about 0.6 pt with a station-block CI that excludes zero, because the bootstrap counts station sampling but not training-seed spread. So the 0.3 pt tail bar cannot tell GX22d's tail cost from seed noise; only the vario gain (-0.7/-0.8 % against the seed's +0.2 %) clearly beats the seed.
+
+Rule kept as set (FAIL logged). Whether the tail cells should be judged against the seed gap is a rule change, so it goes to the user (Questionstoasklater.md). Model-side next steps: GX22e, GX22f, and a second GX22d seed to measure its own tail spread.
+
+## 0jl GX22e: wind-only cross term
+
+Rule (set before, as 0jf): PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap and no cell > 0.3 pt worse (CI > 0). Raw DEV 2022-23, n = 1056.
+
+Result: FAIL. vario u -1.1 %, vario v -1.0 % (CI < 0). Dropping the T pairs fixed the T tails: every tw T cell ties (GX22c had tw T<q10 12-18 km +1.0 %). The speed tails got worse instead: tw spd>q90 1-5 km +0.4 %, 5-12 km +0.8 %, 12-18 km +0.9 %, plus vario T +0.1 % (CI > 0). Coupling matches as before (5-12/12-18 km u 0.70, v 0.75 vs obs 0.76 / 0.78); the T cross coupling drifts away from obs without its term (1-5/12-18 km -0.17 vs obs -0.42).
+
+Reading: the T tail cost came from the T pairs. The speed-tail cost travels with the wind coupling itself: the member sd at 16 km rises (u 8.02 vs S2 7.68), and the wider wind ensemble is what the speed tail cells punish.
+
+## 0jm queued: GX22d seed twin
+
+0jk showed that a plain reseed of S2 moves the tw cells by about 0.6 pt with CI > 0. GX22d seed 100 is scored against S2 seed 100 (same-seed pair). Rule (set before): PASS if vario u or v >= 0.3 pt better (CI < 0) and no cell > 0.3 pt worse (CI > 0); a tw cell that is worse (CI > 0) in both seed pairs counts as a real GX22d cost. Queued after GX22f (chain_GX22ds.log).
+
+## 0jn GX22g queued: spread-skill counterweight
+
+GX22c, GX22d and GX22e all widen the wind ensemble past calibration (5-95 % miss rates 0.111-0.113, where a calibrated 100-member ensemble misses 0.118), and the speed tail cells pay for the extra width. New opt-in loss `ssr_weight` (s25_losses.ssr_loss, default 0 = off): for each column, the squared log ratio of the fair member variance (unbiased, x (1 + 1/m)) to the batch MSE of the member mean. The skill side is detached, so the term moves only the spread. Self-check (tests/test_cross_vario.py): about 0 for a calibrated ensemble, > 0.5 for one 3x too wide, and its gradient shrinks the spread. The cross-term tests and the golden flags-off tests pass (22).
+
+GX22g = GX22d + ssr_weight 0.1. Rule (set before): PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap and no cell > 0.3 pt worse (CI > 0). Queued after the GX22d seed twin (chain_GX22g.log); also scored against GX22d.
+
+Review (08:4x): queue = GX22f (benching) -> GX22ds -> GX22g. Every result 0jf-0jm has its §7 row, section and To-do line.
+
+## 0jo GX22f: cross_corr weight 0.1, near-miss
+
+Rule (set before, 0jj): PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap and no cell > 0.3 pt worse (CI > 0). Raw DEV 2022-23, n = 1056.
+
+Result: near-miss FAIL on one cell. vario u -1.0 %, vario v -1.0 % (CI < 0; S2 seed gap 0.0), every crps cell ties, every T tail cell ties. Only tw spd>q90 5-12 km (+0.5 %, CI > 0) is over the bar; tw spd>q90 0-1 and 1-5 km are +0.2 % (CI > 0, inside the bar). For scale, a reseed of S2 moves tw spd>q90 12-18 km by +0.5 % in the same table.
+
+The coupling is the same as at weights 0.3 and 1.0 (5-12/12-18 km u 0.70, v 0.75), and the widening is smallest so far: member sd at 16 km u 7.76 (S2 7.68, GX22d 7.83), miss 5-95 u 0.114 (S2 0.116). So the coupling saturates by weight 0.1, while the tail cost keeps falling with the weight (1.0: 7 cells, worst +1.0; 0.3: 5 cells, +0.6; 0.1: 1 cell, +0.5). Next: stack check with tails (0jp), and weight 0.03 if needed.
+
+## 0jp GX22f stacked with tail cells
+
+Rule (set before, as 0jk): PASS if a vario u or v gain >= 0.3 pt with CI < 0 and no cell, tw cells included, > 0.3 pt worse with CI > 0. DEV 2022-23, n = 1056.
+
+Result: FAIL. vario u -0.6 %, vario v -0.8 % (CI < 0). Over the bar: tw spd>q90 5-12 km +0.5 % (the same cell as raw, 0jo); at the bar: minT_5_18 +0.3 %, tw T>q90 0-1 km +0.3 %.
+
+## 0jq GX22d seed twin: what is real cost and what is noise
+
+Rule (set before, 0jm): gx22d_ccd03_s100 vs S2 s100; PASS if vario u or v >= 0.3 pt better (CI < 0) and no cell > 0.3 pt worse (CI > 0); a tw cell worse (CI > 0) in both seed pairs counts as a real GX22d cost.
+
+Result: FAIL by the rule. The vario gain replicates exactly (u -1.0 %, v -1.0 %, CI < 0; coupling u 0.70, v 0.75 as seed 0). Worse with CI > 0: tw spd>q90 5-12 km +0.6 %, 12-18 km +0.4 %, tw T>q90 5-12 km +0.5 %, tw T<q10 0-1 km +0.6 %.
+
+Sorted by the both-seeds test: tw spd>q90 5-12 km (+0.6 / +0.6 %) and 12-18 km (+0.6 / +0.4 %) are worse in both seed pairs, so they are a real cost. The T tail cells that came out worse are different cells in each seed (seed 0: T>q90 0-1, 1-5 km, T<q10 12-18 km; seed 100: T>q90 5-12 km, T<q10 0-1 km), so they are noise. GX22f (weight 0.1) keeps only the 5-12 km speed cell. The one real cost of the cross term is the upper-air speed tail, about +0.5 %, which fits the extra wind width at 5-18 km. Target for the next variants (GX22g spread counterweight running): that cell.
+
+## 0jr GX22g: the spread counterweight removes the widening
+
+Rule (set before, 0jn): PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap and no cell > 0.3 pt worse (CI > 0). Raw DEV 2022-23, n = 1056.
+
+Result: near-miss FAIL on one cell. The vario gain stays (u -1.0 %, v -1.0 %, CI < 0) and so does the coupling (5-12/12-18 km u 0.70, v 0.76). The speed tails turn from costs into gains: tw spd>q90 0-1 km -0.3 %, 1-5 km -0.9 % (CI < 0), 5-12 km -0.3 %, 12-18 km +0.4 % (ties), where GX22d had +0.6 / +0.6 % at 5-18 km. Miss rates return to calibration (5-95 u 0.118, v 0.126; GX22d 0.113 / 0.119; calibrated 0.118). Training validation spread/skill: u 1.01, v 1.02, T 1.05.
+
+Only tw T<q10 12-18 km (+0.7 %, CI > 0) is over the bar. GX22d seed 0 had +0.5 % in the same cell and seed 100 did not, so it may be a seed-0 pattern, but by the rule it fails. Next (0js): GX22h = GX22g with u/v pairs only, since GX22e showed that dropping the T pairs leaves every T tail tied.
+
+## 0jt GX22g stacked with tail cells
+
+Rule (set before, as 0jk): PASS if a vario u or v gain >= 0.3 pt with CI < 0 and no cell, tw cells included, > 0.3 pt worse with CI > 0. DEV 2022-23, n = 1056.
+
+Result: FAIL on two cells. Gains with CI < 0: vario u -0.7 %, vario v -0.8 %, tw spd>q90 1-5 km -0.8 %, crps v 12-18 km -0.3 %, ushear_0_1 -0.3 %. Every speed tail cell ties or gains in the stack, as in the raw read. Worse with CI > 0: tw T<q10 12-18 km +0.7 % (the same cell as raw, 0jr) and vshear_0_1 +0.4 % (GX22c/d stacked were +0.3 % there, the S2 seed-100 stack +0.2 % tie). The stack does not fix the 12-18 km cold tail; GX22h (u/v pairs only) is the model-side test for it.
+
+## 0ju GX22h: ssr counterweight + u/v-only cross pairs
+
+Rule (0js, set before): PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap and no cell > 0.3 pt worse (CI > 0). DEV 2022-23, n = 1056.
+
+Result: PASS. vario u -0.9 %, vario v -1.0 % (CI < 0); the S2 seed-100 run sits at 0.0 on both, so the gain is beyond seed noise. Speed tails gain (tw spd>q90 0-1 km -0.2 %, 1-5 km -0.8 %). No cell is worse with CI > 0: the 12-18 km cold tail that failed GX22g (+0.7 %) is now +0.3 % tie, so dropping T from the cross pairs removed it as GX22e predicted. Miss rates stay calibrated (5-95: u 0.118, v 0.126, T 0.113; the 100-member calibrated value is 0.118).
+
+Not yet a ship candidate: needs the seed-100 twin (0jv, same both-seeds rule as 0jm) and the stacked tail check (0jw). Nothing ships without the user's OK.
+
+## 0jx GX22h stacked with tail cells (0jw)
+
+Rule (set before, as 0jk): PASS if a vario u or v gain >= 0.3 pt with CI < 0 and no cell, tw included, > 0.3 pt worse with CI > 0. DEV 2022-23, n = 1056.
+
+Result: FAIL, narrow. Gains with CI < 0: vario u -0.6 %, vario v -0.8 %, tw spd>q90 1-5 km -0.7 %, crps v 12-18 km -0.3 %, ushear_0_1 -0.3 %. Worse with CI > 0: vshear_0_1 +0.3 % (just over the bar; every GX22 stack so far sits at +0.3..+0.4 there) and tw T<q10 12-18 km +0.4 % (+0.3 % tie raw; GX22g stacked +0.7 %). Both misses shrank from GX22g. The stack (V3 + CM1c) adds about 0.1-0.2 pt on these two cells over the raw read.
+
+Next (0jy): GX22i, the same model at cross weight 0.1, since GX22f showed the coupling saturates by 0.1 while the tail cost keeps falling with weight. The seed twin 0jv keeps running; its raw verdict still counts.
+
+## 0jz GX22h seed twin (0jv)
+
+Rule (set before, as 0jm): CONFIRMED if gx22h_ssruv_s100 vs S2 seed 100 has vario u or v >= 0.3 pt better (CI < 0) and no cell > 0.3 pt worse (CI > 0). DEV 2022-23, n = 1056.
+
+Result: CONFIRMED. vario u -1.0 %, vario v -1.0 % (CI < 0), the same size as seed 0. Also better with CI < 0: tw spd>q90 1-5 km -0.9 %, crps T 1-5 km -0.2 %, tw T<q10 1-5 km -0.4 %. No cell worse. The 12-18 km cold tail that cost the seed-0 stack is -0.1 % tie here, which points to seed noise there. Miss rates calibrated (5-95: u 0.119, v 0.129, T 0.112).
+
+GX22h is now a both-seeds raw PASS. Its stack check failed narrowly on seed 0 (0jx); 0k0 repeats it on seed 100 against the S2 seed-100 stack. stack_gx22c.py got an opt-in base=NAME argument for that (default S2 seed 0, unchanged).
+
+## 0k1 GX22h seed 100 stacked (0k0) and 0k2 GX22i
+
+0k0 rule (as 0jk): PASS if a vario u or v gain >= 0.3 pt with CI < 0 and no cell, tw included, > 0.3 pt worse with CI > 0; base = the S2 seed-100 stack. Result: PASS. Gains with CI < 0: vario u -0.8 %, v -1.0 %, T -0.3 %, ushear_0_1 -0.5 %, tw spd>q90 0-1 km -0.6 %, 1-5 km -1.1 %, tw T>q90 0-1 km -1.0 %, crps v 0-1 km -0.3 %, crps T 0-1 km -0.6 %. No cell worse; vshear_0_1 +0.1 % and tw T<q10 12-18 km +0.1 % tie. So seed 0's two stacked misses (0jx) do not repeat on seed 100.
+
+0jy rule: PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap and no cell > 0.3 pt worse (CI > 0). GX22i (cross weight 0.1) FAIL on one cell: tw T<q10 12-18 km +0.4 % worse, with the same gains as GX22h (vario -0.9/-1.0 %). The S2 seed-100 run alone sits at +0.4 % (tie) on that cell against S2 seed 0, so it is a noisy cell, not a weight effect. Weight branch closed at 0.3.
+
+Next (0k3): a third seed pair (S2 s200 and GX22h s200) to break the tie between seed 0 (stacked FAIL, narrow) and seed 100 (stacked PASS).
+
+## 0k5 0i9 stack gate with GX22h as generator (0k4)
+
+Rule (0h2, set before): no cell worse with CI > 0; u/v/T 0-1 km each >= 1 pt better, >= 2 of them CI < 0; miss5-95 within 0.02; leave-one-out keeps a layer if removing it costs >= 0.2 pt. Base ra78h_tz1k, DEV 2022-23, n = 1056. stack_cm1c.py got an opt-in generator argument (default S2, the 0i9 run, unchanged).
+
+Result: FAIL, one cell short, as predicted before the run. u 0-1 km -2.2 %, T 0-1 km -1.4 %, v 0-1 km -0.8 % (now CI < 0; the S2 stack was -0.7 % tie). No cell worse; miss5-95 moves at most 0.006. The coupling gain carries into the full stack: vario u -1.7 %, v -1.8 % against the base (S2 stack -1.1 / -1.0 %); vshear_0_1 -1.6 %, ushear_0_1 -2.4 %. Leave-one-out keeps every layer; dropping GX22h costs 0.85 pt on vario v. The v 0-1 km gap (0.2 pt short) remains the only open cell of the gate.
+
+## 0k6 GX22h third seed (0k3)
+
+Rule (set before): CONFIRMED if GX22h s200 vs S2 s200 has vario u or v >= 0.3 pt better (CI < 0) and no cell > 0.3 pt worse (CI > 0), raw and stacked with tail cells. DEV 2022-23, n = 1056.
+
+Result: CONFIRMED. Raw: vario u -1.0 %, vario v -1.1 %, tw spd>q90 0-1 km -0.5 %, 1-5 km -0.9 % (CI < 0); no cell worse; miss5-95 u/v/T 0.118/0.127/0.113. Stacked against the S2 seed-200 stack: vario u -0.7 %, v -0.8 %, tw spd>q90 0-1 km -0.3 %, 1-5 km -0.8 %, tw T<q10 0-1 km -0.4 %, crps v 12-18 km -0.2 % (CI < 0); no cell worse.
+
+Tally over three seeds: raw PASS 3/3 (vario -0.9..-1.1 %), stacked PASS 2/3. The one stacked miss (seed 0, 0jx) was vshear_0_1 +0.3 % and tw T<q10 12-18 km +0.4 %; both cells tie on seeds 100 and 200, and S2's own reseeds move those cells by up to 0.4 %. GX22h is a ship candidate; the decision is the user's (Questionstoasklater.md).
+
+
+## 0ka Final product features #1-#8 (2026-12-10)
+
+New opt-in module `tempest_arknet/rocketry.py`; nothing existing changed and `__init__` does not import it.
+
+- `global_monte_carlo`: global samples become a `MonteCarlo` on an altitude grid. p, rho and a come from each row (profiles.thermo); it reuses `api._columns`, so the extension above 18 km and its flag behave as in `profile()`.
+- #1 `derived`: mu, nu, Re per metre per m/s, local p / rho scale heights, lapse, WGS84 gravity, geocentric latitude and radius.
+- #2 `realisation(mc, i)`: one function of altitude per run, shared by every body of a flight (`sample_id`).
+- #3 `landing_dispersion`: drogue / main drift per run, with 50 / 90 / 99 % Gaussian ellipses. `ballistic_wind`: user layer weights.
+- #4 `rocketpy_atmosphere`: `set_atmospheric_model` kwargs, `custom_atmosphere` with (height, value) arrays, as in the RocketPy docs. `gram_table`: Earth-GRAM OUTPUT.csv names and units.
+- #5 `spread_scale(k | bands)`: k = 1 returns the same runs. Pressure is not re-integrated; this shortcut is noted in the code.
+- #6 `sigma_w`: Lenschow profile from the user's zi and H, with the DP9 accuracy text (flat x1.2; complex terrain 1.5-2x too strong).
+- #7 `motor_soak`: `soak.summary` on 24 hourly t2m, with the user's tau.
+- #8 `cloud_proxies`: Espy LCL plus 0 C crossings, labelled proxy.
+
+Self-check: `tempest_arknet/tests/test_rocketry.py` passes 11/11. It covers a landing hand case (95 s descent, exact), 90 % ellipse coverage between 0.88 and 0.92 on 2000 runs, scale height = RdT/g within 2 %, the global bridge matching the regional columns, and k = 1 being bit-for-bit. `test_tempest_arknet` still passes 27/27.
+
+Not done:
+- The CLI and README do not expose these yet.
+- RocketPy is not installed, so the kwargs were checked against its docs only.
+- Downrange (> 50 km) second draws are not done.
+
+## 0k8 GX22j: low-band cross term (v 0-1 / 1-5 km coupling) (2026-12-10)
+
+GX22h + `cross_low_weight = 0.3` (opt-in cross_corr term on u/v 0-1 km x 1-5 km pairs). Rule (0k7, set before): vs GX22h, crps v 0-1 km >= 0.3 pt better (CI < 0), no cell > 0.3 pt worse, and v 0-1/1-5 member corr moves >= 0.05 toward obs.
+
+**FAIL.** DEV 2022-23, n = 1056: crps v 0-1 +0.0 % (tie); v 0-1/1-5 member corr 0.56 -> 0.58 (obs 0.66); u 0-1/1-5 0.65 -> 0.63; u 1-5 +0.1 % (CI > 0, under the bar); all other cells tie, miss rates unchanged. The seam-coupling term at this weight does not reach the v 0-1 km gap. GX22h stays the generator. Logs: data/kit/rebuild/exp_GX22j_devvs.log, gx22j_bluv03_diag.log.
+
+## 0k9 L1: final candidates on independent Doppler-lidar truth, 0-2 km (2026-12-10)
+
+Raw S2, GX22h (seed 0), GX22h seed 100 vs ra78h_tz1k, vs S2 and vs lidar climatology, on ARM SGP Lamont 2022-23 (300 cases, day-block CI) and Cloudnet 2022-23 (1320 cases, 17 sites, site-block CI). Rule (set before): PASS if no u/v cell at 0-1 or 1-2 km is worse with CI > 0 on either set.
+
+Bug found and fixed first: 2 Warsaw Cloudnet truth cases carry the undecoded netCDF fill (9.97e36) at 0-1 km. `cn_truth.npz` predates the fill mask in dp5_cloudnet_cases.py, which masks at load; L1_lidar_compare.py did not, so every Cloudnet 0-1 km ratio read +0.0 %. It now masks abs >= 150 m/s the same way.
+
+**PASS.**
+
+| CRPS change, % (95 % CI) | ARM u0-1 | ARM u1-2 | ARM v0-1 | ARM v1-2 | CN u0-1 | CN u1-2 | CN v0-1 | CN v1-2 |
+|---|---|---|---|---|---|---|---|---|
+| S2 vs ra78h_tz1k | +0.8 | +0.3 | +0.4 | +0.0 | -1.0 | -1.3 | -0.6 | +0.1 |
+| GX22h vs ra78h_tz1k | +0.6 | +0.2 | +0.3 | -0.2 | -1.1 | -1.3 | -0.6 | +0.1 |
+| GX22h s100 vs ra78h_tz1k | +0.6 | +0.5 | +0.2 | +0.2 | -1.3 | -1.2 | -0.6 | -0.2 |
+| GX22h vs S2 | **-0.2** | -0.1 | -0.1 | -0.2 | -0.1 | +0.0 | -0.0 | -0.0 |
+| GX22h vs lidar clim | +1.1 | -2.8 | +0.7 | +1.4 | -0.4 | +2.1 | +1.0 | +1.5 |
+
+Every cell is a tie (CI straddles 0) except GX22h vs S2 ARM u0-1 (CI < 0). Reading: the candidates are no worse than ra78h_tz1k on truth they never saw. The sonde result "u 0-2 km ties station climatology" holds on lidar too, so that gap is real and not a sonde artefact. There is no lidar v 0-1 km gain to support 0i9. Logs: data/kit/rebuild/L1_vs_ra78.log, L1_vs_s2.log, L1_vs_clim.log.
+
+## 0kc GX22k: T anchor splice faded to the data above 14 km (fix A3) (2026-12-10)
+
+GX22h + `ft_anchor_fade = {T = 3000}`: the T targets from the frozen base apply at the 11 km seam and fade to the real data by 14 km. A3 premise: since SB11 every fine-tune trains T above 11 km on an independent base-model draw, so its coupling to lower T is wrong (1-5/12-18 member corr -0.19 vs obs -0.42).
+
+Rule (0kb, set before): vs GX22h, the corr moves >= 0.05 toward obs; crps T 12-18 and tw T<q10 12-18 not > 0.3 pt worse; no other cell > 0.3 pt worse (CI > 0).
+
+**FAIL on two cells.** DEV 2022-23, n = 1056:
+- **Coupling:** 1-5/12-18 corr -0.19 -> -0.24 and 5-12/12-18 +0.07 -> +0.02, each +0.05 toward obs (exactly the bar).
+- **T 12-18 km:** crps -0.3 %, minT_5_18 -0.4, tw T<q10 +0.2, tw T>q90 -0.9, all ties. So the feared polar cold-tail cost did not show.
+- **Small gains (CI < 0):** vario u, crps u 5-12, crps v 1-5, bwind u/v high, all -0.1 %.
+- **Failing cells:** tw T>q90 0-1 km +0.7 % and 1-5 km +0.7 % (CI > 0). It is odd that a change above 11 km costs the low warm tails, which points to seed noise or a shared-weight side effect. The seed-100 twin (0kd) runs next.
+
+Logs: data/kit/rebuild/exp_GX22k_devvs.log, gx22k_tfade3_diag.log.
+
+## 0ke A8: Durban site-elevation diagnosis on DEV (2026-12-10)
+
+Question: does the 2025 Durban regression repeat on DEV, so that a fix could be tuned there? In 2025, re-indexing to the site elevation moved Durban's T 0-1 km bias from +0.9 to +2.9 K, and a fix tuned on 2025 is not allowed. Read-only: per-station ensemble-mean bias for the GX22h bench, which already samples with `elevation=`. DEV 2022-23 only; dev_cases.csv also holds 2024 rows, and the script filters them out. Day-block CI. Script: data/kit/rebuild/a8_durban.py.
+
+Rule (set before): it repeats if Durban T 0-1 km bias > +0.5 K (CI > 0) and >= 0.5 K above the median station; else A8 is year-specific and closes as a documented limit.
+
+**Not repeated: Durban is cold on DEV.** n = 24.
+
+| Durban bias | 0-1 km | 1-5 km | 5-12 km |
+|---|---|---|---|
+| T (K) | -1.26 [-2.67,+0.34] | -1.54 [-2.69,-0.35] | -1.04 [-1.85,-0.19] |
+| median station T | +0.05 | +0.04 | +0.19 |
+| v (m/s) | +1.10 | +2.84 [+1.00,+4.85] (43/44) | +2.84 |
+
+A shift cap or own-lapse fix would push DEV the wrong way, so there is no fix. The 2025 warm bias was year-specific, and A8 stays a documented limitation. Side finding, noted and not chased (one station, 24 cases): Durban v 1-5 km is +2.8 m/s too southerly. Caveat: the 2025 numbers came from the Earth-GRAM comparison model run, not this generator.
+
+## 0kf A2: u 0-2 km vs station climatology on the final stack (2026-12-10)
+
+DP10 table (0g8) re-run on the final candidates: Tempest / station-clim CRPS ratio with station-block CI, DEV 2022-23, 1056 cases. Script: data/kit/rebuild/a2_clim_table.py. Rule (set before): A2 is closed if the final stack has no FLAG (CI wholly above 1) at u 0-1 and u 1-2 km and no new FLAG elsewhere.
+
+**PASS: tie reached.**
+
+| u, Tempest / clim | 0-1 km | 1-2 km |
+|---|---|---|
+| ra78h_tz1k raw (sanity = 0g8) | 1.022 [1.007,1.039] FLAG | 1.021 [1.002,1.040] FLAG |
+| GX22h raw | 1.014 [0.999,1.031] | 1.014 [0.996,1.033] |
+| GX22h + RV1 V3 | 1.004 [0.994,1.015] | 1.007 [0.992,1.022] |
+| **GX22h + V3 + CM1c (final stack)** | **1.000 [0.991,1.009]** | **1.004 [0.992,1.019]** |
+
+No FLAG anywhere on the final stack. It beats climatology in 9 of 15 cells (u 5-12/12-18, v 2-5, T 1-2..12-18) and ties the rest. GX22h alone already removes both flags, and V3 + CM1c bring u to parity. The lidar check (0k9) agrees on independent truth.
+
+## 0kg A5: speed tail at 5-18 km on the final stack (2026-12-10)
+
+Final stack (GX22h + RV1 V3 + CM1c) against the same stack on the S2 generator, seeds 0 and 100, DEV 2022-23, 1056 cases, tail-weighted cells on. Script: data/kit/rebuild/a5_tail_stack.py. Rule (set before): A5 is accepted as reseed noise if, on both seeds, tw spd>q90 at 5-12 and 12-18 km is within +0.3 pt or its CI includes 0. It stays open if any seed is worse by more than 0.3 pt with CI > 0.
+
+**FAIL (small): A5 stays open.**
+
+| GX22h stack vs S2 stack | seed 0 | seed 100 |
+|---|---|---|
+| tw spd>q90 5-12 km | -0.3 % tie | -0.3 % tie |
+| tw spd>q90 12-18 km | **+0.6 % worse** | +0.4 % tie |
+| tw spd>q90 1-5 km | -0.7 % better | -1.1 % better |
+| vario u / v | -0.6 / -0.8 % better | -0.8 / -1.0 % better |
+| other worse cells | tw T<q10 12-18 +0.4 %, vshear 0-1 +0.3 % | none |
+| v miss5-95 (S2 stack 0.122; ideal 0.118) | 0.126 | 0.127 |
+
+The 12-18 km lean shows on one seed of two, at the size of the 0jk reseed noise. The winds there come from the anchor splice (A3). No fix was tried: the impact is low, and a fix would be a new variant. B1 (v slightly over-confident) is confirmed on the stack.
+
+## 0kh GX22k seed twin (A3 temperature coupling aloft) (2026-12-10)
+
+gx22k_tfade3_s100 (GX22h + ft_anchor_fade {T = 3000}) against gx22h_ssruv_s100, DEV 2022-23, 1056 cases. The rule (0kd, set before) is the 0kb rule, plus: the seed-0 tw T>q90 0-1 / 1-5 km cost is real only if it repeats with CI > 0.
+
+**PASS on seed 100.** No cell is worse. tw T>q90 is -0.0 % at 0-1 km and +0.0 % at 1-5 km, so the seed-0 cost did not repeat and counts as seed noise. crps T 12-18 is -0.3 % (tie) and tw T<q10 12-18 is +0.1 % (tie).
+
+| T member corr (obs) | GX22h s100 | GX22k s100 |
+|---|---|---|
+| 1-5 / 12-18 km (-0.42) | -0.18 | -0.23 |
+| 5-12 / 12-18 km (-0.23) | +0.09 | +0.02 |
+
+So far the fix passes on 1 of 2 seeds. A third seed (0ki, seed 200) decides it by the 2-of-3 rule.
+
+## 0kj C1 part: ONNX export of GX22h (2026-12-10)
+
+GX22h (models/rebuild/gx22h_ssruv.pt, 4 members) exported with tempest/export_onnx.py and checked with the G5 gates. Rule (set before): PASS if pass_all. The gates are FP32 vs torch, INT8 vs FP32 CRPS within 0.3 %, 99.9 % step shear within 1 %, < 250 ms per 100 samples on 4 threads, and INT8 < 75 MB.
+
+The first try asked for 2022-23 gate rows and found none: the fine-tune dataset ends in 2021. export_onnx now stops with a clear message on 0 rows, where it used to crash with a reshape error. It also has an opt-in `--last-year` (default 2025, as before). The gate ran on 2000 rows from 2021. These gates compare graphs on the same rows; they do not measure skill.
+
+**PASS.**
+
+| Gate | Value | Limit |
+|---|---|---|
+| FP32 vs torch, max abs | 0.0051 | 1e-3 x output scale |
+| INT8 vs FP32 CRPS | -0.002 % (worst column 0.07 %) | 0.3 % |
+| 99.9 % step shear | +0.01 % | 1 % |
+| INT8 speed | 8.0 ms per 100 samples | 250 ms |
+| INT8 size | 33.3 MB (FP32 54.5 MB) | 75 MB |
+
+The FP16 graph still fails to load (a Cast type error). FP16 is extra and has no gate. Still open in C1: the Mode F / global smoke run, the Earth-GRAM ratio table and the b5 bench for GX22h.
+
+## 0kk GX22k third seed: A3 fix passes 2 of 3 (2026-12-10)
+
+gx22k_tfade3_s200 against gx22h_ssruv_s200, DEV 2022-23, 1056 cases, same rule as 0kb/0ki.
+
+**PASS on seed 200.** No cell is worse. vario u is -0.1 %, crps T 12-18 -0.5 % (tie) and tw T>q90 12-18 -1.0 % (tie).
+
+| T member corr (obs) | seed 0 GX22h -> GX22k | seed 100 | seed 200 |
+|---|---|---|---|
+| 1-5 / 12-18 km (-0.42) | -0.19 -> -0.24 | -0.18 -> -0.23 | -0.16 -> -0.23 |
+| 5-12 / 12-18 km (-0.24) | +0.07 -> +0.02 | +0.09 -> +0.02 | +0.07 -> +0.02 |
+| verdict | FAIL (tw T>q90 0-1/1-5 +0.7 %) | PASS | PASS |
+
+The fix passes on 2 of 3 seeds. The seed-0 tail cost did not repeat, so it counts as seed noise. The coupling moves toward the observed values on every seed, but it closes only about a fifth of the gap. Next: the same check inside the final stack (0kl).
+
+## 0kl / 0km GX22k inside the final stack; A2 re-check (2026-12-10)
+
+GX22k + RV1 V3 + CM1c against GX22h + V3 + CM1c, seeds 0 / 100 / 200, DEV 2022-23, 1056 cases, tw cells on. V3 k and CM1c w are refit on B5 2021 for every arm; three new b5 benches were made first. Script: data/kit/rebuild/gx22k_stack.py. Rule (set before): GX22k replaces GX22h if, on at least 2 of 3 seeds, no cell is more than 0.3 pt worse with CI > 0, and crps T 12-18 / tw T<q10 12-18 are never more than 0.3 pt worse.
+
+**0kl: PASS (2 of 3 seeds).**
+
+| GX22k stack vs GX22h stack | seed 0 | seed 100 | seed 200 |
+|---|---|---|---|
+| worse cells | tw T>q90 0-1 +0.6 %, 1-5 +0.6 % | vshear 0-1 +0.1 % | none |
+| crps T 12-18 km | -0.2 % tie | -0.2 % tie | -0.4 % tie |
+| tw T<q10 12-18 km | -0.2 % tie | +0.1 % tie | -0.3 % tie |
+| crps u 5-12 km | -0.1 % | -0.1 % | -0.1 % |
+| T miss5-95 (ideal 0.118) | 0.106 -> 0.111 | 0.106 -> 0.111 | 0.106 -> 0.112 |
+
+The seed-0 warm-tail cost carries over from the raw model into the stack. GX22k is now the final-stack candidate in place of GX22h. It stays opt-in: replacing S2 needs your OK (D1).
+
+**0km: A2 tie kept.** The DP10 table with GX22k: the final stack scores u 0-1 1.000 [0.991, 1.010] and u 1-2 1.004 [0.992, 1.019]. u 5-12 (0.979) and u 12-18 (0.946) are better than climatology. The only FLAG is the ra78h_tz1k sanity row, as in 0g8.
+
+## 0ko A5b: speed-tail check with GX22k as the stack generator (2026-12-10)
+
+This repeats 0kg with GX22k in place of GX22h. Compared: GX22k + RV1 V3 + CM1c against the same stack on S2, seeds 0, 100 and 200, DEV 2022-23, 1056 cases, tw cells on. Script: data/kit/rebuild/a5b_tail_stack_gx22k.py (read-only, CPU). Rule (set before): accept A5 as reseed noise if, on all three seeds, tw spd>q90 at 5-12 and 12-18 km is within +0.3 pt or its CI includes 0.
+
+**FAIL by the rule, on seed 0 only. A5 stays open but is small.**
+
+| GX22k stack vs S2 stack | seed 0 | seed 100 | seed 200 |
+|---|---|---|---|
+| tw spd>q90 12-18 km | +0.6 % worse | +0.3 % tie | +0.2 % tie |
+| tw spd>q90 5-12 km | -0.4 % better | -0.3 % tie | -0.6 % better |
+| other worse cells | tw T>q90 1-5 +0.7 %, vshear 0-1 +0.4 % | none | none |
+| vario u / v | -0.7 / -0.8 % | -0.9 / -1.0 % | -0.8 / -0.8 % |
+
+On this check GX22k is no worse than GX22h: 12-18 km seed 0 is +0.6 % in both, and seed 100 is +0.3 % here against +0.4 % with GX22h. The seed-0 costs are the known GX22k seed-0 warm-tail cost (0kl). No fix was tried, because a fix would be a new variant.
+
+## 0kn L1b: GX22k on independent lidar truth (2026-12-10)
+
+This repeats 0k9 for the three GX22k seeds, using raw models. Truth sets: ARM Lamont 2022-23 (300 cases, day-block CI) and Cloudnet 2022-23 (1320 cases, site-block CI). Bands: 0-1 and 1-2 km. Scripts: run_L1b.sh and L1_lidar_compare.py (CPU, about 30 min). Rule (set before): PASS if, on at least 2 of 3 seeds, no u/v cell is worse than GX22h seed 0 with CI > 0 on either set, and every cell stays a tie against lidar climatology.
+
+**PASS on 3 of 3 seeds.**
+
+| GX22k vs GX22h | seed 0 | seed 100 | seed 200 |
+|---|---|---|---|
+| ARM u0-1 / u1-2 | +0.1 / +0.1 tie | -0.0 / +0.3 tie | -0.4 / -0.3 tie |
+| Cloudnet u0-1 / u1-2 | -0.0 / +0.1 tie | -0.2 / +0.2 tie | +0.1 / +0.3 tie |
+| v cells | ties; Cloudnet v1-2 -0.1 % better | ties | ties |
+
+Against lidar climatology every cell ties on all seeds. ARM: u0-1 +0.7..+1.2 %, u1-2 -2.5..-3.0 %. Cloudnet: u0-1 -0.4..-0.5 %, u1-2 +2.0..+2.1 %. The u 0-2 km tie with climatology therefore holds on truth the sonde bench never saw, and GX22k is equal to GX22h on lidar.
+
+## 0kp C1: Earth-GRAM 2026 ratio table for the final generator (2026-12-10)
+
+Tempest CRPS / Earth-GRAM 2026 CRPS on DEV 2022-23 (dev_gram26m), with a station-block CI. Bands: u, v and T at 0-1, 1-2, 2-5, 5-12 and 12-18 km. Arms: GX22h stack (seed 0) and GX22k stack (seeds 0, 100 and 200). Script: data/kit/rebuild/c1_gram_ratio.py (read-only, CPU, ratios only). Rule (set before): PASS if, for seeds 100 and 200, every cell's ratio is at most the GX22h-stack ratio + 0.005, and no cell that beats GRAM with the GX22h stack loses that status.
+
+**PASS.** Every cell of the GX22k stack is within ±0.002 of the GX22h stack. Ratios for GX22k seed 100 (below 1 = Tempest better):
+
+| | 0-1 | 1-2 | 2-5 | 5-12 | 12-18 km |
+|---|---|---|---|---|---|
+| u | 0.917 better | 0.978 better | 0.992 tie | 0.980 better | 0.950 better |
+| v | 0.931 better | 0.984 better | 0.990 tie | 0.996 tie | 1.006 tie |
+| T | 0.876 better | 0.962 better | 0.945 better | 0.938 better | 0.889 better |
+
+The final stack beats Earth-GRAM 2026 in 12 of 15 cells and has no FLAG. The cell closest to a flag is v 12-18 km at 1.006 [0.997, 1.015], the same as with GX22h. Remaining C1 items: a Mode F / global smoke run and a b5 2019-21 bench.
+
+## 0kq C1: other years, GX22k on the B5 2019-21 bench (2026-12-10)
+
+This compares raw GX22k with raw GX22h, seed against seed (0/0, 100/100, 200/200), on the B5 2019-21 sonde bench. It uses only the 1446 cases that are not in the fine-tune train or val rows (rv10_b5_split: none or gap). Stacks are left out because V3 and CM1c are fit on B5 2021. Script: data/kit/rebuild/c1_b5_gx22k.py (read-only, CPU). Rule (set before): PASS if, on at least 2 of 3 seeds, no cell is more than 0.3 pt worse with CI > 0 and crps T 12-18 is not worse with CI > 0.
+
+**PASS on 2 of 3 seeds.**
+
+| GX22k vs GX22h, B5 2019-21 | seed 0 | seed 100 | seed 200 |
+|---|---|---|---|
+| crps T 12-18 km | -0.7 % better | -0.7 % better | -0.7 % better |
+| tw T>q90 12-18 km | -1.0 % better | -1.4 % better | -1.2 % better |
+| tw T<q10 12-18 km | -2.0 % better | -1.0 % better | -1.7 % better |
+| worse cells | tw T<q10 0-1 +0.5 %, u 0-1 / ushear +0.1 % | none | u 0-1, u 1-5, bwind u low +0.1 % |
+
+On other years the 12-18 km T gain that GX22k (ft_anchor_fade) was built for is clear, with CI < 0 on every seed. On DEV 2022-23 it was a -0.2..-0.4 % tie. Seed 0 again carries a low-level T-tail cost, which matches 0kl and 0ko.
+
+## 0ks Regression sweep after the opt-in edits (2026-12-10)
+
+Full pytest on tests/ plus tempest_arknet/tests: 657 tests, CPU only. Rule (set before): PASS means no failures. **PASS:** 653 passed, 4 skipped (the skip conditions are in the log), 0 failed, in 11 min. Log: data/kit/rebuild/regress_2026-12-10.log.
+
+## 0kt Ship-path check for GX22k (2026-12-10)
+
+Question: can the shipped global runtime (tempest/output/global_atmosphere.GlobalAtmosphere with models/global/bundle_v3 and its 72 cond inputs) run the rebuild generator? Rule (set before): PASS means it loads GX22k unchanged. **FAIL (finding).**
+
+- Rebuild generators (GX22h, GX22k, S2) are trained on rebuild_balloon_ft_uvrh_ee_tfs_tfd25.npz, which has 86 cond inputs. The 14 extra ones are ad, eesc, tf_sd2, tf_sd8, tf_tpi8, tfd_gx25, tfd_gx8, tfd_gy25, tfd_gy8, tfd_sx25, tfd_sx8, tfd_sy25, tfd_sy8 and vf50. They are built only in scripts/global/rebuild_bench.py cmd_model.
+- The V3 and CM1c post-steps also live in bench scripts only.
+- The bench path runs and gives finite outputs (every bench this cycle).
+- Mode F global (modeF_global.pt) is a separate net that does not use the generator, so it is not affected.
+
+Shipping GX22k needs opt-in runtime wiring and a new bundle. This is FINISHING_PLAN item 4b; the user question is D1b.
+
+## 0kr C2 best combination, leave-one-out with GX22k (2026-12-10)
+
+Setup: stack_cm1c.py with G = gx22k_tfade3_s100 and _s200 (full = GX22k + RV1 V3 + CM1c), base ra78h_tz1k, DEV 2022-23, tw on. Rule (set before): a layer stays if removing it costs ≥ 0.2 pt in some cell on both seeds; the 0h2 gate verdict is reported as it comes out.
+
+| | s100 | s200 |
+|---|---|---|
+| full vs base u 0-1 / v 0-1 / T 0-1 | -2.0 / -0.9 / -1.4 % | -2.1 / -0.9 / -1.4 % |
+| worse cells; max miss5-95 move | none; 0.004 | none; 0.003 |
+| -CM1c (crps T 0-1) | +1.44 % | +1.39 % |
+| -V3 (ushear_0_1) | +0.72 % | +0.75 % |
+| -GX22k (vario v) | +0.86 % | +0.88 % |
+
+**PASS:** every layer is kept on both seeds, so the final combination is GX22k + V3 + CM1c. The strict 0h2 gate still reads RULE FAIL, but only on v 0-1 km (-0.9 % against the 1-pt bar). That is the known D2 shortfall, the same as with GX22h (0k5). Logs: data/kit/rebuild/c2_loo_gx22k_s{100,200}.log. Sheet: docs/results/FINAL_COMBINATION.md.
+
+## 0ku SP1b: speed on a 10-node path vs Earth-GRAM 2024b (2026-12-10)
+
+Setup (scripts/global/sp1b_path_speed.py): 10 nodes 0.5 deg apart eastward from Kourou, 100 members per node, 44 heights, climate time 2021-07-15 12 UTC. Earth-GRAM 2024b runs the MERRA-2 exe; Tempest runs bundle_v3. Best of 2 runs on a quiet CPU. Rule (set before): PASS means Tempest is faster per profile; only the ratio is reported.
+
+**PASS:** Tempest takes 2.85 ms per profile, and the GRAM/Tempest ratio is **7.2x**. The one-site ratio was about 55x (SP1), because Tempest's fixed per-call cost is now paid once per node at only 100 members. Tempest is still faster per profile.
+
+The Mode F ensemble timing is not done: it needs a current-date ensemble, which means a download. The first attempt failed on a missing import path; it was fixed and the failed log is kept as sp1b_path_speed.fail1.log.
+
+## 0kv GX22k seed pick for D1 (2026-12-10)
+
+Comparison: the final stack with GX22k s200 against the same stack with s100 (both + V3 + CM1c), DEV 2022-23, n = 1056, tw on. Rule (set before): a seed loses if it has a cell > 0.3 pt worse (CI > 0) that the other seed does not. If neither does, the seeds count as equivalent and s100 is recommended by convention.
+
+**Equivalent:** 33 of 35 cells tie. s200 is slightly better on vshear_0_1 (-0.2 %) and bwind u low (-0.3 %); both have CI < 0, but neither is beyond 0.3 pt. Miss rates agree within 0.001. Recommendation for D1: **s100**, with s200 an equal alternative. Log: data/kit/rebuild/c2b_seed_pick.log.
+
+## 0kw Default-path bit-for-bit check against the last commit (2026-12-10)
+
+data/kit/rebuild/c4_default_bitcheck.py compares the regional API `monte_carlo` (n = 32, seed 3) at West TX and Denver, on 2021-07-15 12 UTC and 2022-01-20 00 UTC. The reference is the code at commit 79c8b29 (git archive, with the untracked tempest_weather/assets* copied in); the candidate is the working tree with all of this session's opt-in edits. Rule (set before): PASS means every reference (run, alt) row and column is bit-identical in the new output; additions are reported.
+
+**PASS:** all 4 outputs are bit-identical on every reference row and column, 0-18 km above the site. Two things were added, both deliberate and documented in the README:
+- the default top is now 30 km MSL (as in Earth-GRAM), with a flagged standard-atmosphere extension above 18 km AGL;
+- a new `w_sd` column.
+
+The global runtime (tempest/output/global_atmosphere.py) has never been committed, so there is no committed reference for it. Its default is covered by the test suite (0ks).
+
+## 0kx Pre-commit secret scan (2026-12-10)
+
+Scope: the 3116 tracked and unignored text files, i.e. everything a G1 commit would add. Searched for the user's email, the user's name, NetID/allocation patterns and the GRUAN cookie. Only file names were printed. Rule (set before): PASS means no email anywhere, the cookie is ignored, and no personal data sits in files a commit would add.
+
+**PASS, with one flag:**
+- No email appears in any file.
+- data/raw/gruan_cookie.txt is git-ignored.
+- Every name hit is a pre-existing tracked line (LICENSE, and the GitHub URL in a user-agent string).
+- The flag: **docs/notes/Global work on supercomputer.md** is untracked but not ignored, and it holds the name plus NetID/account-like lines. It must stay out of the G1 commit (or be git-ignored). This is in Questionstoasklater.md.
+
+## 0ky D1b ship integration of the final stack (2026-12-10)
+
+FINISHING_PLAN item 4b; D1b was decided as "build" (delegated decision). Everything is opt-in, and the default bundle_v3 path is unchanged.
+
+**What was built:**
+- The rebuild_bench input builder (the 14 extra cond inputs) moved into one function, `pt_raw()`. The bench and the runtime now share one copy.
+- `tempest/output/stack_atmosphere.py` (`StackAtmosphere`) gives raw GX22k s100 members.
+  - At a known balloon station it applies RV1 V3 and CM1c, using the station's own 1991-2020 launches.
+  - Elsewhere it returns the generator alone.
+- `models/global/bundle_v3_gx22k/stack.json` holds the k per band and w 0.85, refit on B5 2021. The export asserts an exact match to the bench fit (d1b_export_stack.py).
+- `GlobalAtmosphere.cal = None` skips the spread calibration. This is opt-in; the default always has a calibration.
+
+**Rule (set before):** PASS means:
+- runtime raw and final match the bench within 1e-3 on 20 DEV 2022-23 cases;
+- the NaN pattern is equal;
+- a case with no station gives final == raw;
+- the default regional output is bit-identical;
+- the full pytest run equals the baseline.
+
+**PASS:**
+- The max difference is 0.0 for both raw and final, the NaN pattern is equal, and the no-station final equals raw.
+- c4_default_bitcheck is bit-identical (4/4).
+- pytest: 653 passed, 4 skipped.
+
+The first sweep had 14 failures. They came from a pre-existing test-order leak: `test_live_outside_region_global_climate` loads the real global runtime, which switches the module-wide feature list and never restores it. The failure reproduces with the D1b line reverted. That test now restores `features.FEATURES`.
+
+**Left for the freeze:**
+- The runtime imports the feature builders from scripts/global; they must move into the package.
+- The bench `--obs` path is untested after the refactor.
+- In a process that mixes global and regional runs, the same feature-list switch would also hit users.
+
+## 0kz Mode F compute timing (C3 leftover, 2026-12-10)
+
+The shipped global Mode F fetches a live IFS forecast. That is a 2026 input, which is locked. A GRAM forecast-mode race needs wgrib2 (E7, deferred). This run therefore times only the Tempest compute after the fetch: the ONNX corrector plus the copula draw, for n = 200.
+- Setup: 5 places, leads 24, 120 and 240 h, a 2021 input profile, best of 5, CPU, quiet machine.
+- Comparison: the climate path (bundle_v3) at the same places.
+- Script: data/kit/rebuild/c3b_modeF_speed.py.
+
+**Rule (set before):** report ms/profile for both, and the ratio Mode F / climate.
+
+**Result:**
+- Mode F compute takes 0.009 ms/profile; the climate path takes 1.63 ms/profile (ratio 0.01).
+- After the fetch, Mode F costs almost nothing. The network fetch dominates a real call.
+- C3 is closed apart from the GRAM forecast-mode race, which waits on E7.
+
+
+## 0l0 C8 latitude-aware IGRA heights (2026-12-10)
+
+**Setup:**
+- New opt-in `--lat-aware` in tempest/ingest/igra_to_heights.py: geopotential to WGS84 latitude-aware geometric height; the store is tagged `height_frame = wgs84`. The default path is bit-identical (unit test `test_lat_aware_heights_are_opt_in`).
+- Raw IGRA re-downloaded (986 files; XXM00084629 404, also absent from the old store) into data/raw/dl_igra2_c8.
+- Converted with current code into new folders: data/igra_heights_cur (g0) and data/igra_heights_c8 (lat-aware). Years capped at 2025, holdout stations skipped, nothing scored. data/igra_heights untouched.
+
+**Rules (set before):**
+- default: >= 99 % of shared soundings on 3 stations identical to data/igra_heights.
+- frame: coverage >= 95 %; T change grows with height; opposite sign tropics vs polar; band means < 0.5 K.
+
+**Result:**
+- default FAIL (98.96 %). The 11-07 converter (8a46252) on the new raw reproduces the store exactly, so the raw is unchanged; the gap is the 11-20/11-21 converter fixes. The old store is stale against current code.
+- frame FAIL on "grows" only. Coverage 986/986. Mean dT (lat-aware minus g0) at 5/10/15 km: tropics +0.07/+0.20/+0.21 K, mid +0.02/+0.04/+0.04 K, polar -0.06/-0.01/-0.01 K. Signs are right and all are < 0.5 K. The polar change shrinks above the polar tropopause (~8-9 km, near-isothermal): the rule missed this, the physics is as expected (tropics: ~27 m shift x lapse rate ~0.18 K).
+- Use data/igra_heights_c8 at the V3 / freeze base rebuild. No retrain now.
+- Follow-up (rule set before: same keys and trailing shapes as data/igra_heights, same sounding times c8 vs cur): 20 stations (every 50th) -> PASS. The new stores are drop-in for the existing loaders.

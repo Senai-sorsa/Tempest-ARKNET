@@ -1,0 +1,69 @@
+# GX22 v1 (2026-12-10 02:4x): S2 + cross-band variogram loss (source band x 14-18 km, s25_losses.cross_pairs), weight 0.3, fair. Rule (MASTER_PLAN 0j8): PASS if vario u or v >= 0.3 pt better (CI < 0) beyond the S2 seed gap and no cell > 0.3 pt worse (CI > 0).
+# S2 (2026-12-09 04:3x): model-layer stack = GX19b (PLE16 terrain, 0fk/0fq CONFIRMED) + GX-I17c (daily NAO/PNA/RMM inputs, 0h4/0hf CONFIRMED) in one fine-tune; body identical to gx_i17c / gx19b_ple16 (they differ only in comments).
+# DATA=data/train/rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ple16_ix.npz (add_index_features.py on the ple16 store; self-check: ple16 and ix columns bit-equal to their sources). Rule in MASTER_PLAN 0hj.
+# GX-I17c (2026-12-08 23:4x): ra78h_tz1k recipe + four daily teleconnection inputs appended at zero weight (init_widen, init_widen_lr 10 as GX19):
+# ixnao, ixpna, ixrmm1, ixrmm2 = CPC NAO / PNA and BoM MJO RMM1/2, 5-day mean ending 2 days back, standardised 1991-2020 (tempest/ingest/vortex.py
+# ix_table; same timing as ad / vf50). Premise: I17b2 (MASTER_PLAN 0gr) out-of-time analog, all6 vs ao+aao: u -0.31..-0.42 % CI<0, T 5-12 -0.33.
+# DATA=data/train/rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ix.npz (scripts/global/add_index_features.py). Caveat: in forecast mode the indices
+# would themselves be forecast; this run measures the climate-mode (analysis-index) value only.
+# Rule (set before the run, MASTER_PLAN 0gs): vs ra78h_tz1k on DEV 2022-23, PASS if u 1-5 or u 5-12 km CRPS >= 0.3 pt better with station-block
+# CI < 0, and no t46 cell > 0.3 pt worse. Else near-miss / FAIL; variants next: ix only NH rows, mjo only, lr 3 / 30.
+noise_dim = 32      # random numbers per sample; fed in with the inputs and into every block's layer norm
+width = 512         # hidden units per layer
+depth = 4           # residual blocks (about 2.8 M parameters)
+m = 4               # samples per row for the loss (ECMWF trains AIFS-CRPS with 4)
+crps_alpha = 1.0    # T6d: fully fair
+es_weight = 0.1     # share of the joint energy score next to the per-value CRPS
+step_weight = 0.5   # CRPS on height-to-height steps (wind shear); without it samples had 1/2-1/3 of the real shear
+members = 4         # independently trained seeds, trained side by side on the GPU, pooled at sampling time
+batch = 4096
+lr = 1e-4           # T59a: fine-tune
+weight_decay = 1e-4
+steps = 3000        # T59a
+eval_every = 250
+patience = 10       # evaluations without improvement before stopping
+val_years = 3       # last years of the training span used for validation
+val_block_frac = 0.1  # T32: validation = 10 % of 14-day blocks from every year <= 2021 (3-day gaps); needs MAXY=2021
+val_rows = 50000
+seed = 0
+cross_vario_weight = 0.3   # GX22
+vario_fair = true   # GX22: fair estimator for the cross term (vario_weight stays 0)
+
+shear_tail_weight = 1.0
+shear_tail_q = 0.9
+
+ema_decay = 0.999
+
+balance_groups = true
+
+noise_t_dims = 8
+noise_t_nu = 4.0
+noise_t_head = 4      # the first 4 t numbers scale a zero-init output head: the layer norms otherwise erase an extreme draw's size
+
+ignore_inputs = ["lat", "lon"]
+
+derived_weight = 0.3
+
+depart_bank = "data/train/depart_bank.npz"   # T59i: on for u, v, T
+depart_vars = ["u", "v", "T"]
+depart_scale = 1.0
+keep_last = true   # SB11c: anchored RH makes balloon-val early stop restore step 250
+depart_prob = 0.7
+
+spec_weight = 0.1                                   # T1c
+depart_var_scale = { u = 0.7, v = 0.7, T = 1.7 }   # T59i: wind x1.0 (T46c x1.3): the u/v targets are already balloon
+depart_scale_anom = true                            # T24: scale the spread, keep the mean x1
+depart_scale_zmax = { u = 16000.0, v = 16000.0, T = 10000.0 }   # SB2: T extra spread stops at 10 km
+depart_scale_zmin = { T = [4000.0, 1000.0, 1000.0], u = [1000.0, 1000.0, 1000.0], v = [1000.0, 1000.0, 1000.0] }   # as T46c
+depart_scale_smooth = { T = 500.0 }                   # T59n: extra T spread at long vertical wavelengths only
+
+linear_features = ["year", "oni", "wwv", "qbo30", "qbo50", "vf50", "eesc"]
+depart_var_zmin = { u = 1000.0, v = 1000.0 }        # as T46c
+
+init = "models/rebuild/i5e_base.pt"
+ft_anchor_zmin = 11000.0
+ft_anchor_vars = ["u", "v", "T"]   # SB11d
+ft_anchor_taper = 4500.0   # SB11k
+
+init_widen = true   # GX14
+init_widen_lr = 10.0   # GX19

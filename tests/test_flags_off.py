@@ -126,6 +126,27 @@ def test_conv_refinement_starts_as_the_plain_network():
     assert not torch.allclose(yc[..., :15], ya[..., :15]) and torch.allclose(yc[..., 15:], ya[..., 15:])        # only the profile part changes, the surface columns do not
 
 
+def test_br4_attention_refinement_starts_plain_sees_all_heights_and_trains():
+    import torch
+    from tempest.generator.model import Generator
+    torch.manual_seed(0)
+    a = Generator(10, 3 * 5 + 2, noise_dim=4, width=16, depth=1)
+    torch.manual_seed(0)
+    b = Generator(10, 3 * 5 + 2, noise_dim=4, width=16, depth=1, conv=dict(C=8, layers=2, k=3, n_var=3, n_h=5, attn=2))
+    b.load_state_dict(a.state_dict(), strict=False)
+    x = torch.randn(6, 10)
+    torch.manual_seed(1); ya = a(x, 3)
+    torch.manual_seed(1); yb = b(x, 3)
+    assert torch.allclose(ya, yb, atol=1e-6)                                                  # zero-init output: the plain network at the start
+    with torch.no_grad():
+        b.conv_out.weight.normal_()
+        h = torch.randn(2, 16); out = torch.zeros(2, 17); out2 = out.clone(); out2[:, 0] = 5.0     # change var 0 at the lowest height only
+        d = (b._conv(h, out2) - b._conv(h, out)).reshape(2, -1)[:, :15].reshape(2, 3, 5)
+    assert d[:, :, 4].abs().max() > 1e-4                                                      # reaches the top height (k=3 conv would not)
+    got = run(dict(conv_c=8, conv_layers=1, conv_attn=2))
+    assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run(dict(conv_c=8, conv_layers=1))
+
+
 def test_lowrank_noise_starts_plain_then_adds_smooth_level_correlated_noise():     # REBUILD T3
     from tempest.generator.model import Generator
     kw = dict(noise_dim=4, width=16, depth=1)
@@ -153,3 +174,64 @@ def test_inv_tail_flag_runs_changes_results_and_off_is_golden():     # RA78d
     got = run(dict(inv_tail_weight=0.5))
     assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run()
     assert run(dict(inv_tail_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+
+
+def test_ri_flag_runs_changes_results_and_off_is_golden():     # BR5
+    got = run(dict(ri_weight=0.3))
+    assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run()
+    assert run(dict(ri_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+
+
+def test_ri_wind_only_runs_and_differs_from_full_ri():     # BR5c
+    got = run(dict(ri_weight=0.3, ri_wind_only=True))
+    assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run(dict(ri_weight=0.3))
+    assert run(dict(ri_wind_only=True)) == json.load(open(GOLDEN, encoding="utf-8"))   # inert while ri_weight = 0
+
+
+def test_br2_bridge_input_starts_plain_is_constant_at_inference_and_trains():     # BR2
+    from tempest.generator.model import Generator
+    torch.manual_seed(0)
+    a = Generator(10, 17, noise_dim=4, width=16, depth=1)
+    torch.manual_seed(0)
+    b = Generator(10, 17, noise_dim=4, width=16, depth=1, ddm=dict(n=17))
+    b.load_state_dict(a.state_dict(), strict=False)
+    x = torch.randn(6, 10)
+    torch.manual_seed(1); ya = a(x, 3)
+    torch.manual_seed(1); yb = b(x, 3)
+    assert torch.allclose(ya, yb, atol=1e-6)                                     # zero-init: the plain network at the start
+    with torch.no_grad():
+        b.ddm_in.weight.normal_()
+    end = torch.cat([torch.zeros(6, 17), torch.ones(6, 1)], -1)
+    torch.manual_seed(1); y0 = b(x, 3)
+    torch.manual_seed(1); y1 = b(x, 3, xs=end)
+    torch.manual_seed(1); y2 = b(x, 3, xs=torch.cat([torch.randn(6, 17), torch.zeros(6, 1)], -1))
+    assert torch.allclose(y0, y1) and not torch.allclose(y0, y2)                 # default = the s = 1 end; a target state moves the output
+    got = run(dict(ddm_p=0.5))
+    assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run()
+    assert run(dict(ddm_p=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+
+
+def test_br16_regime_head_starts_plain_then_switches_per_member():     # BR16
+    from tempest.generator.model import Generator
+    torch.manual_seed(0)
+    a = Generator(10, 17, noise_dim=4, width=16, depth=1)
+    b = Generator(10, 17, noise_dim=4, width=16, depth=1, regime=dict(tau=4.0))
+    miss, extra = b.load_state_dict(a.state_dict(), strict=False)
+    assert not extra and sorted(miss) == ["regime_gate.bias", "regime_gate.weight", "regime_out.bias", "regime_out.weight"]
+    x = torch.randn(6, 10)
+    torch.manual_seed(1); ya = a(x, 3)
+    torch.manual_seed(1); yb = b(x, 3)
+    assert torch.allclose(ya, yb, atol=1e-6)                                     # zero-init: the plain network at the start
+    with torch.no_grad():
+        b.regime_gate.weight.normal_(); b.regime_out.bias.fill_(1.0)
+    torch.manual_seed(1); yc = b(x, 3)
+    d = (yc - ya)[..., 0]                                                        # = p per member, p in (0, 1)
+    assert ((d >= -1e-6) & (d <= 1 + 1e-6)).all() and d.std() > 0.01                        # the switch differs between members
+
+
+def test_br16b_lr_mult_unit_factor_is_bit_identical_and_other_factor_changes():
+    want = json.load(open(GOLDEN, encoding="utf-8"))
+    assert run({"lr_mult": {"no_such_prefix": 10.0}}) == want   # nothing matches: one x1 group, same order as before
+    assert run({"lr_mult": {"": 1.0}}) == want
+    got = run({"lr_mult": {"head": 0.0}})                        # frozen head (lr 0) must change the result
+    assert got["member0"]["sha"] != want["member0"]["sha"]

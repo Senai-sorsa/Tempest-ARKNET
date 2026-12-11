@@ -123,3 +123,18 @@ Adding sampled balloon departures to the training targets.
 | Lapse-rate hinge penalties (RA23a-f), dry convective adjustment (RA23g) | rejected as training terms; post-hoc adjustment kept as a score-neutral realism option |
 | Launch-day observation head on real obs (RA77b, g, h, i, j); EnKF increment as input (RA77c) | candidates (opt-in): RA77i for real obs, RA77b for exact obs; RA77c deferred |
 | BUFR high-resolution 0-2 km soundings in the fine-tune (BUFR1 A/B) | tie, not adopted |
+
+## Added 2026-12-10
+
+| Idea | Outcome |
+|---|---|
+| Cross-height coupling target: corr-match loss on pre-splice data (GX22d), spread-skill counterweight (GX22g), u/v-only pairs (GX22h), no frozen-base T splice above 11 km (GX22k) | **adopted** as GX22k (seed 100) |
+| Cross-band variogram (GX22 v1), cross_corr on model output (GX22b), cross weight 0.1 (GX22i), low-level cross term (GX22j) | rejected |
+| Deep supervision (GX17, weights 0.3 / 0.1 / 0.03, seed twin) | rejected: no cell better, seed twin also fails |
+| Station-climate width inputs to the generator (GX-CS1, 2 variants) and its premise check (PX1) | rejected, closed as a dead end: ties everywhere |
+| Dispersion by diurnal x season (VS1) and wind regime (VD1) | rejected: no stratum is off on both 2021 and DEV |
+| Station-climate member swap below 1 km (VM1 arm B) | pass on v 0-1 km; post-hoc variants (VM2) cost vario and shear, closed. CM1c (whole-profile mix) is the adopted form |
+| Mean shrink of u 0-1 km (RV1 V3), whole-profile station-climate mix (CM1c) | **adopted** in the final stack |
+| Latitude-aware (WGS84) IGRA heights (C8, opt-in `--lat-aware`) | ready for the freeze retrain; shifts under 0.5 K, signs right |
+| Durban warm low-level bias (A8) | closed: specific to 2025, not present on DEV; no fix |
+

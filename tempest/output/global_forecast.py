@@ -105,6 +105,7 @@ class GlobalForecast:
             raise SystemExit(f"{bundle}: the fit gate failed; not a usable bundle (override=True to load it anyway)")
         with np.load(j("tables.npz")) as t:
             self.xm, self.xs, self.ys, self.C = t["xm"], t["xs"], t["ys"], t["C"]
+            self.rep_sd = t["rep_sd"] if "rep_sd" in t.files else None   # RK2c, opt-in: balloon representativeness sd (D,)
         self.chol = np.linalg.cholesky(self.C.astype(np.float64))
         o = ort.SessionOptions()
         o.intra_op_num_threads = 2
@@ -118,7 +119,10 @@ class GlobalForecast:
                  valid=np.array([np.datetime64(valid, "h")]), lead_h=np.array([lead_h]))
         X = mf.inputs(r)
         o = self.sess.run(None, {"x": ((X - self.xm) / self.xs).astype(np.float32)})[0]
-        return o[0, :D] * self.ys, np.exp(np.clip(o[0, D:], -7, 5)) * self.ys
+        sd = np.exp(np.clip(o[0, D:], -7, 5)) * self.ys
+        if self.rep_sd is not None:
+            sd = np.sqrt(sd ** 2 + self.rep_sd ** 2)
+        return o[0, :D] * self.ys, sd
 
     def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None):
         from tempest.geo.statics import statics

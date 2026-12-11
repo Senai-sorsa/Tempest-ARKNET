@@ -119,3 +119,36 @@ def test_failed_gate_refused(bundle, tmp_path):
     with pytest.raises(SystemExit):
         gfm.GlobalForecast(str(b))
     assert gfm.GlobalForecast(str(b), override=True).status == "fail"
+
+
+def test_br12_ratio100_binned_by_stability():
+    """BR12 opt-in: lapse column -> 1.14, inversion column -> 1.48; default levels_to_store stays 1.4 x 10 m."""
+    lev = np.array([1000.0, 975.0, 950.0, 925.0])
+    zm = np.array([100.0, 320.0, 540.0, 770.0]) * 9.80665                      # geopotential, ground at 0 m
+    z = np.broadcast_to(zm[None, :, None], (1, 4, 2)).copy()
+    t = np.stack([290.0 - 0.0065 * zm / 9.80665, 280.0 + 0.02 * zm / 9.80665], -1)[None]   # col 0 lapse, col 1 inversion
+    sfc = {"u10": np.full((1, 2), 5.0), "v10": np.zeros((1, 2)), "t2m": np.array([[290.0, 280.0]]), "sp": np.full((1, 2), 1e5)}
+    uv, r = np.ones((1, 4, 2)), np.full((1, 4, 2), 50.0)
+    oro = np.zeros(2)
+    m0 = mf.levels_to_store(lev, uv, uv, t, r, z, sfc, oro)
+    assert np.array_equal(m0["u100"], mf.RATIO_100M * sfc["u10"])
+    m1 = mf.levels_to_store(lev, uv, uv, t, r, z, sfc, oro, ratio100_mode="binned")
+    assert np.allclose(m1["u100"][0], 5.0 * np.array([1.14, 1.48]))
+    for k in ("u", "v", "t", "z", "d2m"):
+        assert np.array_equal(m0[k], m1[k])
+
+
+def test_rk2c_bundle_rep_sd_widens_sd_only(bundle, tmp_path):
+    import shutil
+    b = tmp_path / "b"
+    shutil.copytree(bundle, b)
+    gf0 = gfm.GlobalForecast(str(bundle))
+    assert gf0.rep_sd is None                                                           # default bundle: off
+    with np.load(b / "tables.npz") as t:
+        tab = {k: t[k] for k in t.files}
+    np.savez(b / "tables.npz", rep_sd=np.full(mf.D, 0.5, np.float32), **tab)
+    gf = gfm.GlobalForecast(str(b))
+    fc = np.linspace(-5, 30, mf.D).astype(np.float32)
+    mu0, sd0 = gf0.correct(fc, 35.0, 20.0, 100.0, np.datetime64("2023-06-01T12"), 48.0)
+    mu, sd = gf.correct(fc, 35.0, 20.0, 100.0, np.datetime64("2023-06-01T12"), 48.0)
+    assert np.array_equal(mu, mu0) and np.allclose(sd, np.sqrt(sd0 ** 2 + 0.25), rtol=1e-5)

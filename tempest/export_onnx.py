@@ -181,13 +181,17 @@ def main():
     ap.add_argument("--rows", type=int, default=2000)
     ap.add_argument("--m", type=int, default=100)
     ap.add_argument("--first-year", type=int, default=2024)
+    ap.add_argument("--last-year", type=int, default=2025, help="opt-in (C1): last gate-row year, <= 2025; default as before")
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     from tempest.generator.train import load_npz
     d = load_npz(a.data)
     yr = np.asarray(d["year"])
-    idx = np.flatnonzero((yr >= a.first_year) & (yr <= 2025))                     # G stages never read 2026 rows
+    assert a.last_year <= 2025, "never read 2026 rows"
+    idx = np.flatnonzero((yr >= a.first_year) & (yr <= a.last_year))              # G stages never read 2026 rows
+    if not len(idx):
+        raise SystemExit(f"export_onnx: no gate rows in {a.first_year}-{a.last_year} in {a.data}")
     idx = np.sort(np.random.default_rng(0).choice(idx, min(a.rows, len(idx)), replace=False))
     ck = torch.load(a.model, map_location="cpu", weights_only=True)
     w, f32 = export(ck, a.out, d["cond"].shape[1])

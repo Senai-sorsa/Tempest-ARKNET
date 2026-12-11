@@ -112,6 +112,33 @@ def test_balloon_extension_is_opt_in():
     assert raises(ValueError, lambda: with_fake(lambda: ta.profile(SITE, "2026-06-15 18:00", "UTC", n=3, extension="gram")))
 
 
+def test_subgrid_is_opt_in():
+    """subgrid=True (GX21): u, v change only between model heights; default and every other column untouched; flagged."""
+    mc = lambda **k: with_fake(lambda: ta.monte_carlo(SITE, "2026-06-15 18:00", "UTC", n=3, top_m=2900, **k))[0]
+    std, off, sub, again = mc(), mc(subgrid=False), mc(subgrid=True), mc(subgrid=True)
+    assert std.runs.equals(off.runs) and sub.runs.equals(again.runs)
+    agl = sub.runs["alt_m"] - SITE.elev_m; node = np.isin(agl, [0, 500, 750, 1000, 1250, 1500, 2000])
+    assert np.array_equal(sub.runs["u"][node], std.runs["u"][node]) and (sub.runs["v"][~node] != std.runs["v"][~node]).all()
+    assert sub.runs["temp"].equals(std.runs["temp"]) and "subgrid-wind-gx21-statistical-not-model-output" in sub.info["quality"]
+    assert not any("subgrid" in s for s in std.info["quality"])
+
+
+def test_height_frame_is_opt_in():
+    """height_frame="wgs84" (GX24d): default and "g0" bit-for-bit; wgs84 moves values by at most a fraction of a level
+    step, ground untouched, p still falls with height, flagged; a bad value raises."""
+    mc = lambda **k: with_fake(lambda: ta.monte_carlo(SITE, "2026-06-15 18:00", "UTC", n=3, top_m=17000, **k))[0]
+    std, g0, w = mc(), mc(height_frame="g0"), mc(height_frame="wgs84")
+    assert std.runs.equals(g0.runs) and "height-frame-wgs84-gx24d" in w.info["quality"]
+    assert not any("height-frame" in q for q in std.info["quality"])
+    agl = w.runs["alt_m"] - SITE.elev_m
+    assert np.array_equal(w.runs["temp"][agl == 0], std.runs["temp"][agl == 0])
+    hi = (agl > 5000).to_numpy()
+    d = np.abs(w.runs["temp"] - std.runs["temp"]).to_numpy()
+    assert 0 < d[hi].max() < 0.0065 * 60                      # < 60 m of lapse rate, and not zero
+    assert (np.diff(w.runs[w.runs["run"] == 0]["p"].to_numpy()) < 0).all()
+    assert raises(ValueError, lambda: mc(height_frame="wgs"))
+
+
 def test_runs_have_w_and_w_sd():
     mc, _ = with_fake(lambda: ta.monte_carlo(SITE, "2026-06-15 18:00", "UTC", n=3, top_m=1900))
     assert {"w", "w_sd"} <= set(mc.runs.columns) and {"w", "w_sd"} <= set(mc.mean.columns)
@@ -392,6 +419,15 @@ def test_live_monte_carlo_stats_and_seed():
 def test_live_outside_region_global_climate():
     """Outside every regional area and the forecast range: auto answers with the global climate generator at the site
     elevation (flagged); a forced regional mode still raises."""
+    from tempest.generator import features
+    keep = list(features.FEATURES)                    # the global runtime switches the module-wide feature list: restore it for later tests
+    try:
+        _live_outside_region_global_climate()
+    finally:
+        features.FEATURES[:] = keep
+
+
+def _live_outside_region_global_climate():
     site = ta.LaunchSite("College Station", 30.7875, -96.593, 90)
     p = ta.profile(site, "2027-06-15 13:00", "UTC", top_m=1000, n=10)
     q = p.info["quality"]
@@ -434,8 +470,11 @@ def test_global_chain_aux_passthrough():
     with mock.patch.object(api, "_global_runtime", lambda b: Fake()):
         ta.global_atmosphere(0.0, 0.0, "2025-03-01 00:00", tz="UTC", n=2)
         ta.global_atmosphere(0.0, 0.0, "2025-03-01 00:00", tz="UTC", n=2, chain=c, aux=x)
+        ta.global_atmosphere(0.0, 0.0, "2025-03-01 00:00", tz="UTC", n=2, scale=1.0)
+        ta.global_atmosphere(0.0, 0.0, "2025-03-01 00:00", tz="UTC", n=2, scale=1.3)
         assert raises(ValueError, ta.global_atmosphere, 0.0, 0.0, "2025-03-01", tz="UTC", mode="auto", chain=c)
-    assert seen == [{}, {"chain": c, "aux": x}] and seen[1]["chain"] is c
+        assert raises(ValueError, ta.global_atmosphere, 0.0, 0.0, "2025-03-01", tz="UTC", mode="auto", scale=1.3)
+    assert seen == [{}, {"chain": c, "aux": x}, {}, {"scale": 1.3}] and seen[1]["chain"] is c
 
 
 def test_global_forecast_mode_routing():
@@ -490,8 +529,24 @@ def test_global_forecast_mode_routing():
         assert calls == ["forecast"]                                                      # naive --when is UTC
 
 
+def test_site_shift_torch_free():
+    """GX8: the default site shift ("reindex") imports and runs without torch (fresh interpreter, torch blocked)."""
+    import subprocess
+    code = ("import sys, numpy as np\n"
+            "class B:\n"
+            "    def find_spec(self, n, *a):\n"
+            "        if n == 'torch' or n.startswith('torch.'): raise ModuleNotFoundError('torch blocked')\n"
+            "sys.meta_path.insert(0, B())\n"
+            "from tempest.output import site_shift as ss\n"
+            "p = np.zeros((2, 179)); p[:, 88:132] = 280.0; p[:, 132:176] = 50.0; p[:, 176] = 285.0; p[:, 177] = 1e5; p[:, 178] = 60.0\n"
+            "ss.apply(p, 120.0)\n"
+            "assert 'torch' not in sys.modules and np.isfinite(p).all()\n")
+    r = subprocess.run([sys.executable, "-c", code], cwd=str(HERE.parents[1]), capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+
 def main() -> int:
-    tests = [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]
+    tests =[(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]
     installed = ta.is_installed()
     failed = skipped = 0
     for name, fn in tests:

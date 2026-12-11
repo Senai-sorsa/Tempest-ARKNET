@@ -83,8 +83,9 @@ def heights_gph(lt2, p, gph, tk, rh):
     return z
 
 
-def sounding(a, grid):
-    """(n, 9) levels -> (u, v, T, RH, p on grid, surface T/p/RH, launch gph) or None."""
+def sounding(a, grid, lat=None):
+    """(n, 9) levels -> (u, v, T, RH, p on grid, surface T/p/RH, launch gph) or None.
+    lat (deg), opt-in (C8): WGS84 latitude-aware geometric heights (to_heights.geometric_height); None = past g0 sphere."""
     lt1, lt2, p, gph, t, rh, dpd, wdir, wspd = a.T
     tk = t / 10 + 273.15
     rh = np.where(np.isfinite(rh), rh / 10, magnus_rh(tk, tk - dpd / 10))
@@ -93,7 +94,7 @@ def sounding(a, grid):
     i0 = sfc[0] if len(sfc) and np.isfinite(z[sfc[0]]) else None
     if i0 is None:
         return None
-    h = geometric_height(z * G0) - geometric_height(z[i0] * G0)
+    h = geometric_height(z * G0, lat) - geometric_height(z[i0] * G0, lat)
     spd, d = wspd / 10, np.deg2rad(wdir)
     out = [to_grid(h, -spd * np.sin(d), grid), to_grid(h, -spd * np.cos(d), grid), to_grid(h, tk, grid),
            to_grid(h, np.clip(rh, 0, 100), grid)]
@@ -106,7 +107,7 @@ def enc(x, scale):
     return np.where(ok, np.round(x * scale), MISSING).astype(np.int16)
 
 
-def convert(path, out_dir, first_year, last_year, grid=EXT_HEIGHTS):
+def convert(path, out_dir, first_year, last_year, grid=EXT_HEIGHTS, lat_aware=False):
     sid = os.path.basename(path).split("-")[0]
     dst = os.path.join(out_dir, f"{sid}.npz")
     if os.path.exists(dst):
@@ -122,13 +123,14 @@ def convert(path, out_dir, first_year, last_year, grid=EXT_HEIGHTS):
             if rel == 9999 or rel // 100 > 23:
                 continue
             hour = rel // 100
-        r = sounding(a, grid)
+        la = int(hd[55:62]) / 1e4 if lat_aware else None
+        r = sounding(a, grid, la)
         if r is None:
             continue
         times.append(f"{hd[13:17]}-{hd[18:20]}-{hd[21:23]}T{hour:02d}")
         lat.append(int(hd[55:62]) / 1e4)
         lon.append(int(hd[63:71]) / 1e4)
-        elev.append(geometric_height(r[3] * G0))
+        elev.append(geometric_height(r[3] * G0, la))
         prof.append(r[0])
         pp.append(r[1])
         sfc.append(r[2])
@@ -137,7 +139,8 @@ def convert(path, out_dir, first_year, last_year, grid=EXT_HEIGHTS):
     tmp = dst + ".part.npz"
     np.savez_compressed(tmp, time=np.array(times, "datetime64[h]"), lat=np.float32(lat), lon=np.float32(lon),
                         elev=np.float32(elev), heights=grid, u=q[:, 0], v=q[:, 1], T=q[:, 2], RH=q[:, 3],
-                        lnp=enc(np.array(pp, np.float32).reshape(-1, len(grid)), 2000), sfc=np.array(sfc, np.float32).reshape(-1, 3))
+                        lnp=enc(np.array(pp, np.float32).reshape(-1, len(grid)), 2000), sfc=np.array(sfc, np.float32).reshape(-1, 3),
+                        **({"height_frame": np.array("wgs84")} if lat_aware else {}))
     os.replace(tmp, dst)
     return sid, len(times)
 
@@ -155,9 +158,9 @@ def load(path):
 
 
 def _job(args):
-    path, out, fy, ly, delete = args
+    path, out, fy, ly, delete, lat_aware = args
     try:
-        sid, n = convert(path, out, fy, ly)
+        sid, n = convert(path, out, fy, ly, lat_aware=lat_aware)
     except Exception as e:  # one bad file must not stop the rest; it is reported and its raw zip kept
         return os.path.basename(path), f"FAILED {e!r}"
     if delete and n >= 0:
@@ -174,6 +177,7 @@ def main():
     ap.add_argument("--last-year", type=int, default=2025)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--delete-raw", action="store_true", help="remove each raw zip once its npz is written")
+    ap.add_argument("--lat-aware", action="store_true", help="C8, opt-in: WGS84 latitude-aware heights (writes height_frame=wgs84)")
     a = ap.parse_args()
     assert a.last_year <= 2025, "2026 is never used"
     os.makedirs(a.out, exist_ok=True)
@@ -187,7 +191,7 @@ def main():
     files = [f for f in files if os.path.basename(f).split("-")[0] not in held]
     print(f"{len(files)} station files -> {a.out} ({len(EXT_HEIGHTS)} heights)", flush=True)
     with Pool(a.workers) as pool:
-        for i, (sid, msg) in enumerate(pool.imap_unordered(_job, [(f, a.out, a.first_year, a.last_year, a.delete_raw)
+        for i, (sid, msg) in enumerate(pool.imap_unordered(_job, [(f, a.out, a.first_year, a.last_year, a.delete_raw, a.lat_aware)
                                                                   for f in files]), 1):
             print(f"{i}/{len(files)} {sid}: {msg}", flush=True)
     print("igra_to_heights done", flush=True)

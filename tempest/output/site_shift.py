@@ -18,7 +18,7 @@ Deterministic per row: no draws, no reordering.
 """
 import numpy as np
 
-from tempest.generator.sample import LAPSE, es_liquid, to_site
+from tempest_weather._core import LAPSE, es_liquid   # GX8: same constant / formula as tempest.generator.sample, without importing torch
 from tempest.profiles.to_heights import HEIGHTS, PROFILE
 
 METHODS = ("fade1500", "reindex", "reindex_all")
@@ -93,6 +93,7 @@ def reindex(phys, dz, t_below="std", wind_below="hold", shift_wind=True, sp_t="s
 def apply(phys, dz, method=DEFAULT, **kw):
     """(n, 179) -> shifted in place by `method` (METHODS); dz = site - grid (m)."""
     if method == "fade1500":
+        from tempest.generator.sample import to_site   # torch only on this path
         return to_site(phys, 0.0, dz)
     if method in ("reindex", "reindex_all"):
         return reindex(phys, dz, shift_wind=method == "reindex_all", **kw)

@@ -1,0 +1,257 @@
+"""Rocketry outputs on Tempest-ARKNET atmospheres (final features #1-#8, 2026-12-10; Downloads/final_features.md).
+
+Everything here is opt-in: profile(), monte_carlo() and global_atmosphere() are unchanged. Each function reads their
+frames (Profile.mean, MonteCarlo.run_profile(i), MonteCarlo) and returns new ones.
+
+    from tempest_arknet import rocketry as rk
+    mc = rk.global_monte_carlo(31.0, -103.7, "2026-06-15 13:00", tz="America/Chicago", n=200)   # any site
+    rk.derived(mc.mean, lat=31.0)                       # 1: viscosity, Re per metre, scale heights, g, geocentric
+    at = rk.realisation(mc, 7); at(3000.0)              # 2: one sampled atmosphere for every body of one flight
+    rk.landing_dispersion(mc, apogee_agl_m=3048)        # 3: landing points + 50/90/99 % ellipses
+    rk.ballistic_wind(mc, [(300, .4), (1000, .35), (3000, .25)])
+    rk.rocketpy_atmosphere(mc.run_profile(7))           # 4: env.set_atmospheric_model(**that)
+    rk.gram_table(mc.mean, lat=31.0, lon=-103.7)        # 4: Earth-GRAM OUTPUT.csv column names and units
+    rk.spread_scale(mc, 1.5)                            # 5: conservative-design spread
+    rk.sigma_w(mc.mean, zi=1500, h_up=250, elev_m=900)  # 6: boundary-layer vertical-wind sd (with its known accuracy)
+    rk.motor_soak(t2m_last_24h, tau_hours=6)            # 7: motor grain soak temperature
+    rk.cloud_proxies(mc)                                # 8: LCL cloud-base and freezing-level proxies
+"""
+import numpy as np
+import pandas as pd
+
+from tempest.output import soak as _soak
+from tempest.output import thermals as _th
+from tempest.profiles import thermo
+from tempest_weather_v2 import weather_calc as wc
+
+from . import api
+
+RD = thermo.RD
+CHI2_2 = lambda q: -2.0 * np.log(1.0 - q)       # chi-square quantile, 2 degrees of freedom (exact)
+SIGMA_W_ACCURACY = {"flat": "within x1.2 of Cloudnet lidar at flat sites (DP9)",
+                    "complex": "1.5-2x too strong at complex-terrain / coastal sites (DP9 FAIL): treat as an upper bound"}
+
+
+def _runs(obj, cols):
+    """MonteCarlo -> {col: (n, L)}; a single profile frame -> {col: (1, L)}. Plus alt_m (L,)."""
+    if isinstance(obj, api.MonteCarlo):
+        return obj.mean["alt_m"].to_numpy(float), {c: obj.values(c).astype(float) for c in cols}
+    return obj["alt_m"].to_numpy(float), {c: obj[c].to_numpy(float)[None, :] for c in cols}
+
+
+# ------------------------------------------------------------------------------------------------ bridge: global -> MonteCarlo
+def global_monte_carlo(lat, lon, when, tz=None, *, n=199, seed=0, elevation=None, top_m=None, step_m=250, name="site",
+                       **global_kw) -> "api.MonteCarlo":
+    """global_atmosphere() samples as a MonteCarlo on an altitude grid (m MSL), so every helper here, the OpenRocket
+    export and percentiles work for any site. p, rho and the speed of sound come from each row's own T, RH and surface
+    pressure (profiles.thermo, as tempest.output.coupled); above 18 km AGL the standard-atmosphere extension answers
+    (flagged), as profile(). The site elevation is `elevation` or, if None, the grid ground (info["ground_m"])."""
+    from tempest.profiles.to_heights import HEIGHTS, PROFILE
+    df, info = api.global_atmosphere(lat, lon, when, tz, n=n, seed=seed, elevation=elevation, **global_kw)
+    x = df.to_numpy(np.float64)
+    nh = len(HEIGHTS)
+    blk = {k: x[:, i * nh:(i + 1) * nh] for i, k in enumerate(PROFILE)}
+    t2m, sp, rh2m = (x[:, len(PROFILE) * nh + j] for j in range(3))
+    elev = float(info.get("elevation_m", info.get("ground_m", 0.0)) if elevation is None else elevation)
+    if not np.allclose(HEIGHTS, api._core.HEIGHTS):
+        raise RuntimeError("global and regional model heights differ: api._columns cannot be reused")
+    th = thermo.column(HEIGHTS, blk["T"], blk["RH"], sp, t_sfc=t2m, rh_sfc=rh2m, z_sfc=elev)
+    atm = dict(u=blk["u"], v=blk["v"], T=blk["T"], RH=blk["RH"], t2m=t2m, sp=sp, rh2m=rh2m, p=th["p"], rho=th["rho"], a=th["a"])
+    site = api.LaunchSite(name, float(lat), float(lon), elev)
+    alt_m = api._altitudes(site, top_m, step_m)
+    cols = api._columns(atm, elev, alt_m)
+    info = dict(info, quality=list(info.get("quality", [])) + ([f"above-{elev + api.TOP_AGL_M:.0f}m-msl-standard-atmosphere-"
+                                                                 "extension-not-model-output"] if alt_m[-1] > elev + api.TOP_AGL_M + 1e-6 else []))
+    return api.MonteCarlo(site, api._utc(when, tz), api._mean_table(alt_m, cols), info, api._runs_table(alt_m, cols))
+
+
+# ------------------------------------------------------------------------------------------------ 1: derived outputs (I20-I23)
+def derived(frame: pd.DataFrame, lat: float) -> pd.DataFrame:
+    """Adds per altitude: mu (Pa s, Sutherland), nu (m2/s), re_per_m_per_ms (Reynolds number per metre of body length per
+    m/s of airspeed: Re = re_per_m_per_ms * V * L), p / rho scale heights (m, local: -1 / dln x/dz), temp_lapse (K/m),
+    gravity (m/s2, WGS84 normal gravity), geocentric latitude (deg) and geocentric radius (m) of the point.
+    shortcut: altitude above MSL is used as height above the ellipsoid (geoid ignored, <= ~100 m), fine for g to 3e-5."""
+    out = frame.copy()
+    z, T, p, rho = (frame[c].to_numpy(float) for c in ("alt_m", "temp", "p", "rho"))
+    mu = thermo.viscosity(T)
+    out["mu"], out["nu"] = mu, mu / rho
+    out["re_per_m_per_ms"] = rho / mu
+    out["p_scale_height_m"] = -1.0 / np.gradient(np.log(p), z)
+    out["rho_scale_height_m"] = -1.0 / np.gradient(np.log(rho), z)
+    out["temp_lapse"] = np.gradient(T, z)
+    out["gravity"] = thermo.gravity_wgs84(lat, z)
+    glat, r0 = thermo.geocentric(lat)
+    out["geocentric_lat_deg"], out["radius_m"] = glat, r0 + z
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ 2: one realisation per flight
+def realisation(mc: "api.MonteCarlo", i: int):
+    """Run i as ONE function of altitude (m MSL) -> pd.Series of every column. Give the same function to the ascent, the
+    booster, the payload and the descent: all bodies of one flight then see the same sampled atmosphere (GRAM CorrTraj
+    parity). Each run is a whole, vertically coherent column; i is the shared sample id. p and rho are log-interpolated.
+    shortcut: one column above the launch site; for flights > ~50 km downrange use a second global draw there."""
+    r = mc.run_profile(i)
+    z = r["alt_m"].to_numpy(float)
+    cols = [c for c in r.columns if c not in ("alt_m", "dir_from", "w_sd")]
+
+    def at(alt_m: float) -> pd.Series:
+        if not z[0] <= alt_m <= z[-1]:
+            raise ValueError(f"{alt_m} m is outside run {i} ({z[0]:.0f}-{z[-1]:.0f} m)")
+        s = {c: (np.exp(np.interp(alt_m, z, np.log(r[c]))) if c in api.LOG_INTERP else np.interp(alt_m, z, r[c])) for c in cols}
+        s["speed"], s["dir_from"] = np.hypot(s["u"], s["v"]), float(api.wind_dir_from(s["u"], s["v"]))
+        return pd.Series(s, name=i)
+    at.sample_id = i
+    return at
+
+
+# ------------------------------------------------------------------------------------------------ 3: landing dispersion, ballistic wind
+def landing_dispersion(mc, apogee_agl_m=wc.FLIGHT_DEFAULT["apogee_m"], main_agl_m=wc.FLIGHT_DEFAULT["main_m"],
+                       v_drogue=wc.FLIGHT_DEFAULT["v_drogue"], v_main=wc.FLIGHT_DEFAULT["v_main"], apogee_offset_m=(0.0, 0.0),
+                       q=(0.5, 0.9, 0.99), dz=10.0):
+    """Descent drift per run: from apogee to the ground under drogue (above main_agl_m) then main, each layer carried by
+    that run's wind for dz / v_descent seconds. -> (points, ellipses). points: run, east_m, north_m (from the pad;
+    apogee_offset_m = where apogee is, east/north of the pad). ellipses: q, semi_major_m, semi_minor_m, azimuth_deg (of the
+    major axis, clockwise from north), centre east/north; Gaussian ellipses from the sample covariance.
+    shortcut: vertical descent rates are constant per stage (no density correction); pass slower v_* for thin air."""
+    if not (0 < main_agl_m <= apogee_agl_m and v_drogue > 0 and v_main > 0):
+        raise ValueError("need 0 < main_agl_m <= apogee_agl_m and positive descent rates")
+    alt, w = _runs(mc, ("u", "v"))
+    z = alt - (mc.site.elev_m if isinstance(mc, api.MonteCarlo) else alt[0])
+    if apogee_agl_m > z[-1]:
+        raise ValueError(f"apogee {apogee_agl_m} m AGL is above the profile top {z[-1]:.0f} m AGL")
+    mid = np.arange(0.0, apogee_agl_m, dz) + dz / 2
+    mid = mid[mid < apogee_agl_m]
+    lay = np.minimum(dz, apogee_agl_m - (mid - dz / 2))                 # the last layer may be partial
+    t = lay / np.where(mid > main_agl_m, v_drogue, v_main)
+    e = np.stack([np.interp(mid, z, r) for r in w["u"]]) @ t + apogee_offset_m[0]
+    nn = np.stack([np.interp(mid, z, r) for r in w["v"]]) @ t + apogee_offset_m[1]
+    pts = pd.DataFrame({"run": np.arange(len(e)), "east_m": e, "north_m": nn})
+    c = np.cov(np.stack([e, nn])) if len(e) > 1 else np.zeros((2, 2))
+    lam, vec = np.linalg.eigh(c)
+    az = float(np.degrees(np.arctan2(vec[0, 1], vec[1, 1])) % 180.0)     # major axis (largest eigenvalue, column 1)
+    ell = pd.DataFrame([dict(q=k, semi_major_m=np.sqrt(CHI2_2(k) * max(lam[1], 0)), semi_minor_m=np.sqrt(CHI2_2(k) * max(lam[0], 0)),
+                             azimuth_deg=az, centre_east_m=e.mean(), centre_north_m=nn.mean()) for k in q])
+    return pts, ell
+
+
+def ballistic_wind(mc, layers):
+    """Ballistic (weighted) wind for unguided-rocket launcher settings. layers: [(top_agl_m, weight), ...] in rising order,
+    the rocket's wind-weighting factors (from its own trajectory analysis; normalised here); each layer's wind is the
+    height-mean of the run's wind from the previous top (or the ground). -> DataFrame run, u, v, speed, dir_from."""
+    tops = np.array([float(a) for a, _ in layers]); wts = np.array([float(b) for _, b in layers])
+    if len(tops) == 0 or np.any(np.diff(tops) <= 0) or tops[0] <= 0 or np.any(wts < 0) or wts.sum() <= 0:
+        raise ValueError("layers: rising positive tops, non-negative weights, not all zero")
+    alt, w = _runs(mc, ("u", "v"))
+    z = alt - (mc.site.elev_m if isinstance(mc, api.MonteCarlo) else alt[0])
+    if tops[-1] > z[-1]:
+        raise ValueError("the top layer is above the profile")
+    wts = wts / wts.sum()
+    out = {}
+    for c in ("u", "v"):
+        lm = []
+        for lo, hi in zip(np.concatenate([[0.0], tops[:-1]]), tops):
+            g = np.linspace(lo, hi, 51)
+            lm.append(np.stack([np.interp(g, z, r) for r in w[c]]).mean(1))
+        out[c] = np.stack(lm, 1) @ wts
+    return pd.DataFrame({"run": np.arange(len(out["u"])), "u": out["u"], "v": out["v"], "speed": np.hypot(out["u"], out["v"]),
+                         "dir_from": api.wind_dir_from(out["u"], out["v"])})
+
+
+# ------------------------------------------------------------------------------------------------ 4: RocketPy / Earth-GRAM tables
+def rocketpy_atmosphere(frame: pd.DataFrame) -> dict:
+    """One profile (Profile.mean, Profile.sigma(k) or MonteCarlo.run_profile(i)) -> keyword arguments for RocketPy's
+    Environment.set_atmospheric_model: type "custom_atmosphere" and (height m MSL, value) arrays for pressure (Pa),
+    temperature (K), wind_u (m/s, toward east) and wind_v (m/s, toward north)."""
+    z = frame["alt_m"].to_numpy(float)
+    pair = lambda c: np.column_stack([z, frame[c].to_numpy(float)]).tolist()
+    return dict(type="custom_atmosphere", pressure=pair("p"), temperature=pair("temp"), wind_u=pair("u"), wind_v=pair("v"))
+
+
+def gram_table(frame: pd.DataFrame, lat: float, lon: float) -> pd.DataFrame:
+    """Profile.mean -> a table with Earth-GRAM OUTPUT.csv column names and units (km, deg, m/s2, K, Pa, kg/m3, %), so
+    code reading GRAM output reads it unchanged. Standard deviations are filled where the frame has them."""
+    d = derived(frame, lat)
+    sd = lambda c: frame[c].to_numpy(float) if c in frame else np.full(len(frame), np.nan)
+    return pd.DataFrame({
+        "Height_km": d["alt_m"] / 1e3, "Latitude_deg": lat, "LongitudeE_deg": lon % 360.0,
+        "TotalRadius_km": d["radius_m"] / 1e3, "Gravity_ms2": d["gravity"],
+        "Temperature_K": d["temp"], "Pressure_Pa": d["p"], "Density_kgm3": d["rho"],
+        "PressureScaleHeight_km": d["p_scale_height_m"] / 1e3, "DensityScaleHeight_km": d["rho_scale_height_m"] / 1e3,
+        "SpeedOfSound_ms": d["sos"], "DensityStandardDeviation_pct": 100.0 * sd("rho_sd") / d["rho"],
+        "EWWind_ms": d["u"], "NSWind_ms": d["v"], "VerticalWind_ms": d["w"] if "w" in d else np.nan,
+        "EWStandardDeviation_ms": sd("u_sd"), "NSStandardDeviation_ms": sd("v_sd"),
+        "VerticalStandardDeviation_ms": sd("w_sd")})
+
+
+# ------------------------------------------------------------------------------------------------ 5: spread knob
+def spread_scale(mc: "api.MonteCarlo", k=1.0, bands=None) -> "api.MonteCarlo":
+    """Conservative-design spread (GRAM RandomPerturbationScale parity): each run -> mean + k * (run - mean) for u, v, w,
+    temp and rh, per height (k = 1.0 gives the same runs back). bands: [(lo_agl_m, hi_agl_m, k), ...] instead of one k
+    (outside every band k = 1). rh is clipped to 0-100; rho = p / (Rd T_v) is kept at the run's pressure (rho * T_old /
+    T_new) and the speed of sound scales with sqrt(T).
+    shortcut: pressure is not re-integrated after scaling T (a hydrostatic inconsistency of ~0.1 % per 1 K x 10 km);
+    re-integrate with thermo.column if a design needs exact p at 1.5 sigma."""
+    alt = mc.mean["alt_m"].to_numpy(float)
+    zz = alt - mc.site.elev_m
+    kz = np.full(len(alt), float(k))
+    if bands is not None:
+        kz[:] = 1.0
+        for lo, hi, kb in bands:
+            kz[(zz >= lo) & (zz < hi)] = float(kb)
+    if np.any(kz < 0):
+        raise ValueError("scale factors must be >= 0")
+    cols = {c: mc.values(c).astype(float) for c in ("temp", "p", "rho", "rh", "sos", "u", "v", "w")}
+    t_old = cols["temp"].copy()
+    for c in ("u", "v", "w", "temp", "rh"):
+        x = cols[c]
+        if np.isfinite(x).any():
+            m = x.mean(0)
+            cols[c] = m + kz[None, :] * (x - m)
+    cols["rh"] = np.clip(cols["rh"], 0.0, 100.0)
+    if np.any(cols["temp"] <= 0):
+        raise ValueError("scaled temperature <= 0 K: k is too large")
+    cols["rho"] = cols["rho"] * t_old / cols["temp"]
+    cols["sos"] = cols["sos"] * np.sqrt(cols["temp"] / t_old)
+    info = dict(mc.info, quality=list(mc.info.get("quality", [])) + [f"spread-scaled-k{k if bands is None else 'bands'}-not-calibrated"])
+    return api.MonteCarlo(mc.site, mc.time_utc, api._mean_table(alt, cols), info, api._runs_table(alt, cols))
+
+
+# ------------------------------------------------------------------------------------------------ 6: boundary-layer sigma_w
+def sigma_w(frame: pd.DataFrame, zi, h_up, elev_m, terrain="flat") -> pd.DataFrame:
+    """Convective boundary-layer vertical-wind standard deviation (Lenschow 1980, tempest/output/thermals.py) on the
+    frame's altitudes. zi: boundary-layer height (m), h_up: surface sensible heat flux (W/m2, upward +), both from the
+    user (a forecast or a sounding). Air temperature and density at the ground come from the frame's first row.
+    attrs["accuracy"] says how far to trust it (DP9: good at flat sites, too strong in complex terrain)."""
+    if terrain not in SIGMA_W_ACCURACY:
+        raise ValueError(f"terrain must be one of {tuple(SIGMA_W_ACCURACY)}")
+    z = frame["alt_m"].to_numpy(float) - float(elev_m)
+    ws = _th.w_star(h_up, zi, frame["temp"].iloc[0], frame["rho"].iloc[0])
+    out = pd.DataFrame({"alt_m": frame["alt_m"].to_numpy(float), "sigma_w": _th.sigma_w(z, zi, ws)})
+    out.attrs.update(w_star=float(ws), terrain=terrain, accuracy=SIGMA_W_ACCURACY[terrain])
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ 7: motor soak
+def motor_soak(t2m_hist, tau_hours):
+    """Motor grain soak temperature from the 24 hourly 2 m temperatures before launch (oldest first, the last = launch
+    hour; (24,) or (n, 24) for Monte Carlo runs). tau_hours: the motor's thermal time constant (from its maker or a test;
+    none is invented here). -> dict T_soak, t2m_min24, t2m_max24 (K), as tempest/output/soak.py."""
+    h = np.asarray(t2m_hist, float)
+    if h.shape[-1] != _soak.HOURS or not np.isfinite(h).all() or tau_hours <= 0:
+        raise ValueError(f"need {_soak.HOURS} finite hourly temperatures (oldest first) and tau_hours > 0")
+    return _soak.summary(h, tau_hours)
+
+
+# ------------------------------------------------------------------------------------------------ 8: cloud-base / freezing proxies
+def cloud_proxies(obj) -> pd.DataFrame:
+    """Per run (or for one profile): lcl_agl_m, the lifting condensation level from the ground temperature and dew point
+    (Espy: 125 m per K of dew-point spread, a cumulus cloud-base PROXY), and the lowest / highest 0 C level (m MSL) with
+    the number of crossings. Not a cloud, visibility or precipitation forecast: use the official forecast for those."""
+    alt, w = _runs(obj, ("temp", "rh"))
+    td = wc.dew_point_k(w["temp"][:, 0], np.clip(w["rh"][:, 0], 1e-3, 100.0))
+    lo, hi, n = thermo.freezing_levels(alt, w["temp"])
+    out = pd.DataFrame({"run": np.arange(len(td)), "lcl_agl_m": 125.0 * np.maximum(w["temp"][:, 0] - td, 0.0),
+                        "freezing_lowest_m": lo, "freezing_highest_m": hi, "freezing_crossings": n})
+    out.attrs["label"] = "proxy"
+    return out

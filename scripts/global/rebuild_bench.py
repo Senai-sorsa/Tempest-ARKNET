@@ -85,6 +85,7 @@ def gru_cases(a):
 def cmd_cases(a):
     if a.tag == "gru":
         return gru_cases(a)
+    assert a.tag not in ("cn", "arm", "armfit"), "cn / arm cases come from scripts/global/dp5_cloudnet_cases.py"
     rng = np.random.default_rng(a.seed)
     st = pd.read_csv(os.path.join(EG.KIT, "global_stations.csv"))
     check_not_holdout(st)
@@ -140,82 +141,123 @@ def obs_file_case(tab, case, H):
     return o, 0.0
 
 
+def pt_raw(ga, c, pt, site_elev_input=False, ix_fill0=False):
+    """D1b (2026-12-10): the --pt setup of cmd_model, shared with the opt-in runtime (tempest/output/stack_atmosphere.py).
+    Replaces ga.raw with the local .pt generator and its extra inputs for the cases c -> (sampler, set_case); set_case(i, r) loads
+    case i's extra inputs (r = c row) before ga.sample and returns True if a missing index day took 0 (ix_fill0)."""
+    site_e = [0.0]
+    import torch
+    from tempest.calibrate import spread
+    from tempest.generator.sample import Sampler
+    smp = Sampler(pt)
+    extra = smp.cond_names[len(ga.names):]   # T34: a model trained with the vx50 vortex input appends it after the bundle's columns
+    from tempest.ingest.vortex import TABLES, lookup, parse
+    assert smp.cond_names[:len(ga.names)] == ga.names, "the .pt inputs differ from the bundle's"
+    cw = [n for n in extra if n.startswith("cw_")]      # T54: station wind-climatology columns (clim_global.wind_inputs)
+    if cw:
+        from tempest.geo import clim_global as cg
+        cwtab = cg.load(os.path.join(ROOT, "models", "global", "clim_1deg_le2020.npz"))   # the table add_clim_wind_feature used
+        cwv = cg.wind_inputs(cwtab, c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), cw)   # all cases at once
+    of = [n for n in extra if n.startswith(("of_", "ofx_"))]   # I5: flow-frame orography (add_oro_flow_feature; ofx_ = permuted-wind control)
+    if of:
+        import add_oro_flow_feature as OF
+        assert of in (OF.NAMES, OF.CONTROL_NAMES), of
+        from tempest.geo import clim_global as cg
+        oftab = cg.load(os.path.join(ROOT, "models", "global", "clim_1deg_le2020.npz"))
+        ofv = OF.values(c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), oftab, control=of == OF.CONTROL_NAMES)
+    if "eesc" in extra:                                 # I9: halogen load by date (add_eesc_feature, NOAA ODGI table)
+        import add_eesc_feature as EE
+        eev = EE.values(pd.to_datetime(c.time_utc).to_numpy())
+        if EE.POL in extra:                             # I9b: EESC x polar spring weight, as add_eesc_feature --polar
+            eev_pol = ((eev - 1500.0) * EE.polar_weight(c.lat.to_numpy(), pd.to_datetime(c.time_utc).to_numpy())).astype(np.float32)
+    cc = [n for n in extra if n.startswith("cc_")]      # I4 v3: cloud / boundary-layer climatology (add_cloud_clim_feature)
+    if cc:
+        import add_cloud_clim_feature as CC
+        assert cc == CC.CC_NAMES, cc
+        ccv = CC.values(dict(np.load(os.path.join(ROOT, "models", "global", "cloud_clim_le2020.npz"))), c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy())
+    tf = [n for n in extra if n.startswith("tf_")]      # I5 v2: station-scale terrain from ETOPO 2022 30" (add_terrain_fine_feature)
+    if tf:
+        import add_terrain_fine_feature as TF
+        assert tf == TF.TF_NAMES, tf
+        tfv = TF.values(c.lat.to_numpy(), c.lon.to_numpy())
+    tfd = [n for n in extra if n.startswith("tfd_")]    # I5d: directional slope (add_terrain_fine_feature TFD_NAMES)
+    if tfd:
+        import add_terrain_fine_feature as TF
+        assert tfd in (TF.TFD_NAMES, TF.TFD25_NAMES, TF.TFD_NAMES + TF.TFD25_NAMES), tfd   # I5e: +-25 km scale (opt-in)
+        tfdv = np.concatenate([TF.dir_values(c.lat.to_numpy(), c.lon.to_numpy(), k) for g, k in ((TF.TFD_NAMES, 8.0), (TF.TFD25_NAMES, 25.0)) if g[0] in tfd], 1)
+    tfu = [n for n in extra if n.startswith("tfu_")]    # I5g: climatological wind x slope (add_terrain_fine_feature TFU_NAMES)
+    if tfu:
+        import add_terrain_fine_feature as TF
+        from tempest.geo import clim_global as cg
+        assert tfu == TF.TFU_NAMES, tfu
+        tfuv = TF.upslope_values(c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), cg.load(os.path.join(ROOT, "models", "global", "clim_1deg_le2020.npz")))
+    tfh = [n for n in extra if n.startswith("tfh_")]    # I5h: slope-tensor diagonal term + 25 km TPI (add_terrain_fine_feature TFH_NAMES)
+    if tfh:
+        import add_terrain_fine_feature as TF
+        assert tfh == TF.TFH_NAMES, tfh
+        tfhv = TF.hess_values(c.lat.to_numpy(), c.lon.to_numpy())
+    ss = [n for n in extra if n.startswith("ss_")]      # GX-CS1: station balloon 0-1 km anomaly shape (add_station_shape_feature; bench = full bank)
+    if ss:
+        import add_station_shape_feature as SS
+        assert ss == [n for n in SS.NAMES if n in ss], ss   # 0iu: an ordered subset (e.g. quantiles only) is allowed
+        ssv = SS.values(c.station.astype(str).to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), loo=False)[:, [SS.NAMES.index(n) for n in ss]]
+    vtab = {n: TABLES[parse(n)[0]]() for n in extra if n not in ss and n not in cw and n not in of and n not in cc and n not in tf and n not in tfd and n not in tfu and n not in tfh and n not in ("eesc", "eesc_pol") and not n.endswith("_nl") and not n.startswith(("sol_", "ple_"))}   # T37: any vortex / annular-mode columns (parse raises on unknown names)
+    vx = np.zeros(len(extra), np.float32)               # this case's values, set in the loop below
+    nl = [(len(ga.names) + j, ga.names.index(n[:-3])) for j, n in enumerate(extra) if n.endswith("_nl")]   # QBO1: copies of bundle inputs (add_dup_feature)
+    sol = [len(ga.names) + j for j, n in enumerate(extra) if n.startswith("sol_")]   # GX14: solar columns from the bundle's own lat / doy / hour (add_solar_feature)
+    if sol:
+        import add_solar_feature as SOL
+        assert [extra[j - len(ga.names)] for j in sol] == SOL.NAMES, extra
+    ple = [len(ga.names) + j for j, n in enumerate(extra) if n.startswith("ple_")]   # GX19: PLE terrain columns from the bundle's own raw inputs (add_ple_feature)
+    if ple:
+        import json
+        import add_ple_feature as PLE
+        ple_e = json.loads(smp.ple_edges)
+        assert [extra[j - len(ga.names)] for j in ple] == PLE.names_of(ple_e), extra
+    if nl or sol or ple:
+        smp0 = smp
+
+        def smp(x):
+            x = np.array(x)
+            for j, i in nl:
+                x[:, j] = x[:, i]
+            if sol:
+                x[:, sol] = SOL.from_cond(x, ga.names)
+            if ple:
+                x[:, ple] = PLE.from_cond(x, ga.names, ple_e)
+            return smp0(x)
+    smp_obj = smp if isinstance(smp, Sampler) else smp0
+    ga.raw = lambda cond, rng: (torch.manual_seed(int(rng.integers(2**31))),
+                                smp(np.concatenate([cond, np.broadcast_to(vx, (len(cond), len(vx)))], 1) if extra else cond))[1]
+    if site_elev_input:
+        es, raw0, site_e = ga.names.index("elev_site"), ga.raw, [0.0]
+        ga.raw = lambda cond, rng: raw0(np.where(np.arange(cond.shape[1]) == es, np.float32(site_e[0]), cond), rng)
+
+    def set_case(i, r):
+        fill0 = False
+        if extra:
+            vx[:] = [0.0 if n.endswith("_nl") or n.startswith(("sol_", "ple_")) else cwv[i, cw.index(n)] if n in cw else ofv[i, of.index(n)] if n in of else eev[i] if n == "eesc" else eev_pol[i] if n == "eesc_pol" else ccv[i, cc.index(n)] if n in cc else tfv[i, tf.index(n)] if n in tf else tfdv[i, tfd.index(n)] if n in tfd else tfuv[i, tfu.index(n)] if n in tfu else tfhv[i, tfh.index(n)] if n in tfh else ssv[i, ss.index(n)] if n in ss else lookup(n, [r.lat], [r.time_utc], vtab[n])[0] for n in extra]
+            if ix_fill0 and pd.Timestamp(r.time_utc).year >= 2024 and not np.isfinite(vx).all():
+                vx[~np.isfinite(vx)] = 0.0   # GX-I17c: the index's 1991-2020 mean; 2024+ rows are never scored (DEV = 2022-23)
+                fill0 = True
+            assert np.isfinite(vx).all(), f"no vortex value for {r.time_utc}"
+        if site_elev_input:
+            site_e[0] = float(r.elev)
+        return fill0
+    return smp_obj, set_case
+
+
 def cmd_model(a):
     from tempest.output.global_atmosphere import GlobalAtmosphere
     from tempest.scoring.score import physical_names
     c = pd.read_csv(case_files(a.tag)[0])
+    n_fill0 = 0
     dst = os.path.join(OUT, a.model_out + ".npz")
     if os.path.exists(dst):
         raise SystemExit(f"{dst} exists: never overwritten, pick another --model-out")
     ga = GlobalAtmosphere(a.bundle)
-    if a.pt:   # T1/T2 ablations: a locally trained .pt replaces the ONNX graph; raw = no spread cal / clim blend (they were fit to bundle_v3)
-        import torch
-        from tempest.calibrate import spread
-        from tempest.generator.sample import Sampler
-        smp = Sampler(a.pt)
-        extra = smp.cond_names[len(ga.names):]   # T34: a model trained with the vx50 vortex input appends it after the bundle's columns
-        from tempest.ingest.vortex import TABLES, lookup, parse
-        assert smp.cond_names[:len(ga.names)] == ga.names, "the .pt inputs differ from the bundle's"
-        cw = [n for n in extra if n.startswith("cw_")]      # T54: station wind-climatology columns (clim_global.wind_inputs)
-        if cw:
-            from tempest.geo import clim_global as cg
-            cwtab = cg.load(os.path.join(ROOT, "models", "global", "clim_1deg_le2020.npz"))   # the table add_clim_wind_feature used
-            cwv = cg.wind_inputs(cwtab, c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), cw)   # all cases at once
-        of = [n for n in extra if n.startswith(("of_", "ofx_"))]   # I5: flow-frame orography (add_oro_flow_feature; ofx_ = permuted-wind control)
-        if of:
-            import add_oro_flow_feature as OF
-            assert of in (OF.NAMES, OF.CONTROL_NAMES), of
-            from tempest.geo import clim_global as cg
-            oftab = cg.load(os.path.join(ROOT, "models", "global", "clim_1deg_le2020.npz"))
-            ofv = OF.values(c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), oftab, control=of == OF.CONTROL_NAMES)
-        if "eesc" in extra:                                 # I9: halogen load by date (add_eesc_feature, NOAA ODGI table)
-            import add_eesc_feature as EE
-            eev = EE.values(pd.to_datetime(c.time_utc).to_numpy())
-            if EE.POL in extra:                             # I9b: EESC x polar spring weight, as add_eesc_feature --polar
-                eev_pol = ((eev - 1500.0) * EE.polar_weight(c.lat.to_numpy(), pd.to_datetime(c.time_utc).to_numpy())).astype(np.float32)
-        cc = [n for n in extra if n.startswith("cc_")]      # I4 v3: cloud / boundary-layer climatology (add_cloud_clim_feature)
-        if cc:
-            import add_cloud_clim_feature as CC
-            assert cc == CC.CC_NAMES, cc
-            ccv = CC.values(dict(np.load(os.path.join(ROOT, "models", "global", "cloud_clim_le2020.npz"))), c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy())
-        tf = [n for n in extra if n.startswith("tf_")]      # I5 v2: station-scale terrain from ETOPO 2022 30" (add_terrain_fine_feature)
-        if tf:
-            import add_terrain_fine_feature as TF
-            assert tf == TF.TF_NAMES, tf
-            tfv = TF.values(c.lat.to_numpy(), c.lon.to_numpy())
-        tfd = [n for n in extra if n.startswith("tfd_")]    # I5d: directional slope (add_terrain_fine_feature TFD_NAMES)
-        if tfd:
-            import add_terrain_fine_feature as TF
-            assert tfd in (TF.TFD_NAMES, TF.TFD25_NAMES, TF.TFD_NAMES + TF.TFD25_NAMES), tfd   # I5e: +-25 km scale (opt-in)
-            tfdv = np.concatenate([TF.dir_values(c.lat.to_numpy(), c.lon.to_numpy(), k) for g, k in ((TF.TFD_NAMES, 8.0), (TF.TFD25_NAMES, 25.0)) if g[0] in tfd], 1)
-        tfu = [n for n in extra if n.startswith("tfu_")]    # I5g: climatological wind x slope (add_terrain_fine_feature TFU_NAMES)
-        if tfu:
-            import add_terrain_fine_feature as TF
-            from tempest.geo import clim_global as cg
-            assert tfu == TF.TFU_NAMES, tfu
-            tfuv = TF.upslope_values(c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), cg.load(os.path.join(ROOT, "models", "global", "clim_1deg_le2020.npz")))
-        tfh = [n for n in extra if n.startswith("tfh_")]    # I5h: slope-tensor diagonal term + 25 km TPI (add_terrain_fine_feature TFH_NAMES)
-        if tfh:
-            import add_terrain_fine_feature as TF
-            assert tfh == TF.TFH_NAMES, tfh
-            tfhv = TF.hess_values(c.lat.to_numpy(), c.lon.to_numpy())
-        vtab = {n: TABLES[parse(n)[0]]() for n in extra if n not in cw and n not in of and n not in cc and n not in tf and n not in tfd and n not in tfu and n not in tfh and n not in ("eesc", "eesc_pol") and not n.endswith("_nl")}   # T37: any vortex / annular-mode columns (parse raises on unknown names)
-        vx = np.zeros(len(extra), np.float32)               # this case's values, set in the loop below
-        nl = [(len(ga.names) + j, ga.names.index(n[:-3])) for j, n in enumerate(extra) if n.endswith("_nl")]   # QBO1: copies of bundle inputs (add_dup_feature)
-        if nl:
-            smp0 = smp
-
-            def smp(x):
-                x = np.array(x)
-                for j, i in nl:
-                    x[:, j] = x[:, i]
-                return smp0(x)
-        smp_obj = smp if isinstance(smp, Sampler) else smp0
-        ga.raw = lambda cond, rng: (torch.manual_seed(int(rng.integers(2**31))),
-                                    smp(np.concatenate([cond, np.broadcast_to(vx, (len(cond), len(vx)))], 1) if extra else cond))[1]
-        if a.site_elev_input:
-            es, raw0, site_e = ga.names.index("elev_site"), ga.raw, [0.0]
-            ga.raw = lambda cond, rng: raw0(np.where(np.arange(cond.shape[1]) == es, np.float32(site_e[0]), cond), rng)
+    if a.pt:
+        smp_obj, set_case = pt_raw(ga, c, a.pt, a.site_elev_input, a.ix_fill0)
     if a.raw:   # without --pt: v1.001's own ONNX graph raw (the fidelity check of the local mini model)
         from tempest.calibrate import spread
         spread.apply = lambda cal, x: x                                      # sample() already ran to_physical
@@ -252,16 +294,15 @@ def cmd_model(a):
                 val[j:j + len(H)] = np.concatenate([o[v][:1], np.diff(o[v])])
                 msk[j:j + pre] = 1.0
             smp_obj.obs = (val[None], msk[None], np.array([age])) + ((np.array(a.obs_sigma),) if a.obs_sigma else ())   # shortcut: obs heights are site AGL, the model's are grid AGL (dz = elev - grid ground ignored), fine for a rung-1 test
-        if a.pt and extra:
-            vx[:] = [0.0 if n.endswith("_nl") else cwv[i, cw.index(n)] if n in cw else ofv[i, of.index(n)] if n in of else eev[i] if n == "eesc" else eev_pol[i] if n == "eesc_pol" else ccv[i, cc.index(n)] if n in cc else tfv[i, tf.index(n)] if n in tf else tfdv[i, tfd.index(n)] if n in tfd else tfuv[i, tfu.index(n)] if n in tfu else tfhv[i, tfh.index(n)] if n in tfh else lookup(n, [r.lat], [r.time_utc], vtab[n])[0] for n in extra]
-            assert np.isfinite(vx).all(), f"no vortex value for {r.time_utc}"
-        if a.pt and a.site_elev_input:
-            site_e[0] = float(r.elev)
+        if a.pt:
+            n_fill0 += set_case(i, r)
         x, _ = ga.sample(r.lat, r.lon, r.time_utc, 199, seed=i, elevation=float(r.elev))
         for v in EG.VARS:
             out[v][i] = x[:EG.M, col[v]]
         if i % 200 == 0:
             print(f"{i}/{len(c)}", flush=True)
+    if n_fill0:
+        print(f"ix_fill0: {n_fill0} cases (years >= 2024) took index value 0 for a missing day", flush=True)
     np.savez_compressed(dst, case=c.case.to_numpy(str), **out)
     print(f"wrote {a.model_out}.npz")
 
@@ -355,7 +396,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("cases", "model", "gram"))
     ap.add_argument("--per-year", type=int, default=12)
-    ap.add_argument("--tag", default="dev", choices=("dev", "sel", "b5", "gru"), help="case set: dev = 2022-24 bench (default); sel = 2021 T15 checkpoint-selection set; b5 = 2019-21 out-of-time set; gru = DEV 2022-23 GRUAN flights, GRUAN truth (GR1)")
+    ap.add_argument("--tag", default="dev", choices=("dev", "sel", "b5", "gru", "cn", "arm", "armfit"), help="armfit = DP4 ARM SGP lidar 2016-21 fit set (dp5_cloudnet_cases.py --armfit); case set: dev = 2022-24 bench (default); sel = 2021 T15 checkpoint-selection set; b5 = 2019-21 out-of-time set; gru = DEV 2022-23 GRUAN flights, GRUAN truth (GR1); cn = DP5 Cloudnet lidar sites 2022-23 (model only; cases from dp5_cloudnet_cases.py); arm = DP3 ARM SGP lidar 2022-23 (dp5_cloudnet_cases.py --arm)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--bundle", default=os.path.join(ROOT, "models", "global", "bundle_v3"))
     ap.add_argument("--model-out", default="dev_model")
@@ -366,6 +407,7 @@ if __name__ == "__main__":
     ap.add_argument("--obs-file", help="RA77r, with --obs pad: CSV of real 10 m observations (case, u, v, T; scripts/global/ra77_asos_pairs.py); unpaired cases stay NaN")
     ap.add_argument("--obs-sigma", type=lambda s: [float(x) for x in s.split(",")], help="RA77g, with --obs: obs-error multiplier fed to a sigma-aware obs head (obs_sigma_range models; default 1); RA77h: comma list u,v,T,RH for a per-variable head")
     ap.add_argument("--obs-year", type=int, default=2022, help="RA77: the only year sampled with --obs (2021-2023; 2024-26 refused)")
+    ap.add_argument("--ix-fill0", action="store_true", help="GX-I17c, opt-in, model with --pt: a missing daily index (BoM RMM ends 2024-02-24) -> 0 (its 1991-2020 mean), case years >= 2024 only; DEV 2022-23 rows unchanged")
     ap.add_argument("--jobs", type=int, default=2, help="gram: parallel GRAM processes")
     ap.add_argument("--confirm", action="store_true", help="gram: the 2024 confirmation rows only -> conf_gram.npz (T39, once)")
     ap.add_argument("--gram24", choices=("merra2", "ncep"), help="gram: Earth-GRAM 2024b instead of 2016 -> dev_gram24m/n.npz (DEV years only)")

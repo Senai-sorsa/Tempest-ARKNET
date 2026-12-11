@@ -34,6 +34,7 @@ AUX_RANGE = dict(u=(-150.0, 150.0), v=(-150.0, 150.0), T=(150.0, 350.0))   # aux
 CHAIN_STEP_SEED = False   # audit S2-001, opt-in: chain step k >= 1 draws its fresh noise from default_rng([seed, k]), so equal seeds on consecutive calls do not repeat the previous draw; False = as before
 CHAIN_CHI_TAU_H = None   # I6 v5, opt-in (with CHAIN_CHI): chi chain rho = exp(-|dt| / this) h; I6 v3-v5 chi decorrelates ~8 h (fewer big-change misses, twCRPS +0.3..2.5 % at 6 h); None = the eps rho, as before
 CHAIN_CHI = False   # I6 (MASTER_PLAN §4.5), opt-in: chain= also carries chi by chi_step (Gaussian copula, same rho); False = chi shared, as before
+CHAIN_MIX = None   # GX16, opt-in: (w, tau_h, ell_h) -> chain= eps follows w OU(tau) + (1 - w) Matern-3/2(ell) (Markov, 3 states per element; D29 fit ~ (0.4, 30, 31)); None = the OU below, as before
 CHAIN_TAU_H = 57.0   # h: chain= noise correlation rho = exp(-|dt| / tau); H9a fit on 400+400 IGRA pairs (6 h, 12 h lags, <= 2021)
 
 
@@ -69,6 +70,40 @@ def aux_override(out, mean, aux):
         c = PROFILE.index(v) * NH
         out[:, c:c + NH] += w * (np.interp(H, h, x) - mean[c:c + NH])
     return out.astype(np.float32)
+
+def chain_mix_step(chain, dt_h, fresh, rng, mix):
+    """GX16: one chain step of eps with correlation w exp(-L / tau) + (1 - w) (1 + lam L) exp(-lam L), lam = sqrt(3) / ell.
+    State chain["mix"] = (a OU part, x Matern-3/2 position, xd its velocity); on the first step it is split off chain["eps"]
+    so that sqrt(w) a + sqrt(1 - w) x = eps exactly (a, x iid N(0, 1)). fresh = the N(0, 1) draw the OU chain would use."""
+    w, tau, ell = (float(v) for v in mix)
+    lam = np.sqrt(3.0) / ell
+    if "mix" not in chain:
+        e = np.asarray(chain["eps"], np.float64)
+        z1, z2 = rng.standard_normal(e.shape), rng.standard_normal(e.shape)
+        a, x, xd = np.sqrt(w) * e + np.sqrt(1 - w) * z1, np.sqrt(1 - w) * e - np.sqrt(w) * z1, lam * z2
+    else:
+        a, x, xd = chain["mix"]
+    r = np.exp(-dt_h / tau)
+    a = r * a + np.sqrt(1 - r * r) * np.asarray(fresh, np.float64)
+    ph = np.exp(-lam * dt_h) * np.array([[1 + lam * dt_h, dt_h], [-lam * lam * dt_h, 1 - lam * dt_h]])
+    P = np.diag([1.0, lam * lam])
+    L = np.linalg.cholesky(P - ph @ P @ ph.T + 1e-12 * np.eye(2))
+    g0, g1 = rng.standard_normal(x.shape), rng.standard_normal(x.shape)
+    x, xd = ph[0, 0] * x + ph[0, 1] * xd + L[0, 0] * g0, ph[1, 0] * x + ph[1, 1] * xd + L[1, 0] * g0 + L[1, 1] * g1
+    chain["mix"] = (a, x, xd)
+    return (np.sqrt(w) * a + np.sqrt(1 - w) * x).astype(np.float32)
+
+
+def scale_members(x, scale):
+    """GX9: (rows, 179) physical members -> mean + scale * (member - mean), RH columns (profile and 2 m) clipped to 0..100 %."""
+    from tempest.output.site_shift import NH
+    x = np.asarray(x, np.float64)
+    m = x.mean(0, keepdims=True)
+    y = m + scale * (x - m)
+    y[:, 3 * NH:4 * NH] = np.clip(y[:, 3 * NH:4 * NH], 0.0, 100.0)
+    y[:, 4 * NH + 2] = np.clip(y[:, 4 * NH + 2], 0.0, 100.0)
+    return y.astype(np.float32)
+
 
 def blend_block(x, q, r, floor, end, col_band):
     """x (m, D) calibrated members, q (m, D) sorted table quantiles, r = DI / thr, floor / end (B,) -> (blended, w (B,))."""
@@ -176,7 +211,7 @@ class GlobalAtmosphere:
         z = rho * z + np.sqrt(1 - rho * rho) * rng.standard_normal(np.shape(chi))
         return chi2.ppf(norm.cdf(z), nu).astype(np.float32)
 
-    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None):
+    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None, scale=1.0):
         """-> (n, 179) physical samples and info (AOA r / flag, blend weight per band, drivers, ground height).
         elevation (m above MSL, default None = heights above the grid ground, unchanged output): heights above this site
         instead, by tempest.output.site_shift method site_shift (default site_shift.DEFAULT) after the blend.
@@ -185,7 +220,9 @@ class GlobalAtmosphere:
         generator noise eps = rho * previous + sqrt(1 - rho^2) * fresh, rho = exp(-|dt| / CHAIN_TAU_H), chi shared
         (H9a: 12 h differences 3-21 % better CRPS than independent draws). Another place or n starts the chain afresh.
         aux (opt-in, default None = unchanged output): an auxiliary profile {"u"|"v"|"T": (heights_m, values)}, heights above the
-        same ground as the output, that the ensemble mean is moved onto (members keep their spread); see aux_override."""
+        same ground as the output, that the ensemble mean is moved onto (members keep their spread); see aux_override.
+        scale (GX9, opt-in, default 1.0 = unchanged output; Earth-GRAM rpscale analogue): members = mean + scale * (member - mean)
+        in physical space after the blend, mean over all drawn rows, RH clipped to 0..100 %; 0 = every member the ensemble mean."""
         from tempest.calibrate import spread
         from tempest.generator.sample import to_physical
         from tempest.scoring import clim_blend as cb
@@ -195,6 +232,8 @@ class GlobalAtmosphere:
         lon = (float(lon) + 180.0) % 360.0 - 180.0        # audit S2-004: 0..360 input is accepted, the model was trained on -180..180
         if n < 1:
             raise ValueError("n must be >= 1")
+        if not (np.isfinite(scale) and 0.0 <= scale <= 10.0):
+            raise ValueError(f"scale must be in 0 .. 10, got {scale}")
         from tempest.output import site_shift as ss
         if elevation is not None:
             elevation = float(elevation)
@@ -224,10 +263,17 @@ class GlobalAtmosphere:
                 rho = float(np.exp(-dt_h / CHAIN_TAU_H))
                 chi_rho = rho if CHAIN_CHI_TAU_H is None else float(np.exp(-dt_h / CHAIN_CHI_TAU_H))
                 chi = self.chi_step(chain["chi"], chi_rho, self.nu, rng) if CHAIN_CHI else chain["chi"]
-                noise = ((rho * chain["eps"] + np.sqrt(1 - rho * rho) * noise[0]).astype(np.float32), chi)
+                if CHAIN_MIX is not None:
+                    k2 = chain.get("k2", 0) + 1; chain["k2"] = k2
+                    noise = (chain_mix_step(chain, dt_h, noise[0], np.random.default_rng([seed, 16, k2]), CHAIN_MIX), chi)
+                else:
+                    noise = ((rho * chain["eps"] + np.sqrt(1 - rho * rho) * noise[0]).astype(np.float32), chi)
+            else:
+                chain.pop("mix", None); chain.pop("k2", None)
             chain.update(key=key, time=t, eps=noise[0], chi=noise[1])
         r = self.raw(cond, rng) if noise is None else self.raw(cond, rng, noise)   # 2-arg call kept: rebuild_bench patches raw
-        x = spread.apply(self.cal, to_physical(r).reshape(blocks, M_CAL, -1))
+        x = to_physical(r).reshape(blocks, M_CAL, -1)
+        x = spread.apply(self.cal, x) if self.cal is not None else x   # D1b, opt-in: cal = None skips the calibration (stack_atmosphere raw path)
         q = cb.table_quantiles(self.ctab, self.sp0, self.oro_g, np.array([lat], float), np.array([lon], float),
                                np.array([z0]), np.array([np.datetime64(t)]), M_CAL)[0]
         r = (aoa_di(self.aoa, cond) / float(self.aoa["thr"])).reshape(blocks, M_CAL)
@@ -237,6 +283,8 @@ class GlobalAtmosphere:
             y, w = blend_block(x[b], q, rb[b], self.floor, self.end, self.col_band)
             out.append(y), ws.append(w)
         full = np.concatenate(out)
+        if scale != 1.0:
+            full = scale_members(full, scale)
         out = full[:n].astype(np.float32)
         dz = None if elevation is None else elevation - z0
         if dz:                                            # None or 0: no shift, the same numbers as without elevation

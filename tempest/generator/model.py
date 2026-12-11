@@ -81,7 +81,8 @@ class Generator(nn.Module):
                  linear_cols: list[int] | None = None, interactions: bool = False, product_pairs: list | None = None,
                  geo: dict | None = None, context_cols: list[int] | None = None, terrain_head: dict | None = None,
                  ctx_sep: bool = False, noise_t: dict | None = None, jump: dict | None = None, conv: dict | None = None,
-                 nest: dict | None = None, anom: dict | None = None, lowrank: dict | None = None, obs_head: dict | None = None):
+                 nest: dict | None = None, anom: dict | None = None, lowrank: dict | None = None, obs_head: dict | None = None, ddm: dict | None = None,
+                 regime: dict | None = None):
         """Loop-3 options, all off by default (= the adopted network, same parameters and outputs):
         geo = dict(cols=[lat, lon positions], mu=[..], sd=[..], L=10, siren=0): spherical harmonics of the real
           lat/lon (un-normalised with mu/sd) replace the two raw columns; siren > 0 passes them through a 2-layer
@@ -105,6 +106,8 @@ class Generator(nn.Module):
           features per height, stacked with the network's own profile outputs, passed through `layers` residual convolutions of width k and added back
           to the profile outputs (last layer zero-initialised, so the network starts as without it). Neighbouring heights see each other: aimed at
           height-to-height roughness (surface jumps, shear tail).
+          conv["attn"] = heads > 0 (BR4, opt-in): the convolutions become `layers` pre-norm transformer layers over the n_h height tokens
+          (width C, shared per-level weights, learned height embedding), so every height sees every other (k unused); same zero-init output.
         nest = dict(col=i, mu=.., sd=.., widths=[10 ints]) (NEST, SIGMA stage 3, New_Plan 14.3): ordered units; a row whose lead (cond column i,
           un-normalised with mu / sd) falls in lead day d (1..10) uses only the first widths[d - 1] hidden units (the rest are zeroed after the
           input layer, inside and after every block and after the head's norm; the norms' statistics see the zeros), so one network is wide where the noise level is small and narrow where it is large.
@@ -115,7 +118,10 @@ class Generator(nn.Module):
           anom mean_only = True (AV40): only mu_c is used, the anomaly is scaled by the training sd ts (the log-spread table is ignored).
         lowrank = dict(K=8, L=12, n_var=4, height=[n_h m]) (REBUILD T3): K extra N(0, 1) numbers per sample, each scaling one smooth
           vertical pattern per variable (L cosine modes of height, coefficients from the trunk state, zero-initialised), added as
-          profile differences after the head. Noise enters past the layer norms with an explicit level-to-level correlation."""
+          profile differences after the head. Noise enters past the layer norms with an explicit level-to-level correlation.
+        regime = dict(tau=4.0) (BR16, via model_kw_extra): a two-regime head. Each member gets a soft switch p = sigmoid(tau * gate(state)) and
+          out += p * regime_out(state), so members can split into two profile shapes (surface inversion vs mixed layer) instead of
+          averaging them; gate and regime_out start at zero (p = 0.5, no effect), so the network starts as without it."""
         super().__init__()
         self.linear_cols = list(linear_cols or [])
         self.geo = dict(geo) if geo else None
@@ -180,10 +186,22 @@ class Generator(nn.Module):
         if self.conv:
             C, nv, nh, k = int(self.conv["C"]), int(self.conv["n_var"]), int(self.conv["n_h"]), int(self.conv["k"])
             self.conv_in = nn.Linear(width, C * nh)
-            self.conv_net = nn.ModuleList([nn.Conv1d(C + nv if i == 0 else C, C, k, padding=k // 2) for i in range(int(self.conv["layers"]))])
+            if self.conv.get("attn"):                       # BR4
+                self.conv_tok = nn.Linear(C + nv, C)
+                self.conv_pos = nn.Parameter(0.02 * torch.randn(nh, C))
+                self.conv_net = nn.TransformerEncoder(nn.TransformerEncoderLayer(C, int(self.conv["attn"]), 2 * C, dropout=0.0, batch_first=True,
+                                                                                 norm_first=True), int(self.conv["layers"]), enable_nested_tensor=False)
+            else:
+                self.conv_net = nn.ModuleList([nn.Conv1d(C + nv if i == 0 else C, C, k, padding=k // 2) for i in range(int(self.conv["layers"]))])
             self.conv_out = nn.Conv1d(C, nv, 1)
             nn.init.zeros_(self.conv_out.weight)     # starts with no effect
             nn.init.zeros_(self.conv_out.bias)
+        self.regime = dict(regime) if regime else None
+        if self.regime:
+            self.regime_gate, self.regime_out = nn.Linear(width, 1), nn.Linear(width, n_out)
+            for lin in (self.regime_gate, self.regime_out):
+                nn.init.zeros_(lin.weight)           # starts with no effect
+                nn.init.zeros_(lin.bias)
         self.lowrank = dict(lowrank) if lowrank else None
         if self.lowrank:
             K, L, nv = int(self.lowrank["K"]), int(self.lowrank["L"]), int(self.lowrank["n_var"])
@@ -220,6 +238,11 @@ class Generator(nn.Module):
             self.obs_net = nn.Sequential(nn.Linear(3 * n + 1 + int(self.obs_head.get("sigma") or 0), 256), nn.SiLU(), nn.Linear(256, 256), nn.SiLU(), nn.Linear(256, n))
             nn.init.zeros_(self.obs_net[-1].weight)
             nn.init.zeros_(self.obs_net[-1].bias)
+        self.ddm = dict(ddm) if ddm else None
+        if self.ddm:   # BR2, opt-in: zero-init input of a bridge state xs = [(1 - s) target + sqrt(s (1 - s)) noise, s]; inference s = 1 -> xs = [0, 1], a constant
+            self.ddm_in = nn.Linear(int(self.ddm['n']) + 1, width)
+            nn.init.zeros_(self.ddm_in.weight)
+            nn.init.zeros_(self.ddm_in.bias)
         n_slope = len(self.keep_cols) + len(self.context_cols) + n_geo   # the slope network still sees the whole place
         if self.linear_cols:
             self.slope = nn.Sequential(nn.Linear(n_cond if interactions else n_slope, 128), nn.SiLU(), nn.Linear(128, n_out * (len(self.linear_cols) + len(self.product_pairs))))
@@ -239,7 +262,7 @@ class Generator(nn.Module):
         return torch.cat([prof, w[npf:] * e[:, npf:]], 1)
 
     def forward(self, cond: torch.Tensor, m: int = 1, eps: torch.Tensor | None = None, chi: torch.Tensor | None = None,
-                obs: torch.Tensor | None = None) -> torch.Tensor:
+                obs: torch.Tensor | None = None, xs: torch.Tensor | None = None) -> torch.Tensor:
         """cond (B, F) normalised -> m samples per row, (B, m, n_out) normalised. eps (B * m, noise_dim) overrides the Gaussian
         noise draw (L3-37 quasi-random sampling, sample.sobol_normal); None = the usual torch.randn. chi (B * m, dims) overrides
         the Student-t Chi2(nu) draw of noise_t models (G5 ONNX export: no random ops in the graph); None = drawn here."""
@@ -281,6 +304,10 @@ class Generator(nn.Module):
             if not self.ctx_sep:
                 z, zc = z + zc, None
         h = self.inp(torch.cat([c, eps], dim=-1))
+        if self.ddm:   # BR2: xs (B, n + 1) from train.py; None = the inference end of the bridge (s = 1, state 0)
+            if xs is None:
+                xs = torch.cat([cond.new_zeros(cond.shape[0], int(self.ddm['n'])), cond.new_ones(cond.shape[0], 1)], -1)
+            h = h + self.ddm_in(xs.to(h.dtype)).unsqueeze(1)
         mask = self._nest_mask(full) if self.nest else None
         if mask is not None:
             h = h * mask
@@ -293,6 +320,8 @@ class Generator(nn.Module):
         if self.noise_t and self.noise_t.get("head"):
             K = int(self.noise_t["head"])
             out = out + torch.einsum("bmk,bmkd->bmd", eps[..., :K], self.tail(hn).view(*hn.shape[:-1], K, -1))
+        if self.regime:   # BR16: per-member switch between two profile shapes
+            out = out + torch.sigmoid(float(self.regime.get("tau", 4.0)) * self.regime_gate(hn)) * self.regime_out(hn)
         if self.jump:
             out = out + self._jumps(h, out.shape[-1])
         if self.lowrank:
@@ -361,7 +390,9 @@ class Generator(nn.Module):
         f = self.conv_in(h).reshape(-1, C, nh)
         prof = out[..., :nv * nh].reshape(-1, nv, nh)
         x = torch.cat([f, prof], 1)
-        for i, layer in enumerate(self.conv_net):
+        if self.conv.get("attn"):                           # BR4: (B, C + nv, nh) -> tokens (B, nh, C) -> attention -> back
+            x = self.conv_net(self.conv_tok(x.transpose(1, 2)) + self.conv_pos).transpose(1, 2)
+        for i, layer in enumerate(self.conv_net if not self.conv.get("attn") else []):
             y = nn.functional.silu(layer(x))
             x = y if i == 0 else x + y
         add = self.conv_out(x).reshape(*lead, nv * nh)

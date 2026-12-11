@@ -28,7 +28,7 @@ import zipfile
 import numpy as np
 import torch
 
-from tempest.generator.model import ANOM_COLS, Generator, afcrps, energy_score, fit_anom_table, make_generator, set_pair_mask
+from tempest.generator.model import ANOM_COLS, Generator, afcrps, anom_basis, energy_score, fit_anom_table, make_generator, set_pair_mask
 from tempest.generator.s25_losses import energy_distance, energy_score_beta
 from tempest.generator.sample import standard_pressure
 from tempest.profiles.to_heights import HEIGHTS, PROFILE
@@ -61,8 +61,13 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 inv_tail_weight=0.0,        # RA78d, opt-in: threshold-weighted CRPS of the inversion strength (positive T step, K/km) in layers whose top is <= inv_tail_top; 0 = off
                 inv_tail_top=500.0,         # RA78d: top height (m) of the layers that term covers
                 inv_tail_scale=10.0,        # RA78d: K/km per loss unit
+                ri_weight=0.0,              # BR5, opt-in: fair CRPS of asinh(Ri) per layer (Ri = N^2 / (S^2 + 1e-6 s^-2), a smooth signed log-Ri) in layers whose top is <= ri_top; 0 = off
+                ri_top=3000.0,              # BR5: top height (m) of the layers that term covers
+                ri_wind_only=False,         # BR5c, opt-in: the Ri term's gradient reaches only u / v (T detached), so it shapes shear without shifting near-surface T (BR5 / BR5b ran +0.5..+0.7 K warm at 10 m)
+                ddm_p=0.0,                  # BR2, opt-in: share of training rows given a bridge state of the target, s ~ U(0, 1); the rest get s = 1 (state 0, as at inference); 0 = off
                 ignore_inputs=[],           # L3: input columns the network must not see (e.g. ["lat", "lon"]); they stay in the data for scoring
                 holdout_fold=None,          # N1 (New_Plan 10.4): 0..3 = validation rows are this fold's 4 held-out years (holdout_years) and the network after the last step is kept (fixed step count). None = as before
+                lr_mult={},                 # BR16b, opt-in: {"name prefix": factor} multiplies the lr of matching parameters (first match wins); {} = one group (as before)
                 train_only=[],              # H1: with init, only parameters whose names start with one of these prefixes train (the rest frozen); [] = all train (as before)
                 init=None,                  # N2 (New_Plan 10.4): path of a saved network to start from (fine-tune); its normalisation is kept. None = fresh start (as before)
                 geo_sh=0, geo_siren=0,      # L3: spherical harmonics of degree geo_sh replace raw lat/lon inside the network (siren > 0: through a sine network)
@@ -83,7 +88,7 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 noise_t_dims=0, noise_t_nu=4.0,   # Gemini idea 1: this many noise numbers are Student-t (model noise_t)
                 noise_t_head=0, noise_t_clip=8.0,                   # Gemini idea 1b: the first K t numbers also scale a zero-init output head (past the layer norms)
                 jump_k=0, jump_top=3000.0,
-                conv_c=0, conv_layers=3, conv_k=5,
+                conv_c=0, conv_layers=3, conv_k=5, conv_attn=0,   # BR4: conv_attn heads > 0 = attention over the height tokens instead of convolutions
                 lowrank_k=0, lowrank_l=12, lowrank_inv_ts=False,  # REBUILD T3: K extra noise numbers each scaling a smooth (L cosine modes) vertical pattern; 0 = off
                 anom_clim=False,            # AV21: learn standardised anomalies from a per-point harmonic climatology (model anom); False = off
                 anom_mean_only=False,       # AV40: with anom_clim, use the climatology mean only (anomaly spread = training sd); False = AV21 mean + spread
@@ -93,12 +98,26 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 # New_Plan section 25 keys, all off by default (tempest/generator/s25_losses.py, s25_models.py):
                 es_beta=1.0,                # GF1b: energy-score exponent; 1 = the shipped energy_score
                 vario_weight=0.0, vario_p=0.5, vario_fair=False,   # GF1c: vertical variogram score, pair weight 1 / separation
+                vario_phys=False,           # GX5 v3, opt-in: variogram on physical-unit differences (per-variable mean level sd = 1); False = standardised (shipped)
+                vario_floor_km=0.0,         # GX5: > 0 = pair weight 1 / max(physical separation km, floor); 0 = 1 / index separation (shipped)
                 bwind_weight=0.0,           # REBUILD T18: CRPS of the ballistic (exp(-z/1.5 km) and exp(-z/6 km) height-weighted mean) u and v, each over its training-row sd; 0 = off
                 spd_tail_weight=0.0, spd_tail_q=0.9, spd_tail_top_m=5000.0,   # REBUILD T45: twCRPS of wind speed above its per-height training q (heights <= top), excess over the training sd; 0 = off
                 derived_weight=0.0,         # REBUILD_PLAN T1: CRPS of the cold-point T (min T 5-18 km) and the jet maximum (max speed 5-16 km), each over its training-row sd
+                mean_mse_weight=0.0,        # RV1m: squared error of the ensemble mean (standardised); pulls the mean anomaly to the conditional mean (B5 slope < 1); 0 = off
+                mean_slope_weight=0.0,      # RV1m-b: (in-batch regression slope of obs on ensemble mean - 1)^2 per column, mean over columns; 0 = off
+                mean_slope_band=False,      # RV1m-f', opt-in (with mean_slope_clim): slope on height-band means (u/v/T/RH x 0-1/1-5/5-12/12-18 km) and bands whose fair mean variance is < 10 % of y's are left out, not floored (the 0.05 floor turned the term into a noise amplifier, 0h8); False = as RV1m-e
+                mean_slope_clim=False,      # RV1m-e, opt-in: slope term on anomalies vs a harmonic climatology fitted on training rows only (raw in-batch slope ~ 1; the overshoot is in the anomaly part, 0h3); False = raw slope
+                mean_fair=False,            # RV1m-c, opt-in: remove the member-noise part (var / M) from both mean terms, so they cannot pay for a smaller spread (RV1m-a collapsed it); False = as RV1m-a/b
                 spec_weight=0.0,            # REBUILD T1c: CRPS on the orthonormal DCT coefficients of each standardised profile along height, each coefficient over its training-row sd (all vertical scales count equally); 0 = off
                 shear_vec_es_weight=0.0,    # GF1d / IL-62: energy score on each layer's (du, dv) shear vector
                 twes_weight=0.0, twes_q=0.9, twes_top_m=18000.0, twes_tau=0.1,   # GX2: threshold-weighted ES on the 0-18 km (u, v) profile
+                cross_vario_weight=0.0,     # GX22, opt-in: variogram score only on (source band, 14-18 km) pairs (s25_losses.cross_pairs); 0 = off (as before)
+                cross_vars=None,            # GX22e, opt-in: variables of the cross_corr pairs, e.g. ["u", "v"]; None = all of s25_losses.CROSS_BANDS (as before)
+                cross_on_data=False,        # GX22c, opt-in: the cross terms score against the data target before the ft_anchor splice; False = spliced target (as before)
+                cross_corr_weight=0.0,      # GX22b, opt-in: match member-deviation to obs-residual correlation on the cross pairs; 0 = off (as before)
+                ssr_weight=0.0,             # GX22g, opt-in: squared log spread-skill ratio per column (s25_losses.ssr_loss); 0 = off (as before)
+                cross_low_weight=0.0,       # GX22j, opt-in: cross_corr term on u/v 0-1 km x 1-5 km pairs (s25_losses.CROSS_LOW_BANDS); 0 = off (as before)
+                deep_sup_weight=0.0,        # GX17, opt-in: weight of the training loss on extra (LayerNorm + Linear) heads after blocks 1..depth-1; the heads live outside the model (never saved); 0 = off (as before)
                 sig_weight=0.0, sig_stride=1,     # GX1: energy score on depth-2 height-path signatures
                 model_kw_extra=None,        # GT2 / s25 archs: extra keyword arguments for the network (e.g. {d = 96} for the token model)
                 s25=None,                   # s25 arch options (flow / rml / har / moe / eof / prior / analog / refine), see s25_models.prepare
@@ -133,6 +152,8 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 ft_anchor_mix={},           # SB11r: per anchored variable, a probability p in (0, 1): each row takes that variable's anchor levels with prob. p, else the data
                                             # (a mixture of the two distributions; averaging two draws would shrink the spread). {} = off
                 ft_anchor_vars=None,        # SB11d: profile variables the anchor replaces (e.g. ["u", "v", "T"]: RH stays on the data); None = all
+                init_widen_lr=1.0,          # GX19, opt-in: with init_widen, each optimizer step on the appended input columns' weights is multiplied by this (GX14: zero-init columns barely moved at a fine-tune lr); 1.0 = off (as before)
+                init_widen=False,           # GX14: with init, this dataset may append input columns after the init's cond_names; their weights start at 0 (the start model is unchanged) and their normalisation comes from this run. False = exact match required (as before)
                 ft_anchor_zmin=0.0)         # SB11: with init, profile heights >= this (m) are scored against a draw from the frozen init model instead of the data (the fine-tune stays local below it); 0 = off
            # NEST (SIGMA stage 3): 10 hidden widths, one per lead day (cond column lead_days); None = off (model nest)        # L26: conv_c channels > 0 adds the 1-D height-convolution refinement (model conv)        # Gemini idea 3: K learned tanh jumps below jump_top metres (model jump)
 N_PROF = len(HEIGHTS) * len(PROFILE)  # leading target columns that are profile differences (real data only)
@@ -199,6 +220,23 @@ def load_npz(path):
     return out
 
 
+def widen_state(old, new, at):
+    """GX14: the init's weights for a model with more input columns. Only the first input layer (inp.weight) and the
+    slope network's first layer (slope.0.weight) may differ, by extra input columns inserted at position `at` (after the
+    old kept columns, before the noise); those columns get weight 0, so the widened model's output equals the init's."""
+    out = {}
+    for k, v in old.items():
+        w = new[k]
+        if v.shape == w.shape:
+            out[k] = v
+            continue
+        if k not in ("inp.weight", "slope.0.weight") or v.ndim != 2 or v.shape[0] != w.shape[0] or v.shape[1] > w.shape[1]:
+            raise ValueError(f"init_widen: {k} {tuple(v.shape)} -> {tuple(w.shape)} cannot be widened")
+        d = w.shape[1] - v.shape[1]
+        out[k] = torch.cat([v[:, :at], v.new_zeros(v.shape[0], d), v[:, at:]], 1)
+    return out
+
+
 def _load(path):
     """Uncompressed .npz (np.savez) -> dict of read-only memory maps. np.load ignores mmap_mode for .npz and
     would read all 6 GB into RAM; here rows are read from disk when indexed. Compressed files fall back to np.load.
@@ -228,6 +266,40 @@ def _load_one(path):
             out[i.filename.removesuffix(".npy")] = np.memmap(path, dtype, "r", offset=f.tell(), shape=shape,
                                                              order="F" if fortran else "C")
     return out
+
+
+def mean_slope_penalty(s, y, fair=False, rel_floor=0.0, groups=None, min_share=0.0):
+    """RV1m-b: s (B, M, D), y (B, D) -> mean over columns of (slope of y on the ensemble mean, within the batch, - 1)^2.
+    Slope < 1 is the B5 overshoot (mean anomaly too large); 0 when y = mean + independent noise.
+    fair (RV1m-c): take the member-noise variance of the M-member mean (var / M) out of the slope's denominator.
+    rel_floor (RV1m-e): floor the denominator at this share of y's in-batch variance (anomaly columns can have ~0 mean variance).
+    groups (RV1m-f'): list of column-index lists; s and y are first averaged within each group (height bands).
+    min_share (RV1m-f'): leave out columns whose denominator is below this share of y's variance (no gradient through them)."""
+    if groups is not None:
+        s = torch.stack([s[..., g].mean(-1) for g in groups], -1)
+        y = torch.stack([y[..., g].mean(-1) for g in groups], -1)
+    m = s.mean(1)
+    mc, yc = m - m.mean(0), y - y.mean(0)
+    den = (mc * mc).mean(0)
+    if fair:
+        den = den - (s.var(1) / s.shape[1]).mean(0)
+    if rel_floor:
+        den = torch.maximum(den, rel_floor * (yc * yc).mean(0))
+    if min_share:
+        keep = (den > min_share * (yc * yc).mean(0)).float()
+        slope = (mc * yc).mean(0) / den.clamp_min(1e-6)
+        return ((slope - 1) ** 2 * keep).sum() / keep.sum().clamp_min(1.0)
+    slope = (mc * yc).mean(0) / den.clamp_min(1e-6)
+    return ((slope - 1) ** 2).mean()
+
+
+def mean_mse(s, y, fair=False):
+    """RV1m: squared error of the M-member mean. E = (mu - y)^2 + var / M, so the plain form pays for a smaller spread;
+    fair (RV1m-c) subtracts the unbiased var / M, leaving an estimate of (mu - y)^2 only."""
+    e = (s.mean(1) - y) ** 2
+    if fair:
+        e = e - s.var(1) / s.shape[1]
+    return e.mean()
 
 
 def holdout_years(last, fold):
@@ -469,8 +541,17 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
     if cfg["init"]:                                   # N2: the start weights only make sense with the normalisation they were fit with
         init_ck = torch.load(cfg["init"], map_location="cpu", weights_only=True)
         init_ck = init_ck["members"] if "members" in init_ck else [init_ck]
+        cm_run, cs_run = cm, cs
         norm = {k: torch.as_tensor(v, dtype=torch.float32) for k, v in init_ck[0]["norm"].items()}
         cm, cs, tm, ts = (norm[k].double().numpy() for k in ("cm", "cs", "tm", "ts"))
+        n_old = len(cm)
+        if cfg["init_widen"] and n_old < len(names):   # GX14: appended columns keep this run's normalisation
+            old_names = [str(x) for x in init_ck[0].get("cond_names", [])]
+            if old_names != names[:n_old]:
+                raise ValueError(f"init_widen: the init's cond_names are not a prefix of this dataset's")
+            cm, cs = np.r_[cm, cm_run[n_old:]], np.r_[cs, cs_run[n_old:]]
+            norm["cm"], norm["cs"] = torch.as_tensor(cm, dtype=torch.float32), torch.as_tensor(cs, dtype=torch.float32)
+            log(f"init_widen: {len(names) - n_old} new input columns {names[n_old:]} start at weight 0")
         c0 = init_ck[0]   # audit S1-008: the start checkpoint's normalisation wins; say so when it does not match this run (warning only, nothing changes)
         lost = [k for k in cfg["ignore_inputs"] if k in names and names.index(k) < len(cs) and cs[names.index(k)] < 1e29]
         if lost:
@@ -523,7 +604,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                                 inv_ts=(1.0 / np.asarray(norm["ts"][:N_PROF], float)).tolist())   # model adds raw-unit jumps in normalised-target space
 
     if cfg["conv_c"] and n_prof:
-        model_kw["conv"] = dict(C=int(cfg["conv_c"]), layers=int(cfg["conv_layers"]), k=int(cfg["conv_k"]), n_var=len(PROFILE), n_h=len(HEIGHTS))
+        model_kw["conv"] = dict(C=int(cfg["conv_c"]), layers=int(cfg["conv_layers"]), k=int(cfg["conv_k"]), n_var=len(PROFILE), n_h=len(HEIGHTS),
+                                 **({"attn": int(cfg["conv_attn"])} if cfg["conv_attn"] else {}))
 
     if cfg["lowrank_k"] and n_prof:
         model_kw["lowrank"] = dict(K=int(cfg["lowrank_k"]), L=int(cfg["lowrank_l"]), n_var=len(PROFILE), height=[float(x) for x in HEIGHTS],
@@ -534,6 +616,9 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         assert not cfg["obs_sigma_per_var"] or cfg["obs_sigma_range"], "obs_sigma_per_var needs obs_sigma_range"
         assert not cfg["obs_sigma_nominal_p"] or cfg["obs_sigma_range"], "obs_sigma_nominal_p needs obs_sigma_range"
         model_kw["obs_head"] = dict(n=N_PROF, **({"sigma": len(PROFILE) if cfg["obs_sigma_per_var"] else True} if cfg["obs_sigma_range"] else {}))
+
+    if cfg["ddm_p"]:
+        model_kw["ddm"] = dict(n=int(target.shape[1]))
 
     if cfg["nest_widths"]:
         li = names.index("lead_days")
@@ -561,6 +646,35 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             model_kw["anom"]["mask"] = [0.0 if any(t.startswith(p) for p in cfg["anom_skip"]) else float(cfg["anom_blend"]) for t in tnames]
             assert len(model_kw["anom"]["mask"]) == len(tm) and 0 < sum(model_kw["anom"]["mask"]) < len(tm), "anom_skip / anom_blend must leave some, not all, targets at full anomaly"
         log(f"anom_clim: harmonic climatology at {len(anom_tab[0])} points from {len(ref)} training rows")
+    clim_std = None
+    if cfg["mean_slope_clim"]:                        # RV1m-e: same table as AV21, training rows `ref` only; used by the loss only
+        ac_ = [names.index(k) for k in ANOM_COLS]
+        if anom_tab is None:   # shortcut: points with < 44 rows (4 x 11 terms) are left out and take the nearest fitted point; fine for a loss reference
+            c6 = np.asarray(cond[ref][:, ac_], np.float64)
+            _, pid_, cnt_ = np.unique(np.round(c6[:, :2], 3), axis=0, return_inverse=True, return_counts=True)
+            ok_ = cnt_[pid_.ravel()] >= 44
+            assert ok_.any(), "mean_slope_clim: no point has enough training rows for the climatology"
+            ck, cmu_, _ = fit_anom_table(c6[ok_], tref[ok_], 1e-3 * ts)
+            log(f"mean_slope_clim: {int((~ok_).sum())} rows at {int((cnt_ < 44).sum())} sparse points use the nearest fitted point")
+        else:
+            ck, cmu_, _ = anom_tab
+        ck, cmu_ = (torch.tensor(np.asarray(x), dtype=torch.float32, device=device) for x in (ck, cmu_))
+        t_mu, t_sd = (torch.tensor(np.asarray(v, np.float64), dtype=torch.float32, device=device) for v in (tm, ts))
+
+        def clim_std(raw):   # raw ANOM_COLS (B, 6) -> climatology mean as normalised targets (B, D); mirrors Generator._anom
+            with torch.autocast(raw.device.type, enabled=False):   # raw columns, not the cond batch: ignore_inputs zeroes lat / lon there
+                raw = raw.float()
+                dlon = torch.remainder(raw[:, 1:2] - ck[:, 1] + 180.0, 360.0) - 180.0
+                p_ = ((raw[:, :1] - ck[:, 0]) ** 2 + (dlon * torch.cos(torch.deg2rad(raw[:, :1]))) ** 2).argmin(1)
+                X = anom_basis(raw[:, 2], raw[:, 3], raw[:, 4], raw[:, 5], torch)
+                return (torch.einsum("bk,bkd->bd", X, cmu_[p_]) - t_mu) / t_sd
+        _r0 = clim_std(torch.tensor(np.asarray(cond[ref[:256]][:, ac_], np.float32), device=device)) * t_sd + t_mu                # self-check: lookup gives finite (B, D) climatology at training rows
+        assert _r0.shape == (min(256, len(ref)), len(tm)) and torch.isfinite(_r0).all(), "mean_slope_clim: bad climatology lookup"
+        log(f"mean_slope_clim: slope term on anomalies vs a {len(ck)}-point climatology from {len(ref)} training rows")
+    assert not cfg["mean_slope_band"] or (cfg["mean_slope_clim"] and n_prof), "mean_slope_band needs mean_slope_clim and profile targets"
+    slope_groups = [[vi * len(HEIGHTS) + j for j in range(len(HEIGHTS)) if lo <= HEIGHTS[j] < hi] for vi in range(len(PROFILE))
+                    for lo, hi in ((0, 1000), (1000, 5000), (5000, 12000), (12000, 18001))] if cfg["mean_slope_band"] else None
+    assert slope_groups is None or all(slope_groups), "mean_slope_band: empty height band"
 
     def physical(r):  # raw targets -> profiles rebuilt from the differences; works on numpy and torch
         if not n_prof:
@@ -584,10 +698,10 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         thr = np.quantile(shear_ref, cfg["shear_tail_q"], axis=0)
         shear_thr = torch.tensor(thr, dtype=torch.float32, device=device)
         shear_scale = torch.tensor(safe(np.maximum(shear_ref - thr, 0).std(0)), dtype=torch.float32, device=device)
-    s25_terms = None
-    if n_prof and any(cfg[k] for k in ("vario_weight", "shear_vec_es_weight", "twes_weight", "sig_weight")):   # New_Plan 25 GF1 / GX2 / GX1
+    s25_terms, x_data = None, {}   # x_data: GX22c pre-splice target for the cross terms (set per training batch only)
+    if n_prof and any(cfg[k] for k in ("vario_weight", "cross_vario_weight", "cross_corr_weight", "cross_low_weight", "ssr_weight", "shear_vec_es_weight", "twes_weight", "sig_weight")):   # New_Plan 25 GF1 / GX2 / GX1
         from tempest.generator import s25_losses
-        s25_terms = s25_losses.make_terms(cfg, tref, norm, device)
+        s25_terms = s25_losses.make_terms(cfg, tref, norm, device, ps=ps, data_ref=x_data)
     if cfg["derived_weight"] and n_prof:   # T1: the two profile extremes the Earth-GRAM comparison found weak
         _H = np.asarray(HEIGHTS)
         trop_np = PROFILE.index("T") * len(HEIGHTS) + np.flatnonzero((_H >= 5000) & (_H <= 18000))
@@ -686,6 +800,18 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             return torch.relu(d / dz_km)[..., inv_low] / cfg["inv_tail_scale"]
         return afcrps(f(samples), f(t), cfg["crps_alpha"])
 
+    ri_low = torch.tensor(HEIGHTS[1:] <= float(cfg["ri_top"]), device=device)   # BR5: layers by their top height
+    dz_m = dz_km * 1000.0
+
+    def ri_loss(samples, t):  # BR5: CRPS of asinh(bulk Ri) per layer; FIN-2 found post-hoc Ri fixes tie, so the term trains it in
+        def f(x):
+            p = physical(x * ts_d + tm_d)[..., :n_prof].reshape(*x.shape[:-1], n_v, n_h)
+            T = p[..., t_idx, :].detach() if cfg["ri_wind_only"] else p[..., t_idx, :]
+            n2 = 9.80665 / (0.5 * (T[..., 1:] + T[..., :-1])) * ((T[..., 1:] - T[..., :-1]) / dz_m + 9.80665 / 1004.0)
+            du, dv = (p[..., PROFILE.index(c), 1:] - p[..., PROFILE.index(c), :-1] for c in ("u", "v"))
+            return torch.asinh(n2 / ((du * du + dv * dv) / (dz_m * dz_m) + 1e-6))[..., ri_low]
+        return afcrps(f(samples), f(t), cfg["crps_alpha"])
+
     def shear_tail_loss(samples, t):  # threshold-weighted CRPS of |vector shear| (m/s per km): only the excess over the threshold counts
         def f(x):
             d = (x[..., :n_prof] * ts_d[:n_prof] + tm_d[:n_prof]).reshape(*x.shape[:-1], n_v, n_h)[..., 1:]
@@ -723,7 +849,7 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         sp = afcrps(torch.hypot(us, vs) / 3.0, torch.hypot(ut, vt) / 3.0, cfg["crps_alpha"])
         return es + sp
 
-    def score(samples, t, top=None):
+    def score(samples, t, top=None, ra=None):
         if top is not None:   # fill_mask: filled heights take the target's value, so every term below sees no error and no gradient there
             mk = (torch.arange(n_h, device=top.device) > top[..., None].long()).flatten(-2)
             mk = torch.cat([mk, mk.new_zeros(len(mk), t.shape[-1] - n_prof)], 1)                                    # surface columns are never filled
@@ -754,6 +880,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             loss = loss + cfg["shear_tail_weight"] * shear_tail_loss(samples, t)
         if cfg["inv_tail_weight"] and n_prof:
             loss = loss + cfg["inv_tail_weight"] * inv_tail_loss(samples, t)
+        if cfg["ri_weight"] and n_prof:
+            loss = loss + cfg["ri_weight"] * ri_loss(samples, t)
         if cfg["derived_weight"] and n_prof:
             loss = loss + cfg["derived_weight"] * derived_loss(samples, t)
         if cfg["bwind_weight"] and n_prof:
@@ -762,6 +890,17 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             loss = loss + cfg["spd_tail_weight"] * spd_tail_loss(samples, t)
         if cfg["spec_weight"] and n_prof:
             loss = loss + cfg["spec_weight"] * spec_loss(s, y)
+        if cfg["mean_mse_weight"]:
+            loss = loss + cfg["mean_mse_weight"] * mean_mse(s, y, cfg["mean_fair"])
+        if cfg["mean_slope_weight"]:
+            if ra is not None:                   # RV1m-e: slope of the anomalies (training and validation pass the raw columns)
+                cl = phys_std(clim_std(ra))
+                if cfg["mean_slope_band"]:   # RV1m-f': band means, no floor, small-variance bands left out
+                    loss = loss + cfg["mean_slope_weight"] * mean_slope_penalty(s - cl[:, None], y - cl, cfg["mean_fair"], 0.0, slope_groups, 0.1)
+                else:
+                    loss = loss + cfg["mean_slope_weight"] * mean_slope_penalty(s - cl[:, None], y - cl, cfg["mean_fair"], 0.05)
+            else:
+                loss = loss + cfg["mean_slope_weight"] * mean_slope_penalty(s, y, cfg["mean_fair"])
         if s25_terms is not None:
             loss = loss + s25_terms(samples, t, s, y)
         return loss
@@ -800,6 +939,10 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         Xf = torch.from_numpy(np.asarray(fill_top_idx[tr_idx], np.int8)).to(store_dev)
         vf = torch.from_numpy(np.asarray(fill_top_idx[va_idx], np.int8)).to(device)
         log(f"fill_mask: {float((Xf < n_h - 1).any(1).float().mean()):.1%} of training rows have filled heights")
+    Xa = va = None
+    if clim_std is not None:                          # RV1m-e: raw lat / lon / doy / hour columns per row for the loss's climatology
+        Xa = torch.from_numpy(np.asarray(cond[tr_idx][:, ac_], np.float32)).to(store_dev)
+        va = torch.from_numpy(np.asarray(cond[va_idx][:, ac_], np.float32)).to(device)
     Xo = None
     if cfg["obs_op"]:                                 # I7: per-row ERA5 flag and the columns the operator acts on
         if not n_prof:
@@ -841,8 +984,10 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         return torch.where(flag[:, None, None], out, so)
 
     mem = []
+    assert cfg["init_widen_lr"] > 0, "init_widen_lr must be > 0"
     for k in range(members):
         torch.manual_seed(cfg["seed"] + k)
+        widen_amp = []
         model = make_generator(cfg["arch"], cond.shape[1], target.shape[1], cfg["noise_dim"], cfg["width"], cfg["depth"],
                                linear_cols=linear_cols, **({"interactions": True} if cfg["interactions"] else {}),
                                **({"product_pairs": pp} if pp else {}), **model_kw).to(device)
@@ -855,6 +1000,15 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             bad = [n for n in miss if not n.startswith(tuple(cfg["train_only"]))]
             if bad or extra:
                 raise ValueError(f"train_only: start weights lack {bad} or have unknown keys {list(extra)}")
+        elif init_ck and cfg["init_widen"]:
+            at_ = len(model.keep_cols) - (cond.shape[1] - init_ck[0]["n_cond"])
+            model.load_state_dict(widen_state(init_ck[k % len(init_ck)]["state"], model.state_dict(), at_))
+            if cfg["init_widen_lr"] != 1.0:          # GX19: the widened columns of these weights take k x larger steps
+                sd_ = dict(model.named_parameters()); d_ = cond.shape[1] - init_ck[0]["n_cond"]
+                widen_amp = [(sd_[n_], slice(at_, at_ + d_)) for n_ in ("inp.weight", "slope.0.weight")
+                             if n_ in sd_ and n_ in init_ck[0]["state"] and init_ck[0]["state"][n_].shape != sd_[n_].shape]
+                if k == 0:
+                    log(f"init_widen_lr x{cfg['init_widen_lr']:g} on {d_} columns of " + ", ".join(n_ for n_ in ("inp.weight", "slope.0.weight") if any(sd_.get(n_) is q for q, _ in widen_amp)))
         elif init_ck:
             model.load_state_dict(init_ck[k % len(init_ck)]["state"])
         if cfg["train_only"]:
@@ -867,14 +1021,37 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         logsig = None
         if Xo is not None:                            # I7: one learned log width per smoothed variable, no weight decay
             logsig = torch.nn.Parameter(torch.full((len(op_vi),), math.log(cfg["obs_op_sigma0"]), device=device))
-        opt = torch.optim.AdamW([p_ for p_ in model.parameters() if p_.requires_grad], lr=cfg["lr"], weight_decay=cfg["weight_decay"], fused=gpu or None)
+        if cfg["lr_mult"]:                            # BR16b: per-prefix lr factors, e.g. a zero-init head under a fine-tune lr
+            grp = {}
+            for n_, p_ in model.named_parameters():
+                if p_.requires_grad:
+                    f_ = next((float(v) for kk, v in cfg["lr_mult"].items() if n_.startswith(kk)), 1.0)
+                    grp.setdefault(f_, []).append(p_)
+            opt = torch.optim.AdamW([dict(params=v, lr=cfg["lr"] * f_) for f_, v in grp.items()], lr=cfg["lr"], weight_decay=cfg["weight_decay"], fused=gpu or None)
+            if k == 0:
+                log(f"lr_mult {cfg['lr_mult']}: " + ", ".join(f"x{f_:g} {sum(q.numel() for q in v):,}" for f_, v in grp.items()))
+        else:
+            opt = torch.optim.AdamW([p_ for p_ in model.parameters() if p_.requires_grad], lr=cfg["lr"], weight_decay=cfg["weight_decay"], fused=gpu or None)
         if logsig is not None:
             opt.add_param_group(dict(params=[logsig], weight_decay=0.0))
+        aux = None
+        if cfg["deep_sup_weight"]:                   # GX17: heads join the optimizer before LambdaLR (it needs every group); hooks go on after the EMA copy
+            nb_, w_, no_ = len(model.blocks), model.head[1].in_features, model.head[1].out_features
+            aux = torch.nn.ModuleList(torch.nn.Sequential(torch.nn.LayerNorm(w_), torch.nn.Linear(w_, no_)) for _ in range(nb_ - 1)).to(device)
+            opt.add_param_group(dict(params=list(aux.parameters())))
         sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: 0.5 * (1 + math.cos(math.pi * s / cfg["steps"])))
         g = torch.Generator(store_dev).manual_seed(cfg["seed"] + k)  # this member's batch rows
-        mem.append(dict(model=model, opt=opt, sched=sched, g=g, seed=cfg["seed"] + k, best=float("inf"),
+        mem.append(dict(model=model, opt=opt, sched=sched, g=g, seed=cfg["seed"] + k, best=float("inf"), widen_amp=widen_amp,
                         best_state=None, bad=0, history=[], done=False, snaps={}, logsig=logsig,
                         ema=copy.deepcopy(model).eval() if cfg["ema_decay"] else None))
+        mem[-1]["aux"] = None
+        if aux is not None:                          # GX17: hooks after the EMA copy, so the EMA model carries none
+            hs_ = {}
+            for i_, blk_ in enumerate(model.blocks[:-1]):
+                blk_.register_forward_hook(lambda mod_, inp_, out_, i_=i_, d_=hs_: d_.__setitem__(i_, out_))   # bind this member's dict (late binding would share the last one)
+            mem[-1]["aux"], mem[-1]["aux_h"] = aux, hs_
+            if k == 0:
+                log(f"deep_sup: {nb_ - 1} train-only heads ({sum(q.numel() for q in aux.parameters()):,} parameters), weight {cfg['deep_sup_weight']}")
 
     teacher = None
     if cfg["distill_teacher"]:                       # MF1: the student matches the teacher's samples; both must share one normalisation
@@ -885,7 +1062,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         if not cfg["init"] or not n_prof:
             raise ValueError("ft_anchor_zmin needs init and profile targets")
         from tempest.generator import s25_models
-        anchor = s25_models.load_teacher(cfg["init"], norm, device)
+        n_anc = int(init_ck[0]["n_cond"])   # GX14: with init_widen the anchor sees only the init's own columns (same normalisation)
+        anchor = s25_models.load_teacher(cfg["init"], {k: (v[:n_anc] if k in ("cm", "cs") else v) for k, v in norm.items()}, device)
         anc_hi = int(np.searchsorted(np.asarray(HEIGHTS), cfg["ft_anchor_zmin"]))   # first anchored height index
         assert 0 < anc_hi < len(HEIGHTS), "ft_anchor_zmin must fall inside the profile heights"
         anc_tm, anc_ts = norm["tm"].to(device), norm["ts"].to(device)
@@ -983,8 +1161,9 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                     d = d.float() * (1.0 - Xo[idx].to(device).float().unsqueeze(1) * op_mask)
                 t = t + cfg["depart_scale"] * d * on.to(device).unsqueeze(1)
             top_b = None if Xf is None else Xf[idx].to(device)
+            x_data["y"] = phys_std(t) if cfg["cross_on_data"] and anchor is not None else None   # GX22c (t before the splice)
             if anchor is not None:                   # SB11: one draw from a random init member per row
-                ta = anchor(c, len(anchor.models)).float()
+                ta = anchor(c[:, :n_anc], len(anchor.models)).float()
                 ta = ta[torch.arange(len(ta), device=ta.device), torch.randint(ta.shape[1], (len(ta),), device=ta.device)]
                 ts_ = anchor_splice(t, ta.to(t.dtype), anc_hi, anc_tm, anc_ts, len(PROFILE), len(HEIGHTS), anc_vi, anc_w)
                 if anc_fade or anc_mix:              # SB11p / SB11r (no extra RNG draw unless ft_anchor_mix is set)
@@ -1003,6 +1182,9 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                         ch = torch.distributions.Chi2(torch.tensor(float(nt["nu"]), device=c.device)).sample((len(c), cfg["m"] // 2, int(nt["dims"])))
                         akw["chi"] = ch.repeat_interleave(2, 1)
                     set_pair_mask(cfg["m"])
+                if cfg["ddm_p"]:             # BR2: bridge from the target (s = 0) to state 0 (s = 1)
+                    sd_ = torch.where(torch.rand(len(t), 1, device=t.device) < cfg["ddm_p"], torch.rand(len(t), 1, device=t.device), torch.ones(len(t), 1, device=t.device))
+                    akw["xs"] = torch.cat([(1 - sd_) * torch.nan_to_num(t) + torch.sqrt(sd_ * (1 - sd_)) * torch.randn_like(t), sd_], -1)
                 with torch.autocast("cuda" if gpu else "cpu", torch.bfloat16, enabled=gpu):
                     s = model(c, cfg["m_final"] if (cfg["m_final"] and step > cfg["steps"] - cfg["final_steps"]) else cfg["m"], **({"obs": ob} if ob is not None else {}), **akw)
                 if teacher is not None:
@@ -1016,17 +1198,25 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                     so = obs_apply(s.float(), fl, M["logsig"])
                     if op_low is not None:           # I7g: no error, no gradient on ERA5 rows' low heights
                         so = low_to_target(so, t, fl)
-                    loss = score(so, t, top_b)
+                    loss = score(so, t, top_b, None if Xa is None else Xa[idx].to(device))
                 else:
-                    loss = score(s.float(), t, top_b)
+                    loss = score(s.float(), t, top_b, None if Xa is None else Xa[idx].to(device))
+                    if M["aux"] is not None:     # GX17: the same score on each intermediate block's own head
+                        loss = loss + cfg["deep_sup_weight"] * sum(score(hd_(M["aux_h"][i_].float()), t, top_b, None if Xa is None else Xa[idx].to(device)) for i_, hd_ in enumerate(M["aux"])) / len(M["aux"])
                 if cfg["antithetic"]:
                     set_pair_mask(None)              # validation and everything else keep all pairs
             if getattr(model, "aux_loss", None) is not None:   # H3: the gate's load-balancing penalty (already weighted by the model)
                 loss = loss + model.aux_loss
+            x_data["y"] = None                       # GX22c: validation and other calls score against their own targets
             M["opt"].zero_grad(set_to_none=True)
             loss.backward()
             gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), float("inf"))  # measure only, no clipping
+            pre_ = [p_[:, sl_].detach().clone() for p_, sl_ in M["widen_amp"]]
             M["opt"].step()
+            if pre_:
+                with torch.no_grad():
+                    for (p_, sl_), q_ in zip(M["widen_amp"], pre_):
+                        p_[:, sl_] += (cfg["init_widen_lr"] - 1.0) * (p_[:, sl_] - q_)   # step x k on the widened columns only
             M["sched"].step()
             if M["ema"] is not None:  # weights averaged over the last ~1/(1-decay) steps; evaluated and saved instead of the raw ones
                 with torch.no_grad():
@@ -1041,7 +1231,7 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                 with torch.no_grad(), torch.random.fork_rng(devices=[torch.device(device)] if gpu else []):
                     torch.manual_seed(M["seed"] + 12345)
                     vb = 8192 if cfg["arch"] == "mlp" else 1024   # the token model holds 44 tokens per sample: smaller chunks
-                    v = float(sum(score(model(vc[i:i + vb], cfg["m"]), vt[i:i + vb], None if vf is None else vf[i:i + vb])
+                    v = float(sum(score(model(vc[i:i + vb], cfg["m"]), vt[i:i + vb], None if vf is None else vf[i:i + vb], None if va is None else va[i:i + vb])
                                   * len(vc[i:i + vb])
                                   for i in range(0, len(vc), vb)) / len(vc))
                     d = diagnose(model, vc[:vb // 2 if vb < 8192 else 4096], vt[:vb // 2 if vb < 8192 else 4096])
@@ -1139,6 +1329,8 @@ def main():
     meta = {k: [str(x) for x in d[k]] for k in ("cond_names", "target_names") if k in d}
     if "rh_target" in d:
         meta["rh_target"] = str(d["rh_target"])
+    if "ple_edges" in d:                             # GX19: the PLE bin edges (json) travel with the checkpoint, so the bench can rebuild the columns
+        meta["ple_edges"] = str(np.asarray(d["ple_edges"]))
     t0 = time.time()
     train(cond, target, np.asarray(year), cfg, out=a.out, meta=meta, members=int(cfg.pop("members", 1)),
           fill_top_idx=d["fill_top_idx"][keep] if cfg.get("fill_mask") and "fill_top_idx" in d else None,

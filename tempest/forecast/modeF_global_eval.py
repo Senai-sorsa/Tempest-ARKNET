@@ -312,6 +312,8 @@ def main():
     import torch
     r = dict(np.load(g.rows))
     ck = torch.load(g.model, map_location="cpu", weights_only=False)
+    if ck.get("lag"):
+        raise SystemExit("a BR13 lag checkpoint needs the previous run as a second member; this eval / bundle path feeds one member")
     clim = None
     if g.clim:
         from tempest.geo import clim_global as cg

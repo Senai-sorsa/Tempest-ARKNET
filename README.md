@@ -3,27 +3,31 @@
 Tempest-ARKNET generates weather for Monte Carlo flight simulation, with amateur and research rocketry first. Give it a place anywhere on Earth and a time. It returns an ensemble of vertically coherent profiles: wind u and v, temperature and humidity at 44 heights from 10 m to 18 km above ground. It does the job NASA's Earth-GRAM does, but its spread follows the weather and is calibrated against real balloon soundings.
 
 This branch is the external-review copy: the current code plus the full research record. On it you can find:
-- the current code, in sync with the working tree on 2026-12-06;
+- the current code, in sync with the working tree on 2026-12-10;
 - the full research record, so reviewers can check every decision.
 
-## Where things stand (2026-12-06)
+## Where things stand (2026-12-10)
 
-- **Current recipe: `i5f_ft`.** It has five parts:
-  - an engression generator;
-  - a balloon departure bank;
-  - a balloon fine-tune;
-  - terrain-slope inputs;
-  - a stratosphere anchor.
-- **Against Earth-GRAM 2016, on real balloons, 2022-23:**
-  - wind 0-1 km: 6.5 % better;
-  - T 0-1 km: 15 % better;
-  - strong-wind tail 0-1 km: 5 % better;
-  - the only loss is the 1-5 km strong-wind tail, +2.6 %. It comes from false alarms, not misses.
-- **Against Earth-GRAM 2026:** ahead or tied in every cell.
-- **Next:**
-  1. finish the remaining recipe experiments (RA24c, I5o, SB11s);
-  2. three non-critical experiments, including a rocketry scorecard;
-  3. forecast mode (Mode F against real Earth-GRAM runs with a GFS mean).
+- **Final combination (draft for the freeze, all opt-in):**
+  - generator GX22k, seed 100;
+  - RV1 V3, a mean shrink of the u 0-1 km wind;
+  - CM1c, which mixes in whole-profile station-climate members.
+
+  It runs through the opt-in runtime `tempest.output.stack_atmosphere.StackAtmosphere`. The shipped defaults are unchanged and bit-for-bit.
+- **Each layer earns its place** in a leave-one-out test (0kr). Against the earlier recipe:
+  - u 0-1 km is 2.0 % better;
+  - T 0-1 km is 1.4 % better;
+  - v 0-1 km is 0.9 % better, just short of the 1-pt bar (decision D2).
+- **Against Earth-GRAM 2026, as ratios (0kp):** better in 12 of 15 cells, tied in 3, worse in none.
+- **Checked beyond the sonde bench:**
+  - independent lidar truth (ARM and Cloudnet; 0kn);
+  - other years, 2019-21 (0kq);
+  - ONNX export (0kj);
+  - speed: 7.2x faster than GRAM per profile on a flight path (0ku).
+- **Tests:** 653 passed, 4 skipped. The skips need local data that is not on this branch.
+- **Next:** the freeze decisions (D1, D2, D5/D6, C4), packaging, the retrain on the latitude-aware IGRA store, then the single final test.
+
+See [docs/TESTING_AND_RESULTS_2026-12-10.md](docs/TESTING_AND_RESULTS_2026-12-10.md) for every trial and check since 2026-12-07.
 
 ## Reading guide
 
@@ -32,6 +36,9 @@ This branch is the external-review copy: the current code plus the full research
 | [docs/WHY_THIS_STRUCTURE.md](docs/WHY_THIS_STRUCTURE.md) | **Start here.** Each part of the system, why it was chosen, the experiments that decided it, and the alternatives rejected |
 | [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) | The measured scoreboard against Earth-GRAM, the weaknesses ranked, and the constraints |
 | [TRIED.md](TRIED.md) | Every idea already tried, condensed, so reviewers do not propose it again |
+| [docs/TESTING_AND_RESULTS_2026-12-10.md](docs/TESTING_AND_RESULTS_2026-12-10.md) | **Latest.** Trials, independent-truth checks, software tests and engineering checks from 2026-12-07 to 12-10 |
+| [docs/FINAL_COMBINATION.md](docs/FINAL_COMBINATION.md) | The draft freeze configuration, layer by layer, with evidence rows and known limits |
+| [docs/FINISHING_PLAN.md](docs/FINISHING_PLAN.md) / [docs/FREEZE_CHECKLIST_DRAFT.md](docs/FREEZE_CHECKLIST_DRAFT.md) | What was finished before the freeze, and what the freeze itself must do |
 | [docs/WEAKNESSES.md](docs/WEAKNESSES.md) | The four main weaknesses (0-1 km, member realism, places with no station, 1-5 km wind tail): every experiment on each, what worked, and why some lines stopped |
 | [docs/REBUILD_LOCAL_EXPERIMENTS.md](docs/REBUILD_LOCAL_EXPERIMENTS.md) | The full log of every experiment from 2026-12-01: set-up, gates, per-cell numbers, verdicts |
 | [docs/EXPERIMENT_INDEX_2026-12-04_to_06.md](docs/EXPERIMENT_INDEX_2026-12-04_to_06.md) | Line index of the latest experiments in that log |

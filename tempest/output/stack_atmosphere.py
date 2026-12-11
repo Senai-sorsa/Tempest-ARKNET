@@ -1,0 +1,83 @@
+"""D1b (2026-12-10), opt-in: the final rebuild stack as a runtime (docs/results/FINAL_COMBINATION.md).
+  1. GX22k generator (models/rebuild/*.pt) on bundle_v3's inputs + its 14 extra inputs, raw (no spread calibration, no clim blend);
+  2. RV1 V3: u / v ensemble mean shrunk toward the station's balloon climatology mean, k per height (fit on B5 2021);
+  3. CM1c: the last round((1 - w) M) members replaced by whole station balloon launches (1991-2020, same month, hour +-2 h).
+Steps 2-3 need a station (an IGRA id with data/igra_heights/<id>.npz); without one (or with < 10 valid launches) they are
+no-ops and the output is the generator alone. Default products are untouched: GlobalAtmosphere(bundle_v3) is not changed.
+shortcut: the extra-input builders live in scripts/global (rebuild_bench.pt_raw + add_*_feature); move them into tempest/ at freeze.
+
+    from tempest.output.stack_atmosphere import StackAtmosphere
+    out, raw = StackAtmosphere().profiles(cases)   # cases: DataFrame lat, lon, time_utc, elev [, station]; {u|v|T: (n, M, 44)}"""
+import hashlib, json, os, sys
+import numpy as np, pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DEFAULT = os.path.join(ROOT, "models", "global", "bundle_v3_gx22k")
+VARS = ("u", "v", "T")
+
+
+def shrink(X, cm, k):
+    """RV1 V3 (as data/kit/rebuild/rv1_vshrink.shrink): X (n, M, L), cm (n, L), k (L,) -> mean moved (1 - k) toward cm."""
+    return X - ((1 - np.asarray(k, float)) * (np.nanmean(X, 1) - cm))[:, None]
+
+
+def mix(X, C, w, min_launches=10):
+    """CM1c (as data/kit/rebuild/cm1c_profile.build, one w): X, C {v: (n, M, L)} -> whole clim launches in the last members."""
+    M = X["u"].shape[1]; out = {v: X[v].copy() for v in VARS}
+    ok = np.isfinite(C["u"]).any(2) & np.isfinite(C["T"]).any(2)
+    order = np.argsort(~ok, 1, kind="stable"); nv = ok.sum(1)
+    k = int(round((1 - w) * M))
+    for v in VARS:
+        for i in np.flatnonzero(nv >= min_launches) if k else []:
+            kk = min(k, nv[i]); out[v][i, M - kk:] = C[v][i, order[i, :kk]]
+    return out
+
+
+class StackAtmosphere:
+    def __init__(self, bundle=DEFAULT):
+        self.cfg = cfg = json.load(open(os.path.join(bundle, "stack.json")))
+        self.pt = os.path.join(ROOT, cfg["pt"])
+        sha = hashlib.sha256(open(self.pt, "rb").read()).hexdigest()[:16]
+        if sha != cfg["pt_sha256_16"]:
+            raise SystemExit(f"{self.pt}: sha256 {sha} != {cfg['pt_sha256_16']} in {bundle}/stack.json")
+        sys.path[:0] = [p for p in (os.path.join(ROOT, "scripts", "global"),) if p not in sys.path]
+        from tempest.output.global_atmosphere import GlobalAtmosphere
+        from tempest.scoring.score import physical_names
+        self.ga = GlobalAtmosphere(os.path.join(ROOT, cfg["base_bundle"]))
+        self.ga.cal = None                                                    # raw: no spread calibration ...
+        self.ga.floor, self.ga.end = np.zeros_like(self.ga.floor), np.full_like(self.ga.end, 1e9)   # ... and blend weight 0
+        H, names = np.asarray(cfg["heights_m"]), physical_names()
+        self.col = {v: [names.index(f"{v}_{int(h)}") for h in H] for v in VARS}
+        self.M, self.k, self.w = int(cfg["members"]), {v: np.asarray(cfg["k"][v]) for v in "uv"}, float(cfg["w"])
+
+    def clim(self, cases, seed=1):
+        """station balloon banks {v: (n, M, 44)} (NaN rows without a station), as earthgram_global.clim_bank."""
+        import earthgram_global as EG
+        assert EG.M == self.M
+        c = cases.reset_index(drop=True)
+        if "station" in c:   # groupby skips rows with no station: they stay NaN
+            return EG.clim_bank(c, np.random.default_rng(seed))
+        return {v: np.full((len(c), self.M, len(self.col["u"])), np.nan, np.float32) for v in VARS}
+
+    def profiles(self, cases, seeds=None, clim=None):
+        """cases DataFrame (lat, lon, time_utc, elev [m MSL], optional station) -> (final, raw), each {v: (n, M, 44)} float64,
+        heights above the site. seeds: per-case sampler seeds (default 0..n-1). clim: station banks (default self.clim(cases))."""
+        import rebuild_bench as RB
+        c = cases.reset_index(drop=True)
+        seeds = np.arange(len(c)) if seeds is None else np.asarray(seeds)
+        _, set_case = RB.pt_raw(self.ga, c, self.pt, False, bool(self.cfg["ix_fill0"]))
+        X = {v: np.empty((len(c), self.M, len(self.col[v])), np.float32) for v in VARS}
+        for i, r in enumerate(c.itertuples()):
+            set_case(i, r)
+            x, _ = self.ga.sample(r.lat, r.lon, r.time_utc, int(self.cfg["n_draw"]), seed=int(seeds[i]), elevation=float(r.elev))
+            for v in VARS:
+                X[v][i] = x[:self.M, self.col[v]]
+        C = self.clim(c) if clim is None else clim
+        raw = {v: X[v].astype(float) for v in VARS}
+        Y = dict(raw)
+        for v in "uv":
+            Cv = np.asarray(C[v], float)
+            with np.errstate(invalid="ignore"):
+                cm = np.nanmean(Cv, 1)                                   # all-NaN (no station) -> NaN -> model mean: no shrink
+            Y[v] = shrink(raw[v], np.where(np.isfinite(cm), cm, np.nanmean(raw[v], 1)), self.k[v])
+        return mix(Y, {v: np.asarray(C[v], float) for v in VARS}, self.w, int(self.cfg["min_launches"])), raw

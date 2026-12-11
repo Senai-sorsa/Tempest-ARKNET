@@ -135,6 +135,7 @@ class Sampler:
         self.sp_offset = k0.get("sp_offset")                      # [target col, cond col], or None (old files)
         self.rh_target = k0.get("rh_target", "rh")                # a model trained on dpd targets needs the inverse
         self.cond_names = list(k0["cond_names"]) if k0.get("cond_names") else None
+        self.ple_edges = k0.get("ple_edges")                      # GX19: json PLE bin edges (scripts/global/add_ple_feature.py), or None
         self._activate()
 
     def _activate(self):

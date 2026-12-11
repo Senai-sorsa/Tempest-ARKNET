@@ -67,7 +67,7 @@ wrong output or a crash. Restating the general concern is not enough.
 
 ## Versions and recent additions
 27. **`tempest_arknet.MODEL_VERSION = "1.001"` is a model release label, not the pip version.** PEP 440 would
-    normalise "1.001" to "1.1", so `pyproject.toml` keeps its own version. `tempest_arknet` is not on this branch.
+    normalise "1.001" to "1.1", so `pyproject.toml` keeps its own version.
 28. **`train.py` `derived_weight` defaults to 0.** It is an opt-in loss term under test, so the default
     training is unchanged.
 29. **`ROADMAP.md` is the plan this code is built towards.** Results and experiment logs are private on purpose.
@@ -87,6 +87,21 @@ wrong output or a crash. Restating the general concern is not enough.
     Partly; it will use the real date where one is available.
 34. **"Edge-case crashes" listed together (`di_error_fit`, `pit_recal.fit`, split year <= 1970, drivers).** Only the
     `pit_recal` NaN case was real, and it was already known before the review. The others are unconfirmed. Partly.
+
+## Added 2026-12-10 (by design; see docs/TESTING_AND_RESULTS_2026-12-10.md)
+35. **`tempest/output/stack_atmosphere.py` adds `scripts/global` to `sys.path`** to reuse the bench code, so the
+    runtime and the bench are the same code (checked: max difference 0.0). Moving it into the package is a freeze item.
+    It needs `models/global/bundle_v3_gx22k`, which is not on this branch, so its test skips here.
+36. **`StackAtmosphere` away from a balloon station returns the raw generator.** RV1 V3 and CM1c need a station
+    climatology; there is none off-station. This is the documented behaviour, not a silent fallback.
+37. **`features.FEATURES` is a module global.** One test changed it and leaked into later tests; that test now restores
+    it. The global itself is the existing design.
+38. **Four tests skip on this branch.** They need `data/` or `models/`, which are not published here.
+39. **Absolute Earth-GRAM numbers are withheld** (`[GRAM value withheld]`). Comparisons are ratios or differences only.
+    Earth-GRAM itself is not on this branch.
+40. **The scripts' year checks refuse 2024-2026 scoring and any 2026 read** unless a final-test flag is set. These are
+    deliberate locks for an unbiased final test, not bugs.
+41. **`docs/MASTER_PLAN.md` §7 mixes a table (rows 0eq on) and bullets (older rows).** The format changed on 2026-12-08.
 
 Full verdict tables are in the main branch: `docs/reviews/triage/*.md`, `docs/GEMINI_BUGS_2026-11-09.md`,
 and `New_Plan.md` sections 28.12-28.13.

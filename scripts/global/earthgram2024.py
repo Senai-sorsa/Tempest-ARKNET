@@ -70,6 +70,16 @@ NAMELIST = """ $INPUT
 """
 
 
+def _fc_lines(forecast):
+    """RK2: namelist lines that switch on UseForecast, inserted after UseNCEP (None -> "", the namelist is unchanged)."""
+    if not forecast:
+        return ""
+    if not os.path.exists(forecast):
+        raise FileNotFoundError(f"UseForecast binary not found: {forecast}")
+    d, f = os.path.split(os.path.abspath(forecast))
+    return f"  UseForecast = 1\n  ForecastPath = '{d.replace(chr(92), '/')}'\n  ForecastFileName = '{f}'\n"
+
+
 def _run(wd, nl, hts, lat, lon, mc, tag):
     """one EarthGRAM.exe call on the trajectory hts (m ASL) -> its output table (strings kept, e.g. '-nan(ind)')."""
     with open(os.path.join(wd, "trj.txt"), "w") as f:
@@ -90,8 +100,10 @@ def _run(wd, nl, hts, lat, lon, mc, tag):
     return d
 
 
-def run_case24(i, row, hts_asl, source, mc, workroot, keep=False):
-    """-> {"u","v","T"}: arrays (mc, len(hts_asl)) of perturbed (mean + perturbation) profiles."""
+def run_case24(i, row, hts_asl, source, mc, workroot, keep=False, forecast=None):
+    """-> {"u","v","T"}: arrays (mc, len(hts_asl)) of perturbed (mean + perturbation) profiles.
+    forecast (RK2, opt-in): path to a UseForecast binary (scripts/gfs_to_gram_bin.py); GRAM then takes its mean from the forecast
+    and keeps its climatological perturbations (UseForecast = 1). None = the climate run, namelist unchanged."""
     assert source in ("merra2", "ncep"), source
     if not os.path.exists(EXE):
         raise SystemExit(f"Earth-GRAM 2024 not found at {EXE}: set EARTHGRAM2024_DIR")
@@ -102,6 +114,7 @@ def run_case24(i, row, hts_asl, source, mc, workroot, keep=False):
     lon = ((row.lon + 180) % 360) - 180
     nl = NAMELIST.format(gram=GRAM.replace("\\", "/"), base=BASE.replace("\\", "/"), mn=t.month, day=t.day, yr=t.year, hr=t.hour,
                          seed=1000 + 7919 * i, mc=mc, ncep=int(source == "ncep"))
+    nl = nl.replace("  NCEPYear = ", _fc_lines(forecast) + "  NCEPYear = ", 1)
     hts = np.asarray(hts_asl, float)
     d = _run(wd, nl, hts, lat, lon, mc, f"case {i} ({row.case})")
     # GRAM 2024b MERRA-2 bug: a band of heights ~200-300 m above its surface (e.g. Perth 316-389 m ASL) returns NaN *mean* p/u/v, and the

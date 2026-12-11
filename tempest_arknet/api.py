@@ -333,9 +333,15 @@ def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
     check_install()
     kw = dict(kw)
     extension = kw.pop("extension", "std76")
+    subgrid = kw.pop("subgrid", False)   # GX21 opt-in: fine-scale u, v between the model heights (tempest_arknet/subgrid.py)
+    height_frame = kw.pop("height_frame", "g0")   # GX24d opt-in: "wgs84" moves model levels to true (lat-aware) heights
+    if height_frame not in ("g0", "wgs84"):
+        raise ValueError(f"height_frame must be 'g0' or 'wgs84', not {height_frame!r}")
     if extension not in EXTENSIONS:
         raise ValueError(f"extension must be one of {EXTENSIONS}")
     atm, info = _atmospheres(site, t, n, seed, kw.pop("mode", None), kw.pop("obs", "auto"), kw)
+    if height_frame == "wgs84":
+        atm, info = _to_wgs84(atm, site), dict(info, quality=list(info["quality"]) + ["height-frame-wgs84-gx24d"])
     z_top = site.elev_m + TOP_AGL_M
     strat = None
     if alt_m[-1] > z_top + 1e-6:
@@ -346,7 +352,26 @@ def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
             if alt_m[-1] > z_ext + 1e-6:
                 flags.append(f"above-{z_ext:.0f}m-msl-standard-atmosphere-extension-not-model-output")
         info = dict(info, model_top_m=z_top, quality=list(info["quality"]) + flags)
-    return t, alt_m, _columns(atm, site.elev_m, alt_m, strat), info
+    cols = _columns(atm, site.elev_m, alt_m, strat)
+    if subgrid:
+        from . import subgrid as sg
+        cols = sg.add(cols, alt_m - site.elev_m, seed)
+        info = dict(info, quality=list(info["quality"]) + ["subgrid-wind-gx21-statistical-not-model-output"])
+    return t, alt_m, cols, info
+
+
+def _to_wgs84(atm: dict, site: LaunchSite) -> dict:
+    """GX24d: model levels (built with one spherical g0, so up to ~27 m off at 10 km by latitude) -> the same heights above
+    ground in the WGS84 (lat-aware gravity) frame. p and rho in log space as _columns; site.elev_m stands in for the g0-frame
+    ground height (frame difference at <= 5 km elevation is centimetres)."""
+    from tempest.profiles.to_heights import wgs84_regrid
+    out = dict(atm)
+    for k, x in atm.items():
+        if isinstance(x, np.ndarray) and x.ndim == 2 and x.shape[1] == _core.NH:
+            lx = np.log(x) if k in ("p", "rho") else x
+            r = wgs84_regrid(lx, np.full(len(x), site.lat), np.full(len(x), site.elev_m), _core.HEIGHTS).astype(np.float64)
+            out[k] = np.exp(r) if k in ("p", "rho") else r
+    return out
 
 
 @functools.lru_cache(maxsize=1)
@@ -458,6 +483,8 @@ def profile(site: LaunchSite, when, tz: str | None = None, *, top_m: float | Non
     Statistics of `n` atmospheres. `top_m` defaults to 30 km MSL (as earthgram); above 18 km over the site the
     values come from the standard-atmosphere extension (flagged in info["quality"]). extension="balloon" (opt-in)
     uses the balloon-trained 19-34 km extension instead; its release gate failed (docs/results/GLOBAL_STRAT_EXT.md).
+    subgrid=True (opt-in) adds statistical fine-scale u, v between the model heights (GX21; tempest_arknet/subgrid.py).
+    height_frame="wgs84" (opt-in) puts the model levels at true lat-aware heights (GX24d); default "g0" (past behaviour).
     mode= "auto" (default) / "ensemble" / "forecast" / "past" / "ai"; obs= "auto" / True / False (latest METAR).
     Other keywords go to tempest_weather.api.atmosphere_set (era5_store=, assets=, now=, ...).
     """
@@ -531,7 +558,7 @@ def _forecast_site_shift(x, info, elevation):
 def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n: int = 199, seed: int = 0,
                       bundle: str = "models/global/bundle_v3", elevation: float | None = None, mode: str = "climate",
                       forecast_bundle: str = FORECAST_BUNDLE, now=None, chain: dict | None = None,
-                      aux: dict | None = None) -> tuple[pd.DataFrame, dict]:
+                      aux: dict | None = None, scale: float = 1.0) -> tuple[pd.DataFrame, dict]:
     """Global mode (G5 bundle, anywhere on Earth): n atmospheres at (lat, lon) and `when` (local time with tz=, or aware).
 
     Returns (samples, info): one row per atmosphere, 179 columns named as tempest.scoring.score.physical_names
@@ -551,13 +578,14 @@ def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n:
     chain= / aux= (API1, opt-in, mode="climate" only; None = today's output): passed to the climate runtime's sample, see
     tempest.output.global_atmosphere.GlobalAtmosphere.sample (chain: a dict, {} first, for time-correlated members across
     calls at one place; aux: {"u"|"v"|"T": (heights_m, values)} that the ensemble mean is moved onto).
+    scale= (GX9, opt-in, mode="climate" only; 1.0 = today's output): members -> mean + scale * (member - mean), RH clipped.
     """
     from tempest.scoring.score import physical_names
     if mode not in GLOBAL_MODES:
         raise ValueError(f"mode must be one of {GLOBAL_MODES}")
     t = _utc(when, tz)
     note = None
-    extra = {k: v for k, v in (("chain", chain), ("aux", aux)) if v is not None}   # unset: the runtime call is unchanged
+    extra = {k: v for k, v in (("chain", chain), ("aux", aux), ("scale", None if scale == 1.0 else scale)) if v is not None}   # unset: the runtime call is unchanged
     if extra and mode != "climate":
         raise ValueError(f"{'/'.join(extra)}= work with mode='climate' only")
     if elevation is not None and mode != "climate":

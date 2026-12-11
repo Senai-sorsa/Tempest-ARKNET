@@ -41,10 +41,45 @@ def parse_hours(spec):
 assert parse_hours("12-23,0-4") == UTC_HOURS and parse_hours("5-11") == list(range(5, 12))
 
 
-def geometric_height(z):
-    """Geopotential (m2/s2) -> geometric height (m)."""
+def geometric_height(z, lat=None):
+    """Geopotential (m2/s2) -> geometric height (m).
+    lat=None (default, the built stores): one spherical Earth with constant g0, which puts levels up to ~27 m off at 10 km
+    (tropics too low, poles too high; GX24). lat (deg, broadcast with z), opt-in: height above the WGS84 ellipsoid from
+    WGS84 normal gravity (thermo.gravity_wgs84), Newton-solved; within 0.3 m of GRUAN GPS at 26 stations."""
     zh = z / G0
-    return R_EARTH * zh / (R_EARTH - zh)
+    if lat is None:
+        return R_EARTH * zh / (R_EARTH - zh)
+    from tempest.profiles.thermo import WGS84_A, WGS84_F, WGS84_M, gravity_wgs84
+    s2 = np.sin(np.radians(lat)) ** 2
+    c, g0 = 2 / WGS84_A * (1 + WGS84_F + WGS84_M - 2 * WGS84_F * s2), gravity_wgs84(lat, 0.0)
+    h = z / g0
+    for _ in range(4):   # Newton on g0 (h - c h^2 / 2 + h^3 / a^2) = z; quadratic convergence, < 1e-6 m after 3 steps
+        h = h - (g0 * (h - c * h ** 2 / 2 + h ** 3 / WGS84_A ** 2) - z) / gravity_wgs84(lat, h)
+    return h
+
+
+def wgs84_regrid(x, lat, base, heights=HEIGHTS):
+    """GX24 fix for profiles already stored on the g0 frame: x (..., H) on `heights` metres above a ground whose g0-frame
+    geometric height is `base` (...,) at latitude `lat` (...,) -> x on the same heights above the ground in the WGS84 frame.
+    Linear in the level index between the two nearest stored levels (the shift is under one level spacing); NaN spreads
+    only from those two levels; held at the grid ends (bottom shift < 0.1 m; top: the 18 km value for the last <= 60 m).
+    shortcut: re-interpolates a grid that was itself interpolated, error vs an exact rebuild measured in GX24b."""
+    h = np.asarray(heights, float)
+    base = np.asarray(base, float)[..., None]; lat = np.asarray(lat, float)[..., None]
+    zabs = base + h
+    phi = G0 * R_EARTH * zabs / (R_EARTH + zabs)                 # inverse of the default geometric_height
+    phi0 = G0 * R_EARTH * base / (R_EARTH + base)
+    true = geometric_height(phi, lat) - geometric_height(phi0, lat)  # WGS84 AGL of each stored level, monotone
+    x = np.asarray(x)
+    out = np.empty(np.broadcast_shapes(x.shape, true.shape), np.float32)
+    for j, t in enumerate(h):
+        k = np.clip((true <= t).sum(-1) - 1, 0, len(h) - 2)       # last stored level at or below t
+        t0, t1 = np.take_along_axis(true, k[..., None], -1)[..., 0], np.take_along_axis(true, k[..., None] + 1, -1)[..., 0]
+        w = np.clip((t - t0) / (t1 - t0), 0, 1)
+        x0 = np.take_along_axis(np.broadcast_to(x, out.shape), k[..., None], -1)[..., 0]
+        x1 = np.take_along_axis(np.broadcast_to(x, out.shape), k[..., None] + 1, -1)[..., 0]
+        out[..., j] = np.where(w == 0, x0, np.where(w == 1, x1, x0 + w * (x1 - x0)))
+    return out
 
 
 def magnus_rh(t, td):
@@ -118,14 +153,16 @@ assert np.allclose(fill_top(np.array([[1, 2, np.nan, np.nan], [1, np.nan, 3, 4],
                    [[1, 2, 2, 2], [1, np.nan, 3, 4], [np.nan] * 4], equal_nan=True)
 
 
-def profiles_from_levels(z, u, v, t, r, z_sfc, u10, v10, u100, v100, t2m, d2m, wind_from=100.0):
+def profiles_from_levels(z, u, v, t, r, z_sfc, u10, v10, u100, v100, t2m, d2m, wind_from=100.0, lat=None):
     """Arrays (..., L) on pressure levels and (...) surface fields -> dict of (..., 44) profiles.
 
     Pressure levels at or below the ground are dropped. Wind below 100 m comes from the 10/100 m anchors only.
     wind_from (AU-18, opt-in 150): pressure-level winds used only above this height AGL; a level just above the 100 m anchor
     makes a false 100-150 m shear step (p99 +21 % on the 18 % of columns with a level at 100-150 m). Default 100 = the built stores.
+    lat (deg, shape of z_sfc), GX24 opt-in: heights in the WGS84 frame (see geometric_height); default None = the built stores.
     """
-    agl = geometric_height(z) - geometric_height(z_sfc)[..., None]
+    la = None if lat is None else np.broadcast_to(np.asarray(lat, float), np.shape(z_sfc))
+    agl = geometric_height(z, None if la is None else la[..., None]) - geometric_height(z_sfc, la)[..., None]
     agl = np.where(agl > 0, agl, np.nan)
     agl_w = np.where(agl > wind_from, agl, np.nan)           # pressure-level winds only above the 100 m anchor (AU-18: wind_from)
     shape = agl.shape[:-1] + (1,)

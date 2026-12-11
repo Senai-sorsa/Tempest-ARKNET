@@ -67,13 +67,41 @@ def ad_table(d=AM_DIR, window=5, gap=2):
     return out
 
 
+IX_DIR = "data/raw/indices_i17"   # GX-I17c: CPC daily NAO / PNA (csv) and BoM RMM (rmm.txt), downloaded for I17
+
+
+def ix_table(name, d=IX_DIR, window=5, gap=2, last_year=2025):
+    """GX-I17c opt-in daily teleconnection index: {(hem, 'YYYY-MM-DD'): `window`-day mean ending `gap` days before that date} (vf50 / ad
+    timing), standardised on 1991-2020. One global value: the same for N and S. name in nao, pna, rmm1, rmm2. Rows after `last_year`
+    are dropped on read (2026 lock)."""
+    if name in ("nao", "pna"):
+        x = pd.read_csv(os.path.join(d, f"{name}_daily.csv"))
+        y, m, dd, v = (x.iloc[:, i].to_numpy() for i in range(4))
+    else:
+        x = pd.read_csv(os.path.join(d, "rmm.txt"), sep=r"\s+", skiprows=2, header=None, usecols=[0, 1, 2, 3, 4])
+        y, m, dd, v = x[0].to_numpy(), x[1].to_numpy(), x[2].to_numpy(), x[3 if name == "rmm1" else 4].to_numpy(float)
+        v = np.where(np.abs(v) > 100, np.nan, v)   # 1e36 / 999 = missing
+    k = (y <= last_year) & (y >= 1979)
+    s = pd.Series(v[k].astype(float), pd.to_datetime(dict(year=y[k], month=m[k], day=dd[k]))).groupby(level=0).first().asfreq("D")
+    ref = s["1991":"2020"]
+    s = (s - ref.mean()) / ref.std()
+    a = s.rolling(window, min_periods=window - 2).mean().shift(gap)
+    out = {}
+    for day, w in zip(s.index.strftime("%Y-%m-%d"), a):
+        if np.isfinite(w):
+            out[("N", day)] = out[("S", day)] = float(w)
+    return out
+
+
 TABLES = {"vd50": vd_table, "vf50": lambda: vd_table(window=5, gap=2), "vx50": vx_table, "ux50": lambda: vx_table(kind="U"), "am": am_table,
           "ad": ad_table, "uj": lambda: vd_table(INDEX_JET, window=5, gap=2, cols=("U300_NH", "U300_SH")),
           # AUD-E1 opt-in: same as vf50 / uj but ending 5 days back, the ERA5T operational availability (audit S1-004)
           "vf50g5": lambda: vd_table(window=5, gap=5), "ujg5": lambda: vd_table(INDEX_JET, window=5, gap=5, cols=("U300_NH", "U300_SH")),
           # AUD-E3 opt-in: a second gap-5-honest vortex column 5 days older, so the model can see the tendency
-          "vf50g10": lambda: vd_table(window=5, gap=10)}
-DAILY = ("vd50", "vf50", "ad", "uj", "vf50g5", "ujg5", "vf50g10")   # day-keyed tables; T42 vf50 = 5-day mean ending 2 days before (faster than T38 vd50); T43 ad = daily AO / AAO
+          "vf50g10": lambda: vd_table(window=5, gap=10),
+          # GX-I17c opt-in: daily NAO / PNA / MJO RMM1-2 (I17 / I17b analog gain beyond ad)
+          "ixnao": lambda: ix_table("nao"), "ixpna": lambda: ix_table("pna"), "ixrmm1": lambda: ix_table("rmm1"), "ixrmm2": lambda: ix_table("rmm2")}
+DAILY = ("vd50", "vf50", "ad", "uj", "vf50g5", "ujg5", "vf50g10", "ixnao", "ixpna", "ixrmm1", "ixrmm2")   # day-keyed tables; T42 vf50 = 5-day mean ending 2 days before (faster than T38 vd50); T43 ad = daily AO / AAO
 
 
 def parse(name):
