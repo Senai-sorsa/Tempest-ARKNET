@@ -21,9 +21,14 @@ from tempest.profiles.to_heights import HEIGHTS
 NH = len(HEIGHTS)
 
 
-def pit_values(x, y, rng=None):
-    """Randomised PIT of y among the m samples: share below plus a random part of the ties. (N, D) in [0, 1]."""
+def pit_values(x, y, rng=None, fair=False):
+    """Randomised PIT of y among the m samples: share below plus a random part of the ties. (N, D) in [0, 1].
+    fair=True (blueprint A-16): rank PIT (k + U (ties + 1)) / (m + 1), exactly uniform for a calibrated m-member ensemble;
+    the default k / m puts 1/(m+1) mass on 0 and 1 and over-fills the end bins of pit_tv (kept for past results)."""
     rng = rng or np.random.default_rng(0)
+    if fair:
+        m = x.shape[1]
+        return ((x < y[:, None]).sum(1) + rng.random(y.shape) * ((x == y[:, None]).sum(1) + 1)) / (m + 1)
     below = (x < y[:, None]).mean(1)
     tie = (x == y[:, None]).mean(1)
     return below + rng.random(below.shape) * tie
@@ -86,21 +91,23 @@ def tail_exceedance(x, y, clim, qs=(0.001, 0.01, 0.05, 0.95, 0.99, 0.999)):
     return obs, pred
 
 
-def event_conditional_coverage(x, y, clim, tail=0.01, rng=None):
+def event_conditional_coverage(x, y, clim, tail=0.01, rng=None, fair=False):
     """M3. Among the truths in the most extreme `tail` share of the climatology (either side), the share inside the samples' 99 % range, next to the
     value a perfectly calibrated forecast would get: the same statistic with one random sample member as pseudo-truth (exchangeable with the other
     members, so the pair is comparable; conditioning on an extreme OUTCOME makes the share fall below 0.99 even for a perfect forecast).
-    Returns (inside, ideal_inside, n) per column; a gap inside < ideal_inside means extremes are missed more than they should be."""
+    Returns (inside, ideal_inside, n) per column; a gap inside < ideal_inside means extremes are missed more than they should be.
+    fair (audit S2-003, opt-in): the truth is ranked among the same m - 1 members as the pseudo-truth, with the rank PIT
+    (pit_values fair=True), so both shares use one ensemble size and an unbiased PIT; False = as before."""
     rng = rng or np.random.default_rng(0)
     lo, hi = np.quantile(clim, [tail / 2, 1 - tail / 2], axis=0)
 
     def share(xs, ys):
-        pit = pit_values(xs, ys, rng)
+        pit = pit_values(xs, ys, rng, fair=fair)
         ext = (ys < lo) | (ys > hi)
         n = ext.sum(0)
         return np.where(n > 0, ((pit > 0.005) & (pit < 0.995) & ext).sum(0) / np.maximum(n, 1), np.nan), n
 
-    inside, n = share(x, y)
+    inside, n = share(x[:, 1:] if fair else x, y)
     ideal, _ = share(x[:, 1:], x[:, 0])
     return inside, ideal, n
 

@@ -25,6 +25,7 @@ def scenarios(samples, outcome_fn, pcts=(1, 25, 50, 75, 99), weights=None):
         cw = np.cumsum(np.asarray(weights, float)[order])
         cw = (cw - 0.5 * np.asarray(weights, float)[order]) / cw[-1]
         targets = np.interp(np.asarray(pcts) / 100.0, cw, out[order])
-    picks = [int(np.argmin(np.abs(out - t))) for t in targets]
+    dist_ok = np.ones(n, bool) if weights is None else np.asarray(weights, float) > 0   # audit D2-007: never pick a zero-weight sample
+    picks = [int(np.argmin(np.where(dist_ok, np.abs(out - t), np.inf))) for t in targets]
     return [dict(percentile=p, index=i, outcome=float(out[i]), target=float(t), sample={k: v[i] for k, v in samples.items() if hasattr(v, "__len__") and len(v) == n})
             for p, i, t in zip(pcts, picks, targets)]

@@ -80,7 +80,8 @@ def _post_process(A, x, doy, sh, pts=None, grid=None):
         ncol = -(-len(np.unique(np.round(grid["lon"], 3))) // post["cell"])   # longitudes per grid row (29 for NM/TX)
         step = float(np.diff(np.unique(np.round(grid["lat"], 4))).min())     # the grid's own spacing (0.25 deg in every shipped set; was hard-coded)
         lat_i = np.rint((grid["lat"][pts] - grid["lat"].min()) / step).astype(int) // post["cell"]
-        lon_i = np.rint((grid["lon"][pts] - grid["lon"].min()) / step).astype(int) // post["cell"]
+        step_lon = float(np.diff(np.unique(np.round(grid["lon"], 4))).min())   # audit S3-008: the lon spacing (was the lat step; equal in every shipped set)
+        lon_i = np.rint((grid["lon"][pts] - grid["lon"].min()) / step_lon).astype(int) // post["cell"]
         r = post["rank"][lat_i * ncol + lon_i, month * 12 + hb]               # (groups, 199, 179)
         if "rank_extra" in post:                                         # G3: a different template draw for each block (set g mod K), so a pool > 199 does not repeat one copula
             K = 1 + len(post["rank_extra"])
@@ -537,6 +538,8 @@ def atmosphere_set(lat, lon, when, n=1024, predicted=False, seed=0, elevation=No
     groups = 1 if predicted else int(np.ceil(n / M_CAL))
     total = n if predicted else groups * M_CAL
     drv, drv_note = A["indices"].draws(t_utc, total, rng, expected=predicted)
+    if drv_note.startswith("date before the index record"):                # audit D3-002: the climate-driver indices for this date are a stand-in, not the observed values
+        quality = quality + ["climate-indices-before-record-stand-in"]
     names = A["net"].names
     # each block of M_CAL atmospheres (one range-map unit) comes from one of the four surrounding grid points, blocks allocated by the bilinear weights: smooth in space and every atmosphere stays whole
     if used == "past" or len(pts) == 1:
@@ -547,7 +550,8 @@ def atmosphere_set(lat, lon, when, n=1024, predicted=False, seed=0, elevation=No
         row_pt = _blend_rows(pts, wts, groups, rng) if OPTIONS["unbiased_blend"] else np.repeat(np.repeat(pts, _core.allocate(wts, groups, rng)), M_CAL)
     elev_row = g["elev"][row_pt].astype(float)
     cond = _core.feature_matrix(names, g["lat"][row_pt], g["lon"][row_pt], elev_row, elev_row, t_utc.timetuple().tm_yday, sh, t_utc.year, drv[:, 0], drv[:, 3], drv[:, 1], drv[:, 2],
-                                gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None)
+                                gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None,
+                                oni_lag3=A["indices"].oni_lag(t_utc) if "oni_lag3" in names else None)   # audit S6-001
     if used == "past":
         store = era5_local.open_store(store_path)
         if predicted:                                    # no model error: the ERA5 value itself, every sample identical
@@ -572,7 +576,8 @@ def atmosphere_set(lat, lon, when, n=1024, predicted=False, seed=0, elevation=No
             quality = quality + fflags
             ep = np.full(n, elev_grid)                                   # audit #14: the forecast profile is the one at grid point p; the w head must see p's inputs, not the bilinear rows'
             cond = _core.feature_matrix(names, np.full(n, g["lat"][p]), np.full(n, g["lon"][p]), ep, ep, t_utc.timetuple().tm_yday, sh, t_utc.year, drv[:n, 0], drv[:n, 3], drv[:n, 1], drv[:n, 2],
-                                        gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None)
+                                        gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None,
+                                oni_lag3=A["indices"].oni_lag(t_utc) if "oni_lag3" in names else None)   # audit S6-001
         except Exception as e:  # noqa: BLE001  (network, unexpected response: the climate generator answers, and says so)
             used, quality = "ai", ["fallback-mode", f"forecast-fetch-failed:{type(e).__name__}"]
             phys = None

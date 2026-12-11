@@ -63,6 +63,8 @@ class Weather:
 
     def __str__(self):
         rows = [(k, VARIABLES[k][0], *self._row(k)) for k in self.fields()]
+        if not rows:                                             # audit D3-013: max() of an empty list raised
+            return self.label or "(no fields)"
         w0, w1, w2 = max(len(r[0]) for r in rows), max(len(r[1]) for r in rows), max(len(r[2]) for r in rows)
         head = f"{self.label}\n" if self.label else ""
         lines = [f"{k:<{w0}}  {d:<{w1}}  {v:>{w2}} {u}".rstrip() for k, d, v, u in rows]

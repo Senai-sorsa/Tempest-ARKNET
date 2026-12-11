@@ -66,6 +66,8 @@ def parse(text):
         tokens = tokens[: tokens.index("RMK")]
     if tokens and tokens[0] in ("METAR", "SPECI"):
         tokens = tokens[1:]
+    if tokens and tokens[0] in ("COR", "AMD"):                  # audit D3-008: 'METAR COR KTCS ...' lost the station id
+        tokens = tokens[1:]
     f = {}
     for i, tok in enumerate(tokens):
         m = _TIME.match(tok)

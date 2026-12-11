@@ -45,7 +45,7 @@ _TO_SI = {
     "pressure": {"hpa": (1.0, 0.0), "mb": (1.0, 0.0), "mbar": (1.0, 0.0), "pa": (0.01, 0.0), "kpa": (10.0, 0.0), "inhg": (33.8639, 0.0), "psi": (68.9476, 0.0)},              # to hPa
     "angle": {"deg": (1.0, 0.0), "": (1.0, 0.0)},
 }
-_UNIT_RE = re.compile(r"^\s*([-+]?\d*\.?\d+(?:e[-+]?\d+)?)\s*(?:°|deg)?\s*([a-zA-Z/%]*)\s*$")
+_UNIT_RE = re.compile(r"^\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s*(?:°|deg)?\s*([a-zA-Z/%]*)\s*$")
 
 
 def resolve_name(name):

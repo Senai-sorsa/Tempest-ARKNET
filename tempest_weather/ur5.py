@@ -43,7 +43,9 @@ def scale(x, s):
 
 
 def nearest(T, lat, lon):
-    return int(np.argmin((T["lat"] - lat) ** 2 + (T["lon"] - lon) ** 2))
+    dl = T["lon"] - lon
+    dl = np.where(np.abs(dl) > 180.0, (dl + 180.0) % 360.0 - 180.0, dl)       # audit D3-012: across the antimeridian (no-op otherwise); no cos(lat), see the audit log
+    return int(np.argmin((T["lat"] - lat) ** 2 + dl ** 2))
 
 
 def apply(T, p, times, us, vs, rng, anchor=False):

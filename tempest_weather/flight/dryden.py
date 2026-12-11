@@ -15,6 +15,7 @@ numpy only. Reproducible: the same seed gives the same field.
 import numpy as np
 
 KAPPA, G, CP = 0.40, 9.80665, 1004.7
+NYQUIST_EXACT = False   # audit D3-007 (opt-in): the real Nyquist bin of irfft carries phi, not 2 phi, in the variance; False = old normaliser (small effect unless nz is tiny)
 
 
 def pbl_height(z, T, ri_crit_dtheta=1.0, default=1200.0):
@@ -32,6 +33,8 @@ def envelopes(z, u, v, T, z0=0.03, h_pbl=1200.0, ell_cat=20.0, exact_n2=False, b
     """z (nz,) heights above ground (m); u, v, T (N, nz) on that grid -> dict of (N, nz) arrays: sigma_u, sigma_w, L_u, L_w, ri.
     h_pbl: a number or one value per profile (N,). Opt-in fixes (IL-130): exact_n2 uses N^2 = (g / T)(dT/dz + g / cp) (the linearised theta made N^2 31 % low at 10 km, 45 % at 18 km);
     bl_floor0 lets the boundary-layer factor go to 0 above the layer and adds a 0.05 m/s background (the 0.05 floor leaked surface turbulence up to 18 km)."""
+    if not 0.0 < z0 < 10.0:                                                   # audit D3-007: log(10 / z0) <= 0 gave inf / negative u*
+        raise ValueError(f"z0 must be in (0, 10) m, got {z0}")
     z_s = np.maximum(z, 2.0)
     speed = np.hypot(u, v)
     v10 = np.array([np.interp(10.0, z_s, s) for s in speed])
@@ -90,7 +93,7 @@ def _karman_field(n_rows, nz, dz, L, rng, kind):
     phi[:, 0] = 0.0                                                          # no mean
     coef = np.sqrt(phi) * (rng.standard_normal(phi.shape) + 1j * rng.standard_normal(phi.shape))
     x = np.fft.irfft(coef, n=m, axis=1)[:, :nz]
-    var = (4.0 * phi[:, 1:-1].sum(1) + 2.0 * phi[:, -1]) / m ** 2                 # the spectrum's own variance (E|coef|^2 = 2 phi); normalising each row by its SAMPLE sd overstated the variance across rows by 8-15 %
+    var = (4.0 * phi[:, 1:-1].sum(1) + (1.0 if NYQUIST_EXACT else 2.0) * phi[:, -1]) / m ** 2                 # the spectrum's own variance (E|coef|^2 = 2 phi); normalising each row by its SAMPLE sd overstated the variance across rows by 8-15 %
     return x / np.sqrt(np.maximum(var, 1e-30))[:, None]
 
 
@@ -109,6 +112,8 @@ def synthesize(z_coarse, u, v, T, dz=2.0, seed=0, gust=None, z0=0.03, h_pbl=1200
     per profile (IL-135); run_id (F1/F2, opt-in) keys the noise on (seed, run_id, row block) so different runs get different noise and a run of N rows starts with exactly the rows of a run of fewer (the old
     seed + 0 stream repeated the same noise in every batch and changed with N); block = rows per noise block; exact_ar (S1, opt-in) steps the transverse Dryden filter with its exact discrete
     transition and noise covariance (one step per dz, stationary start, no burn-in, no Euler sub-steps); gust_params = (gust_mu, gust_beta) arrays (N,) draw the 1-cos peak from the sample's own gust law (Gumbel-type, mean mu, scale beta) instead of uniform 3-15 m/s (IL-135)."""
+    if uw_corr and abs(float(uw_corr)) > 1.0:                                # audit D3-007: sqrt(1 - rho^2) is NaN for |rho| > 1
+        raise ValueError(f"uw_corr must be in [-1, 1], got {uw_corr}")
     z_coarse = np.asarray(z_coarse, float)
     u, v, T = (np.atleast_2d(np.asarray(a, float)) for a in (u, v, T))
     N = len(u)

@@ -74,3 +74,14 @@ def test_indices_analog():
     old = indices.analog(t, times, 60, 50, rng, before=2000, k=8)  # only pre-2000 months, all same calendar month
     assert np.isfinite(old).all() and not np.allclose(old, indices.at(t, times)[:, None])
     assert len(np.unique(old[0, :, 0])) <= 8
+
+
+def test_indices_analog_causal_sd_ignores_later_years():       # blueprint item 13
+    rng = np.random.default_rng(0)
+    idx = pd.date_range("1980-01-01", "2020-12-01", freq="MS")
+    t = pd.DataFrame(rng.normal(size=(len(idx), 4)), index=idx, columns=indices.COLS)
+    t2 = t.copy(); t2.loc[t2.index.year >= 2000, "wwv"] *= 50.0   # later years only: must not change a causal draw before 2000
+    times = pd.to_datetime(["1995-06-15"])
+    a = indices.analog(t, times, 60, 20, np.random.default_rng(1), before=1995, causal_sd=True)
+    b = indices.analog(t2, times, 60, 20, np.random.default_rng(1), before=1995, causal_sd=True)
+    assert np.array_equal(a, b)

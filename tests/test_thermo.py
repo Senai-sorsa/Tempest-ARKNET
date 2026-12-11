@@ -57,3 +57,46 @@ def test_batch_shapes_and_site_elevation():
     T = np.tile(np.linspace(290, 215, len(z)), (5, 3, 1))
     out = thermo.column(z, T, np.full(T.shape, 40.0), np.full((5, 3), 87000.0), z_sfc=1400.0)
     assert out["p"].shape == T.shape and np.isfinite(out["rho"]).all()
+
+
+def test_viscosity_conductivity_us1976():
+    """GX13: US Standard Atmosphere 1976 table values at sea level and the tropopause, within 0.1 %."""
+    from tempest.profiles.thermo import viscosity, conductivity
+    for t, mu, k in ((288.15, 1.7894e-5, 2.5326e-2), (216.65, 1.4216e-5, 1.9518e-2)):
+        assert abs(viscosity(t) / mu - 1) < 1e-3 and abs(conductivity(t) / k - 1) < 1e-3
+
+
+def test_freezing_levels_and_icing():
+    """GX12: plain lapse, inversion (3 crossings), no crossing (cold and warm), batch shape; icing flags."""
+    from tempest.profiles.thermo import freezing_levels, icing_flags
+    z = np.array([0.0, 1000.0, 2000.0, 3000.0, 4000.0])
+    lo, hi, n = freezing_levels(z, np.array([283.15, 276.65, 270.15, 263.65, 257.15]))      # 0 C at 1538 m
+    assert n == 1 and np.isclose(lo, 1538.4615, atol=1e-3) and lo == hi
+    inv = np.array([275.15, 271.15, 275.15, 271.15, 265.15])                              # warm nose aloft
+    lo, hi, n = freezing_levels(z, inv)
+    assert n == 3 and np.isclose(lo, 500.0) and np.isclose(hi, 2500.0)
+    for t in (np.full(5, 260.0), np.full(5, 290.0)):
+        lo, hi, n = freezing_levels(z, t)
+        assert n == 0 and np.isnan(lo) and np.isnan(hi)
+    lo, hi, n = freezing_levels(z, np.stack([inv, np.full(5, 260.0)]))
+    assert n.tolist() == [3, 0] and lo.shape == (2,)
+    sat, ice = icing_flags(np.array([280.0, 270.0, 260.0, 250.0]), np.array([99.0, 90.0, 80.0, 99.0]))
+    assert sat.tolist() == [True, False, False, True] and ice.tolist() == [False, True, False, False]
+    # GX12b opt-in: dew-point depression; RH 100 % -> Td = T; 270 K at 60 % RH is ~5.7 K depression (out), 80 % ~2.6 K (in)
+    _, ice2 = icing_flags(np.array([270.0, 270.0, 270.0, 280.0]), np.array([100.0, 60.0, 80.0, 100.0]), tdd_max=4.0)
+    assert ice2.tolist() == [True, False, True, False]
+    assert icing_flags(np.array([270.0]), np.array([90.0]), tdd_max=None)[1].tolist() == [True]   # default path unchanged
+
+
+def test_wgs84_gravity_and_geocentric_i23():
+    # Somigliana must give the WGS84 equator / pole gravity (NIMA TR8350.2 table 3.4)
+    assert abs(thermo.gravity_wgs84(0.0, 0.0) / 9.7803253359 - 1) < 1e-9
+    assert abs(thermo.gravity_wgs84(90.0, 0.0) / 9.8321849378 - 1) < 1e-9
+    # height series vs the standard free-air gradient (0.3086 mGal/m) at 45 deg, 10 km: within 0.05 %
+    g45 = thermo.gravity_wgs84(45.0, 0.0)
+    assert abs(thermo.gravity_wgs84(45.0, 10000.0) / (g45 - 3.086e-6 * 10000) - 1) < 5e-4
+    lat_c, r = thermo.geocentric(np.array([0.0, 45.0, 90.0 - 1e-9]))
+    assert abs(r[0] - 6378137.0) < 1e-6 and abs(r[2] - 6356752.314245) < 1e-3
+    assert abs(lat_c[1] - 44.80757) < 1e-4 and lat_c[0] == 0
+    # default gravity() untouched: still the spherical inverse-square law with g0 = 9.80665
+    assert thermo.gravity(0.0) == 9.80665 and thermo.gravity(10000.0) == 9.80665 * (6371000.0 / 6381000.0) ** 2

@@ -36,6 +36,13 @@ def get_zone(name):
         raise WindowError(f"time zone {name!r} is not available ({e}). On Windows run: pip install tzdata") from e
 
 
+def as_utc(t):
+    """An aware UTC datetime from an aware or naive datetime or an ISO string (naive = UTC, the tool's convention; audit S3-006/S3-007)."""
+    if isinstance(t, str):
+        t = datetime.fromisoformat(t.strip().replace("Z", "+00:00"))
+    return t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
+
+
 def solar_hour(utc, lon):
     """Mean solar hour (0-24) at longitude `lon` for naive-UTC datetimes or a datetime64 array."""
     if isinstance(utc, np.ndarray):

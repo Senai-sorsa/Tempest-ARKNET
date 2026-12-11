@@ -55,12 +55,14 @@ def months(first=1991, last=LAST_YEAR, store=STORE):
     return [m for m in names if first <= int(m[:4]) <= last]
 
 
-def month(name, store=STORE):
+def month(name, store=STORE, clip_rh=True):
     from tempest.ingest.fetch_global import CODE
     with np.load(os.path.join(store, f"{name}.npz")) as d:
         out = _decode(d, CODE)
     holdout.check(times=out["valid_time"], what=f"store month {name}")
-    out["r"] = np.clip(out["r"], 0, 100)
+    # clip_rh=False (blueprint A-4, opt-in for Tempest 2 stores): keep ERA5 mixed-phase RH > 100 % (ice supersaturation) until
+    # profiles_from_levels converts it to liquid and clips there; the early clip dries cold levels. Default = the built stores.
+    out["r"] = np.clip(out["r"], 0, 100) if clip_rh else np.maximum(out["r"], 0)
     return out
 
 
@@ -94,8 +96,13 @@ def profiles(m, pts, idx=None, t=None, oro_m=None):
     return profiles_from_levels(lev["z"], lev["u"], lev["v"], lev["t"], lev["r"], zs, **sfc)
 
 
-def q_to_rh(q, t, p_hpa):
-    """Specific humidity (kg/kg), temperature (K), pressure (hPa) -> RH over liquid water (%), clipped 0-100."""
+def q_to_rh(q, t, p_hpa, mixed=False):
+    """Specific humidity (kg/kg), temperature (K), pressure (hPa) -> RH over liquid water (%), clipped 0-100.
+    mixed=True (blueprint A-1): RH over the IFS water/ice mix, like ERA5 store RH, so a later to_heights.liquid_rh
+    (profiles_from_levels) gives back liquid RH instead of converting twice. Clipped below at 0 only; liquid_rh's caller clips."""
     e = q * p_hpa / (0.622 + 0.378 * q)
     es = 6.112 * np.exp(17.67 * (t - 273.15) / (t - 29.65))
-    return np.clip(100.0 * e / es, 0, 100)
+    if not mixed:
+        return np.clip(100.0 * e / es, 0, 100)
+    from tempest.profiles.to_heights import liquid_rh
+    return np.maximum(100.0 * e / es / liquid_rh(t, 1.0), 0)      # liquid_rh(t, 1) = es_mix / es_l

@@ -67,7 +67,10 @@ def fetch(url, tries=4, timeout=180):
             if e.code in (400, 404):  # a bad request will not improve on retry
                 raise
             if e.code == 429:
-                wait = int(e.headers.get("Retry-After", 60))
+                try:
+                    wait = int(e.headers.get("Retry-After", 60))
+                except (TypeError, ValueError):  # audit D2-011: an HTTP-date Retry-After crashed the retry loop
+                    wait = 60
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             err = e
         time.sleep(min(wait, 600))

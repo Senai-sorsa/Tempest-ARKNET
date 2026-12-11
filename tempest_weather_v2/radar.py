@@ -66,8 +66,8 @@ def parse_nvw(data):
 def latest_profile(site, when_utc, max_age_min=45, fetch=None):
     """The newest NVW volume of `site` at or before `when_utc` (ISO string or aware datetime), at most max_age_min old. -> dict(site, time, heights_asl_m, u, v), or None if none."""
     fetch = fetch or _get
-    t = datetime.fromisoformat(str(when_utc).replace("Z", "+00:00")) if not isinstance(when_utc, datetime) else when_utc
-    t = t.astimezone(timezone.utc)
+    from tempest_weather_v2.timeutil import as_utc
+    t = as_utc(when_utc if isinstance(when_utc, datetime) else str(when_utc))   # audit S3-007: astimezone() read a naive time as host-local
     best = None
     for hh in (t, t - timedelta(hours=1)):
         for k in _list(f"{site}_NVW_{hh:%Y_%m_%d_%H}", fetch):

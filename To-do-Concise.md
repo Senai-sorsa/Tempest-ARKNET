@@ -262,6 +262,247 @@ Processes to finish and check:
 - 13:4x checkup: BR5 trained (scoring), BR4c training, BR2 retry queued, BR13e (engression on lag base) on CPU (CUDA_VISIBLE_DEVICES=-1; "" does not work). Next: judge BR5/BR4c/BR2, BR13e; BR16 regime head if BR2 fails.
 
 
+- 2026-12-08 GX13 PASS (0dx): viscosity(t) / conductivity(t) in thermo, US1976 within 0.07 %, test. GX9 scale= now in tempest_arknet.global_atmosphere (opt-in), tests 27/27.
+- 2026-12-08 GX10 FAIL x12 (0dy): best SuS 2.5-3.7x, M9 5.8/2.1x, 10x not reached; open for M9-tuning + SuS/M9 hybrid. GX11 synthetic PASS (VPK keeps sd, CRPS <= kriging+noise); real D29 check next in H9c.
+- 2026-12-08 GX12 PASS (0dz): freezing_levels (all 0 C crossings) + icing_flags in thermo, tests 7/7; DEV freezing level CRPS -2.5 % vs clim (ra78h_tz1k). Next: icing flag vs D30 PIREPs 2022-23.
+- 2026-12-08 GX16 (0ea): Matern-3/2 FAIL, free-nu Matern PASS on D29 structure (1 h change-sd error 0.65 -> 0.13, nu ~0.7); v3 2-OU Markov stand-in running, then opt-in runtime kernel.
+- 2026-12-08 GX15 (0eb): Huber obs clip c = 3 FAIL both years (T spike ratio 0.73 / 0.80; winds 0.16-0.57); clean cost nil; c = 2 running, then per-variable c.
+- 2026-12-08 GX16 (0ec): v3 2-OU no gain, shared nu 0.7 partial; opt-in CHAIN_MIX (OU + Matern-3/2, exact CAR(2)) added with test, default off; generator check next.
+- 2026-12-08 GX15 (0ed): sweep of 7 variants; best = reject winds 4 sd + clip T 1.5 sd: PASS 2022, 2023 misses on one u band +0.11 %; next T clip without T -> wind cross-update.
+- 2026-12-08 GX15 (0ee): T gate 1.75 / 2 scan, monotone trade-off, 2023 fails at every gate; tnox (T obs do not update winds) running as the last EnKF-path variant.
+- 2026-12-08 GX15 (0ef): PASS both DEV years with reject winds 4 sd + clip T 1.5 sd + T obs not updating winds; candidate only (10th variant, tuned on DEV); confirm on other spike sizes next.
+- 2026-12-08 GX15 (0eg): closed after 12 variants; candidate holds for 8-sigma spikes only (6 sigma FAIL 2023); keep as gross-error guard, no clean cost.
+- [x] GX11 real D29 check (0eh): VPK FAIL; VPfit / KAfit PASS; H9c should use kriging + residual-covariance noise (keeps shear); KAfit is the noise-free fallback.
+- 2026-12-08 GX16 (0ei): generator check PASS, CHAIN_MIX beats OU at 1 / 3 / 12 h (36 / 47 / 53 of 54 series, change CRPS -0.8 / -2.2 / -7.2 %); stays opt-in, default candidate at freeze review.
+- 2026-12-08 GX14 (0ej): solar inputs built (add_solar_feature, opt-in init_widen + test, bench support); fine-tune chained after GX5, rule: T 0-1 km CRPS CI < 0, no t46 cell worse, inversion share not lower.
+- 2026-12-08 GX20 PASS (0ek): INT8 per-tensor and per-channel both ~30x inside the gates on ra78h_tz1k; per-tensor stays; not shipped (freeze).
+- 2026-12-08 GX21 (0el): sub-grid patchy P PASS (kurt err 0.35 / 0.33 vs grid 0.90 / 0.77, sd ratios 0.95-1.03), Gaussian G FAIL; next = opt-in wiring of P for flight-sim outputs.
+- 2026-12-08 GX10 (0em): pool tilt + poolse CI: qalpha PASS (15.7x, covers 94/100), shear03 PARTIAL (34x, covers 90/100); next = ESS / t-based CI on shear03.
+- 2026-12-08 GX5 FAIL v1 (0en): vario weight 0.1 had no effect (all arms = ra78h_tz1k within 0.1 pt); v2 weight 1.0 (gx5d / gx5e) queued after GX14.
+- 2026-12-08 GX21 v2 PASS (0eo): smoothed patchy Ps beats P over all 15 cells (0.48 / 0.37 vs 0.58 / 0.65); 50 m excess was the sonde smoothing; next = opt-in wiring of P.
+- 2026-12-08 GX14 FAIL v1 (0ep): solar inputs tie ra78h_tz1k everywhere; new weights stayed small; next = CPU premise check (error vs sol_night by hour/season) before retrain.
+- 2026-12-08 GX10 v7 FAIL (0eq): log-CI 91/100 vs >= 92; v8 adds truth noise to the check, running on shear03 + qalpha
+- 2026-12-08 GX14 CLOSED (0er): premise FAIL, no residual day/night T 0-1 km error (d +0.26 K, CI spans 0); sol fill verified
+- 2026-12-08 GX21 wiring PASS (0es): opt-in subgrid=True in tempest_arknet (P params), default untouched, 26/26 tests
+- 2026-12-08 I18 FAIL (0et, diagnostic): east-west wins 1.6 pts more than north-south at 5-12 km (CI touches 0), 4.5 % vs -1 % at 12-18 km; v aloft is the gap; I19 next
+- 2026-12-08 I19 FAIL 2/4 (0eu, diagnostic): wind vector ties GRAM26 at 1-12 km, but vector shear wins all 4 bands (0.85-0.99, CI < 1)
+- 2026-12-08 GX10 v8 PASS (0ev): with truth noise counted, shear03 92/100 (VR 34x), qalpha 94/100 (VR 16x); edge pass, confirm with a 10M truth
+- 2026-12-08 I19b (0ew): the 1-12 km wind tie is an INFORMATION cause (spread/skill 1.01-1.04, mean RMSE = GRAM's); recal won't help; I17 indices are the lead
+- 2026-12-08 GX10 v9 (0ex): FAIL by 1 (CI 91/100 vs >= 92); the 10M truth confirms IS is unbiased (+0.1 %), VR 34.7x; SE about 5 % low; next: batch-means or ESS-t interval
+- [x] GX19 PLE terrain encoding (0ey, v1 near-miss FAIL, 0fb): queued run_gx19.sh after GX5 v2; judge exp_GX19*.log vs rule
+- [x] GX5 v3 (0ez, closed 0fj): gx5f (uniform weights) / gx5g_w1vphys (vario_phys, arms revised in 0fa), queued after GX19; v2 FAIL (vario worse)
+- [x] GX5 v2 diagnosis (0fa): loss in 1-18 km pairs, not fairness / seed; v3 arms = uniform + vario_phys
+- 2026-12-08 GX10 v10 PASS (0fc): shear03 279/300 (>= 276), VR 35x; GX10 closed PASS with qalpha
+- [x] GX19 v2 (0fb, done 0fk/0fq): v1 near-miss FAIL (rough u -0.6 tie); gx19b_ple16 queued after GX5 v3 (run_gx19b.sh)
+- [x] GX12b (0fd): v1 RH85 FAIL, v2 T-Td<=4 K PASS (PSS .33 vs T-only .27); opt-in icing_flags(tdd_max=4); next: RH bench for member icing prob
+- [x] 2026-12-08 GX12c PASS (0fe): tdd4 icing flag also beats T-only on moderate-or-worse PIREPs (+0.071 [+0.017,+0.111]); next: severity needs more than a binary flag (LWC/supercooled-liquid proxy), member icing probability on the RH bench
+- [x] 2026-12-08 GX12d v1 FAIL (0ff): single-level severity flag has no MOG-vs-light skill (+0.011, CI spans 0); closed by v2 PASS (0fg)
+- [x] 2026-12-08 GX12d v2 PASS weak (0fg): saturated cold-layer depth >= 1 km separates MOG from light PIREPs (+0.059 [+0.025,+0.089]); v1 single-level failed (0ff). Next: 3-level icing output on model members
+- [x] 2026-12-08 I23 PASS (0fh): thermo.gravity_wgs84 / geocentric (opt-in, column() unchanged); fixed g0 implies about +-0.35 % p error at 10 km at low / high latitude -> GX24 test vs balloon p
+- [x] 2026-12-08 GX5 v3 FAIL (0fj): gx5f/gx5g tie gx5d (vario v +1.4 pt vs ra78h); GX5 CLOSED after 6 variants, variogram term not binding; GX19 v2 now running
+- [x] 2026-12-08 GX24 PASS (0fi): spherical g0 heights off by up to +-27 m at 10 km (54 m at 20 km, lat-signed) vs GRUAN GPS; WGS84 lat-aware < 0.3 m; height-store rebuild asked in Questionstoasklater.md
+- [x] 2026-12-08 GX19 v2 PASS (0fk): gx19b_ple16 rough-quarter u 0-1 -0.9 % (CI<0), full DEV no cell worse, OOD + BLH ok; small, seed repeat next before any freeze-list entry
+- [x] 2026-12-08 GX24b FAIL (0fl): post-hoc regrid recovers 50-90 % of the g0 frame error (wind ratio 0.30-0.49 > 0.2); absolute error <= 0.13 m/s, K
+- [x] 2026-12-08 GX24c PASS (0fm): frame fix gains <= 0.15 % CRPS (T 12-18); no rebuild/retrain needed; lat-aware heights stay opt-in
+- [x] 2026-12-08 GX25 audit (0fn): no sign/unit/time error found; u-aloft +0.85 bias is a 2022-23 year anomaly (climate bank same, no trend <= 2021); v mean slope 0.8 aloft parked
+- [x] 2026-12-08 GX26 PASS (0fo): IGRA-vs-ERA5 pairs clean (wind corr 0.89-0.99, no sign/unit error); T offsets = dz frame (-5.7 K/km) + known sonde/ERA5 tropopause offsets, already learned
+- [x] 2026-12-08 GX24d PASS (0fp): output-only height fix, tempest_arknet height_frame="wgs84" opt-in (default bit-for-bit), 32/32 tests; full rebuild planned for V3 / pre-freeze
+- [x] 2026-12-08 GX19c FAIL (0fq): GX19 v2 seed repeat, rough-quarter 0-1 km gains repeat in sign (u -0.7, T -0.8) but no CI<0; GX19 off the freeze list, closed
+[ ] 2026-12-08 DATA PHASE (0fr, ~2 days): docs/plans/DATA_PHASE_PLAN.md - DP0-DP9 per arriving dataset + RV1-RV7 revisits; then combined tests -> best combo -> freeze (OK needed)
+- 2026-12-08 DP0 PASS (0fs): station_folds + test; on B5 fold by station only (B5 = DEV stations).
+- 2026-12-08 DP1 FAIL stand-alone (0ft): 7 variants, all ties; V5/V7 pass only without GX1; 24 h fit does not transfer. V7 = optional combined-test layer.
+- 2026-12-08 RV1 PASS (0fu): mean shrink to station clim; V3 u 0-1 -1.5 %, u 1-5 -0.9 %, v 12-18 -0.6 % (CI<0), nothing worse; combined test on top of rep_bias. RV1b (k->0) running.
+- 2026-12-08 RV1b FAIL (0fv): k floor 0 overfits B5 near the surface (v0-1 -0.43 -> +0.07 %); keep the 0.40 floor; RV1 V3 stays the combined entry and V5 half is the fallback
+- 2026-12-08 DP9 PARTIAL (0fw): thermals physics OK (Lamont JJA w* 1.70 m/s, sigma_w/w* 0.64, afternoon peak), but night w*>0 at land-water cells (Salt Lake 41 %, Hilo 24 %); next V2 = solar night gate + land-fraction weighting
+- 2026-12-08 DP9b PASS (0fx): solar night gate removes night w* at all boxes, daytime unchanged; thermals design = opt-in ocean + night gate; skill score still waits on Cloudnet-w sshf
+- 2026-12-08 DP2 FAIL-clause (0fy): RA77i T 50-1000 -9.7/-10.0 % CI<0 on 290/282 D25 cases, but v +0.9 % (CI spans 0); DP2b wind sigma 4/8 running
+- 2026-12-08 DP2b FAIL (0fz): wind sigma 4/8 makes u/v 50-1000 +6 to +20 % worse; direction reversed -> DP2c w1t8, w1.5t8 running
+- 2026-12-08 DP2c PASS (0g0): RA77i w1.5t8 keeps T 50-1000 -9.3/-9.5 % with wind neutral (D25, 290/282 cases); combined-test obs-head entry = w1.5t8, fallback w1t8
+- 2026-12-08 DP2d (0g1): w1.5t16 PASS narrow (T 50-1000 -9.8/-10.2 %, +0.6 pt over t8, wind ok), t4 FAIL; pick w1.5t16, fallback w1.5t8; DP2e t32 running
+- 2026-12-08 DP2e FAIL (0g2): t32 plateau (T -9.6/-10.1 %, v +0.51 %); DP2 obs-head sweep closed, combined entry RA77i w1.5t16, fallback w1.5t8
+- 2026-12-08 DP3 NOT CONFIRMED (0g3): ARM lidar Lamont 0-1 km Tempest/clim u 1.005, v 1.003 (CIs span 1); T59 closed as sampling artefact, DP4 not needed for T59
+- 2026-12-08 DP5 interim NOT CONFIRMED (0g4): Cloudnet 15 sites 0-1 km Tempest/clim u 1.004, v 1.015 (tie, agrees with DP3); new: u 1-2 km 1.028 CI>1 (Nordic sites); full rerun when the Cloudnet pull ends
+- 2026-12-08 S1 PASS (0g5): RV1 V3 on GX19b keeps its v gain (v12-18 -0.63 vs -0.62 %), u0-1 -1.14 vs -1.49 (small overlap); layers add, kept as a pair for the combined test
+- 2026-12-08 I17 FAIL, closed (0g6): 5/5 index variants miss v 1-12 km >= 1 % (best v5-12 -0.51 %); small u aloft gain at x1 (u12-18 -0.82 %), x2 hurts T0-1 +1.8 %
+- 2026-12-08 DP5b/c PARTIAL (0g7): Nordic u 1-2 km loss is mostly the lidar sample (Tempest and clim both +3.4..3.9 m/s off, over-spread; Uto 1 pair); Tempest-only +0.6 m/s not seen on >= 60 N bench; side: < 60 N bench u 1-2 Tempest/clim 1.049, check vs T59 record
+- 2026-12-08 DP10 2 flags (0g8): DEV bench Tempest/clim u0-1 1.022, u1-2 1.021 (new), v ties, T better aloft; u-only below 2 km, RV1 V3 should close most
+- 2026-12-08 DP10 follow-up PASS (0g9): RV1 V3 closes both u flags vs clim (ra78h u0-1 1.022->1.006, u1-2 1.023->1.008; gx19b 1.005/1.007, CIs span 1); confirm in combined stack
+- 2026-12-08 RV1 V6 per-season FAIL (0ga): u +0.1 pt over V3 only, v aloft and DP0 slightly worse; RV1 stays V3, line closed
+- 2026-12-08 RV8 (0gb): within-station slopes 0.12-0.87 (at most +0.13 over pooled) -> RV1 overshoot is genuine, not a station offset; RV1/rep_bias overlap risk red -> amber; overshoot in-sample too (model-side target)
+- 2026-12-08 RV9 (0gc): RV1 slope is not just member noise (slope/r <= 0.8 in 9/16 cells, r 0.68-0.94); real learned overshoot -> RV1m (model-side) GO; ~6-32 % of RV1 is member noise, RV1 stays
+- 2026-12-08 RV10 (0gd): B5 cases are 94 % not fine-tune rows (5.4 % train), but 44/44 stations are seen -> B5 overshoot = seen sites, unseen days; RV1m targets the loss
+- 2026-12-08 RV11 (0ge): mean overshoot is inherited from i5e_base (fine-tune lowers it slightly, 0/8 cells worse) -> RV1m = loss term, fine-tune first; regularising the fine-tune would not help
+- [x] 0gf DP5 full (17 Cloudnet sites, 1320 cases): 0-1 km tie with clim (u 1.000, v 1.000), u 1-2 km 1.022 [0.998, 1.048], CI no longer > 1; T59 closed on two lidar sets
+- [x] 0gg DP7 PASS: GEFS week-2 damping same sign as HRES and within x1.6 at 168-240 h (240 h u0-1 -26/-31 %, v0-1 -35/-38 %); GX1 router is model-agnostic
+- 0gh DP9 skill FAIL: sigma_w timing ok (rho 0.35, Juelich 0.64) but ~2x too strong at Granada/Payerne; thermals stay opt-in; next: terrain damping, Hyytiala when sshf lands
+- 0gi DP4 ARM map NOT CONFIRMED (best v 0-1 -0.8 % CI crosses 0; bias does not carry 2016-21 -> 2022-23); v slope lead is folded into RV1m
+- 0gj RV1 V3 on lidar truth: never worse; full FAIL (cn u0-1 +0.2 %), half PASS (all cells -0.04..-0.65 except arm u1-2 +0.17, CIs span 0); sonde-bench u0-1 gain not seen on lidar -> combined test uses V3 half for u 0-1
+- 0gk DP5 fill-value bug fixed (2 Warsaw cases, 9.97e36): rescored u0-1 0.999 [0.972,1.023], v0-1 1.015 [0.982,1.061]; verdict unchanged (NOT CONFIRMED)
+- 0gl DP9 dig: half the 2x gap = 10-min window (hourly total variance: ratio 1.91 -> 1.41); flat sites fine (Juelich 1.15 rho 0.69, Hyytiala 1.21), complex terrain not (Payerne 1.45, Granada 2.07); pooled still FAIL; next: terrain gate needs ARM w stats <= 2021 (question filed)
+- 0gm DP4 dig: Lamont 'bias' tracks the clim bias every year (interannual weather, SD 0.8 m/s, SE 0.33 with 6 yr), model-clim offset steady +0.1..0.3; only stable signal = slope < 1 (RV1/RV1m); DP4 map closed
+- [x] 0gn DP5/RV1 dig: leipzig (+179 deg) and eriswil (+85 deg) = one mobile HALO lidar with a heading offset; sodankyla speeds ~0.1x. Without them RV1 V3 full PASSES on lidar truth (u 1-2 -0.67 %, CI < 0); DP5 still a tie (v 0.992). Drop these 3 sites in all Cloudnet wind scoring.
+- [x] 0go RV1m-a FAIL: mean-MSE term collapsed the spread (miss5-95 v .30). Cause: the M-member mean MSE includes var/M. Opt-in mean_fair added (test + flags-off 16/16). RV1m-c/d (fair) queued after DP8; RV1m-b = control.
+- [x] 0gp I17b: index analog gain REPLICATES out of time (2021, ERA5 truth): all x1 u -0.55..-0.86 % at every height (CI < 0), nothing worse; x2 hurts T 0-1 again. Next: GX-I17c, indices as opt-in generator inputs, one GPU run after RV1m-c/d.
+- [x] 0gq RV1m-b FAIL as predicted: the plain slope penalty collapses the v spread (miss5-95 0.47; v CRPS +6..+13 %), T untouched. Confirms the 0go cause; only the fair forms (RV1m-c/d, after DP8) remain.
+- [x] 0gr I17b2 PASS (narrow): NAO+PNA+MJO on top of AO/AAO (already the 'ad' input) add ~0.35 % on u at all heights (CI < 0), mostly MJO; half of 0gp was AO/AAO. Next: build GX-I17c (overlay + bench fill + config), GPU after RV1m-c/d.
+- [x] 0gs DP6 (GEFS control in Mode F, 2019 test): C delta input -1.2..-5.3 % CRPS on every cell (CI < 0); B / G worse; spread clause failed as written (biased statistic, see 0gt).
+- [x] 0gt DP6c PASS: C's -1.2..-5.3 % survives a per-arm 2018 sd scale; the scale itself hurts CRPS, so the 0.83 spread/skill was a biased statistic (mean sd), not under-dispersion. Next: real-time GEFS availability = ops question; DP6b with members.
+- [x] 0gu DP8 FAIL: GX1 router on the DP6 Mode F arms makes 17-48 cells worse, on HRES too -> about the arm, not GEFS (see 0gv).
+- [x] 0gv DP8b explained: trained Mode F arms already damp (8-10 d alpha 0.87-1.0 vs raw 0.37-0.91), the router double-damps. Next DP8c: production Mode F alpha; if < 0.9 fix model-side (week-2 lead weighting).
+- [x] 0gw GX-I17c built (done 0h7/0hf) (ix tables + overlay + config, 26 tests pass); GPU run queued after RV1m-c/d (run_gx_i17c.sh).
+- [x] 0gx DP8c: production Mode F arm under-damped at 240 h vs balloons (u 0.30-0.78, T 0.47-0.75; 24/120 h ~1) -> GX1 gain = missing damping. Next idea MF-src: train Mode F on the forecast source it runs on (GFS), week-2 leads in loss; GX1 held till then.
+- [x] 0gy DP8d: source mismatch confirmed (A-on-GEFS 8-10 d wind alpha 0.78-0.94 vs G 0.87-0.98; CRPS worse everywhere, T +17..+39 % at 0-2 d = source bias). Supports MF-src.
+- [x] 0gz DP8e FAIL: DP6 arm G (GEFS-trained) on DEV GFS no better damped at 240 h than production (median abs(1-alpha) 0.44 vs 0.32); all arms 0.3-0.7 vs balloons. Mismatch not the main cause -> 0h0, DP10.
+- [x] 0h0 DP8f: coarse band clim inflates arm alpha a little (G 8-10 d wind 0.91 -> 0.84 with 10 deg clim; rule >= 0.10 not met). Even matched arms keep 15-25 % too much week-2 anomaly -> DP10 (clim-prior input) queued.
+- [x] 0h1 RV1m-c (fair slope term): FAIL on gain (tie with ra78h_tz1k), spread fixed (miss5-95 within .002), DEV slope/r unchanged. Next: weight 0.1 / 1.0 (RV1m-d training).
+- [x] 0h2 Combined-tests prep: entry list completed (DP2 head, BR10d, BR13e/b, RV1 V3 half u0-1; queue items after own PASS) and stack + leave-one-out rule fixed in DATA_PHASE_PLAN before any stacked run.
+- [x] 0h3 RV1m-d FAIL (tie; slope/r unchanged; v miss +.019). Root cause: raw in-batch slope ~1, overshoot in the anomaly part -> RV1m-e = anomaly slope (mean_slope_clim, opt-in, smoke-tested), queued after DP10.
+- [x] 0h4 GX-I17c (NAO / PNA / MJO daily inputs) PASS: u 1-5 -0.4 %, u 5-12 -0.3 % CI<0, nothing > 0.2 pt worse. Next: seed check; enters combined stack; live MJO source question filed (RMM ends 2024-02).
+- [x] 0h5 DP10 Mode F clim prior: NEAR-MISS. 8-10 d 14/16 better CI<0, alpha toward 1 everywhere, 0-1 km -2..-8 % at every lead; one bad cell RH 12-18 0-2 d +0.8 %. Next: DP10-b seed check (running), then a model-side variant aloft.
+- [x] 0h6 RV1m-e anomaly slope term: FAIL (slope unchanged, miss5-95 .144-.158, u 0-1 -1.5 pt). In-sample penalty cannot see the out-of-time gap. Next: one out-of-time variant, then close RV1m.
+- [x] 0h7 GX-I17c seed check (CONFIRMED, 0hf) (s100 pair) running on GPU since 02:44; rule: u 1-5 or 5-12 >= 0.2 pt better CI<0, nothing > 0.3 pt worse.
+- [x] 0h8 RV1m diagnostic: no out-of-time gap (fair slope held-out .81-1.04 vs train .62-.90); 0h6 diagnosis corrected. rv1m_e floor (0.05) turns the term into a noise amplifier. Next: RV1m-f' band-pooled, no floor; then close RV1m.
+- [x] 0h9 DP10-b (seed 2): FAIL near-miss, 14/16 at 8-10 d, RH 12-18 0-2 d +0.7 %. Pattern seed-confirmed. Next: DP10c lead gate.
+- [x] 0ha DP10c (result 0hb) (clim prior + learned lead gate, opt-in --lead-gate) running on CPU since 02:52; rule as DP10.
+- [x] 0hb DP10c (lead-gated clim prior): FAIL, 14/16 at 8-10 d but RH 12-18 0-2 d +1.0 %. Gate doesn't help. Next: DP10d (drop RH >= 12 km prior).
+- [x] 0hc DP10d (result 0hd) (clim prior, RH >= 12 km prior columns constant; opt-in --clim-drop) running on CPU since 03:14; rule as DP10.
+- [x] 0hd DP10d (no RH >= 12 km prior): FAIL, RH 12-18 0-2 d still +0.8 %. Cost isn't in the RH prior. Next: DP10e (all >= 12 km prior columns off).
+- [x] 0he DP10e (clim prior below 12 km only) running on CPU since 03:44; rule as DP10; FAIL -> close DP10 as near-miss.
+- [x] 0hf GX-I17c seed check: CONFIRMED (s100: u 1-5 -0.3 % CI<0, nothing > 0.2 pt worse). Joins the combined list; live MJO source still needs OK.
+- [x] 0hg RV1m-f' (band-mean slope term, no floor; opt-in mean_slope_band) training on GPU since 03:47; FAIL -> close RV1m.
+- [x] 0hh DP10e: FAIL (RH 12-18 0-2 d +1.0 %, 8-10 d 14/16 better). DP10f placebo running (CPU 04:13); DP10 closes after it.
+- [x] 0hi RV1m-f': FAIL (u 0-1 +1.7 %, miss T .132, train slope 4/8). RV1m CLOSED after 7 variants; RV1 V3 stays.
+- [x] 0hj S2 (GX19b + GX-I17c in one model) training on GPU since 04:25; rule set; PASS -> model layer of the stack.
+- [x] 0hk DP10f placebo: near 0 (noise ~0.2 pt) -> DP10 cost real, from the low-level prior. DP10 CLOSED (6 variants), parked: height-masked prior path as a new idea.
+- [x] 0hl DP10g (G / G_clim cell router, w fit on 2018, judged 2019, seeds 0 + 1) running on CPU since 04:44.
+- [x] 0hm S2 seed twin (s2_gx19b_i17c_s100) queued after S2 scored (run_s2s.sh); both seeds must pass.
+- [x] 0hn DP10g PASS (mix 16/16 both seeds); DP10h seed-ensemble control running (dp10h_ctrl.log).
+- [x] 0ho S2 seed 0 PASS (u0-1 -0.8, u1-5 -0.6 vs ra78h); waiting on seed twin 0hm.
+- [x] 0hp DP10h control PASS 16/16 (gain is the prior, not ensembling); DP10i year-swap running.
+- [x] 0hq-rule DP10k HRES router transfer (ref vs T49, w on 2021, judged 2022), queued after DP10i.
+- [x] 0hr DP10i year swap PASS 16/16 both seeds; router confirmed in the GEFS study.
+- [x] 0hq DP10k PASS 16/16 both seed pairs (see 0hs).
+- [x] 0hs DP10l HRES seed-ensemble control running (dp10l_ctrl.log).
+- [x] 0hs DP10l FAIL on one clause (R beats C 15/16 at 8-10 d; 0-2 d T12-18 +1.1 % worse), see 0ht.
+- [x] 0ht DP10m 3-member mix (P, seed 2, clim arm) running (dp10m_mix3.log).
+- [x] 0ht DP10m PASS 16/16, 0 worse (see 0hu).
+- [x] 0hu DP10n replicate on seed pair 1 running (dp10n_mix3_s1.log).
+- [ ] Q: ship 3-member Mode F mix (opt-in)? Asked in Questionstoasklater.md.
+- [x] 0hu DP10n PASS on seed pair 1 (see 0hv).
+- [x] 0hv DP10o pooled per-lead weights vs per-cell running (dp10o_pool.log).
+- [x] 0hm S2 seed twin PASS, both seeds pass -> S2 is the model layer (see 0hw).
+- [x] 0ho S2 decided by the twin (PASS).
+- [x] RV1 V3 refit on the S2 model queued as 0hx.
+- [x] 0hx S3: RV1 V3 on S2 (B5 bench + k refit) running (run_s3.sh, s3_rv1_on_s2.log).
+- [x] 0hv DP10o FAIL: per-lead pooled weights lose up to 0.7 % on RH 0-1 km (see 0hy).
+- [x] 0hy DP10p per lead x height band pooled weights running (dp10p_poolband.log).
+- [x] 0hy DP10p FAIL by one cell (0-2 d T12-18 +0.36 %), see 0hz.
+- [x] 0hz DP10q per var x height band pooled weights running (dp10q_poolvb.log).
+- [x] 0hz DP10q PASS: per var x band weights match per-cell (see 0i0).
+- [x] 0i0 DP10q-s1 replication on seed pair 1 running (dp10q_poolvb_s1.log).
+- [x] 0i0 DP10q-s1 PASS on seed pair 1; ship form = 16 var x band weight sets (see 0i1).
+- [x] 0hx S3 PASS: RV1 V3 adds on S2 (v12-18 -0.68, u0-1 -1.01 %), see 0i2.
+- [x] 0i3 DP10r PASS: 3-member var x band weights win 16/16 in both 2022 halves.
+- [x] 0i5 CM1 running: S2 + V3 members mixed with station-clim members (bench).
+- [x] 0i4 DP10s PASS (small): 4-member mix 15/16 vs 3-member, 8-10 d T0-1 -1.0 %.
+- [x] 0i6 CM1 FAIL (T0-1 -2.85 % only); CM1b (fit on B5 2021 only) running.
+- [x] 0i7 CM1b PASS marginal (u0-1 -0.72, T0-1 -2.71 %); CM1c whole-profile w + t46 shear check next.
+- [x] 0i8 CM1c PASS: whole-launch mix w 0.85 (joint) -> u0-1 -0.5, T0-1 -1.4 %, vario u/v/T better, nothing worse; next stack gate S2+V3+CM1c.
+- [x] 0i9 (v 0-1 km follow-up became user decision D2) stack gate S2+V3+CM1c FAIL by one cell (v0-1 -0.7 %, needs 1 pt); no cell worse, all 3 layers kept by LOO; v 0-1 km follow-up next.
+- [x] 0ia SB1 station-bias shift FAIL (n0 0/20/60; errors do not persist 2019-21 -> 2022-23); v 0-1 km gap needs model-side information (GX5 prep).
+- [x] 0ib BS1 bench speed scale FAIL (scale 0.88-0.98 below 150 m, all ties); bench lacks the Mode F fast-wind bias; v 0-1 km -> model-side.
+- [x] 0ic 2-h review: all rows logged; CM1d seed-twin check running; 0h2 v 0-1 km bar question to user.
+- [x] 0id CM1d PASS: CM1c holds on S2 seed 100 (w 0.90; u0-1 -0.4, T0-1 -1.0, vario better; nothing worse).
+- [x] 0ie CM1e FAIL (benign): DEV-best w 0.75 vs 2021-fit 0.85/0.90; in-sample fit is conservative; cost <= 0.1 %; no change.
+- [x] 0if Mode F stack gate FAIL on spd>q90 1-5 km bias only (-0.001 -> -0.006, from GX1); all else passes, 240 h u/T 0-1 -7.5/-6.7 %; REV-reading question to user; next: GX1 height-limited ramp.
+- [x] 0ig GX1 variants: <= 750 m router passes the strict stack rule but loses the aloft 240 h gains; full-height 1-5 km bias move is noise (CI spans 0); recommend full height (question to user).
+- [x] 0ih VS1 FAIL (v1): routing v 0-1 km to clim at 6 B5-2021-picked stations gives -0.17 % [-0.37, 0.00] on DEV; 4/6 persist; next: per-station soft weight.
+- [x] 0ii 2-h review + VS1b FAIL: per-station CM1c weight v 0-1 km +0.2 % tie; queue re-ranked (VS1 v3, then user answers decide both stack gates).
+- [x] 0ij VS1c FAIL: 2019-21 pick keeps 1 station, +0.01 %; VS1 closed after 3 variants (ceiling ~0.2 pt).
+- [x] 0ik VD1 FAIL (v1): v 0-1 km spread-skill 1.02 / 1.00, k = 1.00; next: conditional dispersion (day/night, season, regime).
+- [x] 0il VD1b FAIL (v2): day/night x season spread-skill flips between 2021 and DEV; stratified k +0.20 % worse; next: wind-speed regime.
+- [x] 0im VD1c FAIL: wind-regime spread-skill flips between years, +0.00 %; VD1 closed (spread is not the v 0-1 km gap).
+- [x] 0in VM1 PASS (arm B): model mean + clim anomalies, v 0-1 km -0.70 % DEV / -0.92 % 2021; next VM2 (on top of CM1c, u/T).
+- [x] 0io VM2 FAIL (v1): B on top of CM1c gains v/T 0-1 km 0.4-0.7 % but vario and 0-1 km shear 2.5-3.5 % worse (splice); next: whole-profile anomalies, taper.
+- [x] 0ip VM2b FAIL: coherent clim anomalies on CM1c gain v/T 0-1 km 0.4-0.7 % but cost v 1-5 km and bwind v; post-hoc VM2 closed; next: model-side clim-quantile conditioning plan (GPU, capped).
+- [x] 0iq GX-CS1 plan: station balloon anomaly-shape inputs (12 cols, leave-year-out) + capped 16-min fine-tune vs S2; rule v 0-1 km >= 0.3 pt.
+- [x] 0ir GX-CS1 built + chain launched (init i5e_base = exact S2 recipe + 12 ss_ cols); score vs S2 when chain_GXCS1.log says scored.
+- [x] 0is 2-h review: GX-CS1 gate 2 scripted + queued (stack_gxcs1.py, run_gxcs1_g2.sh); GX5 v3 parked behind GX-CS1 GPU slot.
+- [x] 0it PX1 FAIL: S2 width already tracks station ss_v_sd (rho 0.88); ratio does not predict clim-beats-model gap -> GX-CS1 gain, if any, from quantile cols; q-only = first variant.
+- [x] 0iu GX-CS1 gate 1 FAIL (all ties; ss_ weights large = redundant, lr variants dropped); variant 2 gxcs1b_q (quantiles only) training; gate 2 for gxcs1 still running.
+- [x] 0iv GX-CS1 closed: gate 2 all ties, quantile-only variant ties; station-clim shape is redundant for S2 (PX1 rho 0.88, full-size weights).
+- [x] 0iw GX17 deep supervision (gx17_ds, weight 0.3) running; score vs S2 when chain_GX17.log says scored. (0is fix: GX5 closed in 0fj, not parked.)
+- [x] 0ix 2-h review: logs complete to 0iw; queue GX17 result -> GX17 variants if FAIL -> GX18; no new user questions.
+- [x] 0iy PX2 FAIL: S2 shows no BL->12-18 km leak (members less coupled than obs); GX18 parked.
+- [x] 0iz GX17 v1 (w 0.3) FAIL: T 5-18 km / vario T / T tails worse beyond seed gap, nothing better; v2 gx17b_ds01 (w 0.1) running (chain_GX17b.log).
+- [x] 0j0 PX3 ACTIONABLE: S2 members under-coupled 12-18 km vs troposphere (u 5-12/12-18 +0.45 vs obs +0.76; T see-saw too weak), same on <= 2021; next PX4 value probe.
+- [x] 0j1 GX17 v2 (w 0.1) FAIL, v3 (w 0.03) running; PX4 14-18 km coupling probe PASS (vario u -0.8, v -0.5, no cell worse) -> model-side coupling route next.
+- [x] 0j2 2-h review: all results logged; GX17 v3 training; queue = GX17 v3 score -> PX4 robustness -> model-side coupling route.
+- [x] 0j3 PX4 year-robust PASS (fit 2019-20: g gap <= 0.08, DEV vario u -0.7, v -0.6, no worse) -> model-side coupling route after GX17 v3.
+- [x] 0j4 PX4 13 km FAIL (jetmax +0.6 worse; vario u only 0.1 beyond 14 km) -> 14-18 km stays the coupling band.
+- [x] 0j5 GX17 v3 (w 0.03) marginal PASS (tw spd>q90 0-1 -0.3, rest tie; seed noise -0.2) -> seed twin gx17c_ds003_s100 training, decides adopt vs close.
+- [x] 0j6 PX4 season check PASS (vario u -0.8 warm / -0.7 cold, no worse cell) -> model-side coupling route next on GPU.
+- [x] 0j7 2-h review: all logged; queue = GX17 twin score -> GX22 cross-block variogram loss (source band x 14-18 km) -> PX4 backup.
+- [x] 0j8 (run and scored as 0ja) GX22 cross-band variogram loss built (opt-in, 68 tests pass, smoke clean); gx22_xv03 (w 0.3) queued after the GX17c twin.
+- [x] 0j9 GX17 seed twin FAIL (gain gone, T 0-1 tails +0.6 worse) -> GX17 closed; GX22 v1 training since 02:47.
+- [x] 0ja GX22 v1 FAIL (vario v +1.7 % worse; member coupling fell u 0.45->0.42, v 0.57->0.44)
+- [x] 0jb GX22b (cross_corr_weight 1.0) training on GPU; score vs S2 + gx22_diag when chain_GX22b.log says scored.
+- [x] 0jc GX22b FAIL (same coupling drop as v1); root cause = ft_anchor splice gives targets with no cross-seam coupling
+- [x] 0jd GX22c (cross_on_data) training on GPU; score vs S2 + gx22_diag when chain_GX22c.log says scored.
+- [x] 0je GX22c near-miss: coupling fixed (u 0.45->0.70, v 0.57->0.75), vario u/v -1.1/-1.0 %, but 7 tail cells +0.4..+1.0 % worse
+- [x] 0jf GX22d (weight 0.3) training; then if tails still worse: u/v-only pairs, or weight 0.1.
+- [x] 0jg GX22e (u/v-only cross corr) queued after GX22d; GX22c tail cost = ensemble 4 % wider (miss rates down).
+- [x] 0jh GX22c stacked: vario u -0.7 / v -0.8 % (CI < 0) but crps T 0-1 and vshear_0_1 +0.3 % -> narrow FAIL; GX22d/e next.
+- [x] 0ji GX22d stacked PASS: vario u -0.7 / v -0.8 % (CI < 0), no cell over the bar; seed gap +0.2 %. Raw read 0jf pending.
+- [x] 0jf GX22d raw: vario u/v -1.0 % (CI < 0), tw tails +0.4..0.6 -> FAIL (GX22c worst +1.0); coupling learned at weight 0.3.
+- [x] 0jj GX22f (cross_corr 0.1) queued after GX22e.
+- [x] 0jk GX22d stack + tails FAIL (tw +0.4..0.7), but S2 reseed fails the same cells (+0.6/+0.7) -> tail bar below seed noise; asked user.
+- [x] 0jl GX22e (u/v only): T tails fixed, speed tails +0.4..0.9 -> FAIL; vario u/v -1.1/-1.0 %.
+- [x] 0jm GX22d seed twin (vs S2 s100) queued after GX22f.
+- [x] 0jn GX22g (GX22d + new opt-in ssr_weight 0.1, spread counterweight) queued after GX22ds; test added, 22 pass.
+- [x] 0jo GX22f (weight 0.1): vario u/v -1.0 % (CI < 0), one tail cell over (tw spd>q90 5-12 +0.5) -> near-miss FAIL.
+- [x] 0jp GX22f stacked + tails: FAIL on tw spd>q90 5-12 +0.5 only (+ two cells at the bar).
+- [x] 0jq GX22d seed twin: vario gain replicates (-1.0/-1.0 %); real cost = speed tails 5-18 km (~+0.5 %, both seeds); T-tail hits are seed noise.
+- [x] 0jr GX22g (ssr 0.1): speed tails now gains (1-5 km -0.9 %), vario -1.0/-1.0 % kept; one cell left (tw T<q10 12-18 +0.7) -> near-miss.
+- [x] 0js GX22h (GX22g + u/v pairs only) running.
+- [x] 0jt GX22g stacked + tails: vario -0.7/-0.8 %, speed tails fine; FAIL on tw T<q10 12-18 +0.7 and vshear_0_1 +0.4.
+- [x] 0ju GX22h raw PASS: vario -0.9/-1.0 %, speed tails gain, no cell worse; T<q10 12-18 now tie.
+- [x] 0jv GX22h seed-100 twin (run_gx22hs.sh) running.
+- [x] 0jw GX22h stacked + tails (stack_gx22c.py gx22h_ssruv tw) running on CPU.
+- [x] 0jw/0jx GX22h stacked + tails: FAIL narrow (vshear_0_1 +0.3, tw T<q10 12-18 +0.4); vario -0.6/-0.8 %.
+- [x] 0jy GX22i (GX22h, cross weight 0.1) queued after the twin.
+- [x] 0jv/0jz GX22h seed twin CONFIRMED: vario -1.0/-1.0 %, no cell worse; T<q10 12-18 tie on seed 100.
+- [x] 0k0 GX22h s100 stacked vs S2 s100 stack (CPU).
+- [x] 0k0/0k1 GX22h s100 stacked PASS: vario -0.8/-1.0 %, no cell worse.
+- [x] 0jy/0k2 GX22i (weight 0.1) FAIL: tw T<q10 12-18 +0.4 (noisy cell); weight stays 0.3.
+- [x] 0k3 GX22h third seed (S2 s200 + GX22h s200) training.
+- [x] 0k4 0i9 stack gate with GX22h as generator (CPU).
+- [x] 0k4/0k5 0i9 gate with GX22h: FAIL one cell short (v 0-1 -0.8 %, needs -1.0); vario -1.7/-1.8 % vs base, all layers kept.
+- [x] 0k3/0k6 GX22h seed 200 CONFIRMED raw and stacked; tally raw 3/3, stacked 2/3. Ship candidate, needs user OK.
+- [x] 0k7 GX22j (GX22h + boundary-layer u/v cross term 0.3) training; judge vs GX22h on v 0-1 km. -> 0k8 FAIL: v 0-1 +0.0 %, v 0-1/1-5 corr 0.56 -> 0.58; GX22h stays
+- [x] 0k9 L1 lidar check PASS: no candidate worse on ARM or Cloudnet 0-2 km; GX22h vs S2 ARM u0-1 -0.2 %; all tie lidar clim (u 0-2 km clim tie is real); fixed Cloudnet fill-value bug in L1_lidar_compare.py
+- [x] 0ka final features #1-#8 built opt-in in tempest_arknet/rocketry.py; 11/11 self-checks, old tests 27/27.
+- [x] 0kb GX22k (T splice fix A3) -> 0kc FAIL on tw T>q90 0-1/1-5 +0.7 %; T 12-18 corr moved +0.05 toward obs (bar exactly), T 12-18 cells tie
+- [x] 0kd GX22k seed-100 twin: done, see 0kh (PASS) and 0kk (seed 200 PASS)
+- [x] 0ke A8 Durban diagnosis: not repeated on DEV 2022-23 (Durban cold there, T 0-1 -1.3 K, 1-5 -1.5 K); no fix, closed as documented limit; side note v 1-5 bias +2.8 m/s
+- [x] 0kf A2 u 0-2 km vs station clim: TIE on the final stack (u0-1 1.000, u1-2 1.004, CI straddle 1; was 1.022 / 1.021 flagged); GX22h raw already ties; no cell flagged
+- [x] 0kg A5 speed tail 12-18 km on the final stack: FAIL small (seed 0 +0.6 % CI>0, seed 100 +0.4 % tie); kept open as a documented L lean; B1 v over-confidence confirmed on the stack (miss5-95 0.126 vs 0.122)
+- [x] 0kh GX22k seed 100: PASS (no cell worse; T corr 5-12/12-18 +0.09 -> +0.02); seed-0 tail cost = seed noise; A3 fix 1/2 seeds
+- [x] 0ki/0kk GX22k seed 200: PASS (no cell worse; T corr 1-5/12-18 -0.16 -> -0.23, 5-12/12-18 +0.07 -> +0.02); A3 fix PASS 2 of 3 seeds
+- [x] 0kl GX22k inside the final stack: PASS 2 of 3 seeds (seed 0 tw T>q90 0-1/1-5 +0.6 %); T 12-18 never worse; GX22k stack = final-stack candidate (D1 OK needed)
+- [x] 0km A2 tie kept with GX22k stack (u0-1 1.000, u1-2 1.004, no flag)
+- [x] 0kn L1b: PASS 3/3 seeds; GX22k = GX22h on lidar truth (no cell worse), u 0-2 km clim tie holds on ARM + Cloudnet
+- [x] 0ko A5b: FAIL on seed 0 only (tw spd>q90 12-18 +0.6 %, same as GX22h); seeds 100/200 tie; A5 stays open, small; GX22k no worse than GX22h here
+- [x] 0kp C1 GRAM 2026 ratio: PASS; GX22k stack = GX22h stack (+-0.002); better than GRAM in 12/15 cells, no flag (v12-18 1.006 tie)
+- [x] 0kq C1 other years (B5 2019-21, 1446 out-of-sample cases): PASS 2/3 seeds; T 12-18 -0.7 % better on all seeds, T tails 12-18 -1..-2 %; seed 0 tw T<q10 0-1 +0.5 %
+- [x] 0kx secret scan: clean except the untracked docs/notes/Global work on supercomputer.md (keep it out of G1)
+- [x] 0kw default-path bit-for-bit vs 79c8b29: PASS (additions only: 30 km default top, w_sd)
+- [x] 0kv GX22k seed pick: s100 and s200 are equivalent in the final stack (33/35 ties) -> s100 by convention
+- [x] 0ku SP1b 10-node path speed: PASS, Tempest 7.2x faster per profile than GRAM 2024b (Mode F timing needs a download)
+- [x] 0kt ship-path check: GX22k cannot run in the shipped runtime (14 extra cond inputs + stack post-steps are bench-only) -> question D1b
+- [x] 0ks regression sweep: 653 passed, 4 skipped, 0 failed
+- [x] 0kr C2 LOO, GX22k s100/s200: every layer kept (CM1c +1.4 %, V3 +0.7 %, GX22k +0.9 %); the gate fails only on v 0-1 (D2)
+- [x] 0kj C1 ONNX export of GX22h: PASS all G5 gates (INT8 CRPS -0.002 %, 8 ms / 100 samples, 33 MB); export_onnx gained opt-in --last-year and a clear 0-row stop; FP16 graph still fails to load (extra, no gate)
 - 2026-12-08 GX9 PASS (0dw): opt-in scale= knob in GlobalAtmosphere.sample, sd ratio = scale exactly, default bit-for-bit, 2 tests. GX5 3-arm trial running (0dv, chain_GX5.log).
 - 2026-12-08 GX8 PASS (0du): site_shift torch-free, outputs bit-identical on 24 cases, new test, package tests 25/25.
 - 2026-12-08 Gemini re-triage (0ds): all 6 files rated. Next runs: GX5 retrain trial, VP-Kriging synthetic check, subspace IS vs M9, perturbation-scale knob; P0-4 site_shift torch-import fix queued. Rest done / closed / not scorable.
@@ -301,3 +542,10 @@ Processes to finish and check:
 - 14:4x BR13e PASS (tails -1..-1.7 %, all-level -0.1..-0.4 %) -> Mode F candidate (freeze-held). BR2 retry scoring, BR5b training.
 - 14:3x BR4c TIE (null, head trained) -> attention line closed after 3 rungs. BR2 retry scoring, BR5b training, BR13e CPU.
 - 13:5x BR5 FAIL (warm bias +0.7 K at 10 m, shear not better); BR5b (ri 0.1) queued after BR4c. BR4c training, BR2 retry waits for RAM > 8 GB, BR13e on CPU.
+- [x] PAUSE 2026-12-09 ~19:00 (user, 6 h cool-down): GX17 v3 (gx17c_ds003) training stopped at ~step 500, rerun data/kit/rebuild/run_gx17c.sh from scratch; D22 fetch stopped (resumes safely: skips done files); 30-min and 2-h crons deleted. Resumed 2026-12-10 00:53 (crons c3c4d4e9 + 3243b008, GX17 v3 relaunched; D22 fetch already running since 19:07, not relaunched).
+- [x] QUIET 2026-12-10 05:0x (user): GX22d (gx22d_ccd03) training stopped mid-run, rerun data/kit/rebuild/run_gx22d.sh from scratch; GX22e chain (run_gx22e.sh) stopped before start; 30-min and 2-h crons deleted. D22 fetch (started by another session) left running. Resumed 2026-12-10 07:0x (GX22d relaunched from scratch, GX22e queued behind it, crons recreated).
+- 2026-12-10: decisions taken (delegated): D1 = GX22k s100 (opt-in, default switch at freeze); D1b = build opt-in ship wiring (FINISHING_PLAN 4b, in progress); Q1/E9 = not rerun, 704 cases are 2024-25 locked years -> post-freeze final test.
+- [x] 0ky D1b ship integration PASS: StackAtmosphere (opt-in) == bench (max diff 0) on 20 DEV cases, default bit-identical, pytest 653/4 (fixed a pre-existing test-order leak in test_live_outside_region_global_climate). Freeze: move scripts/global builders into the package.
+- [x] 0kz Mode F compute timing: 0.009 ms/profile vs climate 1.63 (fetch dominates); GRAM forecast-mode race waits on E7 (wgrib2).
+- [x] 0l0 C8 lat-aware IGRA: stores igra_heights_cur (g0) + igra_heights_c8 (WGS84) built from new raw; default check FAIL 98.96 % (old store stale vs 11-20/21 converter fixes, raw unchanged); frame FAIL on 'grows' only (polar flat above tropopause), signs right, < 0.5 K. Use c8 store at freeze rebuild.
+- [x] 0l0 follow-up: igra_heights_c8 / _cur schema == old store (20 stations) -> drop-in for the freeze rebuild.

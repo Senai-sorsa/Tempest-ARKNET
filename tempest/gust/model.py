@@ -50,7 +50,8 @@ def _nll(p, X, g, l2):
     theta, phi = p[:k], p[k:]
     mu, beta = X @ theta, np.exp(np.clip(X @ phi, -5, 5))
     z = (g - mu) / beta
-    return np.sum(np.log(beta) + z + np.exp(-z)) + l2 * (np.sum(theta[1:] ** 2) + np.sum(phi[1:] ** 2))
+    # audit S1-012: exp(-z) overflowed to inf in the optimiser's far steps
+    return np.sum(np.log(beta) + z + np.exp(np.minimum(-z, 700.0))) + l2 * (np.sum(theta[1:] ** 2) + np.sum(phi[1:] ** 2))
 
 
 def fit(X, g, l2=1.0):

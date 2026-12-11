@@ -47,9 +47,12 @@ def fit_site(reference, site, hours=None, method="hourly", min_per_hour=20):
     return cal
 
 
-def apply_site(cal, speeds, hours=None):
-    """Corrected speeds (same shape as `speeds`)."""
+def apply_site(cal, speeds, hours=None, calm_zero=False):
+    """Corrected speeds (same shape as `speeds`). calm_zero (audit D3-010, opt-in, 'quantile' only): anchor (0, 0) below the
+    1 % knot so a calm stays calm; off = speeds below the knot map to its site value (0 m/s can become ~2 m/s)."""
     x = np.asarray(speeds, float)
+    if cal.get("method") not in METHODS:                                # audit D3-010: an unknown method fell through to a KeyError('src')
+        raise ValueError(f"calibration method must be one of {METHODS}, got {cal.get('method')!r}")
     if cal["method"] == "ratio":
         return x * cal["ratio"]
     if cal["method"] == "hourly":
@@ -58,6 +61,8 @@ def apply_site(cal, speeds, hours=None):
         return x * cal["hourly"][np.asarray(hours).astype(int) % 24]
     lo, hi = cal["src"], cal["dst"]
     out = np.interp(x, lo, hi)
+    if calm_zero and lo[0] > 0:
+        out = np.where(x < lo[0], np.interp(x, [0.0, lo[0]], [0.0, hi[0]]), out)
     over = x > lo[-1]
     d = lo[-1] - lo[-2]
     slope = (hi[-1] - hi[-2]) / d if d > 1e-6 else (hi[-1] / lo[-1] if lo[-1] > 0 else 1.0)   # audit #26: tied top knots -> the ratio, not a 1e9 slope

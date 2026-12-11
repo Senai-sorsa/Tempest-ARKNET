@@ -68,8 +68,10 @@ def interp_columns(h, x, targets, log_below=None):
                 w = (np.log(t) - np.log(h0)) / (np.log(h1) - np.log(h0))
             else:
                 w = (t - h0) / (h1 - h0)
-        exact = (h0 == t) & (k >= 0)
-        val = np.where(exact, x0, x0 + w * (x1 - x0))
+        kt = np.clip(k, 0, h.shape[-1] - 1)              # audit D3-001 (as S1-005): k0 is clipped to L-2, so a target on the top level of a full column was missed
+        ht, xt = np.take_along_axis(h, kt, -1), np.take_along_axis(x, kt, -1)
+        exact = (ht == t) & (k >= 0)
+        val = np.where(exact, xt, x0 + w * (x1 - x0))
         out[..., j] = np.where(ok | exact, val, np.nan)[..., 0]
     return out
 
@@ -95,7 +97,9 @@ def boundary_inputs(t, r, z, t2m, z_sfc):
     low = np.where(agl > 0, agl, np.inf).argmin(1)
     ar = np.arange(len(t))
     t_low, agl_low = t[ar, low], agl[ar, low]
-    return (t2m - t_low) / np.maximum(agl_low / 1000.0, 0.05), t_low - td_from_rh(t_low, np.clip(r[ar, low], 1.0, 100.0))
+    none = ~(agl > 0).any(1)                                         # audit D3-004: no level above ground: NaN, not a subsurface level's made-up lapse
+    lapse, dpd = (t2m - t_low) / np.maximum(agl_low / 1000.0, 0.05), t_low - td_from_rh(t_low, np.clip(r[ar, low], 1.0, 100.0))
+    return (np.where(none, np.nan, lapse), np.where(none, np.nan, dpd)) if none.any() else (lapse, dpd)
 
 
 def forecast_profile(fields, z_sfc_m, bl):

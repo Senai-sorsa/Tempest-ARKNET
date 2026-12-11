@@ -81,7 +81,8 @@ class Generator(nn.Module):
                  linear_cols: list[int] | None = None, interactions: bool = False, product_pairs: list | None = None,
                  geo: dict | None = None, context_cols: list[int] | None = None, terrain_head: dict | None = None,
                  ctx_sep: bool = False, noise_t: dict | None = None, jump: dict | None = None, conv: dict | None = None,
-                 nest: dict | None = None, anom: dict | None = None):
+                 nest: dict | None = None, anom: dict | None = None, lowrank: dict | None = None, obs_head: dict | None = None, ddm: dict | None = None,
+                 regime: dict | None = None):
         """Loop-3 options, all off by default (= the adopted network, same parameters and outputs):
         geo = dict(cols=[lat, lon positions], mu=[..], sd=[..], L=10, siren=0): spherical harmonics of the real
           lat/lon (un-normalised with mu/sd) replace the two raw columns; siren > 0 passes them through a 2-layer
@@ -90,6 +91,7 @@ class Generator(nn.Module):
           go through a context network whose output joins the noise embedding in every block's FiLM, instead of
           being concatenated at the input.
         terrain_head = dict(cols=[...], height=[n_out metres]): output += exp(-height / H) * MLP(terrain), H learned.
+          terrain_head["flow"] (RA75): MLP(terrain, Linear(trunk state), noise), a per-member offset (flow / time / noise aware).
         geo["w0"] (default 1): SIREN first-layer frequency; > 1 uses the SIREN-paper init (U(+-1/fan_in) times w0).
         ctx_sep: with context_cols, the context embedding feeds its own zero-initialised FiLM in every block (and is not
           added to the noise embedding), so place shifts and noise spread are modulated separately (Gemini review).
@@ -104,6 +106,8 @@ class Generator(nn.Module):
           features per height, stacked with the network's own profile outputs, passed through `layers` residual convolutions of width k and added back
           to the profile outputs (last layer zero-initialised, so the network starts as without it). Neighbouring heights see each other: aimed at
           height-to-height roughness (surface jumps, shear tail).
+          conv["attn"] = heads > 0 (BR4, opt-in): the convolutions become `layers` pre-norm transformer layers over the n_h height tokens
+          (width C, shared per-level weights, learned height embedding), so every height sees every other (k unused); same zero-init output.
         nest = dict(col=i, mu=.., sd=.., widths=[10 ints]) (NEST, SIGMA stage 3, New_Plan 14.3): ordered units; a row whose lead (cond column i,
           un-normalised with mu / sd) falls in lead day d (1..10) uses only the first widths[d - 1] hidden units (the rest are zeroed after the
           input layer, inside and after every block and after the head's norm; the norms' statistics see the zeros), so one network is wide where the noise level is small and narrow where it is large.
@@ -111,7 +115,13 @@ class Generator(nn.Module):
           standardised anomaly z and mapped to the normalised target (mu_c + sd_c z - tm) / ts, where mu_c / sd_c are a per-point harmonic climatology
           (buffers anom_keys / anom_cmu / anom_clv, filled by set_anom from fit_anom_table; the point is the nearest table point to the row's lat / lon).
           Swapping the table for another region's (scripts/av21_table.py) moves the climatology without retraining.
-          anom mean_only = True (AV40): only mu_c is used, the anomaly is scaled by the training sd ts (the log-spread table is ignored)."""
+          anom mean_only = True (AV40): only mu_c is used, the anomaly is scaled by the training sd ts (the log-spread table is ignored).
+        lowrank = dict(K=8, L=12, n_var=4, height=[n_h m]) (REBUILD T3): K extra N(0, 1) numbers per sample, each scaling one smooth
+          vertical pattern per variable (L cosine modes of height, coefficients from the trunk state, zero-initialised), added as
+          profile differences after the head. Noise enters past the layer norms with an explicit level-to-level correlation.
+        regime = dict(tau=4.0) (BR16, via model_kw_extra): a two-regime head. Each member gets a soft switch p = sigmoid(tau * gate(state)) and
+          out += p * regime_out(state), so members can split into two profile shapes (surface inversion vs mixed layer) instead of
+          averaging them; gate and regime_out start at zero (p = 0.5, no effect), so the network starts as without it."""
         super().__init__()
         self.linear_cols = list(linear_cols or [])
         self.geo = dict(geo) if geo else None
@@ -176,27 +186,92 @@ class Generator(nn.Module):
         if self.conv:
             C, nv, nh, k = int(self.conv["C"]), int(self.conv["n_var"]), int(self.conv["n_h"]), int(self.conv["k"])
             self.conv_in = nn.Linear(width, C * nh)
-            self.conv_net = nn.ModuleList([nn.Conv1d(C + nv if i == 0 else C, C, k, padding=k // 2) for i in range(int(self.conv["layers"]))])
+            if self.conv.get("attn"):                       # BR4
+                self.conv_tok = nn.Linear(C + nv, C)
+                self.conv_pos = nn.Parameter(0.02 * torch.randn(nh, C))
+                self.conv_net = nn.TransformerEncoder(nn.TransformerEncoderLayer(C, int(self.conv["attn"]), 2 * C, dropout=0.0, batch_first=True,
+                                                                                 norm_first=True), int(self.conv["layers"]), enable_nested_tensor=False)
+            else:
+                self.conv_net = nn.ModuleList([nn.Conv1d(C + nv if i == 0 else C, C, k, padding=k // 2) for i in range(int(self.conv["layers"]))])
             self.conv_out = nn.Conv1d(C, nv, 1)
             nn.init.zeros_(self.conv_out.weight)     # starts with no effect
             nn.init.zeros_(self.conv_out.bias)
+        self.regime = dict(regime) if regime else None
+        if self.regime:
+            self.regime_gate, self.regime_out = nn.Linear(width, 1), nn.Linear(width, n_out)
+            for lin in (self.regime_gate, self.regime_out):
+                nn.init.zeros_(lin.weight)           # starts with no effect
+                nn.init.zeros_(lin.bias)
+        self.lowrank = dict(lowrank) if lowrank else None
+        if self.lowrank:
+            K, L, nv = int(self.lowrank["K"]), int(self.lowrank["L"]), int(self.lowrank["n_var"])
+            z = torch.tensor(self.lowrank["height"], dtype=torch.float32)
+            z = (z - z.min()) / (z.max() - z.min())
+            self.register_buffer("lr_basis", torch.cos(math.pi * torch.arange(L)[:, None] * z[None]))   # (L, n_h)
+            self.lr_net = nn.Linear(width, K * nv * L)
+            if "inv_ts" in self.lowrank:             # audit D1-001 opt-in: the modes are raw-unit profiles, so ts cancels on un-normalising (as jump); absent = past behaviour
+                self.register_buffer("lr_inv_ts", torch.tensor(self.lowrank["inv_ts"], dtype=torch.float32))
+            nn.init.zeros_(self.lr_net.weight)       # starts with no effect
+            nn.init.zeros_(self.lr_net.bias)
         self.th = dict(terrain_head) if terrain_head else None
         if self.th:
-            self.th_net = nn.Sequential(nn.Linear(len(self.th["cols"]), 64), nn.SiLU(), nn.Linear(64, n_out))
+            n_th = len(self.th["cols"])
+            if self.th.get("flow"):   # RA75, opt-in: the head also sees the trunk state (flow, time of day) and the noise, so its offset is per member
+                n_th += noise_dim
+                if self.th.get("flow_state", True):   # RA75c, opt-in False: no trunk state (it carries station identity)
+                    self.th_flow = nn.Linear(width, 32)
+                    n_th += 32
+            self.th_net = nn.Sequential(nn.Linear(n_th, 64), nn.SiLU(), nn.Linear(64, n_out))
             nn.init.zeros_(self.th_net[-1].weight)   # starts with no effect
             nn.init.zeros_(self.th_net[-1].bias)
             self.register_buffer("th_height", torch.tensor(self.th["height"], dtype=torch.float32))
             self.th_logH = nn.Parameter(torch.tensor(math.log(1000.0)))
+            if "cum" in self.th:   # audit S5-001, opt-in: decay the cumulative (profile) offset, not each height difference
+                self.register_buffer("th_ts", torch.tensor(self.th["cum"]["ts"], dtype=torch.float32))
+            if self.th.get("head_only"):   # I5o, opt-in: the trunk sees the head's columns as 0 (their mean), so they act only through the decayed head
+                keep = torch.ones(n_cond)
+                keep[self.th["cols"]] = 0.0
+                self.register_buffer("th_keep", keep)
+        self.obs_head = dict(obs_head) if obs_head else None
+        if self.obs_head:   # RA77, opt-in: output += MLP(innovation * mask, mask, age, member output) on the first n columns; zero-init, no obs = mask 0
+            n = int(self.obs_head["n"])
+            self.obs_net = nn.Sequential(nn.Linear(3 * n + 1 + int(self.obs_head.get("sigma") or 0), 256), nn.SiLU(), nn.Linear(256, 256), nn.SiLU(), nn.Linear(256, n))
+            nn.init.zeros_(self.obs_net[-1].weight)
+            nn.init.zeros_(self.obs_net[-1].bias)
+        self.ddm = dict(ddm) if ddm else None
+        if self.ddm:   # BR2, opt-in: zero-init input of a bridge state xs = [(1 - s) target + sqrt(s (1 - s)) noise, s]; inference s = 1 -> xs = [0, 1], a constant
+            self.ddm_in = nn.Linear(int(self.ddm['n']) + 1, width)
+            nn.init.zeros_(self.ddm_in.weight)
+            nn.init.zeros_(self.ddm_in.bias)
         n_slope = len(self.keep_cols) + len(self.context_cols) + n_geo   # the slope network still sees the whole place
         if self.linear_cols:
             self.slope = nn.Sequential(nn.Linear(n_cond if interactions else n_slope, 128), nn.SiLU(), nn.Linear(128, n_out * (len(self.linear_cols) + len(self.product_pairs))))
             nn.init.zeros_(self.slope[-1].weight)  # start with no effect; training adds what the data supports
             nn.init.zeros_(self.slope[-1].bias)
 
-    def forward(self, cond: torch.Tensor, m: int = 1, eps: torch.Tensor | None = None, chi: torch.Tensor | None = None) -> torch.Tensor:
+    def _terrain(self, th_in):
+        """Terrain head offset (B, n_out), normalised. Default: exp(-h/H) on each output (height differences decay, so the
+        rebuilt profile keeps the low-level offset aloft). th["cum"] (audit S5-001): the head's profile outputs are a raw offset
+        per level, cumulated, decayed in profile space, and differenced back, so the rebuilt profile offset itself decays."""
+        w, e = torch.exp(-self.th_height / torch.exp(self.th_logH)), self.th_net(th_in)
+        if "cum" not in self.th:
+            return w * e
+        npf, nh = self.th["cum"]["n_prof"], self.th["cum"]["nh"]
+        prof = (e[:, :npf] * self.th_ts).reshape(-1, npf // nh, nh).cumsum(-1) * w[:npf].reshape(npf // nh, nh)
+        prof = torch.cat([prof[..., :1], prof.diff(dim=-1)], -1).reshape(-1, npf) / self.th_ts
+        return torch.cat([prof, w[npf:] * e[:, npf:]], 1)
+
+    def forward(self, cond: torch.Tensor, m: int = 1, eps: torch.Tensor | None = None, chi: torch.Tensor | None = None,
+                obs: torch.Tensor | None = None, xs: torch.Tensor | None = None) -> torch.Tensor:
         """cond (B, F) normalised -> m samples per row, (B, m, n_out) normalised. eps (B * m, noise_dim) overrides the Gaussian
         noise draw (L3-37 quasi-random sampling, sample.sobol_normal); None = the usual torch.randn. chi (B * m, dims) overrides
         the Student-t Chi2(nu) draw of noise_t models (G5 ONNX export: no random ops in the graph); None = drawn here."""
+        th_in = cond[:, self.th["cols"]] if self.th else None
+        if self.th and self.th.get("head_only"):
+            cond = cond * self.th_keep
+        if self.th and "trunk_site" in self.th:      # H1b: the trunk keeps elev_site = elev_grid (as trained); only the head sees the true site
+            s_, g_ = self.th["trunk_site"]
+            cond = torch.cat([cond[:, :s_], cond[:, g_:g_ + 1], cond[:, s_ + 1:]], 1)
         full = slope_in = cond
         g = self._geo(full) if self.geo else None
         place = ([full[:, self.context_cols]] if self.context_cols else []) + ([g] if g is not None else [])
@@ -229,6 +304,10 @@ class Generator(nn.Module):
             if not self.ctx_sep:
                 z, zc = z + zc, None
         h = self.inp(torch.cat([c, eps], dim=-1))
+        if self.ddm:   # BR2: xs (B, n + 1) from train.py; None = the inference end of the bridge (s = 1, state 0)
+            if xs is None:
+                xs = torch.cat([cond.new_zeros(cond.shape[0], int(self.ddm['n'])), cond.new_ones(cond.shape[0], 1)], -1)
+            h = h + self.ddm_in(xs.to(h.dtype)).unsqueeze(1)
         mask = self._nest_mask(full) if self.nest else None
         if mask is not None:
             h = h * mask
@@ -241,12 +320,20 @@ class Generator(nn.Module):
         if self.noise_t and self.noise_t.get("head"):
             K = int(self.noise_t["head"])
             out = out + torch.einsum("bmk,bmkd->bmd", eps[..., :K], self.tail(hn).view(*hn.shape[:-1], K, -1))
+        if self.regime:   # BR16: per-member switch between two profile shapes
+            out = out + torch.sigmoid(float(self.regime.get("tau", 4.0)) * self.regime_gate(hn)) * self.regime_out(hn)
         if self.jump:
             out = out + self._jumps(h, out.shape[-1])
+        if self.lowrank:
+            out = out + self._lowrank(h, out.shape[-1])
         if self.conv:
             out = out + self._conv(h, out)
-        if self.th:
-            out = out + (torch.exp(-self.th_height / torch.exp(self.th_logH)) * self.th_net(full[:, self.th["cols"]])).unsqueeze(1)
+        if self.th and self.th.get("flow"):
+            st = [self.th_flow(hn)] if self.th.get("flow_state", True) else []
+            e_in = torch.cat([th_in.unsqueeze(1).expand(-1, m, -1), *st, eps], -1)
+            out = out + self._terrain(e_in.reshape(-1, e_in.shape[-1])).view(out.shape)
+        elif self.th:
+            out = out + self._terrain(th_in).unsqueeze(1)
         if self.linear_cols:
             if self.product_pairs:
                 x = torch.cat([x, torch.stack([x[:, a] * x[:, b] for a, b in self.product_pairs], 1)], 1)
@@ -254,7 +341,21 @@ class Generator(nn.Module):
             out = out + torch.einsum("bk,bkd->bd", x, s).unsqueeze(1)
         if self.anom:
             out = self._anom(full, out)
+        if self.obs_head and obs is not None:   # RA77: obs (B, 2n + 1) normalised = [values (0 where unobserved), mask, age]; None = unconditioned
+            out = self._observe(out, obs)
         return out
+
+    def _observe(self, out, obs):
+        """RA77: learned, nonlinear ensemble update. Each member sees its own innovation (obs - member) where observed, so the
+        correction can depend on the member's regime (inversion vs mixed), which a linear-Gaussian update cannot."""
+        n = int(self.obs_head["n"])
+        val, msk, age = obs[:, :n], obs[:, n:2 * n], obs[:, 2 * n:2 * n + 1]
+        own = out[..., :n]
+        x = [(val.unsqueeze(1) - own) * msk.unsqueeze(1), msk.unsqueeze(1).expand_as(own), age.unsqueeze(1).expand(-1, own.shape[1], -1), own]
+        if self.obs_head.get("sigma"):   # RA77g: log obs-error multiplier
+            x.append(obs[:, 2 * n + 1:2 * n + 1 + int(self.obs_head["sigma"])].unsqueeze(1).expand(-1, own.shape[1], -1))   # RA77h: one per variable
+        x = torch.cat(x, -1)
+        return torch.cat([own + self.obs_net(x.to(own.dtype)), out[..., n:]], -1)
 
     def set_anom(self, keys, cmu, clv):
         """AV21: load a fit_anom_table result into the anomaly buffers (shapes must match model_kw anom P)."""
@@ -289,11 +390,25 @@ class Generator(nn.Module):
         f = self.conv_in(h).reshape(-1, C, nh)
         prof = out[..., :nv * nh].reshape(-1, nv, nh)
         x = torch.cat([f, prof], 1)
-        for i, layer in enumerate(self.conv_net):
+        if self.conv.get("attn"):                           # BR4: (B, C + nv, nh) -> tokens (B, nh, C) -> attention -> back
+            x = self.conv_net(self.conv_tok(x.transpose(1, 2)) + self.conv_pos).transpose(1, 2)
+        for i, layer in enumerate(self.conv_net if not self.conv.get("attn") else []):
             y = nn.functional.silu(layer(x))
             x = y if i == 0 else x + y
         add = self.conv_out(x).reshape(*lead, nv * nh)
         return torch.cat([add, add.new_zeros(*add.shape[:-1], out.shape[-1] - nv * nh)], -1)
+
+    def _lowrank(self, h, n_out):
+        # shortcut: xi is drawn here (a random op; not covered by eps / chi overrides), add an override before ONNX export of a T3 model
+        K, L, nv = int(self.lowrank["K"]), int(self.lowrank["L"]), int(self.lowrank["n_var"])
+        a = self.lr_net(h).view(*h.shape[:-1], K, nv, L)
+        xi = torch.randn(*h.shape[:-1], K, device=h.device, dtype=a.dtype)
+        prof = torch.einsum("...k,...kvl,lh->...vh", xi, a, self.lr_basis.to(a.dtype))       # (..., nv, n_h) profile perturbation
+        step = torch.cat([prof[..., :1], prof[..., 1:] - prof[..., :-1]], -1)                   # profile -> target step columns
+        add = step.reshape(*h.shape[:-1], -1)
+        if "inv_ts" in self.lowrank:
+            add = add * self.lr_inv_ts.to(add.dtype)
+        return torch.cat([add, add.new_zeros(*add.shape[:-1], n_out - add.shape[-1])], -1)
 
     def _jumps(self, h, n_out):
         K, nv, nh = int(self.jump["K"]), int(self.jump["n_var"]), len(self.jump_z)
@@ -394,12 +509,28 @@ def make_generator(arch, *args, **kw):
     return (TokenGenerator if arch == "tokens" else Generator)(*args, **kw)
 
 
+_PAIR = {"mask": None}   # FIN-4: set only by train.py (antithetic = true) around the training loss; None = every pair (default)
+
+
+def set_pair_mask(m):
+    """FIN-4: members ordered [e1, -e1, e2, -e2, ...] -> the spread terms of afcrps / energy_score use only pairs from different
+    seeds (cross pairs: independent, so the fair estimators stay unbiased). m None resets to all pairs."""
+    _PAIR["mask"] = None if m is None else (torch.arange(m)[:, None] // 2 != torch.arange(m)[None, :] // 2)
+
+
+def pair_list(m):
+    """i < j member pairs the spread terms use (all of them unless set_pair_mask is active for this m)."""
+    pm = _PAIR["mask"] if _PAIR["mask"] is not None and len(_PAIR["mask"]) == m else None
+    return [(i, j) for i in range(m) for j in range(i + 1, m) if pm is None or bool(pm[i, j])]
+
+
 def energy_score(samples: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
     """Unbiased energy score, mean over the batch. samples (B, m, D) with m >= 2, y (B, D). Lower is better."""
     m = samples.shape[1]
     fit = (samples - y.unsqueeze(1)).norm(dim=-1).mean(dim=1)
-    spread = sum((samples[:, i] - samples[:, j]).norm(dim=-1) for i in range(m) for j in range(i + 1, m))
-    return (fit - spread / (m * (m - 1) / 2) / 2).mean()
+    pr = pair_list(m)
+    spread = sum((samples[:, i] - samples[:, j]).norm(dim=-1) for i, j in pr)
+    return (fit - spread / len(pr) / 2).mean()
 
 
 def afcrps(samples: torch.Tensor, y: torch.Tensor, alpha: float = 0.95) -> torch.Tensor:
@@ -408,5 +539,8 @@ def afcrps(samples: torch.Tensor, y: torch.Tensor, alpha: float = 0.95) -> torch
     m = samples.shape[1]
     eps = (1 - alpha) / m
     fit = (samples - y.unsqueeze(1)).abs().mean(dim=1)
-    spread = (samples.unsqueeze(1) - samples.unsqueeze(2)).abs().sum(dim=(1, 2))
-    return (fit - (1 - eps) * spread / (2 * m * (m - 1))).mean()
+    d = (samples.unsqueeze(1) - samples.unsqueeze(2)).abs()
+    pm = _PAIR["mask"] if _PAIR["mask"] is not None and len(_PAIR["mask"]) == m else None
+    if pm is None:
+        return (fit - (1 - eps) * d.sum(dim=(1, 2)) / (2 * m * (m - 1))).mean()
+    return (fit - (1 - eps) * (d * pm.to(d)[None, :, :, None]).sum(dim=(1, 2)) / (2 * int(pm.sum()))).mean()

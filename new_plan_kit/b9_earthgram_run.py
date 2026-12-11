@@ -110,13 +110,13 @@ def parse_special(path, nh):
 def run_case(i, row, hts_asl, variant, mc, workroot, keep=False, ruscale=1.0, rpscale=1.0):
     wd = os.path.join(workroot, f"{i:04d}")
     os.makedirs(wd, exist_ok=True)
-    t = pd.Timestamp(row.time_utc)
+    t = pd.Timestamp(row.time_utc)  # GRAM 2016 stops on Feb 29 ("Bad day input. 29"); inputs are monthly, so Feb 29 runs as the 28th
     lat = geocentric(row.lat)
     with open(os.path.join(wd, "trj.txt"), "w") as f:
         for z in hts_asl:
             f.write(f"{0.0:10.3f} {z / 1000:10.4f} {lat:10.4f} {row.lon:10.4f}\n")
     with open(os.path.join(wd, "nl.txt"), "w") as f:
-        f.write(NAMELIST.format(gram=GRAM, lat=lat, lon=row.lon, mn=t.month, ida=t.day, iyr=t.year, ihr=t.hour, seed=1000 + 7919 * i, mc=mc,
+        f.write(NAMELIST.format(gram=GRAM, lat=lat, lon=row.lon, mn=t.month, ida=min(t.day, 28) if t.month == 2 else t.day, iyr=t.year, ihr=t.hour, seed=1000 + 7919 * i, mc=mc,
                                 iurra=1 if variant == "rra" else 0, ruscale=ruscale, rpscale=rpscale))
     sp = os.path.join(wd, "special.txt")
     if os.path.exists(sp):

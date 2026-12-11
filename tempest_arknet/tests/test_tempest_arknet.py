@@ -70,10 +70,80 @@ def test_wind_direction_convention():
 
 def test_altitude_grid_and_limits():
     assert np.allclose(api._altitudes(SITE, 1900, 250), [900, 1150, 1400, 1650, 1900])
-    assert api._altitudes(SITE, None, 1000)[-1] == 900 + 18_000
+    assert api._altitudes(SITE, None, 1000)[-1] == 29_900           # 30 km default top, grid from the ground
     assert raises(ValueError, api._altitudes, SITE, 800, 250)
-    assert raises(ValueError, api._altitudes, SITE, 30_000, 250)   # above the 18 km model top
+    assert raises(ValueError, api._altitudes, SITE, 90_000, 250)    # above the standard-atmosphere table
     assert raises(ValueError, api._altitudes, SITE, 2000, 0)
+
+
+def test_top_above_model_is_flagged_standard_atmosphere():
+    p, _ = with_fake(lambda: ta.profile(SITE, "2026-06-15 18:00", "UTC", top_m=30_000, step_m=1000, n=3))
+    m, z_top = p.mean, SITE.elev_m + 18_000
+    assert p.info["model_top_m"] == z_top and any("standard-atmosphere-extension" in q for q in p.info["quality"])
+    assert (np.diff(m["p"]) < 0).all() and (np.diff(m["rho"]) < 0).all() and (m["p"] > 0).all()
+    hi = m[m["alt_m"] > z_top]
+    shape = api.std_temperature(hi["alt_m"].to_numpy()) - api.std_temperature(z_top)
+    assert np.allclose(hi["temp"] - shape, hi["temp"].iloc[0] - shape[0])   # std-atm shape, offset kept
+    assert np.allclose(hi["u"], hi["u"].iloc[0])                             # wind held at the model top
+    assert np.allclose(hi["sos"], np.sqrt(1.4 * 287.05 * hi["temp"]), rtol=1e-3)
+    flat, _ = with_fake(lambda: ta.profile(SITE, "2026-06-15 18:00", "UTC", top_m=5000, n=3))
+    assert "model_top_m" not in flat.info
+
+
+def test_balloon_extension_is_opt_in():
+    """extension="balloon": 19-34 km from models/global/strat_v1 (flagged, gate status carried); the model heights and the
+    default are untouched; above 34 km the standard shape again."""
+    prof = lambda **k: with_fake(lambda: ta.profile(SITE, "2026-06-15 18:00", "UTC", top_m=40_000, step_m=1000, n=3, **k))[0]
+    std, bal, again = prof(), prof(extension="balloon"), prof(extension="balloon")
+    z_top, z_ext = SITE.elev_m + 18_000, SITE.elev_m + 34_000
+    lo = std.mean["alt_m"] <= z_top
+    assert std.mean[lo].equals(bal.mean[lo]) and bal.mean.equals(again.mean)          # same numbers below; same seed, same draw
+    q = bal.info["quality"]
+    assert any("balloon-trained-extension" in s for s in q) and f"above-{z_ext:.0f}m-msl-standard-atmosphere-extension-not-model-output" in q
+    assert any(s.startswith("strat-extension-gate:") for s in q) and any(s.startswith("strat-extension-qbo:ridge-forecast") for s in q)
+    assert not any("balloon" in s for s in std.info["quality"])
+    m = bal.mean
+    mid = m[(m["alt_m"] > z_top) & (m["alt_m"] <= z_ext)]
+    assert not np.allclose(mid["u"], mid["u"].iloc[0]) and (np.diff(m["p"]) < 0).all() and (m["p"] > 0).all()
+    assert np.allclose(m["sos"], np.sqrt(1.4 * 287.05 * m["temp"]), rtol=2e-2)
+    top = m[m["alt_m"] >= z_ext]
+    shape = api.std_temperature(top["alt_m"].to_numpy()) - api.std_temperature(z_ext)
+    assert np.allclose(top["temp"] - shape, top["temp"].iloc[0] - shape[0]) and np.allclose(top["u"], top["u"].iloc[0])
+    assert raises(ValueError, lambda: with_fake(lambda: ta.profile(SITE, "2026-06-15 18:00", "UTC", n=3, extension="gram")))
+
+
+def test_subgrid_is_opt_in():
+    """subgrid=True (GX21): u, v change only between model heights; default and every other column untouched; flagged."""
+    mc = lambda **k: with_fake(lambda: ta.monte_carlo(SITE, "2026-06-15 18:00", "UTC", n=3, top_m=2900, **k))[0]
+    std, off, sub, again = mc(), mc(subgrid=False), mc(subgrid=True), mc(subgrid=True)
+    assert std.runs.equals(off.runs) and sub.runs.equals(again.runs)
+    agl = sub.runs["alt_m"] - SITE.elev_m; node = np.isin(agl, [0, 500, 750, 1000, 1250, 1500, 2000])
+    assert np.array_equal(sub.runs["u"][node], std.runs["u"][node]) and (sub.runs["v"][~node] != std.runs["v"][~node]).all()
+    assert sub.runs["temp"].equals(std.runs["temp"]) and "subgrid-wind-gx21-statistical-not-model-output" in sub.info["quality"]
+    assert not any("subgrid" in s for s in std.info["quality"])
+
+
+def test_height_frame_is_opt_in():
+    """height_frame="wgs84" (GX24d): default and "g0" bit-for-bit; wgs84 moves values by at most a fraction of a level
+    step, ground untouched, p still falls with height, flagged; a bad value raises."""
+    mc = lambda **k: with_fake(lambda: ta.monte_carlo(SITE, "2026-06-15 18:00", "UTC", n=3, top_m=17000, **k))[0]
+    std, g0, w = mc(), mc(height_frame="g0"), mc(height_frame="wgs84")
+    assert std.runs.equals(g0.runs) and "height-frame-wgs84-gx24d" in w.info["quality"]
+    assert not any("height-frame" in q for q in std.info["quality"])
+    agl = w.runs["alt_m"] - SITE.elev_m
+    assert np.array_equal(w.runs["temp"][agl == 0], std.runs["temp"][agl == 0])
+    hi = (agl > 5000).to_numpy()
+    d = np.abs(w.runs["temp"] - std.runs["temp"]).to_numpy()
+    assert 0 < d[hi].max() < 0.0065 * 60                      # < 60 m of lapse rate, and not zero
+    assert (np.diff(w.runs[w.runs["run"] == 0]["p"].to_numpy()) < 0).all()
+    assert raises(ValueError, lambda: mc(height_frame="wgs"))
+
+
+def test_runs_have_w_and_w_sd():
+    mc, _ = with_fake(lambda: ta.monte_carlo(SITE, "2026-06-15 18:00", "UTC", n=3, top_m=1900))
+    assert {"w", "w_sd"} <= set(mc.runs.columns) and {"w", "w_sd"} <= set(mc.mean.columns)
+    assert np.allclose(mc.runs.groupby("alt_m")["w"].std(ddof=1), mc.mean["w_sd"])
+    assert np.isnan(api._w_stats(np.full((3, 4), np.nan))[1]).all()         # ensemble: no w -> NaN, not 0
 
 
 def test_time_is_sent_as_utc_instant():
@@ -155,6 +225,91 @@ def test_missing_install_is_reported():
         assert raises(ta.TempestNotFound, ta.profile, SITE, "2026-06-15 18:00", "UTC")
 
 
+def fake_ensemble_profiles(m=4):
+    """tempest.nearterm.ensemble.to_profiles layout: (M, T, 44) and (M, T), two hourly steps."""
+    a, _ = fake_atm(m)
+    two = lambda x, d: np.stack([x, x + d], axis=1)  # noqa: E731
+    return dict(u=two(a["u"], 2.0), v=two(a["v"], 0.0), T=two(a["T"], 1.0), RH=two(a["RH"], 0.0),
+                t2m=two(a["t2m"], 1.0), sp=two(a["sp"], 0.0), rh2m=two(a["rh2m"], 0.0),
+                time=np.array(["2026-11-22T18:00", "2026-11-22T19:00"], dtype="datetime64[s]"))
+
+
+def test_ensemble_set_interpolates_and_pools():
+    from datetime import datetime, timezone
+    from tempest_arknet import nearterm
+    prof = fake_ensemble_profiles(4)
+    with mock.patch.object(nearterm, "_download", lambda *a: ({}, None)), \
+         mock.patch.object(nearterm._ens, "to_profiles", lambda doc, elevation: prof):
+        t = datetime(2026, 11, 22, 18, 30, tzinfo=timezone.utc)
+        atm, info = nearterm.ensemble_set(SITE.lat, SITE.lon, SITE.elev_m, t, n=8, seed=1, models=["a", "b"],
+                                          now=datetime(2026, 11, 22, 18, tzinfo=timezone.utc))
+        assert atm["u"].shape == (8, len(H)) and atm["w"] is None and info["mode"] == "ensemble"
+        assert any(q.startswith("n-8-above-the-8-members") for q in info["quality"]) is False   # 2 models x 4 = 8, no repeat
+        mid = prof["u"][:, 0] + 1.0                                     # halfway between the two hours
+        assert all(any(np.allclose(r, x) for x in mid) for r in atm["u"])
+        assert (np.diff(atm["p"], axis=1) < 0).all()
+        atm, info = nearterm.ensemble_set(SITE.lat, SITE.lon, SITE.elev_m, t, n=20, models=["a"])
+        assert any("members-repeat" in q for q in info["quality"])
+        assert raises(LookupError, nearterm.ensemble_set, SITE.lat, SITE.lon, SITE.elev_m,
+                      datetime(2026, 12, 30, tzinfo=timezone.utc), 5, models=["a"])
+
+
+def test_latest_metar_moves_ground_toward_report():
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from tempest_arknet import nearterm
+    from tempest_weather_v2 import obs as O
+    atm, info = fake_atm(50)
+    t = datetime(2026, 11, 22, 18, tzinfo=timezone.utc)
+    rep = SimpleNamespace(wind_from_deg=270.0, wind_speed_ms=12.0, variable=False, temp_c=30.0, altimeter_hpa=None)
+    with mock.patch.object(O, "nearest", lambda *a, **k: [("KTST", 40.0, SITE.elev_m)]), \
+         mock.patch.object(O, "latest_report", lambda *a, **k: (t - timedelta(minutes=20), rep)):
+        new, inf = nearterm.apply_latest_metar(atm, info, SITE.lat, SITE.lon, SITE.elev_m, t, now=t)
+    g = inf["observation"]["gain"]
+    assert 0 < g < 1 and any(q.startswith("metar-KTST") for q in inf["quality"])
+    m0, m1 = np.median(atm["u"][:, 0]), np.median(new["u"][:, 0])
+    assert abs(m1 - (m0 + g * (12.0 - m0))) < 0.05 * abs(12.0 - m0)    # median moved g of the way (wind from W -> u > 0)
+    assert new["u"][:, 0].std() < atm["u"][:, 0].std()                  # spread shrinks at the ground
+    assert np.allclose(new["u"][:, -1], atm["u"][:, -1])                # no effect aloft
+    assert np.median(new["t2m"]) > np.median(atm["t2m"])                # 30 C report warms the ground
+    with mock.patch.object(O, "nearest", lambda *a, **k: []):
+        same, inf = nearterm.apply_latest_metar(atm, info, SITE.lat, SITE.lon, SITE.elev_m, t, now=t)
+    assert same is atm and "no-metar-station-within-150km" in inf["quality"]
+
+
+def test_auto_routing_by_lead_time():
+    from tempest_arknet import nearterm
+    now = pd.Timestamp("2026-11-22 20:00", tz="UTC")
+    seen = []
+
+    def tempest(lat, lon, when, n, seed, mode=None, answer="forecast", **kw):
+        seen.append("tempest")
+        return fake_atm(n)[0], dict(mode=answer, source="t", quality=[] if answer == "forecast" else ["fallback-mode"])
+
+    def ens(*a, **k):
+        seen.append("ensemble")
+        return fake_atm(3)[0], dict(mode="ensemble", source="e", quality=[])
+
+    def route(days, mode="auto", answer="forecast", obs=False):
+        seen.clear()
+        f = lambda *a, **k: tempest(*a, answer=answer, **k)  # noqa: E731
+        with mock.patch.object(api.tw, "atmosphere_set", f), mock.patch.object(nearterm, "ensemble_set", ens):
+            _, info = api._atmospheres(SITE, now + pd.Timedelta(days=days), 3, 0, mode, obs, dict(now=now))
+        return list(seen), info
+
+    assert route(0.2)[0] == ["ensemble"]                         # today
+    assert route(-2)[0] == ["ensemble"]                          # the last days
+    assert route(3.5)[0] == ["tempest"]                          # Tempest's corrected IFS window
+    assert route(3.5, answer="ai")[0] == ["tempest", "ensemble"]  # mode F declined: still a forecast
+    assert route(12)[0] == ["ensemble"]                          # second week
+    assert route(20, answer="ai")[0] == ["tempest"]              # beyond the ensemble: climate
+    assert route(3.5, mode="ensemble")[0] == ["ensemble"]
+    assert raises(ValueError, route, 1, mode="nonsense")
+    with mock.patch.object(nearterm, "apply_latest_metar", lambda a, i, *x, **k: (a, dict(i, quality=["obs"]))):
+        assert route(0.1, obs="auto")[1]["quality"] == ["obs"]
+        assert route(2, obs="auto")[1]["quality"] == []          # 2 days ahead: no observation yet
+
+
 # ---------------------------------------------------------------- live (needs the Tempest assets)
 
 def live(fn):
@@ -163,6 +318,64 @@ def live(fn):
 
 
 @live
+def test_r9_global_forecast_routing():
+    """R9: outside the regional areas, auto uses the global corrected forecast (gate pass), raw ensemble the flagged fallback;
+    inside NM/TX the routing never touches it."""
+    from tempest_arknet import nearterm
+    from tempest_weather import _core
+    now = pd.Timestamp("2026-11-22 20:00", tz="UTC")
+    far = ta.LaunchSite("Kiruna", 67.89, 21.1, 400.0)                            # no regional assets here
+    seen = []
+    nh = _core.NH
+
+    class Fc:
+        def __init__(self, status="pass", err=None):
+            self.status, self.err = status, err
+
+        def sample(self, lat, lon, t, n=200, seed=0, now=None):
+            seen.append("global")
+            if self.err:
+                raise self.err
+            z = _core.HEIGHTS.astype(np.float64)
+            row = np.concatenate([np.full(nh, 5.0), np.full(nh, -2.0), 280 - 0.0065 * z, np.full(nh, 50.0), [285.0, 95000.0, 60.0]])
+            return np.tile(row, (n, 1)).astype(np.float32), dict(mode="forecast", source="g", ground_m=300.0, quality=[])
+
+    def tempest(lat, lon, when, n, seed, mode=None, **kw):
+        seen.append("tempest")
+        if tw_region(lat, lon) is None:
+            raise ValueError("outside the trained area")
+        return fake_atm(n)[0], dict(mode="forecast", source="t", quality=[])
+
+    def ens(*a, **k):
+        seen.append("ensemble")
+        return fake_atm(3)[0], dict(mode="ensemble", source="e", quality=[])
+
+    tw_region = api.tw.region_assets
+
+    def route(site, days, fc, **kw):
+        seen.clear()
+        with mock.patch.object(api.tw, "atmosphere_set", tempest), mock.patch.object(nearterm, "ensemble_set", ens),                 mock.patch.object(api, "_global_forecast", lambda b: fc):
+            atm, info = api._atmospheres(site, now + pd.Timedelta(days=days), 3, 0, None, False, dict(now=now, **kw))
+        return list(seen), atm, info
+
+    for d in (0.2, 3.5, 12):                                                     # NM/TX: as before, never global
+        assert "global" not in route(SITE, d, Fc())[0]
+    s_, atm, info = route(far, 3.5, Fc())
+    assert s_ == ["global"] and info["mode"] == "forecast" and "global-corrector-outside-regional-area" in info["quality"]
+    assert "site-shift-dz:100m" in info["quality"] and atm["sp"][0] < 95000 and np.isfinite(atm["rho"]).all()
+    s_, _, info = route(far, 3.5, Fc(err=RuntimeError("fetch failed")))
+    assert s_ == ["global", "ensemble"] and any(q.startswith("global-forecast-unavailable:RuntimeError") for q in info["quality"])
+    s_, _, info = route(far, 3.5, Fc("partial"))                                 # default off unless the gate passed
+    assert s_ == ["ensemble"] and any("gate status partial" in q for q in info["quality"])
+    assert route(far, 3.5, Fc("partial"), global_forecast=True)[0] == ["global"]
+    assert raises(ValueError, route, far, 3.5, Fc(), global_forecast=False)     # off: the old behaviour (refused outside)
+    assert route(far, 12, Fc())[0] == ["ensemble"]                               # beyond 10 days: unchanged
+    with mock.patch.object(api, "_global_climate_set", lambda *a: (fake_atm(3)[0], dict(mode="climate", quality=["gc"]))):
+        s_, _, info = route(far, 40, Fc())                                       # past the forecast range: global climatology
+        assert s_ == ["tempest"] and info["mode"] == "climate"
+        assert raises(ValueError, route, far, 3.5, Fc(), global_forecast=False)  # inside it: still refused, never a silent climatology
+
+
 def test_live_profile_is_physical():
     m = ta.profile(SITE, "2027-06-15 13:00", "America/Chicago", top_m=15_000, step_m=500, n=400).mean
     assert m["alt_m"].iloc[0] == 900 and m["alt_m"].iloc[-1] == 14_900
@@ -203,13 +416,137 @@ def test_live_monte_carlo_stats_and_seed():
 
 
 @live
-def test_live_outside_region_raises():
-    assert raises(ValueError, ta.profile, ta.LaunchSite("College Station", 30.7875, -96.593, 90),
-                  "2026-11-22 13:00", "UTC", top_m=1000, n=10)
+def test_live_outside_region_global_climate():
+    """Outside every regional area and the forecast range: auto answers with the global climate generator at the site
+    elevation (flagged); a forced regional mode still raises."""
+    from tempest.generator import features
+    keep = list(features.FEATURES)                    # the global runtime switches the module-wide feature list: restore it for later tests
+    try:
+        _live_outside_region_global_climate()
+    finally:
+        features.FEATURES[:] = keep
+
+
+def _live_outside_region_global_climate():
+    site = ta.LaunchSite("College Station", 30.7875, -96.593, 90)
+    p = ta.profile(site, "2027-06-15 13:00", "UTC", top_m=1000, n=10)
+    q = p.info["quality"]
+    assert p.info["mode"] == "climate" and "global-climate-outside-regional-area" in q and "global-g4-unseen-place-gate:fail" in q
+    m = p.mean
+    assert m.alt_m.iloc[0] == 90 and (np.diff(m.p) < 0).all() and m[["temp", "p", "rho", "u", "sos"]].notna().all().all()
+    assert 250 < m.temp.iloc[0] < 330 and 9e4 < m.p.iloc[0] < 1.05e5
+    assert p.mean.equals(ta.profile(site, "2027-06-15 13:00", "UTC", top_m=1000, n=10).mean)    # same seed, same draw
+    assert raises(ValueError, ta.profile, site, "2027-06-15 13:00", "UTC", top_m=1000, n=10, mode="past")
+
+
+def test_global_mode_wiring():
+    """Global mode: local time -> UTC instant, 179 named columns; a missing bundle is a clean CLI error, not a crash."""
+    from tempest.scoring.score import physical_names
+    seen = {}
+
+    class Fake:
+        def sample(self, lat, lon, t, n, seed, elevation=None):
+            seen.update(t=t, n=n, elevation=elevation)
+            return np.zeros((n, 179), np.float32), {"aoa": "inside"}
+    with mock.patch.object(api, "_global_runtime", lambda b: Fake()):
+        df, info = ta.global_atmosphere(30.6, -96.3, "2025-03-01 00:00", tz="America/Chicago", n=7)
+        assert seen["elevation"] is None                                           # default: no site elevation
+        ta.global_atmosphere(30.6, -96.3, "2025-03-01 00:00", tz="America/Chicago", n=7, elevation=95.0)
+        assert seen["elevation"] == 95.0                                           # opt-in: passed to the runtime
+    assert seen["t"] == pd.Timestamp("2025-03-01 06:00", tz="UTC") and seen["n"] == 7
+    assert df.shape == (7, 179) and list(df.columns) == physical_names() and info["aoa"] == "inside"
+    assert cli.main(["global", "--bundle", "no/such/bundle", "--lat", "0", "--lon", "0", "--when", "2025-01-01"]) == 2
+
+
+def test_global_chain_aux_passthrough():
+    """API1: chain= / aux= reach the climate runtime only when set (default call unchanged); refused off climate mode."""
+    seen = []
+
+    class Fake:
+        def sample(self, lat, lon, t, n, seed, elevation=None, **kw):
+            seen.append(kw)
+            return np.zeros((n, 179), np.float32), {}
+    c, x = {}, {"u": ([0.0, 1000.0], [1.0, 2.0])}
+    with mock.patch.object(api, "_global_runtime", lambda b: Fake()):
+        ta.global_atmosphere(0.0, 0.0, "2025-03-01 00:00", tz="UTC", n=2)
+        ta.global_atmosphere(0.0, 0.0, "2025-03-01 00:00", tz="UTC", n=2, chain=c, aux=x)
+        ta.global_atmosphere(0.0, 0.0, "2025-03-01 00:00", tz="UTC", n=2, scale=1.0)
+        ta.global_atmosphere(0.0, 0.0, "2025-03-01 00:00", tz="UTC", n=2, scale=1.3)
+        assert raises(ValueError, ta.global_atmosphere, 0.0, 0.0, "2025-03-01", tz="UTC", mode="auto", chain=c)
+        assert raises(ValueError, ta.global_atmosphere, 0.0, 0.0, "2025-03-01", tz="UTC", mode="auto", scale=1.3)
+    assert seen == [{}, {"chain": c, "aux": x}, {}, {"scale": 1.3}] and seen[1]["chain"] is c
+
+
+def test_global_forecast_mode_routing():
+    """mode="climate" (default) never touches the forecast; "auto" uses it only for a passed gate, else climate, flagged."""
+    calls = []
+
+    class Clim:
+        def sample(self, lat, lon, t, n, seed, elevation=None):
+            calls.append("climate")
+            return np.zeros((n, 179), np.float32), {"aoa": "inside", "quality": []}
+
+    class Fc:
+        def __init__(self, status="pass", err=None):
+            self.status, self.err = status, err
+
+        def sample(self, lat, lon, t, n=200, seed=0, now=None):
+            calls.append("forecast")
+            if self.err:
+                raise self.err
+            return np.full((n, 179), 280.0, np.float32), {"mode": "forecast", "ground_m": 50.0, "quality": []}
+
+    def run(fc, **kw):
+        calls.clear()
+        with mock.patch.object(api, "_global_runtime", lambda b: Clim()), mock.patch.object(api, "_global_forecast", lambda b: fc):
+            return ta.global_atmosphere(0.0, 0.0, "2026-12-03 12:00", tz="UTC", n=3, **kw)
+    df, info = run(Fc())
+    assert calls == ["climate"] and "mode" not in info                                  # default: climate only, info unchanged
+    df, info = run(Fc(), mode="auto")
+    assert calls == ["forecast"] and info["mode"] == "forecast" and df.to_numpy().max() == 280 and "dz_m" not in info
+    _, info = run(Fc("partial"), mode="auto")
+    assert calls == ["climate"] and any("gate status partial" in q for q in info["quality"])
+    _, info = run(Fc(err=LookupError("lead 300 h outside")), mode="auto")
+    assert calls == ["forecast", "climate"] and any(q.startswith("forecast-unavailable:LookupError") for q in info["quality"])
+    base, _ = run(Fc(), mode="forecast")
+    for m in ("forecast", "auto"):                                                   # elevation= shifts the forecast too
+        df, info = run(Fc(), mode=m, elevation=95.0)
+        assert calls == ["forecast"] and info["dz_m"] == 45.0 and info["heights_above"] == "site"
+        assert info["site_shift"] == "reindex" and "site-shift-unscored-on-forecast" in info["quality"]
+        assert not np.array_equal(df.to_numpy(), base.to_numpy())
+    _, info = run(Fc(), mode="forecast", elevation=50.0)
+    assert info["dz_m"] == 0 and info["site_shift"] is None and info["quality"] == []   # site at grid: no shift
+    _, info = run(Fc(), mode="forecast", elevation=1500.0)
+    assert "site_shift_note" in info
+    assert raises(ValueError, run, Fc(), mode="forecast", elevation=1e5) and calls == []  # refused before the fetch
+    assert raises(ValueError, run, Fc(), mode="bogus")
+    assert cli._split_mode(["--lat", "0", "--mode", "auto", "--n", "5"]) == ("auto", ["--lat", "0", "--n", "5"])
+    assert cli._split_mode(["--lat", "0"]) == ("climate", ["--lat", "0"])
+    assert cli.main(["global", "--mode", "bogus", "--lat", "0", "--lon", "0", "--when", "2026-12-03"]) == 2
+    with mock.patch.object(api, "_global_runtime", lambda b: Clim()), mock.patch.object(api, "_global_forecast", lambda b: Fc()):
+        calls.clear()
+        assert cli.main(["global", "--mode", "auto", "--lat", "0", "--lon", "0", "--when", "2026-12-03 12:00", "--n", "2"]) == 0
+        assert calls == ["forecast"]                                                      # naive --when is UTC
+
+
+def test_site_shift_torch_free():
+    """GX8: the default site shift ("reindex") imports and runs without torch (fresh interpreter, torch blocked)."""
+    import subprocess
+    code = ("import sys, numpy as np\n"
+            "class B:\n"
+            "    def find_spec(self, n, *a):\n"
+            "        if n == 'torch' or n.startswith('torch.'): raise ModuleNotFoundError('torch blocked')\n"
+            "sys.meta_path.insert(0, B())\n"
+            "from tempest.output import site_shift as ss\n"
+            "p = np.zeros((2, 179)); p[:, 88:132] = 280.0; p[:, 132:176] = 50.0; p[:, 176] = 285.0; p[:, 177] = 1e5; p[:, 178] = 60.0\n"
+            "ss.apply(p, 120.0)\n"
+            "assert 'torch' not in sys.modules and np.isfinite(p).all()\n")
+    r = subprocess.run([sys.executable, "-c", code], cwd=str(HERE.parents[1]), capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
 
 
 def main() -> int:
-    tests = [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]
+    tests =[(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]
     installed = ta.is_installed()
     failed = skipped = 0
     for name, fn in tests:

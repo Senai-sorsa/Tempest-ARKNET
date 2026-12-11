@@ -77,7 +77,7 @@ def report(out_dir, res, vs, ranks, examples, histories, profile, heights, surfa
                "share inside 90 % range", "90 % range coverage (dashed = ideal 0.90)", ref=0.9)
 
     groups = [(v, slice(i * n, (i + 1) * n)) for i, v in enumerate(profile)] + [("surface", slice(len(profile) * n, D))]
-    m = int(ranks.max())
+    m = max(int(ranks.max()), int(examples[1].shape[1]))   # audit D2-012: ranks.max() alone undercounts m when the truth never tops every sample
     fig, axs = plt.subplots(1, len(groups), figsize=(3.2 * len(groups), 3.6), sharey=True)
     for ax, (v, sl) in zip(axs, groups):
         f = np.bincount(ranks[:, sl].ravel(), minlength=m + 1) / ranks[:, sl].size

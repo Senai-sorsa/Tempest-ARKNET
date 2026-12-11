@@ -119,6 +119,7 @@ class Sampler:
     """Loads one trained model, or an ensemble file {"members": [...]}; samples are split evenly over members.
     qmc_m = m (score.py --qmc) draws the noise with sobol_normal, one Sobol set per m consecutive rows (one condition's samples)."""
     qmc_m = 0
+    obs = None   # RA77, opt-in: (values, mask, age) in raw target units, shapes (N or 1, n) (N or 1, n) (N or 1,); only models with an obs_head use it
 
     def __init__(self, ckpt, device=None):
         if not isinstance(ckpt, dict):
@@ -134,6 +135,7 @@ class Sampler:
         self.sp_offset = k0.get("sp_offset")                      # [target col, cond col], or None (old files)
         self.rh_target = k0.get("rh_target", "rh")                # a model trained on dpd targets needs the inverse
         self.cond_names = list(k0["cond_names"]) if k0.get("cond_names") else None
+        self.ple_edges = k0.get("ple_edges")                      # GX19: json PLE bin edges (scripts/global/add_ple_feature.py), or None
         self._activate()
 
     def _activate(self):
@@ -148,9 +150,9 @@ class Sampler:
                     raise ValueError(f"checkpoint feature list {self.cond_names} is neither the base nor the P2 schema in its exact order")
                 features.set_active(self.cond_names)
             else:                                                                                      # global generator: an exact schema + build_global extras; w head / mode F nets keep their own inputs
-                from tempest.generator.build_global import STATICS
+                from tempest.generator.build_global import CLIM_INPUTS, SFC_INPUTS, STATICS
                 base = next((b for b in (features.P2_FEATURES, features.BASE_FEATURES) if self.cond_names[:len(b)] == b), None)
-                if base is not None and set(self.cond_names[len(base):]) <= set(STATICS) | {"ztrop_clim"}:
+                if base is not None and set(self.cond_names[len(base):]) <= set(STATICS) | {"ztrop_clim"} | set(CLIM_INPUTS) | set(SFC_INPUTS):
                     features.set_active(self.cond_names)
 
     @torch.inference_mode()
@@ -169,9 +171,13 @@ class Sampler:
         for i, (model, n) in enumerate(self.members):
             kw = {"eps": eps[i::len(self.members)]} if eps is not None else {}
             x = (c[i::len(self.members)] - n["cm"]) / n["cs"]
+            if len(x) == 0:                         # audit S1-009: fewer rows than members (the token path torch.cat([]) crashed)
+                continue
             if isinstance(model, TokenGenerator):   # one (rows, 44 tokens, d) pass runs out of GPU memory at a million rows: chunk (the mlp path is unchanged, so its random stream is too)
                 y = torch.cat([model(x[j:j + 16384], 1)[:, 0] for j in range(0, len(x), 16384)])
             else:
+                if self.obs is not None and getattr(model, "obs_head", None):
+                    kw["obs"] = self._obs_norm(model, n, len(c))[i::len(self.members)]
                 y = model(x, 1, **kw)[:, 0]
             out[i::len(self.members)] = y * n["ts"] + n["tm"]
         out = out.cpu().numpy()
@@ -179,6 +185,19 @@ class Sampler:
             j, e = self.sp_offset
             out[:, j] += standard_pressure(cond[:, e]).astype(np.float32)
         return out
+
+    def _obs_norm(self, model, n, rows):
+        """RA77: self.obs in raw target units -> (rows, 2k + 1) normalised [values * mask, mask, age] for this member."""
+        k = int(model.obs_head["n"])
+        val, msk, age = (torch.as_tensor(np.asarray(a, np.float32), device=self.device) for a in self.obs[:3])
+        val, msk, age = val.reshape(-1, k), msk.reshape(-1, k), age.reshape(-1, 1)
+        o = torch.cat([torch.nan_to_num((val - n["tm"][:k]) / n["ts"][:k]) * msk, msk, age], 1)
+        if model.obs_head.get("sigma"):   # RA77g: optional 4th obs item = obs-error multiplier (default 1 = the nominal error)
+            ns = int(model.obs_head["sigma"])   # RA77h: one multiplier per profile variable; a single value is shared
+            s = torch.as_tensor(np.asarray(self.obs[3] if len(self.obs) > 3 else [1.0], np.float32), device=self.device).reshape(-1)
+            s = (s.expand(ns) if s.numel() == 1 else s).reshape(-1, ns)
+            o = torch.cat([o, torch.log(s).expand(len(o), ns)], 1)
+        return o.expand(rows, -1) if len(o) == 1 else o
 
     def profiles(self, cond: np.ndarray) -> np.ndarray:
         """Like __call__, but physical profiles with the range rules applied (see to_physical)."""

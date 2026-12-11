@@ -56,6 +56,8 @@ def nearest(lat, lon, k=3, max_km=150.0, stations=None):
 
 def latest_report(station, when_utc, hours=6, fetch=None):
     """-> (time_utc, Metar) of the newest report at or before `when_utc` within `hours`, or (None, None). `fetch(url) -> bytes` is injectable (tests); the default goes through _net with the iem rate limit."""
+    from tempest_weather_v2.timeutil import as_utc
+    when_utc = as_utc(when_utc)                        # audit S3-006: a naive time could not be compared with the aware report times
     end = when_utc + timedelta(minutes=1)
     start = when_utc - timedelta(hours=hours)
     q = (f"?station={station}&data=metar&year1={start.year}&month1={start.month}&day1={start.day}&hour1={start.hour}&minute1=0"

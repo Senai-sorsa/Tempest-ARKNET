@@ -183,6 +183,7 @@ class Coupled:
         if method != "whole_sample":
             ranks = np.argsort(np.argsort(self.data, axis=0), axis=0)
             self._z = norm_ppf((ranks + 0.5) / n)
+            self._z[:, np.ptp(self.data, axis=0) == 0] = 0.0     # audit S3-003 (= tempest_weather audit #11): constant columns -> no fake r = 1
             c = np.corrcoef(self._z, rowvar=False) if D > 1 else np.ones((1, 1))
             self.corr = self._fix(np.nan_to_num(c))
             self.k = self._auto_k(self.corr) if k == "auto" else (k or max(1, min(D, 6)))
@@ -273,15 +274,21 @@ class Coupled:
         for nme in obs:
             if nme not in self.names:
                 raise KeyError(f"{nme!r} is not one of the coupled columns {self.names}")
+        if self._cond is not None:                          # audit S3-010: a second condition() kept the first one's flag but dropped its values; merge them
+            obs = {**getattr(self, "_obs", {}), **obs}
         c = Coupled.__new__(Coupled)
         c.__dict__ = dict(self.__dict__)
-        c.flags = list(self.flags) + [f"conditioned-on-{len(obs)}-values"]
+        c.flags = [x for x in self.flags if not x.startswith("conditioned-on-")] + [f"conditioned-on-{len(obs)}-values"]
         idx = [self.names.index(k) for k in obs]
         vals = np.array([obs[k] for k in obs], float)
         if self.method == "whole_sample":
             sd = self.data[:, idx].std(0) + 1e-12
-            w = np.exp(-0.5 * (((self.data[:, idx] - vals) / (0.3 * sd)) ** 2).sum(1)) + 1e-300     # kernel width 0.3 sd
+            d2 = (((self.data[:, idx] - vals) / (0.3 * sd)) ** 2).sum(1)
+            w = np.exp(-0.5 * d2) + 1e-300     # kernel width 0.3 sd
+            if w.max() <= 1e-300:              # audit S3-005: every weight underflowed (observation far outside the pool): weights relative to the nearest row
+                w = np.exp(-0.5 * (d2 - d2.min())) + 1e-300
             c._cond = ("weights", w / w.sum())
+            c._obs = dict(zip(obs, vals))
             return c
         un = [j for j in range(len(self.names)) if j not in idx]
         u_obs = np.array([np.interp(v, self._sorted[:, j], self._probs) for v, j in zip(vals, idx)])

@@ -98,6 +98,7 @@ def fit(samples, truth, passes=3, damp=0.8, edges=None, full=False):
             new = np.interp(grid[b], q_ref[b], target, left=1.0, right=target[-1])
             new = np.where(grid[b] <= q_ref[b][0], 1.0, new)                              # nothing below the median
             gain[b] = np.maximum.accumulate(np.clip(new, 0.5, 3.0) * grid[b]) / np.maximum(grid[b], 1e-9)   # keep g(s) * s increasing
+            gain[b] = np.where(grid[b] > 0, gain[b], 1.0)                                  # audit D2-005: a zero grid shear gave gain 0 (0 / 1e-9), damping (0, grid[1]); below the median is 1
         table = dict(grid=grid, gain=gain, **extra)
     return table
 

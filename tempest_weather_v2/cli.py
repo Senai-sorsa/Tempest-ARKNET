@@ -209,7 +209,7 @@ def cmd_doctor(a):
     bad = lambda msg, fix: (print(f"  FIX   {msg}\n        -> {fix}"), problems.append(msg))
     print("tempest doctor")
     v = sys.version_info
-    ok(f"Python {v.major}.{v.minor}.{v.micro}") if v >= (3, 10) else bad(f"Python {v.major}.{v.minor} is too old", "install Python 3.10 or newer")
+    ok(f"Python {v.major}.{v.minor}.{v.micro}") if v >= (3, 12) else bad(f"Python {v.major}.{v.minor} is too old", "install Python 3.12 or newer")   # audit D3-014: pyproject requires >= 3.12
     try:
         import numpy as np
         ok(f"numpy {np.__version__}") if tuple(int(x) for x in np.__version__.split(".")[:2]) >= (1, 26) else bad(f"numpy {np.__version__} is older than 1.26", "pip install -U numpy")

@@ -76,6 +76,7 @@ def coextreme(p, q=0.95):
 
 def energy(x, y, sd, m=50):
     """Energy score of whole standardised columns, (N,) per row; first m members (pairs cost m^2)."""
+    m = min(m, x.shape[1])                                  # blueprint A-19: fewer than m members raised IndexError
     xs, ys = x[:, :m] / sd, y / sd
     fit = np.linalg.norm(xs - ys[:, None], axis=-1).mean(1)
     spread = np.stack([np.linalg.norm(xs[:, i, None] - xs[:, i + 1:], axis=-1).sum(1) for i in range(m - 1)], 1).sum(1)

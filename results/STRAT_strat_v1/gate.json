@@ -1,0 +1,15 @@
+{
+ "observed_qbo": {
+  "beats_current_every_var_band": true,
+  "not_significantly_worse_than_gram": true,
+  "cov90_in_0.80_0.97": false,
+  "passed": false
+ },
+ "qbo_forecast_12mo": {
+  "beats_current_every_var_band": true,
+  "not_significantly_worse_than_gram": false,
+  "cov90_in_0.80_0.97": true,
+  "passed": false
+ },
+ "passed": false
+}
