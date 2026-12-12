@@ -112,7 +112,7 @@ def smooth(x, lam):
         return x
     n = x.shape[-1]
     d = np.diff(np.eye(n), 2, axis=0)
-    return np.linalg.solve(np.eye(n) + lam * d.T @ d, x.T).T
+    return np.linalg.solve(np.eye(n) + lam * d.T @ d, x.reshape(-1, n).T).T.reshape(x.shape)   # audit AUD-045: x.T broke for 3-D x
 
 
 def fit(era, obs, groups, n_groups, pool_max=3000, seed=0, ridge=0.0, ab=None):

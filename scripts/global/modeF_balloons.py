@@ -102,7 +102,7 @@ def score(r, mu, sd, b3mu, b3sd, rng, nb=2000):
             for L in ["all", *ev.LEAD_BINS]:
                 k = np.ones(len(lb), bool) if L == "all" else lb == L
                 F, B = cf[k][:, hb], cb[k][:, hb]
-                ok = np.isfinite(F)
+                ok = np.isfinite(F) & np.isfinite(B)   # audit AUD-115: a NaN B3 height would poison the band mean
                 cnt = ok.sum(1)
                 use = cnt > 0
                 if use.sum() < 5:

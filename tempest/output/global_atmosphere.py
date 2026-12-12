@@ -105,6 +105,18 @@ def scale_members(x, scale):
     return y.astype(np.float32)
 
 
+def rh_spread_members(x, f, top_m=5000.0):
+    """B4 (opt-in): (rows, 179) physical members -> RH profile member deviations about the mean scaled by f below top_m
+    (heights above the grid ground), clipped to 0..100 %; every other column unchanged (RH2-RH4: x1.35 at 0-5 km gave
+    -2 % RH CRPS for the T59p recipe; the factor for a shipped model is fit on <= 2021 at the freeze)."""
+    from tempest.output.site_shift import H, NH
+    y = np.asarray(x, np.float64).copy()
+    c = 3 * NH + np.flatnonzero(H < top_m)
+    m = y[:, c].mean(0, keepdims=True)
+    y[:, c] = np.clip(m + f * (y[:, c] - m), 0.0, 100.0)
+    return y.astype(np.float32)
+
+
 def blend_block(x, q, r, floor, end, col_band):
     """x (m, D) calibrated members, q (m, D) sorted table quantiles, r = DI / thr, floor / end (B,) -> (blended, w (B,))."""
     from tempest.scoring import clim_blend as cb
@@ -209,9 +221,9 @@ class GlobalAtmosphere:
         from scipy.stats import chi2, norm
         z = norm.ppf(np.clip(chi2.cdf(chi, nu), 1e-12, 1 - 1e-12))
         z = rho * z + np.sqrt(1 - rho * rho) * rng.standard_normal(np.shape(chi))
-        return chi2.ppf(norm.cdf(z), nu).astype(np.float32)
+        return chi2.ppf(np.clip(norm.cdf(z), 1e-12, 1 - 1e-12), nu).astype(np.float32)   # audit AUD-037: cdf 1.0 gave +inf
 
-    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None, scale=1.0):
+    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None, scale=1.0, rh_spread=1.0):
         """-> (n, 179) physical samples and info (AOA r / flag, blend weight per band, drivers, ground height).
         elevation (m above MSL, default None = heights above the grid ground, unchanged output): heights above this site
         instead, by tempest.output.site_shift method site_shift (default site_shift.DEFAULT) after the blend.
@@ -222,7 +234,8 @@ class GlobalAtmosphere:
         aux (opt-in, default None = unchanged output): an auxiliary profile {"u"|"v"|"T": (heights_m, values)}, heights above the
         same ground as the output, that the ensemble mean is moved onto (members keep their spread); see aux_override.
         scale (GX9, opt-in, default 1.0 = unchanged output; Earth-GRAM rpscale analogue): members = mean + scale * (member - mean)
-        in physical space after the blend, mean over all drawn rows, RH clipped to 0..100 %; 0 = every member the ensemble mean."""
+        in physical space after the blend, mean over all drawn rows, RH clipped to 0..100 %; 0 = every member the ensemble mean.
+        rh_spread (B4, opt-in, default 1.0 = unchanged output): RH profile spread factor below 5 km, see rh_spread_members."""
         from tempest.calibrate import spread
         from tempest.generator.sample import to_physical
         from tempest.scoring import clim_blend as cb
@@ -234,6 +247,8 @@ class GlobalAtmosphere:
             raise ValueError("n must be >= 1")
         if not (np.isfinite(scale) and 0.0 <= scale <= 10.0):
             raise ValueError(f"scale must be in 0 .. 10, got {scale}")
+        if not (np.isfinite(rh_spread) and 0.0 <= rh_spread <= 10.0):
+            raise ValueError(f"rh_spread must be in 0 .. 10, got {rh_spread}")
         from tempest.output import site_shift as ss
         if elevation is not None:
             elevation = float(elevation)
@@ -255,14 +270,15 @@ class GlobalAtmosphere:
         if chain is not None:
             key = (float(lat), float(lon), len(cond))
             step = chain.get("step", 0) + 1 if chain.get("key") == key else 0
-            noise = self.noise(len(cond), np.random.default_rng([seed, step]) if CHAIN_STEP_SEED and step else rng)
+            srng = np.random.default_rng([seed, step]) if CHAIN_STEP_SEED and step else rng   # audit AUD-038: chi_step reused the unstepped rng
+            noise = self.noise(len(cond), srng)
             if CHAIN_STEP_SEED:
                 chain["step"] = step
             if chain.get("key") == key:
                 dt_h = abs((t - chain["time"]) / pd.Timedelta(hours=1))
                 rho = float(np.exp(-dt_h / CHAIN_TAU_H))
                 chi_rho = rho if CHAIN_CHI_TAU_H is None else float(np.exp(-dt_h / CHAIN_CHI_TAU_H))
-                chi = self.chi_step(chain["chi"], chi_rho, self.nu, rng) if CHAIN_CHI else chain["chi"]
+                chi = self.chi_step(chain["chi"], chi_rho, self.nu, srng) if CHAIN_CHI else chain["chi"]
                 if CHAIN_MIX is not None:
                     k2 = chain.get("k2", 0) + 1; chain["k2"] = k2
                     noise = (chain_mix_step(chain, dt_h, noise[0], np.random.default_rng([seed, 16, k2]), CHAIN_MIX), chi)
@@ -285,6 +301,8 @@ class GlobalAtmosphere:
         full = np.concatenate(out)
         if scale != 1.0:
             full = scale_members(full, scale)
+        if rh_spread != 1.0:
+            full = rh_spread_members(full, rh_spread)
         out = full[:n].astype(np.float32)
         dz = None if elevation is None else elevation - z0
         if dz:                                            # None or 0: no shift, the same numbers as without elevation

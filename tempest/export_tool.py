@@ -36,6 +36,11 @@ def pack(ckpt, prefix, arrays):
     x4r = set(kw) == {"anom"} and kw["anom"].get("mean_only") and "mask" not in kw["anom"]     # New_Plan 28.11: X4-R offset table (scripts/x4r_build.py) is ported
     extra = [k for k, bad in (("model_kw", bool(kw) and not x4r), ("arch", c.get("arch", "mlp") not in (None, "mlp")),
                               ("interactions", bool(c.get("interactions"))), ("product_pairs", bool(m0.get("product_pairs")))) if bad]
+    for j, mj in enumerate(members[1:], 1):   # audit AUD-047: every member must match member 0's layout
+        cj = mj["cfg"]
+        if (mj.get("model_kw") or {}) != kw or bool(cj.get("interactions")) != bool(c.get("interactions")) or cj.get("arch", "mlp") != c.get("arch", "mlp") \
+                or bool(mj.get("product_pairs")) != bool(m0.get("product_pairs")) or list(mj["linear_cols"]) != list(m0["linear_cols"]):
+            extra.append(f"member {j} differs from member 0")
     if extra:
         raise SystemExit(f"{prefix or 'model'}: checkpoint uses {extra}, which the numpy engine does not implement; port them to tempest_weather/engine.py first")
     meta = dict(members=len(members), n_cond=m0["n_cond"], n_out=m0["n_out"], linear_cols=list(m0["linear_cols"]), noise_dim=c["noise_dim"], width=c["width"],

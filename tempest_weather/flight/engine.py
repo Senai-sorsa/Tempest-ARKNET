@@ -80,7 +80,7 @@ class TempestFlightSimEngine:
         key = ("_ts", j)
         if key not in self.__dict__:
             s, n = self._sorted[:, j], len(self._sorted)
-            k = max(int(self.TAIL_FRAC * n), 2)
+            k = min(max(int(self.TAIL_FRAC * n), 2), n - 1)                 # audit AUD-074: k >= n raised IndexError
             zs = norm_ppf(self._probs)
             lo = (zs[k] - zs[0]) / (s[k] - s[0]) if s[k] > s[0] else 0.0
             hi = (zs[-1] - zs[-1 - k]) / (s[-1] - s[-1 - k]) if s[-1] > s[-1 - k] else 0.0
@@ -157,7 +157,7 @@ class TempestFlightSimEngine:
             C_all = R[:, idx] if taper is None else R[:, idx] * taper
             g_all = np.linalg.solve(C11, C_all.T).T
             un, mu, S = np.arange(P), g_all @ y, R - g_all @ C_all.T
-        if inflate_decay_m:       # after the soft branch (Gemini 2026-11-20: it was before it, so soft + decay lost the inflation entirely)
+        if inflate_decay_m and len(idx):       # AUD-073 (no obs = nothing to inflate); after the soft branch (Gemini 2026-11-20: it was before it, so soft + decay lost the inflation entirely)
             h = np.array([self.names[i][1] if self.names[i][1] > 0 else 0.0 for i in range(P)])    # pressure (height 0) and the 2 m values sit at the surface
             d = np.abs(h[un][:, None] - h[idx][None, :]).min(1)
             f = np.sqrt(1.0 + (float(inflate) - 1.0) * np.exp(-d / float(inflate_decay_m)))
@@ -222,7 +222,7 @@ class TempestFlightSimEngine:
         ll = np.zeros(len(self.pool))
         for (var, h), val in obs.items():
             j = self.index[(var, float(h))]
-            s = sensor_sigma.get(var, 1.0) if isinstance(sensor_sigma, dict) else float(sensor_sigma)
+            s = sensor_sigma.get((var, float(h)), sensor_sigma.get(var, 1.0)) if isinstance(sensor_sigma, dict) else float(sensor_sigma)
             ll += -0.5 * ((self.pool[:, j] - float(val)) / max(s, 1e-9)) ** 2
         w = np.exp(ll - ll.max())
         w /= w.sum()
@@ -289,14 +289,15 @@ class TempestFlightSimEngine:
         return bad
 
     # ---- the one-call contract (blueprint section "Unified integration")
-    def sample_sobol_batch(self, u_sobol_matrix, k_atmo=6, include_dryden_turbulence=True, include_avionics_bias=True, dz_fine_m=2.0, turbulence_seed=0, z0_roughness_m=0.03, dryden_fixes=True, run_id=0, exact_ar=True, dryden_modelling=False, uw_corr=None, spectrum="dryden"):
+    def sample_sobol_batch(self, u_sobol_matrix, k_atmo=6, include_dryden_turbulence=True, include_avionics_bias=True, dz_fine_m=2.0, turbulence_seed=0, z0_roughness_m=0.03, dryden_fixes=True, run_id=0, exact_ar=True, dryden_modelling=False, uw_corr=None, spectrum="dryden", dryden_highpass_m=None, dryden_l_blend=None):
         """One vectorised call for a simulator. u_sobol_matrix (N, >= k_atmo [+ 4]): columns 0 .. k_atmo-1 drive the leading atmosphere modes; if the matrix has 4 more columns they are the
         1-cos gust (altitude, wavelength, direction, magnitude). -> dict with the coarse batch (u, v, T, RH, p, rho, a ... on the 44 heights), `fine` (Dryden fields on dz_fine_m) and
         `avionics` (barometric altitude, altimeter bias, refractivity, radio horizon) when asked for. dryden_fixes (IL-130; plain bug, ON by default since 2026-11-08 (set the argument to its old value to get the previous behaviour)): exact N^2, no boundary-layer leak above the layer, resolved w added.
         dryden_modelling (IL-135, OFF by default: a modelling choice, needs its own verdict): layer depth from the profile, gust peak from the sample's own gust law.
         run_id (F1/F2) keys the atmosphere residual and the Dryden noise on (seed, run_id, row block), None = the old stream; exact_ar (S1) uses the exact AR(2) transverse filter (both ON by default).
         G6 (opt-in, OFF by default): uw_corr (e.g. 0.35) couples the turbulent w to the along-wind turbulence (Reynolds stress); spectrum='karman' uses von Karman instead of Dryden shapes.
-        A7 (opt-in, default 0.03 unchanged): z0_roughness_m="site" uses the site roughness in info["z0_m"] (Launch.engine() sets it to Launch.z0(), the land-cover map median)."""
+        A7 (opt-in, default 0.03 unchanged): z0_roughness_m="site" uses the site roughness in info["z0_m"] (Launch.engine() sets it to Launch.z0(), the land-cover map median).
+        FR-6 (opt-in, OFF by default): dryden_highpass_m=20 keeps only turbulence wavelengths <= 20 m, the scale ledger for profiles that already carry sub-grid wind (tempest_arknet subgrid="raw"). dryden_l_blend (R2-S4, opt-in): "pbl" or a height for the C1 length-scale blend (dryden.envelopes)."""
         from tempest_weather.flight import avionics, dryden
         if isinstance(z0_roughness_m, str):
             if z0_roughness_m != "site" or self.info.get("z0_m") is None:
@@ -306,7 +307,7 @@ class TempestFlightSimEngine:
         batch = self.sample_sobol(u[:, :k_atmo], run_id=run_id)
         if include_dryden_turbulence:
             gust = tuple(u[:, k_atmo + i] for i in range(4)) if u.shape[1] >= k_atmo + 4 else None
-            batch["fine"] = dryden.synthesize(batch["z"], batch["u"], batch["v"], batch["T"], dz=dz_fine_m, seed=turbulence_seed, gust=gust, z0=z0_roughness_m, run_id=run_id, exact_ar=exact_ar, uw_corr=uw_corr, spectrum=spectrum,
+            batch["fine"] = dryden.synthesize(batch["z"], batch["u"], batch["v"], batch["T"], dz=dz_fine_m, seed=turbulence_seed, gust=gust, z0=z0_roughness_m, run_id=run_id, exact_ar=exact_ar, uw_corr=uw_corr, spectrum=spectrum, highpass_m=dryden_highpass_m, l_blend=dryden_l_blend,
                                              **(dict(w=batch.get("w"), exact_n2=True, bl_floor0=True) if dryden_fixes else {}),
                                              **(dict(h_pbl_from_profile=True, gust_params=(batch["gust_mu"], batch["gust_beta"]) if batch.get("gust_mu") is not None else None) if dryden_modelling else {}))
         if include_avionics_bias:

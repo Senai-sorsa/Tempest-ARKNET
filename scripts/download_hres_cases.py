@@ -52,7 +52,7 @@ def main():
     for v in valid:
         for L in leads:
             s = v - dt.timedelta(hours=L)
-            assert s.year <= 2025, "no 2026 data"
+            assert s.year <= 2025 and v.year <= 2025, "no 2026 data"   # audit AUD-131/132: the valid time is locked too
             fn = os.path.join(a.out, f"hres_{s:%Y%m%d%H}_f{L:03d}_valid{v:%Y%m%d%H}.grib2")
             if os.path.exists(fn) and not a.list:
                 tot += os.path.getsize(fn); print(f"have {os.path.basename(fn)}", flush=True); continue

@@ -40,7 +40,7 @@ def scal(u, v, T, ps0):
         out[f"ballistic v {lo // 1000}-{hi // 1000} km"] = (v[..., q] * WZ[q]).sum(-1) / WZ[q].sum()
     out["freezing level (m)"] = first_cross(T, 273.15)
     out["tropopause (m)"] = trop(T)
-    s = np.hypot(u, v); out["jet speed"] = np.nanmax(s, -1); out["jet height (m)"] = H[np.argmax(np.where(np.isfinite(s), s, -1), -1)]
+    s = np.hypot(u, v); out["jet speed"] = np.nanmax(s, -1); out["jet height (m)"] = np.where(np.isfinite(s).any(-1), H[np.argmax(np.where(np.isfinite(s), s, -1), -1)], np.nan)   # audit AUD-029
     return out
 
 

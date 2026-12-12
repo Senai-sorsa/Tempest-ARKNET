@@ -130,7 +130,7 @@ def weights(rule, r, var):
 def _station(d):
     # blueprint item 26: x 1000 let (lat, lon) and (lat + 0.001, lon - 1) collide (15 pairs among the 7,483 store points; none among IGRA stations);
     # x 1e6 keeps lon (< 360) below one lat step, so the key is exact. Keys are rebuilt from the dumps each run, nothing stored.
-    return np.round(d["lat"].astype(np.float64), 3) * 1e6 + np.round(d["lon"].astype(np.float64) % 360, 3)
+    return np.round(d["lat"].astype(np.float64), 3) * 1e6 + np.round(d["lon"].astype(np.float64) % 360, 3) % 360   # audit AUD-109: -0.0001 -> 360.0 would split the key
 
 
 def _load(dumps):

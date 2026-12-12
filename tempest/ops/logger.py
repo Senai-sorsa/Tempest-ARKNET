@@ -44,6 +44,8 @@ def sites(path="configs/sites.toml"):
 
 def slot(now=None):
     now = now or datetime.now(timezone.utc)
+    if now.tzinfo is not None:                                         # audit AUD-059: aware non-UTC times named the wrong slot (naive = UTC)
+        now = now.astimezone(timezone.utc)
     return f"{now:%Y%m%d}_{now.hour // 12 * 12:02d}z"
 
 
@@ -91,6 +93,8 @@ def validate(doc, model):
         if var in OPTIONAL.get(model, ()):
             continue
         members = [k for k in h if k == var or (k.startswith(var + "_member") and k[len(var) + 7:].isdigit())]
+        if not members:                                               # audit AUD-058: no member columns passed as OK
+            return False, f"{var}: no members"
         if expect and len(members) != expect:
             return False, f"{var}: {len(members)} members, expected {expect}"
         lo, hi = next(((a, b) for p, a, b in RANGES if var.startswith(p)), (-1e9, 1e9))

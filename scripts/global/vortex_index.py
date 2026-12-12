@@ -27,10 +27,11 @@ def band_mean(x, lat, lo, hi):
     vals, w = [], []
     for e in edges:
         m = (lat >= e) & (lat < e + 5.0)
-        if m.any():
-            vals.append(np.nanmean(x[:, m]))
+        v = np.nanmean(x[:, m]) if m.any() else np.nan
+        if np.isfinite(v):   # audit AUD-119: an all-NaN band is skipped, not propagated
+            vals.append(v)
             w.append(np.cos(np.deg2rad(e + 2.5)))
-    return float(np.average(vals, weights=w))
+    return float(np.average(vals, weights=w)) if vals else np.nan
 
 
 def main():

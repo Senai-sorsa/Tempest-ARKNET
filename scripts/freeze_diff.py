@@ -9,13 +9,21 @@ import numpy as np
 ALLOWED = re.compile(r"^(m\d+|norm\d+|meta|x4r)/|^meta$|^calib/|^post/(smap|lmap|ur5)_|^modefens")
 
 
+def _eq(x, y):
+    """array_equal with NaN == NaN where the dtype has NaN (audit AUD-140: a byte-identical copy with NaN must match)."""
+    try:
+        return np.array_equal(x, y, equal_nan=True)
+    except TypeError:   # str / object arrays have no NaN
+        return np.array_equal(x, y)
+
+
 def main(a, b):
     A, B = np.load(f"{a}/model.npz"), np.load(f"{b}/model.npz")
     ka, kb = set(A.files), set(B.files)
     gone = sorted(ka - kb)
     new, changed, same = sorted(kb - ka), [], 0
     for k in sorted(ka & kb):
-        if np.array_equal(A[k], B[k]):
+        if _eq(A[k], B[k]):
             same += 1
         elif re.match(r"^modef_ridge/L\d+/W$", k) and np.allclose(A[k], B[k], rtol=1e-5, atol=1e-6):
             same += 1                                                              # BLAS solve order: float32 rounding only (2026-11-21: rel <= 5e-7)
@@ -27,7 +35,7 @@ def main(a, b):
     print("changed:", sorted({k.split('/')[0] for k in changed}), "new:", sorted({k.rsplit('/', 1)[0] for k in new}), "removed:", gone)
     for f in ("indices.npz", "grid.npz"):
         x, y = np.load(f"{a}/{f}"), np.load(f"{b}/{f}")
-        if not (set(x.files) == set(y.files) and all(np.array_equal(x[k], y[k]) for k in x.files)):
+        if not (set(x.files) == set(y.files) and all(_eq(x[k], y[k]) for k in x.files)):
             if f == "grid.npz":
                 bad.append(f)
             else:                                                                  # indices are re-read from data/raw/indices: newer months are expected

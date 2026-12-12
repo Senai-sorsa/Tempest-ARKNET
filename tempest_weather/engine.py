@@ -115,6 +115,7 @@ class Net:
 
 def tau_embed(tau, dim):
     """Numpy twin of tempest.generator.s25_models.tau_embed (flow time -> the inner net's noise input)."""
+    assert dim % 2 == 0, "flow needs an even noise_dim (the time embedding is sin / cos pairs)"   # audit AUD-085: odd dim gave dim - 1 columns
     f = np.exp(np.linspace(0.0, np.log(1000.0), dim // 2)).astype(np.float32)
     a = np.asarray(tau, np.float32)[:, None] * f
     return (np.concatenate([np.sin(a), np.cos(a)], -1) * np.sqrt(2.0)).astype(np.float32)

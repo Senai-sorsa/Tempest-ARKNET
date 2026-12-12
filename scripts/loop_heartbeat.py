@@ -39,13 +39,16 @@ def main():
             return 1
         age = (now - datetime.fromisoformat(hb["time"])).total_seconds() / 60.0
         # the newest heartbeat of ANY kind counts: it proves some loop is alive; the primary is dead when the newest PRIMARY heartbeat is old
+        if not hb.get("last_primary", hb["time"]):   # audit AUD-136: only backup / manual ticks so far
+            print(f"PRIMARY_DEAD: no primary heartbeat yet (newest {hb['kind']})")
+            return 1
         prim = datetime.fromisoformat(hb.get("last_primary", hb["time"]))
         page = (now - prim).total_seconds() / 60.0
         print(f"{'ALIVE' if page <= a.max_min else 'PRIMARY_DEAD'}: newest heartbeat {age:.0f} min ago ({hb['kind']}, item {hb.get('item')}), newest primary {page:.0f} min ago")
         return 0 if page <= a.max_min else 1
     prev = read() or {}
     hb = dict(time=now.isoformat(timespec="seconds"), kind=a.kind, item=a.item, note=a.note, tick=int(prev.get("tick", 0)) + 1,
-              last_primary=now.isoformat(timespec="seconds") if a.kind == "primary" else prev.get("last_primary", now.isoformat(timespec="seconds")))
+              last_primary=now.isoformat(timespec="seconds") if a.kind == "primary" else prev.get("last_primary"))   # audit AUD-136: never invent a primary tick
     os.makedirs(os.path.dirname(HB), exist_ok=True)
     tmp = HB + f".tmp.{os.getpid()}"
     with open(tmp, "w", encoding="utf-8") as f:

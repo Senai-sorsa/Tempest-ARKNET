@@ -87,6 +87,8 @@ def profiles(m, pts, idx=None, t=None, oro_m=None):
     from tempest.profiles.to_heights import profiles_from_levels
     idx = np.arange(len(pts["lat"])) if idx is None else np.asarray(idx)
     t = slice(None) if t is None else t
+    if isinstance(t, (int, np.integer)):                              # audit AUD-005: an int day dropped the day axis and moveaxis moved the wrong one
+        t = slice(t, t + 1 if t != -1 else None)
     if oro_m is None:
         from tempest.geo.statics import statics
         oro_m = statics(pts["lat"][idx], pts["lon"][idx])["oro_m"]

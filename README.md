@@ -3,10 +3,18 @@
 Tempest-ARKNET generates weather for Monte Carlo flight simulation, with amateur and research rocketry first. Give it a place anywhere on Earth and a time. It returns an ensemble of vertically coherent profiles: wind u and v, temperature and humidity at 44 heights from 10 m to 18 km above ground. It does the job NASA's Earth-GRAM does, but its spread follows the weather and is calibrated against real balloon soundings.
 
 This branch is the external-review copy: the current code plus the full research record. On it you can find:
-- the current code, in sync with the working tree on 2026-12-10;
+- the current code, in sync with the working tree on 2026-12-12;
 - the full research record, so reviewers can check every decision.
 
-## Where things stand (2026-12-10)
+## Where things stand (2026-12-12)
+
+- **Mode F retrain done:** a two-seed ensemble of the new recipe (`mf2r_rec_ens2`) passes; the D5 mix stays with lead-banded weights (0nt, 0ny, 0o0).
+- **Final combination blocks** A/B, D, F/G and I pass; the block H card pair is closed.
+- **Next:** transfer tests by region (TR1-TR4), because every score so far is pooled over the worldwide stations, then the freeze.
+
+See [docs/TESTING_AND_RESULTS_2026-12-12.md](docs/TESTING_AND_RESULTS_2026-12-12.md) for rows 0l1-0o0.
+
+### As of 2026-12-10
 
 - **Final combination (draft for the freeze, all opt-in):**
   - generator GX22k, seed 100;
@@ -36,7 +44,8 @@ See [docs/TESTING_AND_RESULTS_2026-12-10.md](docs/TESTING_AND_RESULTS_2026-12-10
 | [docs/WHY_THIS_STRUCTURE.md](docs/WHY_THIS_STRUCTURE.md) | **Start here.** Each part of the system, why it was chosen, the experiments that decided it, and the alternatives rejected |
 | [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) | The measured scoreboard against Earth-GRAM, the weaknesses ranked, and the constraints |
 | [TRIED.md](TRIED.md) | Every idea already tried, condensed, so reviewers do not propose it again |
-| [docs/TESTING_AND_RESULTS_2026-12-10.md](docs/TESTING_AND_RESULTS_2026-12-10.md) | **Latest.** Trials, independent-truth checks, software tests and engineering checks from 2026-12-07 to 12-10 |
+| [docs/TESTING_AND_RESULTS_2026-12-12.md](docs/TESTING_AND_RESULTS_2026-12-12.md) | **Latest.** Mode F retrain, final combination blocks, flight realism, audits and the transfer-test plan, 2026-12-10 to 12-12 |
+| [docs/TESTING_AND_RESULTS_2026-12-10.md](docs/TESTING_AND_RESULTS_2026-12-10.md) | Trials, independent-truth checks, software tests and engineering checks from 2026-12-07 to 12-10 |
 | [docs/FINAL_COMBINATION.md](docs/FINAL_COMBINATION.md) | The draft freeze configuration, layer by layer, with evidence rows and known limits |
 | [docs/FINISHING_PLAN.md](docs/FINISHING_PLAN.md) / [docs/FREEZE_CHECKLIST_DRAFT.md](docs/FREEZE_CHECKLIST_DRAFT.md) | What was finished before the freeze, and what the freeze itself must do |
 | [docs/WEAKNESSES.md](docs/WEAKNESSES.md) | The four main weaknesses (0-1 km, member realism, places with no station, 1-5 km wind tail): every experiment on each, what worked, and why some lines stopped |

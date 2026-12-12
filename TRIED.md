@@ -100,7 +100,7 @@ Adding sampled balloon departures to the training targets.
 |---|---|
 | T bank x1.7 capped at 10 km, plus the EESC input (SB2, SB4) | **adopted** (base sb4_ee) |
 | Balloon fine-tune on top of the sb4 base (T59 line) | **adopted**. The gain is real out of sample (B5f: trained to 2018, scored on 2019-21) |
-| Stratosphere anchor to the pre-fine-tune base from 11 km, 4.5 km taper (SB11b to SB11n, 14 rungs) | **adopted** as SB11n. It fixed the QBO-easterly and polar upper tails |
+| Stratosphere anchor to the pre-fine-tune base from 11 km, 4.5 km taper (SB11b to SB11n, 13 lettered rungs b..n plus seed checks) | **adopted** as SB11n. It fixed the QBO-easterly and polar upper tails |
 | Upper RH via the anchor (SB11o, SB11r) | open: gains on GRUAN, loses on IGRA. SB11s next |
 | Terrain statistics, then directional slope at about 8 and 25 km (I5c, I5d, I5e, I5f) | **adopted** as I5f. Rough-terrain u / v 0-1 km improved, all-domain neutral |
 | Slope-tensor diagonal plus a 25 km TPI (I5h); upslope wind (I5g) | rejected |
@@ -124,6 +124,23 @@ Adding sampled balloon departures to the training targets.
 | Launch-day observation head on real obs (RA77b, g, h, i, j); EnKF increment as input (RA77c) | candidates (opt-in): RA77i for real obs, RA77b for exact obs; RA77c deferred |
 | BUFR high-resolution 0-2 km soundings in the fine-tune (BUFR1 A/B) | tie, not adopted |
 
+## Added 2026-12-12
+
+| Idea | Outcome |
+|---|---|
+| Mode F retrain ladder: conv 64, init from plain, T / RH 12-18 km loss weights, bounded RH head, lr 3e-4 / 2e-4 / 1.5e-4 (0n9-0nn) | **adopted**: conv 64 + init + lr 2e-4 + T x3 + bounded RH |
+| Weight averaging (SWA) in the ladder (0ni, 0lr B5) | rejected: no change |
+| Single full-size recipe net; training from scratch (0no-0ns, 0nq) | rejected: splits across seeds; scratch loses short leads |
+| Two-seed ensemble of the recipe net (0nt) | **adopted** (`mf2r_rec_ens2`); 4 members add nothing |
+| D5 mix with lead-shared weights (0ny v1, v2); clim arm at 0-2 days, also with the recipe (0nz) | rejected: 24 h aloft cost on GFS inputs. Lead-banded, Q off at 0-2 d (v3) **adopted** |
+| Lead-basis inputs (A1), column weight 1-5 km (F2), RH drop above a height (C2), bounded RH alone (B4), explicit shear / lapse inputs (CON-24) | rejected, closed |
+| Student-t mix on the CRPS path (I12b) | rejected for CRPS; kept for the 99 % envelope |
+| Card pair: convective adjustment x Gaussian reorder (block H, 4 arms) | rejected: low-Ri excess returns |
+| Fine-scale time law in coherence (0mf) | rejected; re-tie variant kept opt-in (0mn) |
+| Sub-grid T' (0m9) | fails 10-18 km; opt-in below 10 km |
+| 18 km seam (0m1, 11 variants), LLJ (0ly), T' GW coupling (0lx), patchy turbulence (0lw), balloon-rank reorder (0lq, 13 variants) | rejected / open |
+| Tropopause next-level rule retrain (AUD-105, 0mt K6) | no win; opt-in only |
+
 ## Added 2026-12-10
 
 | Idea | Outcome |
@@ -134,7 +151,7 @@ Adding sampled balloon departures to the training targets.
 | Station-climate width inputs to the generator (GX-CS1, 2 variants) and its premise check (PX1) | rejected, closed as a dead end: ties everywhere |
 | Dispersion by diurnal x season (VS1) and wind regime (VD1) | rejected: no stratum is off on both 2021 and DEV |
 | Station-climate member swap below 1 km (VM1 arm B) | pass on v 0-1 km; post-hoc variants (VM2) cost vario and shear, closed. CM1c (whole-profile mix) is the adopted form |
-| Mean shrink of u 0-1 km (RV1 V3), whole-profile station-climate mix (CM1c) | **adopted** in the final stack |
+| Mean shrink of u and v at all heights (RV1 V3), whole-profile station-climate mix (CM1c) | **adopted** in the final stack |
 | Latitude-aware (WGS84) IGRA heights (C8, opt-in `--lat-aware`) | ready for the freeze retrain; shifts under 0.5 K, signs right |
 | Durban warm low-level bias (A8) | closed: specific to 2025, not present on DEV; no fix |
 

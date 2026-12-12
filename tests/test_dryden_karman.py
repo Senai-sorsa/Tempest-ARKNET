@@ -34,3 +34,31 @@ def test_default_is_unchanged():
     a = dryden.synthesize(z, u, v, T, dz=5.0, seed=3)
     b = dryden.synthesize(z, u, v, T, dz=5.0, seed=3, spectrum="dryden", uw_corr=None)
     assert all(np.array_equal(a[k], b[k]) for k in ("u_turb", "v_turb", "w_turb"))
+
+
+def test_highpass_is_opt_in():
+    """FR-6 scale ledger: highpass_m=None is bit-for-bit; highpass_m=20 removes horizontal turbulence wavelengths > 20 m, w untouched."""
+    H = np.array([10.0, 500.0, 1500.0, 3000.0]); N = 4
+    u = np.tile([2.0, 8.0, 12.0, 15.0], (N, 1)); T = np.tile([288.0, 285.0, 278.0, 268.0], (N, 1))
+    a = dryden.synthesize(H, u, 0.3 * u, T, dz=2.0, seed=1, run_id=0, exact_ar=True)
+    b = dryden.synthesize(H, u, 0.3 * u, T, dz=2.0, seed=1, run_id=0, exact_ar=True, highpass_m=None)
+    c = dryden.synthesize(H, u, 0.3 * u, T, dz=2.0, seed=1, run_id=0, exact_ar=True, highpass_m=20)
+    assert all(np.array_equal(a[k], b[k]) for k in a) and np.array_equal(a["w_turb"], c["w_turb"])
+    F = np.abs(np.fft.rfft(c["u_turb"], axis=1)); k = np.fft.rfftfreq(c["u_turb"].shape[1], d=2.0)
+    assert F[:, k < 1 / 20].max() < 1e-9 and c["u_turb"].std() < a["u_turb"].std()
+
+
+def test_l_blend_is_opt_in_and_c1():
+    """FR-8 R2-S4: l_blend=None is bit-for-bit; l_blend="pbl" removes the MIL slope breaks (304.8 m, 609.6 m) above 20 m."""
+    H = np.array([10.0, 500.0, 1500.0, 3000.0]); N = 2
+    u = np.tile([2.0, 8.0, 12.0, 15.0], (N, 1)); T = np.tile([288.0, 285.0, 278.0, 268.0], (N, 1))
+    a = dryden.synthesize(H, u, 0.3 * u, T, dz=2.0, seed=1, run_id=0, exact_ar=True)
+    b = dryden.synthesize(H, u, 0.3 * u, T, dz=2.0, seed=1, run_id=0, exact_ar=True, l_blend=None)
+    c = dryden.synthesize(H, u, 0.3 * u, T, dz=2.0, seed=1, run_id=0, exact_ar=True, l_blend="pbl")
+    assert all(np.array_equal(a[k], b[k]) for k in a)
+
+    def breaks(L, z):                                                       # 2nd difference minus its local median: isolated slope break
+        d2 = np.diff(np.diff(L)) / 2.0
+        loc = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(d2, 5, mode="edge"), 11), axis=1)
+        return np.abs(d2 - loc)[z[1:-1] >= 20.0].max()
+    assert breaks(a["L_u"][0], a["z"]) > 0.3 and max(breaks(c[k][0], c["z"]) for k in ("L_u", "L_w")) < 0.02

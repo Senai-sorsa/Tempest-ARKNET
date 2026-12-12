@@ -35,10 +35,12 @@ def fit_col(e, sd, y, k, spread):
     if k is None:                                          # bias only
         return float((y - e).mean()), 1.0, 1.0
     ec = e - e.mean()
+    if not (ec * ec).sum() > 0:   # audit AUD-116: constant e, no slope to fit
+        return float((y - e).mean()), 1.0, 1.0
     b = float((ec * (y - y.mean())).sum() / (ec * ec).sum())
     b = (b * n + k) / (n + k)
     a = float(y.mean() - b * e.mean())
-    s = float(np.sqrt(((a + b * e - y) ** 2).mean()) / np.sqrt((sd ** 2).mean())) if spread else 1.0
+    s = float(np.sqrt(((a + b * e - y) ** 2).mean()) / np.sqrt((sd ** 2).mean())) if spread and (sd ** 2).mean() > 0 else 1.0   # audit AUD-116
     return a, b, s
 
 

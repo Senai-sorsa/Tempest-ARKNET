@@ -82,8 +82,9 @@ def gmst_table(root="data/raw/indices", window=60):
 def gmst_at(sm, times):
     """Smoothed GMST for each timestamp's month (float32); months past the table carry the last value forward."""
     months = pd.DatetimeIndex(times).to_period("M").to_timestamp()
-    i = np.clip(sm.index.searchsorted(months, side="right") - 1, 0, len(sm) - 1)  # latest table month at or before each one
-    return sm.to_numpy()[i].astype(np.float32)
+    i = sm.index.searchsorted(months, side="right") - 1  # latest table month at or before each one
+    out = sm.to_numpy()[np.clip(i, 0, len(sm) - 1)].astype(np.float32)
+    return np.where(i < 0, np.float32(np.nan), out)  # audit AUD-062: months before the table were given its first value
 
 
 def oni_lag(table, times, months=3):
@@ -101,7 +102,7 @@ def analog(table, times, lag_days, m, rng, before, k=8, causal_sd=False):
     times = pd.DatetimeIndex(times)
     lag = pd.Timedelta(days=lag_days)
     sd = np.nanstd((table[table.index.year < before] if causal_sd else table)[COLS].to_numpy(np.float64), 0)
-    now = at(table, times - lag) / sd
+    now = at(table, times.to_period("M").to_timestamp() - lag) / sd   # audit AUD-050: same month-start anchor as cand - lag (mid-month times leaked the target month)
     out = np.full((len(times), m, len(COLS)), np.nan, np.float32)
     for mo in np.unique(times.month):
         r = np.flatnonzero(times.month == mo)

@@ -121,6 +121,10 @@ def test_subgrid_is_opt_in():
     assert np.array_equal(sub.runs["u"][node], std.runs["u"][node]) and (sub.runs["v"][~node] != std.runs["v"][~node]).all()
     assert sub.runs["temp"].equals(std.runs["temp"]) and "subgrid-wind-gx21-statistical-not-model-output" in sub.info["quality"]
     assert not any("subgrid" in s for s in std.info["quality"])
+    raw, fl = mc(subgrid="raw"), mc(realism="flight")                              # FR-6/FR-7 opt-ins: same node rule, own flag
+    assert raw.runs.equals(fl.runs) and np.array_equal(raw.runs["u"][node], std.runs["u"][node]) and (raw.runs["u"][~node] != sub.runs["u"][~node]).all()
+    assert "subgrid-wind-gx21raw-statistical-not-model-output" in fl.info["quality"] and mc(realism="tables").runs.equals(std.runs)
+    assert raises(ValueError, lambda: mc(realism="physics")) and raises(ValueError, lambda: mc(realism="flight", subgrid=True))
 
 
 def test_height_frame_is_opt_in():

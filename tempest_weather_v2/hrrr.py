@@ -30,6 +30,8 @@ def fetch_wind(lat, lon, when_utc, now=None, fetch=None):
     base = ARCHIVE if hour < now - timedelta(days=2) else LIVE
     url = (f"{base}?latitude={lat:.4f}&longitude={lon:.4f}&start_date={day}&end_date={day}&hourly=wind_speed_10m,wind_direction_10m&models=ncep_hrrr_conus&wind_speed_unit=ms&timezone=UTC")
     d = (fetch or (lambda u: _net.fetch_json(u, service="open-meteo", retries=2, timeout=60)))(url)
+    if not isinstance(d, dict) or d.get("error") or "hourly" not in d:   # audit AUD-101: Open-Meteo error envelope gave KeyError
+        raise LookupError(f"HRRR request failed: {(d or {}).get('reason', 'no hourly data') if isinstance(d, dict) else 'bad reply'}")
     h = d["hourly"]
     key = hour.strftime("%Y-%m-%dT%H:00")
     if key not in h["time"]:

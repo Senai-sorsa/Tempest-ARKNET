@@ -12,7 +12,8 @@ from tempest.ingest import index_forecast, indices
 def row_months(cond, year):
     """Rows -> month-start timestamps of the target date, from the day-of-year features and the year."""
     c = lambda k: cond[:, FEATURES.index(k)]
-    doy = np.round(np.arctan2(c("doy_sin"), c("doy_cos")) % (2 * np.pi) / (2 * np.pi) * 365.25).astype(int).clip(1, 366)
+    raw = np.arctan2(c("doy_sin"), c("doy_cos")) % (2 * np.pi) / (2 * np.pi) * 365.25
+    doy = np.where(raw < 0.875, 366, np.round(raw)).astype(int).clip(1, 366)   # audit AUD-106: doy 366 wraps to 0.75, not December -> January
     t = pd.to_datetime(pd.Series(np.asarray(year).astype(int).astype(str))) + pd.to_timedelta(doy - 1, "D")
     return pd.DatetimeIndex(t).to_period("M").to_timestamp()
 

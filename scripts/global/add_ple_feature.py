@@ -22,7 +22,7 @@ COLS = ["elev_site", "oro_m", "sdor", "slor", "tpi_m"]
 
 def fit_edges(x, K):
     """Quantile edges 0, 1/K .. 1 of x, repeated values merged (>= 2 edges kept)."""
-    e = np.unique(np.quantile(np.asarray(x, float), np.linspace(0, 1, K + 1)))
+    e = np.unique(np.nanquantile(np.asarray(x, float), np.linspace(0, 1, K + 1)))   # audit AUD-120
     return e if len(e) >= 2 else np.array([e[0], e[0] + 1.0])
 
 

@@ -152,3 +152,118 @@ def test_rk2c_bundle_rep_sd_widens_sd_only(bundle, tmp_path):
     mu0, sd0 = gf0.correct(fc, 35.0, 20.0, 100.0, np.datetime64("2023-06-01T12"), 48.0)
     mu, sd = gf.correct(fc, 35.0, 20.0, 100.0, np.datetime64("2023-06-01T12"), 48.0)
     assert np.array_equal(mu, mu0) and np.allclose(sd, np.sqrt(sd0 ** 2 + 0.25), rtol=1e-5)
+
+
+def test_0nw_conv_export_and_seed_ensemble_bundle(tmp_path):
+    """0nw (opt-in): a B1 conv net exports with ONNX parity, and a 2-member bundle moment-matches the members (as mf_seed_ens)."""
+    r = fake_rows(3000)
+    rows = tmp_path / "rows.npz"
+    np.savez(rows, **r)
+    np.savez(tmp_path / "copula.npz", C=np.tile(np.eye(mf.D, dtype=np.float32), (4, 1, 1)))
+    cks = [mf.train(r, str(tmp_path / f"c{s}.pt"), width=32, depth=1, epochs=1, device="cpu", seed=s, conv=4, log=lambda *_: None)
+           for s in (0, 1)]
+    man, g = ev.export(cks[0], str(tmp_path / "copula.npz"), str(rows), str(tmp_path / "b0"))
+    assert man["net"]["conv"] == 4 and "members" not in man and g["onnx_parity_ok"]
+    ev.export(cks[1], str(tmp_path / "copula.npz"), str(rows), str(tmp_path / "b1"))
+    man, g = ev.export(cks[0], str(tmp_path / "copula.npz"), str(rows), str(tmp_path / "be"), members=[cks[1]])
+    assert man["members"] == ["corrector_m1.onnx"] and g["onnx_parity_ok"]
+    fc = np.linspace(-5, 30, mf.D).astype(np.float32)
+    a = (35.0, 20.0, 100.0, np.datetime64("2023-06-01T12"), 48.0)
+    (m0, s0), (m1, s1) = (gfm.GlobalForecast(str(tmp_path / b), override=True).correct(fc, *a) for b in ("b0", "b1"))
+    me, se = gfm.GlobalForecast(str(tmp_path / "be"), override=True).correct(fc, *a)
+    assert np.allclose(me, (m0 + m1) / 2, atol=1e-5)
+    assert np.allclose(se, np.sqrt((s0 ** 2 + s1 ** 2) / 2 + ((m0 - m1) / 2) ** 2), rtol=1e-5)
+    bad = dict(cks[1], xm=cks[1]["xm"] + 1)
+    with pytest.raises(SystemExit):
+        ev.export(cks[0], str(tmp_path / "copula.npz"), str(rows), str(tmp_path / "bx"), members=[bad])   # other scaling refused
+
+
+def _fake_clim(K, last=2020):
+    """Small clim_global table (the layout of test_global_stages) with K columns, fitted on years <= last."""
+    from tempest.geo import clim_global as cg
+    from tempest.geo.clim import basis
+    rng = np.random.default_rng(5)
+    E, B = cg.N_EOF, basis(np.array(["2000-01-01"], "datetime64[h]"), 0.0).shape[1]
+    glat, glon = np.arange(-90, 91, 30.0), np.arange(-180, 180, 30.0)
+    tab = dict(lat=glat, lon=glon, n_eof=E, last=last)
+    for k in ("mu", "logvar"):
+        tab |= {f"{k}_grid": rng.normal(size=(len(glat), len(glon), B - 1, E)).astype(np.float16), f"{k}_eof": rng.normal(size=(E, K)) * 0.1,
+                f"{k}_scale": rng.uniform(0.5, 2, K), f"{k}_mean": rng.normal(size=K) * 0.1,
+                f"{k}_m0_grid": rng.normal(size=(len(glat), len(glon), K)).astype(np.float16),
+                f"{k}_m0_mean": rng.normal(size=K) * 0.1, f"{k}_m0_scale": rng.uniform(0.5, 2, K),
+                f"{k}_m0_eof": np.linalg.qr(rng.normal(size=(K, K)))[0][:min(E, K)]}
+    return tab
+
+
+def test_0nx_mix_bundle_arms_and_draw(tmp_path, monkeypatch):
+    """0nx (opt-in): a D5 mix bundle (net + member + clim arm q) exports with ONNX parity, arms() equals torch predict() per arm,
+    and sample() with all weight on one arm draws that arm's Gaussian (the no-mix path); refusals for a bad q / bad w."""
+    r = fake_rows(3000)
+    rows = tmp_path / "rows.npz"
+    np.savez(rows, **r)
+    np.savez(tmp_path / "copula.npz", C=np.tile(np.eye(mf.D, dtype=np.float32), (4, 1, 1)))
+    tab = _fake_clim(mf.D + 3)
+    np.savez(tmp_path / "clim.npz", **tab)
+    kw = dict(width=32, depth=1, epochs=1, device="cpu", log=lambda *_: None)
+    p, s_ = (mf.train(r, str(tmp_path / f"p{k}.pt"), seed=k, **kw) for k in (0, 1))
+    q = mf.train(r, str(tmp_path / "q.pt"), clim=tab, seed=2, **kw)
+    cp, cl = str(tmp_path / "copula.npz"), str(tmp_path / "clim.npz")
+    w = np.zeros((3, mf.D)); w[2, :mf.D // 2] = 1; w[0, mf.D // 2:] = 0.5; w[1, mf.D // 2:] = 0.5
+    man, g = ev.export(p, cp, str(rows), str(tmp_path / "bm"), members=[s_], mix=dict(q=q, w=w, clim=cl))
+    assert man["mix"]["arms"] == ["corrector.onnx", "corrector_m1.onnx", "corrector_q.onnx"] and g["onnx_parity_ok"]
+    G = gfm.GlobalForecast(str(tmp_path / "bm"), override=True)
+    fc = np.linspace(-5, 30, mf.D).astype(np.float32)
+    a = (35.0, 20.0, 100.0, np.datetime64("2023-06-01T12"), 48.0)
+    rr = dict(fc=fc[None], lat=np.array([a[0]]), lon=np.array([a[1]]), oro=np.array([a[2]]), valid=np.array([a[3]]), lead_h=np.array([a[4]]))
+    for (mu, sd), ck, cli in zip(G.arms(fc, *a), (p, s_, q), (None, None, tab)):
+        m0, s0 = mf.predict(ck, mf.inputs(rr, clim=cli))
+        assert np.allclose(mu, m0[0], atol=1e-4) and np.allclose(sd, s0[0], rtol=1e-4)
+    assert np.allclose(G.correct(fc, *a)[0], gfm.GlobalForecast(str(tmp_path / "bm"), override=True).correct(fc, *a)[0])
+    w1 = np.zeros((3, mf.D)); w1[2] = 1
+    ev.export(p, cp, str(tmp_path / "rows.npz"), str(tmp_path / "bq"), members=[s_], mix=dict(q=q, w=w1, clim=cl))
+    Gq = gfm.GlobalForecast(str(tmp_path / "bq"), override=True)
+    arms = Gq.arms(fc, *a)
+    z = np.random.default_rng(0).standard_normal((1, 50, mf.D))
+    d = mf.mix_draw([(m_[None], s_[None]) for m_, s_ in arms], w1, m=50, seed=1, z=z)[0]
+    assert np.allclose(d, arms[2][0] + arms[2][1] * z[0], atol=1e-4)      # all weight on q = q's Gaussian
+    with pytest.raises(SystemExit):
+        ev.export(p, cp, str(rows), str(tmp_path / "b1"), mix=dict(q=p, w=w[:2], clim=cl))      # q without --clim
+    with pytest.raises(SystemExit):
+        ev.export(p, cp, str(rows), str(tmp_path / "b2"), members=[s_], mix=dict(q=q, w=w * 2, clim=cl))   # columns not summing to 1
+    np.savez(tmp_path / "clim_late.npz", **_fake_clim(mf.D + 3, last=2022))
+    with pytest.raises((SystemExit, ValueError)):
+        ev.export(p, cp, str(rows), str(tmp_path / "b3"), members=[s_], mix=dict(q=q, w=w, clim=str(tmp_path / "clim_late.npz")))
+    wl = np.stack([w, w])
+    with pytest.raises(SystemExit):   # 0ny: lead bands must end at >= 240 h
+        ev.export(p, cp, str(rows), str(tmp_path / "b4"), members=[s_], mix=dict(q=q, w=wl, clim=cl, lead_hi=[48, 200]))
+    with pytest.raises(SystemExit):   # 0ny: w must carry the lead axis
+        ev.export(p, cp, str(rows), str(tmp_path / "b5"), members=[s_], mix=dict(q=q, w=w, clim=cl, lead_hi=[48, 240]))
+    assert not any(os.path.exists(tmp_path / b) for b in ("b1", "b2", "b3", "b4", "b5"))   # refusals write nothing
+
+
+@NEEDS_STATICS
+def test_0nx_mix_bundle_sample_end_to_end(tmp_path, monkeypatch):
+    """0nx: sample() on a mix bundle draws, seeded and repeatable, flags modeF-mix-d5; a plain bundle has no such flag."""
+    monkeypatch.setattr(gfm, "CACHE", tmp_path / "cache")
+    r = fake_rows(3000)
+    np.savez(tmp_path / "rows.npz", **r)
+    np.savez(tmp_path / "copula.npz", C=np.tile(np.eye(mf.D, dtype=np.float32), (4, 1, 1)))
+    tab = _fake_clim(mf.D + 3)
+    np.savez(tmp_path / "clim.npz", **tab)
+    kw = dict(width=32, depth=1, epochs=1, device="cpu", log=lambda *_: None)
+    p, q = mf.train(r, str(tmp_path / "p.pt"), seed=0, **kw), mf.train(r, str(tmp_path / "q.pt"), clim=tab, seed=2, **kw)
+    w = np.full((2, mf.D), 0.5)
+    ev.export(p, str(tmp_path / "copula.npz"), str(tmp_path / "rows.npz"), str(tmp_path / "bm"), mix=dict(q=q, w=w, clim=str(tmp_path / "clim.npz")))
+    start = int(datetime(2026, 12, 1, 0, tzinfo=timezone.utc).timestamp())
+    gf = gfm.GlobalForecast(str(tmp_path / "bm"), override=True)
+    now = datetime(2026, 12, 1, 7)
+    x, info = gf.sample(35.0, 20.0, "2026-12-03T18:10", n=64, seed=3, now=now, fetch=lambda *_: fake_doc(start))
+    x2, _ = gf.sample(35.0, 20.0, "2026-12-03T18:10", n=64, seed=3, now=now, fetch=lambda *_: fake_doc(start))
+    assert x.shape == (64, mf.D + 3) and np.isfinite(x).all() and np.array_equal(x, x2) and "modeF-mix-d5" in info["quality"]
+    # 0ny lead-banded weights: band <= 48 h all on q, band <= 240 h all on P -> the ~66 h draw equals the plain (P-only) bundle's
+    wl = np.zeros((2, 2, mf.D)); wl[0, 1] = 1; wl[1, 0] = 1
+    ev.export(p, str(tmp_path / "copula.npz"), str(tmp_path / "rows.npz"), str(tmp_path / "bl"), mix=dict(q=q, w=wl, clim=str(tmp_path / "clim.npz"), lead_hi=[48, 240]))
+    ev.export(p, str(tmp_path / "copula.npz"), str(tmp_path / "rows.npz"), str(tmp_path / "bp"))
+    xl, il = gfm.GlobalForecast(str(tmp_path / "bl"), override=True).sample(35.0, 20.0, "2026-12-03T18:10", n=64, seed=3, now=now, fetch=lambda *_: fake_doc(start))
+    xp, _ = gfm.GlobalForecast(str(tmp_path / "bp"), override=True).sample(35.0, 20.0, "2026-12-03T18:10", n=64, seed=3, now=now, fetch=lambda *_: fake_doc(start))
+    assert "modeF-mix-d5" in il["quality"] and np.allclose(xl, xp, atol=1e-3)

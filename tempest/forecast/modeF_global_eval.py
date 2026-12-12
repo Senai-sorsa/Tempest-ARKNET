@@ -78,6 +78,8 @@ def fit_baselines(r, years=mf.TRAIN):
         b2[l] = np.sqrt((y[j] ** 2).mean(0))
         for z in range(3):
             jz = j & (m["zone"] == z)
+            if not jz.any():   # zone absent (regional rows): fall back to the lead-day mean / sd
+                jz = j
             mu[l, z], sd[l, z] = y[jz].mean(0), y[jz].std(0)
     eps = 1e-3
     return dict(b2_sd=np.maximum(b2, eps).astype(np.float32), b3_mu=mu.astype(np.float32), b3_sd=np.maximum(sd, eps).astype(np.float32))
@@ -321,10 +323,17 @@ def main():
     evaluate(r, ck, tuple(g.years), g.out, b4=g.b4, copula=g.copula, clim=clim, sectors=g.sectors, b4_fair=g.b4_fair)
 
 
-def export(ck, copula, rows_path, out, gates=None, version="modeF_v1", n_check=1000):
+def export(ck, copula, rows_path, out, gates=None, version="modeF_v1", n_check=1000, members=(), mix=None):
     """Checkpoint + copula.npz (train-year correlation) -> runtime bundle (no torch needed to run it):
     corrector.onnx (input "x" = normalised inputs), tables.npz (xm, xs, ys, C), manifest.json, gates.json.
-    Refuses to overwrite; checks ONNX against torch on n_check rows (max |diff| <= 1e-4 on the raw outputs)."""
+    Refuses to overwrite; checks ONNX against torch on n_check rows (max |diff| <= 1e-4 on the raw outputs).
+    members (0nw, opt-in): more checkpoints of a seed ensemble (same rows, inputs and scaling) -> corrector_m1.onnx, ... and
+    manifest "members"; global_forecast then moment-matches them (0nt). Default () = the one-net bundle, unchanged.
+    mix (0nx, opt-in): dict(q=clim-arm checkpoint, w=(K, D) D5 weights over (ck, *members, q), clim=clim table path) ->
+    corrector_q.onnx, tables_q.npz, clim.npz (copy), mix_w.npy and manifest "mix"; global_forecast.sample() then draws the D5
+    mixture (modeF_global.mix_draw, copula normals) instead of the one Gaussian. correct() is unchanged. Default None.
+    0ny: mix may add lead_hi (increasing band upper edges, h, last >= 240); w is then (L, K, D), one weight set per lead band
+    (a lead uses the first band with lead_h <= lead_hi)."""
     import hashlib
     import json
     import onnxruntime as ort
@@ -335,24 +344,58 @@ def export(ck, copula, rows_path, out, gates=None, version="modeF_v1", n_check=1
         raise SystemExit("the runtime has no climate prior input: export a model trained without --clim")
     if ck.get("engression"):
         raise SystemExit("the runtime reads a Gaussian mean / sd head: an engression checkpoint (FC5a) has no export path yet")
+    if ck.get("lag"):
+        raise SystemExit("the runtime has no previous-run (lag) input: export a model trained without --lag")
+    if ck.get("lead_basis"):
+        raise SystemExit("the runtime does not build the A1 lead-basis inputs: export a model trained without lead_basis")
+    for m in members:   # 0nw: a seed ensemble shares the input recipe and the scaling, so one tables.npz serves all members
+        if any(m.get(k) for k in ("clim", "engression", "lag", "lead_basis")) or m["n_in"] != ck["n_in"] \
+                or not all(np.array_equal(m[k], ck[k]) for k in ("xm", "xs", "ys")):
+            raise SystemExit("members must be Gaussian nets with the first net's inputs and scaling (xm, xs, ys)")
+    if mix is not None:   # 0nx: validate before writing anything
+        from tempest.geo import clim_global as cg
+        q, w = mix["q"], np.asarray(mix["w"], np.float64)
+        if not q.get("clim") or any(q.get(k) for k in ("engression", "lag", "lead_basis", "lead_gate")):
+            raise SystemExit("the mix arm q must be a plain Gaussian net trained with --clim (no engression, lag, lead_basis, lead gate)")
+        clim_tab = cg.load(mix["clim"])
+        mf._clim_years_ok(clim_tab)
+        kd = (2 + len(members), mf.D)
+        lead_hi = None if mix.get("lead_hi") is None else np.asarray(mix["lead_hi"], float)
+        if lead_hi is not None and not (lead_hi.ndim == 1 and len(lead_hi) and (np.diff(lead_hi) > 0).all() and lead_hi[-1] >= 240):
+            raise SystemExit("mix lead_hi must be increasing band upper edges (h) ending at >= 240")
+        shape = kd if lead_hi is None else (len(lead_hi), *kd)
+        if w.shape != shape or not (np.isfinite(w).all() and (w >= 0).all() and np.allclose(w.sum(-2), 1.0)):
+            raise SystemExit(f"mix w must be {shape} ((L,) K, D), >= 0, summing to 1 over the arms")
     os.makedirs(out)
-    net = mf._net(ck["n_in"], ck["width"], ck["depth"], ck.get("dropout", 0.0))
-    net.load_state_dict(ck["state"])
-    net.eval()
-    onnx_path = os.path.join(out, "corrector.onnx")
-    torch.onnx.export(net, torch.zeros(1, ck["n_in"]), onnx_path, input_names=["x"], output_names=["o"],
-                      dynamic_axes={"x": {0: "n"}, "o": {0: "n"}}, opset_version=17, dynamo=False)
+    nets, names = [], ["corrector.onnx"] + [f"corrector_m{k}.onnx" for k in range(1, len(members) + 1)]
+    qs = [] if mix is None else [mix["q"]]
+    for c, nm in zip((ck, *members, *qs), names + ["corrector_q.onnx"] * len(qs)):
+        net = mf._net(c["n_in"], c["width"], c["depth"], c.get("dropout", 0.0), None, 0, c.get("conv", 0))   # conv 0 = the plain MLP
+        net.load_state_dict(c["state"])
+        net.eval()
+        torch.onnx.export(net, torch.zeros(1, c["n_in"]), os.path.join(out, nm), input_names=["x"], output_names=["o"],
+                          dynamic_axes={"x": {0: "n"}, "o": {0: "n"}}, opset_version=17, dynamo=False)
+        nets.append(net)
     with np.load(copula) as c:
         C = c["C"]
-    np.savez(os.path.join(out, "tables.npz"), xm=ck["xm"], xs=ck["xs"], ys=ck["ys"], C=C)
+    extra = {} if ck.get("rep_sd") is None else dict(rep_sd=np.asarray(ck["rep_sd"], np.float32))   # RK2c: global_forecast reads it
+    np.savez(os.path.join(out, "tables.npz"), xm=ck["xm"], xs=ck["xs"], ys=ck["ys"], C=C, **extra)
     r = dict(np.load(rows_path))
     rng = np.random.default_rng(0)
     i = np.sort(rng.choice(len(r["fc"]), min(n_check, len(r["fc"])), replace=False))
     X = ((mf.inputs(subset(r, i)) - ck["xm"]) / ck["xs"]).astype(np.float32)
-    with torch.no_grad():
-        ot = net(torch.as_tensor(X)).numpy()
-    oo = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"]).run(None, {"x": X})[0]
-    diff = float(np.abs(ot - oo).max())
+    diff = 0.0
+    if mix is not None:
+        import shutil
+        np.savez(os.path.join(out, "tables_q.npz"), xm=q["xm"], xs=q["xs"], ys=q["ys"])
+        np.save(os.path.join(out, "mix_w.npy"), w)
+        shutil.copyfile(mix["clim"], os.path.join(out, "clim.npz"))
+    Xs = [X] * len(names) + ([] if mix is None else [((mf.inputs(subset(r, i), clim=clim_tab) - q["xm"]) / q["xs"]).astype(np.float32)])
+    for net, nm, X in zip(nets, names + ["corrector_q.onnx"] * len(qs), Xs):
+        with torch.no_grad():
+            ot = net(torch.as_tensor(X)).numpy()
+        oo = ort.InferenceSession(os.path.join(out, nm), providers=["CPUExecutionProvider"]).run(None, {"x": X})[0]
+        diff = max(diff, float(np.abs(ot - oo).max()))
     h = hashlib.sha256()
     with open(rows_path, "rb") as f:
         for b in iter(lambda: f.read(1 << 20), b""):
@@ -365,6 +408,15 @@ def export(ck, copula, rows_path, out, gates=None, version="modeF_v1", n_check=1
                         dropout=float(ck.get("dropout", 0.0)), wd=float(ck.get("wd", 1e-4))),
                val_crps_std=float(ck["val_crps"]), rows=os.path.basename(rows_path), rows_sha256=h.hexdigest(),
                copula=os.path.relpath(copula), onnx_vs_torch_maxabs=diff)
+    if ck.get("conv"):
+        man["net"]["conv"] = int(ck["conv"])
+    if members:
+        man["members"] = names[1:]
+        man["ensemble"] = "moment-matched Gaussian over corrector.onnx + members: mu = mean mu_i, sd^2 = mean sd_i^2 + var mu_i (0nt)"
+    if mix is not None:
+        man["mix"] = dict(arms=names + ["corrector_q.onnx"], q="corrector_q.onnx", q_tables="tables_q.npz", clim="clim.npz",
+                          clim_last=int(clim_tab["last"]), weights="mix_w.npy", **({} if lead_hi is None else dict(lead_hi=lead_hi.tolist())),
+                          draw="D5 mixture per column (modeF_global.mix_draw) of the arms' Gaussians (+ rep_sd), copula normals (0nu / 0nx)")
     json.dump(man, open(os.path.join(out, "manifest.json"), "w"), indent=1)
     g = dict(status="pending", note="gate not decided yet") if gates is None else json.load(open(gates))
     g["onnx_vs_torch_maxabs"] = diff

@@ -120,9 +120,9 @@ def landing_dispersion(mc, apogee_agl_m=wc.FLIGHT_DEFAULT["apogee_m"], main_agl_
     z = alt - (mc.site.elev_m if isinstance(mc, api.MonteCarlo) else alt[0])
     if apogee_agl_m > z[-1]:
         raise ValueError(f"apogee {apogee_agl_m} m AGL is above the profile top {z[-1]:.0f} m AGL")
-    mid = np.arange(0.0, apogee_agl_m, dz) + dz / 2
-    mid = mid[mid < apogee_agl_m]
-    lay = np.minimum(dz, apogee_agl_m - (mid - dz / 2))                 # the last layer may be partial
+    bot = np.arange(0.0, apogee_agl_m, dz)
+    lay = np.minimum(dz, apogee_agl_m - bot)                            # the last layer may be partial
+    mid = bot + lay / 2                                                 # audit AUD-014: a short top layer was dropped
     t = lay / np.where(mid > main_agl_m, v_drogue, v_main)
     e = np.stack([np.interp(mid, z, r) for r in w["u"]]) @ t + apogee_offset_m[0]
     nn = np.stack([np.interp(mid, z, r) for r in w["v"]]) @ t + apogee_offset_m[1]

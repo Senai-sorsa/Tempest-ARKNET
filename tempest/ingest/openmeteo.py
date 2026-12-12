@@ -32,7 +32,7 @@ fetcher = _lg.fetch  # replaced by tests
 
 
 def _url(api, params):
-    q = {k: (",".join(v) if isinstance(v, (list, tuple)) else v) for k, v in params.items() if v is not None}
+    q = {k: (",".join(map(str, v)) if isinstance(v, (list, tuple)) else v) for k, v in params.items() if v is not None}
     return BASES[api] + "?" + urllib.parse.urlencode(q, safe=",")
 
 
@@ -52,7 +52,12 @@ def get(api, params, max_age_hours=None, cache_dir=None):
             raise RuntimeError(f"Open-Meteo refused the request: {doc.get('reason')}")
     except Exception:
         if cached is not None:  # degrade to the last good answer, flagged
-            cached["_stale"] = True
+            if isinstance(cached, dict):  # audit AUD-061: multi-point replies are lists
+                cached["_stale"] = True
+            else:
+                for c in cached:
+                    if isinstance(c, dict):
+                        c["_stale"] = True
             return cached
         raise
     os.makedirs(d, exist_ok=True)

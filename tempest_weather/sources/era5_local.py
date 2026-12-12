@@ -43,11 +43,12 @@ def profile(store, lat, lon, t_utc):
     i = np.searchsorted(times, t)
     if i >= len(times) or times[i] != t:
         raise LookupError(f"the ERA5 store has no {str(t)[:13]} UTC (it keeps UTC hours {sorted(set((times[-2000:].astype('datetime64[h]').astype(int) % 24).tolist()))} and ends {str(times[-1])[:10]}; the night hours UTC 05-11 need the night store, see the module note)")
-    p = int(np.argmin((store.lat.values - lat) ** 2 + (store.lon.values - lon) ** 2))
+    dlon = (store.lon.values - lon + 180.0) % 360.0 - 180.0                   # AUD-069: 0..360 stores and the antimeridian
+    p = int(np.argmin((store.lat.values - lat) ** 2 + dlon ** 2))
     d = store.isel(point=p, time=int(i))
     out = {k: np.asarray(d[k].values, float) for k in ("u", "v", "T", "RH")}
     out.update({k: float(d[k].values) for k in ("t2m", "sp", "rh2m")})
     out.update(elev=float(d["z_sfc"].values), point=p, time=str(t))
-    if not all(np.isfinite(out[k]).all() for k in ("u", "v", "T", "RH")):
+    if not all(np.isfinite(out[k]).all() for k in ("u", "v", "T", "RH", "t2m", "sp", "rh2m", "elev")):   # AUD-080: surface too
         raise LookupError("the ERA5 profile has missing levels at that time and place")
     return out

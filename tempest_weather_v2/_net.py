@@ -51,7 +51,7 @@ def _rate_limit(service, sleep, clock):
     if service not in RATE_LIMITS:
         return
     gap, per_day = RATE_LIMITS[service]
-    wait = gap - (clock() - _last_call.get(service, -1e9))
+    wait = min(gap, gap - (clock() - _last_call.get(service, -1e9)))   # audit AUD-102: a different clock could ask for hours of sleep
     if wait > 0:
         sleep(wait)
     if per_day:

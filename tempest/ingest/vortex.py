@@ -14,6 +14,7 @@ AM_DIR = "data/raw/dl_cpc_ao"   # CPC daily AO / AAO, cut to 1991-2025 at downlo
 def vx_table(path=INDEX, kind="T"):  # kind "U": T37 ux50 = 50 hPa zonal-mean u anomaly at 55-65 deg (m/s), vortex strength
     """{(hemisphere 'N'/'S', 'YYYY-MM'): anomaly K}; climatology from 1991-2020 only."""
     d = pd.read_csv(path)
+    d = d[d.month.str[:4].astype(int) <= 2025]  # audit AUD-051: 2026 is the locked final-test window (as am_table / ad_table / ix_table)
     d["m"] = d.month.str[5:].astype(int)
     base = d[d.month.str[:4].astype(int) <= 2020]
     out = {}
@@ -25,7 +26,7 @@ def vx_table(path=INDEX, kind="T"):  # kind "U": T37 ux50 = 50 hPa zonal-mean u 
 
 def vx50(lat, times, table=None, lag=0):  # lag: months back (T34b vx50_l1 = last month's value, known at forecast time)
     """vx50 for arrays of latitude and times (anything pandas reads); NaN where the month is outside the table."""
-    table = table or vx_table()
+    table = vx_table() if table is None else table  # audit AUD-063: {} read the CSV
     mo = (pd.DatetimeIndex(pd.to_datetime(np.asarray(times))).to_period("M") - lag).strftime("%Y-%m")
     return np.array([table.get(("N" if la >= 0 else "S", m), np.nan) for la, m in zip(np.asarray(lat), mo)], np.float32)
 
@@ -43,7 +44,8 @@ def am_table(d=AM_DIR):
 def vd_table(path=INDEX_DAILY, window=10, gap=5, cols=("T50_NH", "T50_SH")):  # T43b uj: cols U300_NH / U300_SH (m/s)
     """T38 sub-monthly vortex: {(hem, 'YYYY-MM-DD'): mean polar-cap 50 hPa T anomaly (K) over the `window` days ending `gap` days
     before that date} (known at run time, ERA5T lags ~5 days). Anomaly vs a 31-day-smoothed 1991-2020 day-of-year mean."""
-    d = pd.read_csv(path, parse_dates=["date"]).set_index("date").asfreq("D")
+    d = pd.read_csv(path, parse_dates=["date"]).set_index("date")
+    d = d[d.index.year <= 2025].asfreq("D")  # audit AUD-051: 2026 is locked
     doy = np.minimum(d.index.dayofyear, 365)  # Feb 29 / Dec 31 of leap years share day 365
     out = {}
     for hem, col in zip("NS", cols):
@@ -117,7 +119,7 @@ def parse(name):
 def lookup(name, lat, times, table=None):
     """value of input column `name` (see parse) for arrays of latitude and times; NaN outside the table."""
     base, lag = parse(name)
-    table = table or TABLES[base]()
+    table = TABLES[base]() if table is None else table
     if base in DAILY:  # keyed by day, no month lag
         day = pd.DatetimeIndex(pd.to_datetime(np.asarray(times))).strftime("%Y-%m-%d")
         return np.array([table.get(("N" if la >= 0 else "S", k), np.nan) for la, k in zip(np.asarray(lat), day)], np.float32)

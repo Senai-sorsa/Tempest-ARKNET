@@ -83,7 +83,7 @@ def apply(w, x, q):
     Rank-preserving: the sample of rank r gets w * x + (1 - w) * q[r]. Columns with w = 1 are untouched."""
     cols = np.flatnonzero(np.asarray(w) < 1)
     if len(cols) == 0:
-        return x
+        return clip_ranges(x.copy())   # audit AUD-049: same contract as the blended path (fresh, clipped copy)
     out = x.copy()
     xs = x[..., cols]
     rank = np.argsort(np.argsort(xs, axis=1), axis=1)

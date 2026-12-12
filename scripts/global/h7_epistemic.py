@@ -25,6 +25,8 @@ def seed_split(x, k):
     m -= m % k
     g = x[:, :m].reshape(n, m // k, k, d)                     # [:, r, s] = draw r * k + s -> seed s
     per = m // k
+    if per < 2:   # audit AUD-123: a within-seed variance needs 2 draws per seed
+        raise ValueError(f"seed_split needs >= {2 * k} draws, got {x.shape[1]}")
     mu = np.nanmean(g, 1)                                     # (n, k, D) seed means
     within = np.nanmean(np.nanvar(g, 1, ddof=1), 1)           # (n, D) mean within-seed variance
     between = np.nanvar(mu, 1, ddof=1) - within / per         # remove the sampling noise of a mean of `per` draws
@@ -37,6 +39,8 @@ def flag_ratio(score, crps, q=0.9):
     ok = np.isfinite(score) & np.isfinite(crps)
     s, c = score[ok], crps[ok]
     top = s >= np.quantile(s, q)
+    if top.all() or not top.any():   # audit AUD-123: constant score, no split
+        return np.nan
     return c[top].mean() / c[~top].mean()
 
 

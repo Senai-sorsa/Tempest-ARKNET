@@ -143,7 +143,7 @@ def check(pr, pts, k=5, size_km=1000.0, seed=0):
                 emp = float(np.quantile(yb, q))
                 rows.append(dict(fold=f, band=f"{b[0]}-{b[1]}", q=q, n=len(yb), model=0.5 * (lo + hi), empirical=emp,
                                  ratio=0.5 * (lo + hi) / emp))
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame(rows, columns=["fold", "band", "q", "n", "model", "empirical", "ratio"])   # audit AUD-046: no fold -> KeyError
     df["pass"] = (df["ratio"] - 1).abs() <= TOL
     return df
 

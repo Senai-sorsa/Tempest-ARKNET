@@ -303,11 +303,11 @@ class MoEGenerator(Generator, Tables):
     def aux_loss(self):
         return self.head[1].aux_loss
 
-    def forward(self, cond, m=1, eps=None):
+    def forward(self, cond, m=1, eps=None, chi=None, obs=None, xs=None):   # audit AUD-008: Generator callers pass chi / obs / xs
         self.head[1].ctx = cond[:, self.doy_cols]
         if not self.training:
             self.head[1].aux_loss = None
-        return super().forward(cond, m, eps)
+        return super().forward(cond, m, eps, chi, obs, xs)
 
 
 # ---------------------------------------------------------------- H4: EOF large scale + AR(1) small scale

@@ -222,7 +222,9 @@ class Atmosphere:
     def perturbed(self, perturbation):
         """A copy of this reader with a frozen wind perturbation (dict z, east, north, up; see `perturbation=`) added to the wind tables; used by the harness for the wind-persistence increment."""
         samples, k, kw = self._ctor
-        return Atmosphere(samples, k, perturbation=perturbation, **kw)
+        a = Atmosphere(samples, k, perturbation=perturbation, **kw)
+        a.elevation_m = self.elevation_m                   # AUD-093: keep an anchor(on_mismatch='shift') elevation
+        return a
 
     # ---- coordinate handling
     def _agl(self, alt):
@@ -384,6 +386,7 @@ class Atmosphere:
             return self
         if on_mismatch == "shift":
             self.elevation_m = float(launch_altitude_m)
+            self._t._tail = None                           # AUD-093: the above-top tail was cached for the old elevation
             return self
         raise ValueError(f"launch altitude {launch_altitude_m:.1f} m differs from the atmosphere's site elevation {self.elevation_m:.1f} m by more than {tolerance_m} m; "
                          "give the pad elevation when you generate the atmosphere, or anchor(..., on_mismatch='shift')")

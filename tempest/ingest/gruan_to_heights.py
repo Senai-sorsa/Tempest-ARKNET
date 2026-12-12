@@ -32,6 +32,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from tempest.calibrate.station import to_grid
+from tempest.geo.holdout import locked_mask
 from tempest.ingest.igra_to_heights import EXT_HEIGHTS, MISSING, enc
 
 UNC_SCALE = {"u_unc": 100, "v_unc": 100, "T_unc": 1000, "RH_unc": 100}
@@ -77,15 +78,24 @@ def _k_from_comment(comment):
     return float(m[1]) if m else None
 
 
+def _fill_nan(x, attrs):
+    """audit AUD-104: NetCDF _FillValue / missing_value (GRUAN GDPs use -999) -> NaN; they passed np.isfinite as data."""
+    for key in ("_FillValue", "missing_value"):
+        f = attrs.get(key)
+        if f is not None:
+            x[np.isin(x, np.ravel(np.asarray(f, np.float64)))] = np.nan
+    return x
+
+
 def read_rs41(path):
     import h5py
     with h5py.File(path, "r") as h:
-        r = {v: h[v][()].astype(np.float64) for v in ("press", "temp", "rh", "wzon", "wmeri", "alt_amsl", "lat", "lon")}
+        r = {v: _fill_nan(h[v][()].astype(np.float64), h[v].attrs) for v in ("press", "temp", "rh", "wzon", "wmeri", "alt_amsl", "lat", "lon")}
         unc = {}
         for v in ("temp_uc", "rh_uc", "wzon_uc", "wmeri_uc"):
             k = h[v].attrs.get("g_coverage_factor")
             assert k is not None, f"{v}: no g_coverage_factor"
-            unc[v] = h[v][()].astype(np.float64) / float(np.ravel(k)[0])
+            unc[v] = _fill_nan(h[v][()].astype(np.float64), h[v].attrs) / float(np.ravel(k)[0])
         wmo = _txt(h.attrs.get("g.MeasurementSystem.WmoCode", b""))
     return dict(z=r["alt_amsl"], p=r["press"] * 100, T=r["temp"], RH=r["rh"], u=r["wzon"], v=r["wmeri"], lat=r["lat"], lon=r["lon"],
                 u_unc=unc["wzon_uc"], v_unc=unc["wmeri_uc"], T_unc=unc["temp_uc"], RH_unc=unc["rh_uc"], wmo=wmo.strip())
@@ -95,7 +105,7 @@ def read_rs92(path):
     from scipy.io import netcdf_file
     with netcdf_file(path, "r", mmap=False) as h:
         V = h.variables
-        g = lambda v: np.array(V[v][:], np.float64)  # noqa: E731
+        g = lambda v: _fill_nan(np.array(V[v][:], np.float64), V[v]._attributes)  # noqa: E731
         k = {}
         for v in ("u_temp", "u_rh", "u_wspeed", "u_wdir"):
             kv = _k_from_comment(_txt(V[v]._attributes.get("comment", b"")))
@@ -155,6 +165,8 @@ def convert_group(files, dst, held_wmo, grid=EXT_HEIGHTS):
             bad.append((os.path.basename(p), repr(e)[:200]))
             continue
         prof, la, lo, el = g
+        if np.isfinite(la) and np.isfinite(lo) and locked_mask(np.array([la]), np.array([lo])).any():   # audit AUD-103: only exact WMO ids were checked
+            return 0, [], f"holdout radius ({la:.2f}, {lo:.2f}): skipped"
         rows["time"].append(t); rows["lat"].append(la); rows["lon"].append(lo); rows["elev"].append(el)
         rows["src_file"].append(os.path.basename(p))
         for k, x in prof.items():

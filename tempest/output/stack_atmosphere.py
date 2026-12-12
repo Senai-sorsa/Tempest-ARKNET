@@ -24,7 +24,7 @@ def shrink(X, cm, k):
 def mix(X, C, w, min_launches=10):
     """CM1c (as data/kit/rebuild/cm1c_profile.build, one w): X, C {v: (n, M, L)} -> whole clim launches in the last members."""
     M = X["u"].shape[1]; out = {v: X[v].copy() for v in VARS}
-    ok = np.isfinite(C["u"]).any(2) & np.isfinite(C["T"]).any(2)
+    ok = np.logical_and.reduce([np.isfinite(C[v]).any(2) for v in VARS])   # audit AUD-039: v was not checked
     order = np.argsort(~ok, 1, kind="stable"); nv = ok.sum(1)
     k = int(round((1 - w) * M))
     for v in VARS:

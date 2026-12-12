@@ -46,7 +46,7 @@ class AcousticRayTracer:
                 c_eff = c_eff * (1.0 + zi / R_EARTH)
                 c_eff_src = c_eff_src * (1.0 + float(source_alt_m) / R_EARTH)
             for j, beta in enumerate(dep):
-                if beta <= 0.0:                                            # audit #9: cos is even; an upward or horizontal ray never comes down to the ground in this model
+                if beta <= 0.0 or beta > np.pi / 2:                    # audit #9 / AUD-070 (past vertical the ray ran backwards): cos is even; an upward or horizontal ray never comes down to the ground in this model
                     continue
                 a = np.cos(beta) / c_eff_src
                 s = a * c_eff                                              # cos(theta) along the ray

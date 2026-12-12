@@ -62,7 +62,7 @@ def main():
     for v in valid:
         for L in leads:
             s = v - dt.timedelta(hours=L)
-            assert s.year <= 2025, "no 2026 data"
+            assert s.year <= 2025 and v.year <= 2025, "no 2026 data"   # audit AUD-131/132: the valid time is locked too
             key = f"gfs.{s:%Y%m%d}/{s:%H}/atmos/gfs.t{s:%H}z.pgrb2.0p25.f{L:03d}"
             fn = os.path.join(a.out, f"gfs_{s:%Y%m%d%H}_f{L:03d}_valid{v:%Y%m%d%H}.grib2")
             try:

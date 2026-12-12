@@ -65,7 +65,7 @@ def to_profiles(doc, elevation=None, liquid_phase=True):
     above = (np.array(LEVELS)[None, None, :] * 100.0 < sp[..., None] - 500.0) & (agl > 0)
     agl = np.where(above, agl, np.nan)
     shape = agl.shape[:-1] + (1,)
-    hw = np.concatenate([np.full(shape, 10.0), agl], -1)
+    hw = np.concatenate([np.full(shape, 10.0), np.where(agl > 10.0, agl, np.nan)], -1)   # AUD-054: a level below the 10 m anchor broke log_first
     ht = np.concatenate([np.full(shape, 2.0), agl], -1)
     rh_anchor = rh2m if rh2m is not None else np.take_along_axis(np.where(above, np.clip(rh, 0, 100), np.nan), np.argmax(above, -1)[..., None], -1)[..., 0]  # lowest above-ground level (Gemini 2026-11-20)
     out = dict(

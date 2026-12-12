@@ -8,6 +8,8 @@ Two variants: "wind" (the model's 10 m wind + season + hour + station flag; work
 generator's own 10 m wind sample is the input) and "wind+fg" (adds ERA5's own gust field fg10, past dates only).
 All speeds in m/s.
 """
+from datetime import timezone
+
 import numpy as np
 from scipy.optimize import minimize
 
@@ -26,16 +28,18 @@ def station_flag(lat, lon):
 
 def utc_hour(t):
     """Hour of day in UTC (with minutes) of a timestamp: the gust model was fitted with the UTC hour of the report, not the local solar hour."""
+    if getattr(t, "tzinfo", None) is not None:                         # audit AUD-052: an aware local time gave the local hour
+        t = t.astimezone(timezone.utc)
     return t.hour + t.minute / 60.0
 
 
 def design(ws, doy, hour, fg=None, station=None, stab=None):
     """Input matrix: 1, ws, ws^2, season and hour harmonics (hour = UTC hour), optional station flag and ERA5 gust (fg, fg - ws)."""
-    ws = np.asarray(ws, float)
-    a, h = 2 * np.pi * np.asarray(doy, float) / 365.25, 2 * np.pi * np.asarray(hour, float) / 24.0
+    ws, doy, hour = np.broadcast_arrays(np.asarray(ws, float), np.asarray(doy, float), np.asarray(hour, float))   # audit AUD-056: scalar doy / hour
+    a, h = 2 * np.pi * doy / 365.25, 2 * np.pi * hour / 24.0
     cols = [np.ones_like(ws), ws, ws ** 2 / 10.0, np.sin(a), np.cos(a), np.sin(h), np.cos(h)]
     if station is not None:
-        cols.append(np.asarray(station, float))
+        cols.append(np.broadcast_to(np.asarray(station, float), ws.shape))
     if fg is not None:
         fg = np.asarray(fg, float)
         cols += [fg, fg - ws]
@@ -57,7 +61,7 @@ def _nll(p, X, g, l2):
 def fit(X, g, l2=1.0):
     """X (n, k), observed peak gust g (n,) -> dict(theta, phi) (location and log-scale coefficients)."""
     k = X.shape[1]
-    sd = g.std() * np.sqrt(6) / np.pi
+    sd = max(g.std() * np.sqrt(6) / np.pi, 1e-3)                       # audit AUD-055: constant g gave log(0)
     p0 = np.zeros(2 * k)
     p0[0], p0[k] = g.mean() - EULER * sd, np.log(sd)
     r = minimize(_nll, p0, args=(X, g, l2), method="L-BFGS-B")

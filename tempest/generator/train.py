@@ -220,7 +220,7 @@ def load_npz(path):
     return out
 
 
-def widen_state(old, new, at):
+def widen_state(old, new, at, at_slope=None):
     """GX14: the init's weights for a model with more input columns. Only the first input layer (inp.weight) and the
     slope network's first layer (slope.0.weight) may differ, by extra input columns inserted at position `at` (after the
     old kept columns, before the noise); those columns get weight 0, so the widened model's output equals the init's."""
@@ -233,7 +233,8 @@ def widen_state(old, new, at):
         if k not in ("inp.weight", "slope.0.weight") or v.ndim != 2 or v.shape[0] != w.shape[0] or v.shape[1] > w.shape[1]:
             raise ValueError(f"init_widen: {k} {tuple(v.shape)} -> {tuple(w.shape)} cannot be widened")
         d = w.shape[1] - v.shape[1]
-        out[k] = torch.cat([v[:, :at], v.new_zeros(v.shape[0], d), v[:, at:]], 1)
+        a = at if k == "inp.weight" or at_slope is None else at_slope   # audit AUD-004: interactions slope sees the full cond
+        out[k] = torch.cat([v[:, :a], v.new_zeros(v.shape[0], d), v[:, a:]], 1)
     return out
 
 
@@ -1002,10 +1003,12 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                 raise ValueError(f"train_only: start weights lack {bad} or have unknown keys {list(extra)}")
         elif init_ck and cfg["init_widen"]:
             at_ = len(model.keep_cols) - (cond.shape[1] - init_ck[0]["n_cond"])
-            model.load_state_dict(widen_state(init_ck[k % len(init_ck)]["state"], model.state_dict(), at_))
+            # audit AUD-004: with interactions slope.0 takes the full cond, so the new kept columns sit at their full-cond index
+            at_s = model.keep_cols[at_] if cfg.get("interactions") and at_ < len(model.keep_cols) else None
+            model.load_state_dict(widen_state(init_ck[k % len(init_ck)]["state"], model.state_dict(), at_, at_s))
             if cfg["init_widen_lr"] != 1.0:          # GX19: the widened columns of these weights take k x larger steps
                 sd_ = dict(model.named_parameters()); d_ = cond.shape[1] - init_ck[0]["n_cond"]
-                widen_amp = [(sd_[n_], slice(at_, at_ + d_)) for n_ in ("inp.weight", "slope.0.weight")
+                widen_amp = [(sd_[n_], slice(at_ if n_ == "inp.weight" or at_s is None else at_s, (at_ if n_ == "inp.weight" or at_s is None else at_s) + d_)) for n_ in ("inp.weight", "slope.0.weight")
                              if n_ in sd_ and n_ in init_ck[0]["state"] and init_ck[0]["state"][n_].shape != sd_[n_].shape]
                 if k == 0:
                     log(f"init_widen_lr x{cfg['init_widen_lr']:g} on {d_} columns of " + ", ".join(n_ for n_ in ("inp.weight", "slope.0.weight") if any(sd_.get(n_) is q for q, _ in widen_amp)))

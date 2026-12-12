@@ -34,7 +34,10 @@ def fit_site(reference, site, hours=None, method="hourly", min_per_hour=20):
     if method == "hourly":
         if hours is None:
             raise ValueError("method 'hourly' needs the hour of day of every pair")
-        h = np.asarray(hours)[ok].astype(int) % 24
+        h = np.asarray(hours, float)[ok]
+        if not np.isfinite(h).all():                                    # audit AUD-099: NaN hours wrapped to hour 16
+            raise ValueError("hours must be finite")
+        h = h.astype(int) % 24
         f = np.full(24, cal["ratio"])
         for k in range(24):
             m = h == k
@@ -58,7 +61,10 @@ def apply_site(cal, speeds, hours=None, calm_zero=False):
     if cal["method"] == "hourly":
         if hours is None:
             raise ValueError("method 'hourly' needs the hour of day")
-        return x * cal["hourly"][np.asarray(hours).astype(int) % 24]
+        h = np.asarray(hours, float)
+        if not np.isfinite(h).all():                                    # audit AUD-099
+            raise ValueError("hours must be finite")
+        return x * cal["hourly"][h.astype(int) % 24]
     lo, hi = cal["src"], cal["dst"]
     out = np.interp(x, lo, hi)
     if calm_zero and lo[0] > 0:

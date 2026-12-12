@@ -59,13 +59,13 @@ Conventions used on this page:
 
 The network never sees raw lat/lon, so it cannot memorise places. It sees what makes places differ.
 
-- **Place statics.** Orography, land fraction, Köppen class.
+- **Place statics.** Orography, land fraction, coast distance, terrain roughness (no Köppen class: statics.py has none; Köppen is only a holdout-fold label).
 - **Per-place climatology tables.** Harmonic mean and spread from ERA5, plus EOF scores. This gives a sensible prior anywhere on Earth.
 - **Season and local solar hour.** These drive the boundary-layer and diurnal cycle.
 - **Climate drivers, chosen by test:**
   - **Polar-vortex driver, T34:** polar-cap 50 hPa T. This was the largest single gain of the T-series. T34b uses its 1-month-lagged form, the forecast-time default because it is known at forecast time.
   - **ONI, QBO 30 / 50 hPa, WWV:** kept from the pilot.
-  - **Daily AO / AAO:** T38.
+  - **Daily AO / AAO:** T43 (T43a; T38 is the sub-monthly vortex index).
   - **EESC, I9 / SB4:** equivalent effective stratospheric chlorine, the ozone-hole driver. It helps the polar cold tail at 12-18 km.
   - **Tried and neutral:** a lagged vortex wind plus an annular mode (T37), a jet input (T43b), the QBO phase as a main input (QBO1: it cannot fix spread; see its design note), and cloud / boundary-layer / CAPE climatologies (I4c: FAIL).
 - **Terrain at the station scale (the I5 ladder, adopted as I5f).** The model was weakest over rough terrain, where ERA5's smooth orography misses channelling and blocking. I5c added terrain statistics; I5d and I5e added directional slope at about 8 and 25 km. I5f is I5e plus the SB11n anchor. On the rough-terrain quarter (264 cases, 11 stations), u / v 0-1 km improved from -5.0 / -2.1 % (sb11n) to -6.4 / -3.4 %, with all-domain cells within 0.2 pt. The I5e gain was confirmed on two seeds (I5es, within 0.3 pt) and i5f_ft reproduces on seed 100 (I5fs).
@@ -95,7 +95,7 @@ The network never sees raw lat/lon, so it cannot memorise places. It sees what m
 - The balloon fine-tune helped the low levels but hurt upper tails. Two cells suffered: the QBO-easterly strong-wind tail at 12-18 km (+10.8 %) and the polar cold tail.
 - SB11 anchors levels from 11 km up to the pre-fine-tune base model, with a 4.5 km taper so the seam stays continuous.
 - **Results.** QBO-E tw spd>q90 12-18 went from +10.8 to -1.6 % (SB11n), and to -2.5 % in I5f. The polar T<q10 12-18 tail went to +2.2 %, against a gate of +4.5.
-- **The ladder took 14 rungs** (SB11b to SB11r): anchor height, taper, row fraction, a seam bug fixed in SB11c to SB11f, and seed checks SB11hs, SB11ks and SB11ns. This is the "5-10 variants before closing" rule in practice.
+- **The ladder took 13 lettered rungs** (SB11b to SB11n; SB11r is a later RH anchor-mix arm): anchor height, taper, row fraction, a seam bug fixed in SB11c to SB11f, and seed checks SB11hs, SB11ks and SB11ns. This is the "5-10 variants before closing" rule in practice.
 - **Upper RH at 12-18 km is still open:**
   - SB11o and SB11r gain on GRUAN, which is reference-grade humidity (SB11r -5.5 %);
   - but they lose on IGRA (SB11r +5.3 %);

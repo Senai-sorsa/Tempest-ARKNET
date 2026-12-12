@@ -515,6 +515,8 @@ _PAIR = {"mask": None}   # FIN-4: set only by train.py (antithetic = true) aroun
 def set_pair_mask(m):
     """FIN-4: members ordered [e1, -e1, e2, -e2, ...] -> the spread terms of afcrps / energy_score use only pairs from different
     seeds (cross pairs: independent, so the fair estimators stay unbiased). m None resets to all pairs."""
+    if m is not None and (m < 4 or m % 2):                           # audit AUD-011: m = 2 left no cross pair (0 / 0 in afcrps)
+        raise ValueError(f"antithetic pairs need an even m >= 4, got {m}")
     _PAIR["mask"] = None if m is None else (torch.arange(m)[:, None] // 2 != torch.arange(m)[None, :] // 2)
 
 

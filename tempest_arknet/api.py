@@ -334,6 +334,16 @@ def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
     kw = dict(kw)
     extension = kw.pop("extension", "std76")
     subgrid = kw.pop("subgrid", False)   # GX21 opt-in: fine-scale u, v between the model heights (tempest_arknet/subgrid.py)
+    subgrid_t = kw.pop("subgrid_t", False)   # 0m9 opt-in: shear-sheet T' below 10 km (tempest_arknet/subgrid.py add_t); needs subgrid="raw"
+    realism = kw.pop("realism", "tables")   # FR-7 / R13-S1: "tables" = past output; "flight" = the FR-6 ledger stack (subgrid="raw")
+    if realism not in ("tables", "flight"):
+        raise ValueError('realism must be "tables" or "flight"')
+    if realism == "flight":
+        if subgrid not in (False, "raw"):
+            raise ValueError('realism="flight" sets subgrid="raw"; do not combine it with subgrid=True')
+        subgrid = "raw"
+    if subgrid_t and subgrid != "raw":
+        raise ValueError('subgrid_t=True needs subgrid="raw" (or realism="flight"): T\' is fitted on the raw-sonde wind')
     height_frame = kw.pop("height_frame", "g0")   # GX24d opt-in: "wgs84" moves model levels to true (lat-aware) heights
     if height_frame not in ("g0", "wgs84"):
         raise ValueError(f"height_frame must be 'g0' or 'wgs84', not {height_frame!r}")
@@ -355,8 +365,12 @@ def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
     cols = _columns(atm, site.elev_m, alt_m, strat)
     if subgrid:
         from . import subgrid as sg
-        cols = sg.add(cols, alt_m - site.elev_m, seed)
-        info = dict(info, quality=list(info["quality"]) + ["subgrid-wind-gx21-statistical-not-model-output"])
+        kind = "raw" if subgrid == "raw" else "gx21"   # FR-6 opt-in: subgrid="raw" (raw-sonde refit; pair with Dryden high-passed at 20 m)
+        cols = sg.add(cols, alt_m - site.elev_m, seed, kind)
+        info = dict(info, quality=list(info["quality"]) + [sg.FLAG[kind]] + (["realism-flight-pair-with-dryden-highpass-20m"] if kind == "raw" else []))
+        if subgrid_t:
+            cols = sg.add_t(cols, alt_m - site.elev_m, seed)
+            info = dict(info, quality=list(info["quality"]) + ["subgrid-temp-0m9-shear-sheet-below-10km-statistical-not-model-output"])
     return t, alt_m, cols, info
 
 
@@ -483,7 +497,9 @@ def profile(site: LaunchSite, when, tz: str | None = None, *, top_m: float | Non
     Statistics of `n` atmospheres. `top_m` defaults to 30 km MSL (as earthgram); above 18 km over the site the
     values come from the standard-atmosphere extension (flagged in info["quality"]). extension="balloon" (opt-in)
     uses the balloon-trained 19-34 km extension instead; its release gate failed (docs/results/GLOBAL_STRAT_EXT.md).
-    subgrid=True (opt-in) adds statistical fine-scale u, v between the model heights (GX21; tempest_arknet/subgrid.py).
+    subgrid=True (opt-in) adds statistical fine-scale u, v between the model heights (GX21; tempest_arknet/subgrid.py); subgrid="raw" the raw-sonde refit (FR-6).
+    subgrid_t=True (opt-in, needs subgrid="raw") adds shear-sheet sub-grid T' below 10 km (0m9); rho, sos follow at fixed p.
+    realism="flight" (opt-in, default "tables") = subgrid="raw"; fly it with the engine's dryden_highpass_m=20 so turbulence is not counted twice.
     height_frame="wgs84" (opt-in) puts the model levels at true lat-aware heights (GX24d); default "g0" (past behaviour).
     mode= "auto" (default) / "ensemble" / "forecast" / "past" / "ai"; obs= "auto" / True / False (latest METAR).
     Other keywords go to tempest_weather.api.atmosphere_set (era5_store=, assets=, now=, ...).
@@ -502,7 +518,10 @@ def monte_carlo(site: LaunchSite, when, tz: str | None = None, *, n: int = 100, 
 def launch_window(site: LaunchSite, date, tz: str, hours=range(9, 18), *, top_m: float | None = None,
                   step_m: float = 250, **kw) -> pd.DataFrame:
     """Mean profiles for each local hour on `date`, stacked with a `local_time` column."""
-    day = pd.Timestamp(date).normalize()
+    day = pd.Timestamp(date)
+    if day.tzinfo is not None:                                          # audit AUD-082: tz_localize on an aware day raised TypeError
+        day = day.tz_convert(tz).tz_localize(None)
+    day = day.normalize()
     frames = []
     for h in hours:
         local = (day + pd.Timedelta(hours=h)).tz_localize(tz)

@@ -24,7 +24,7 @@ def block_ci(A, B, blk, rng, nb=1000):
     for _ in range(nb):
         j = np.concatenate([ix[q] for q in rng.integers(0, len(us), len(us))])
         bs.append(100 * (np.nanmean(A[j]) / np.nanmean(B[j]) - 1))
-    return 100 * (np.nanmean(A) / np.nanmean(B) - 1), *np.percentile(bs, [2.5, 97.5])
+    return 100 * (np.nanmean(A) / np.nanmean(B) - 1), *np.nanpercentile(bs, [2.5, 97.5])   # audit AUD-128
 
 
 def main():

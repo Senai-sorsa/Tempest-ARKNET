@@ -23,7 +23,10 @@ S_MIN, S_MAX = 0.85, 1.6
 
 def apply(table, x, month):
     """x (N, m, D), month (N,) 1..12 -> widened copy. table['scale'] is (12, D)."""
-    s = table["scale"][np.asarray(month, int) - 1][:, None, :]           # (N, 1, D)
+    month = np.atleast_1d(np.asarray(month, int))
+    if ((month < 1) | (month > 12)).any():                            # audit AUD-042: month 0 wrapped to December
+        raise ValueError("month must be 1..12")
+    s = table["scale"][month - 1][:, None, :]                         # (N, 1, D)
     med = np.median(x, axis=1, keepdims=True)
     from tempest.generator.sample import clip_ranges
     return clip_ranges((med + s * (x - med)).astype(x.dtype))

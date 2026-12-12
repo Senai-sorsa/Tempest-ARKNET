@@ -103,5 +103,12 @@ wrong output or a crash. Restating the general concern is not enough.
     deliberate locks for an unbiased final test, not bugs.
 41. **`docs/MASTER_PLAN.md` §7 mixes a table (rows 0eq on) and bullets (older rows).** The format changed on 2026-12-08.
 
+## Added 2026-12-12 (by design; see docs/TESTING_AND_RESULTS_2026-12-12.md)
+42. **Two tests fail on this branch** (`test_coherence_fine::test_fine_retie_api_off_by_default_and_exclusive`,
+    `test_0m9_subgrid_t::test_subgrid_t_needs_raw_wind`): they load model assets that are not published here. Both pass
+    in the full tree.
+43. **Scores are pooled over all bench stations.** Per-region transfer is not yet checked (planned TR1-TR4); a pooled
+    gain is not proof that a piece helps everywhere.
+
 Full verdict tables are in the main branch: `docs/reviews/triage/*.md`, `docs/GEMINI_BUGS_2026-11-09.md`,
 and `New_Plan.md` sections 28.12-28.13.

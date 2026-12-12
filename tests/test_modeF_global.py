@@ -178,3 +178,135 @@ def test_br13_lag_rows_and_two_member_train(tmp_path, monkeypatch):
     c2 = mf.train(r, str(tmp_path / "c.pt"), **k0, lag="delta")
     assert c2["lag"] == "delta" and c2["n_in"] == c0["n_in"] + mf.D
     assert np.isfinite(mf.score(r, c2, years=(2016, 2021))["crps_cor"]).all()
+
+
+def test_a1_lead_basis_and_c1_init_freeze(tmp_path):
+    r = fake_rows(2000)
+    kw = dict(width=16, depth=2, epochs=1, device="cpu", log=lambda *_: None, seed=3)
+    a = mf.train(r, str(tmp_path / "a.pt"), **kw)
+    b = mf.train(r, str(tmp_path / "b.pt"), **kw, lead_basis=(), init=None, freeze=0)
+    assert all(np.array_equal(a["state"][k], b["state"][k]) for k in a["state"]) and "lead_basis" not in b   # off = bit-for-bit
+    assert np.array_equal(mf.lag_inputs(r), mf.inputs(r))
+    f = mf.lead_feats(np.array([0, 24, 240]), (24.0, 72.0))
+    assert np.allclose(f[:, 0], 1 - np.exp(-np.array([0, 1, 10]))) and f[0].max() == 0 and (f < 1).all()
+    c = mf.train(r, str(tmp_path / "c.pt"), **kw, lead_basis=(24, 72))
+    assert c["n_in"] == a["n_in"] + 2 and c["lead_basis"] == (24.0, 72.0)
+    mu, sd = mf.predict(c, mf.lag_inputs(r, lead_basis=c["lead_basis"])[:50])
+    assert np.isfinite(mu).all() and (sd > 0).all()
+    # C1: fine-tune keeps the init scaling; freeze 1 leaves the first layer untouched, the rest moves
+    d = mf.train(r, str(tmp_path / "d.pt"), **kw, init=a, freeze=1, lr=1e-2)
+    assert np.array_equal(d["xm"], a["xm"]) and np.array_equal(d["ys"], a["ys"]) and d["init_freeze"] == 1
+    assert np.array_equal(d["state"]["0.weight"], a["state"]["0.weight"]) and not np.array_equal(d["state"]["2.weight"], a["state"]["2.weight"])
+    with pytest.raises(ValueError):
+        mf.train(r, str(tmp_path / "e.pt"), **kw, init=c)          # other inputs
+    with pytest.raises(ValueError):
+        mf.train(r, str(tmp_path / "e.pt"), **kw, freeze=1)        # freeze without init
+    with pytest.raises(ValueError):
+        mf.train(r, str(tmp_path / "e.pt"), **kw, init=a, freeze=3)  # more layers than the net has
+
+
+def test_a2_gate_noclim_trunk_ignores_clim():
+    import torch
+    D, n = mf.D, 40
+    rng = np.random.default_rng(1)
+    xm, xs, ys = rng.normal(0, 1, 8 + 4 * D).astype(np.float32), rng.uniform(.5, 2, 8 + 4 * D).astype(np.float32), rng.uniform(.5, 2, D).astype(np.float32)
+    net = mf._net(8 + 4 * D, 16, 2, gate=dict(xm=xm, xs=xs, ys=ys, gate_noclim=True))
+    xn = torch.as_tensor(rng.normal(0, 1, (n, 8 + 4 * D)).astype(np.float32))
+    x2 = xn.clone(); x2[:, 8 + 2 * D:] += 3.0                                   # change only the clim columns
+    with torch.no_grad():
+        net.a.fill_(-50.0)                                                    # gate shut: output = trunk only
+        assert torch.allclose(net(xn), net(x2))
+        net.noclim = False
+        assert not torch.allclose(net(xn), net(x2))
+    with pytest.raises(ValueError):
+        mf.train(fake_rows(600), "unused.pt", epochs=1, gate_noclim=True)     # needs lead_gate
+
+
+def test_f2_col_weight_and_b5_swa(tmp_path):
+    r = fake_rows(2000)
+    kw = dict(width=16, depth=2, epochs=3, device="cpu", log=lambda *_: None, seed=3)
+    a = mf.train(r, str(tmp_path / "a.pt"), **kw)
+    b = mf.train(r, str(tmp_path / "b.pt"), **kw, col_weight=np.ones(mf.D))   # equal weights = the plain loss
+    assert all(torch_eq(a["state"][k], b["state"][k], 1e-6) for k in a["state"])
+    w = np.ones(mf.D); w[:5] = 4.0
+    c = mf.train(r, str(tmp_path / "c.pt"), **kw, col_weight=w)
+    assert c["col_weight"].shape == (mf.D,) and not all(torch_eq(a["state"][k], c["state"][k], 0) for k in a["state"])
+    with pytest.raises(ValueError):
+        mf.train(r, str(tmp_path / "x.pt"), **kw, col_weight=np.ones(3))
+    s = mf.train(r, str(tmp_path / "s.pt"), **kw, swa=2)
+    assert s["swa"] == 2 and np.isfinite(s["swa_val"]) and s["val_crps"] <= a["val_crps"] + 1e-6   # same run, best of epochs or the average
+    mu, sd = mf.predict(s, mf.inputs(r)[:20])
+    assert np.isfinite(mu).all() and (sd > 0).all()
+
+
+def torch_eq(x, y, tol):
+    import torch
+    return bool(torch.allclose(x, y, atol=tol, rtol=0)) if tol else bool(torch.equal(x, y))
+
+
+def test_b1_conv_branch_starts_as_mlp_and_trains(tmp_path):
+    import torch
+    D = mf.D
+    net = mf._net(8 + 2 * D, 16, 2, conv=8)
+    xn = torch.randn(10, 8 + 2 * D)
+    with torch.no_grad():
+        assert torch.allclose(net(xn), net.mlp(xn))                        # zero-initialised conv head
+    assert len(net.rest) == 8 and len(mf._net(8 + 4 * D, 16, 2, conv=8).blocks) == 4
+    r = fake_rows(1500)
+    ck = mf.train(r, str(tmp_path / "c.pt"), width=16, depth=2, epochs=2, device="cpu", log=lambda *_: None, conv=8)
+    assert ck["conv"] == 8
+    mu, sd = mf.predict(ck, mf.inputs(r)[:20])
+    assert np.isfinite(mu).all() and (sd > 0).all()
+    kw = dict(width=16, depth=2, epochs=1, device="cpu", log=lambda *_: None)
+    for bad in (dict(conv=8, init=ck, freeze=1), dict(conv=4, init=ck), dict(init=ck)):   # freeze with conv, conv size or plain vs conv
+        with pytest.raises(ValueError):
+            mf.train(r, str(tmp_path / "x.pt"), **kw, **bad)
+    s = mf.train(r, str(tmp_path / "s.pt"), **kw, conv=8, init=ck)          # B1+C1 stack: same-conv checkpoint
+    assert s["conv"] == 8 and np.array_equal(s["xm"], ck["xm"])
+    p = mf.train(r, str(tmp_path / "p.pt"), **kw)                          # plain MLP checkpoint into a conv net
+    net = mf._net(p["n_in"], 16, 2, conv=8)
+    net.mlp.load_state_dict(p["state"])
+    with torch.no_grad():
+        assert torch.allclose(net(xn), net.mlp(xn))                        # starts exactly as the plain init
+    q = mf.train(r, str(tmp_path / "q.pt"), **kw, conv=8, init=p)
+    assert q["conv"] == 8 and np.isfinite(q["val_crps"])
+
+
+def test_f1_tail_pinball(tmp_path):
+    import torch
+    mu, sd = torch.zeros(20000, 1), torch.ones(20000, 1)
+    y = torch.randn(20000, 1, generator=torch.Generator().manual_seed(0))
+    good = float(mf._tail_pinball(mu, sd, y))
+    assert good < float(mf._tail_pinball(mu, 0.5 * sd, y)) and good < float(mf._tail_pinball(mu, 2 * sd, y))   # true sd scores best
+    r = fake_rows(2000)
+    kw = dict(width=16, depth=2, epochs=2, device="cpu", log=lambda *_: None, seed=3)
+    ck = mf.train(r, str(tmp_path / "t.pt"), **kw, tail_weight=0.5)
+    assert ck["tail_weight"] == 0.5
+    assert "tail_weight" not in mf.train(r, str(tmp_path / "p.pt"), **kw)
+
+
+def test_b4_censored_crps_and_rh_bounded_train(tmp_path):
+    import torch
+    rng = np.random.default_rng(3)
+    mu, sd, lo, hi = rng.normal(0, 1, 6), rng.uniform(0.3, 2, 6), np.full(6, -1.0), np.full(6, 1.5)
+    y = rng.uniform(-1, 1.5, 6)
+    c = mf.crps_cgauss(mu, sd, y, lo, hi)
+    for k in range(6):                                                     # Monte-Carlo fair CRPS of the clipped normal
+        x = np.clip(rng.normal(mu[k], sd[k], 400000), lo[k], hi[k])
+        mc = np.abs(x - y[k]).mean() - 0.5 * np.abs(x - rng.permutation(x)).mean()
+        assert abs(c[k] - mc) < 0.01, (k, c[k], mc)
+    inf = np.full(6, np.inf)
+    assert np.allclose(mf.crps_cgauss(mu, sd, y, -inf, inf), mf.crps_gauss(mu, sd, y), atol=1e-12)
+    assert np.all(c <= mf.crps_gauss(mu, sd, y) + 1e-12)                  # censoring never costs when y is inside the bounds
+    T = lambda a: torch.as_tensor(a, dtype=torch.float64)
+    assert np.allclose(mf.crps_cgauss(T(mu), T(sd), T(y), T(lo), T(hi)).numpy(), c, atol=1e-10)
+    r = fake_rows(1500)
+    rh = slice(mf.PROFILE.index("RH") * len(mf.HEIGHTS), (mf.PROFILE.index("RH") + 1) * len(mf.HEIGHTS))
+    for k in ("fc", "obs"):
+        r[k] = r[k].copy(); r[k][:, rh] = np.clip(50 + 30 * r[k][:, rh], 0, 100)
+    kw = dict(width=16, depth=2, epochs=1, device="cpu", log=lambda *_: None)
+    ck = mf.train(r, str(tmp_path / "b.pt"), **kw, rh_bounded=True)
+    assert ck["rh_bounded"] and np.isfinite(ck["val_crps"])
+    assert "rh_bounded" not in mf.train(r, str(tmp_path / "p.pt"), **kw)
+    with pytest.raises(ValueError):
+        mf.train(r, str(tmp_path / "e.pt"), **kw, rh_bounded=True, engression=4)

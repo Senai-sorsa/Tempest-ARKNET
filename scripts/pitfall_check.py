@@ -40,8 +40,10 @@ def check_windows(ck, a, aux):
         rec("PASS" if tr[1] < va[0] else "FAIL", "1b train and validation do not overlap", f"train ends {tr[1]}, validation starts {va[0]}")
     for f in aux:
         t = np.load(f)
-        if "fit_from" in t.files:
-            ff, ft = int(t["fit_from"]), int(t["fit_to"])
+        yrs = (int(t["fit_from"]), int(t["fit_to"])) if "fit_from" in t.files else \
+            (int(np.min(t["fit_year"])), int(np.max(t["fit_year"]))) if "fit_year" in t.files else None   # audit AUD-133: spread / n1 tables store fit_year
+        if yrs:
+            ff, ft = yrs
             ok = ft < a.first_test_year
             overlap = not (ft < va[0] or ff > va[1])
             rec("PASS" if ok else "FAIL", f"2 {os.path.basename(f)} fitted before the test years", f"fit {ff}-{ft}, test from {a.first_test_year}")
@@ -96,7 +98,7 @@ def main():
     a = ap.parse_args()
     ck = torch.load(a.model, map_location="cpu", weights_only=True)
     k = ck["members"][0] if "members" in ck else ck
-    tr, va = check_windows(ck, a, a.aux)
+    tr, va = check_windows(ck, a, [a.calib, *a.aux])   # audit AUD-133: the main calibration too
     check_hashes(a.model, a.calib, a.aux)
     # 12 train / validation gap from the stored history
     h = k.get("history") or []

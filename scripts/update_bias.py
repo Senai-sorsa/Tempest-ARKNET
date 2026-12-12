@@ -6,6 +6,7 @@ Reads the Previous Runs history (data/raw/om_previous_runs) and the ASOS reports
 one EWMA per UTC hour and lead 1..7 d) and writes <out>/<site>_<model>.json for tempest_weather.bias. With --refresh the current and the previous month are requested again first (network).
 Run it daily after the logger; the tool uses the files only when you pass bias_dir to the forecast query (default off)."""
 import argparse
+import calendar
 import json
 import os
 from datetime import date
@@ -23,8 +24,10 @@ def refresh(site, model, today):
     hourly = [f"{v}_previous_day{d}" for v in ("temperature_2m", "wind_speed_10m") for d in range(1, 8)]
     for k in (1, 0):
         y, m = (today.year, today.month - k) if today.month - k >= 1 else (today.year - 1, 12)
-        s, e = f"{y}-{m:02d}-01", (today if k == 0 else date(y, m, 28)).isoformat()
+        s, e = f"{y}-{m:02d}-01", (today if k == 0 else date(y, m, calendar.monthrange(y, m)[1])).isoformat()   # audit AUD-135: whole month
         e = min(e, (today - pd.Timedelta(days=1)).isoformat())
+        if e < s:   # audit AUD-135: on the 1st this month has no finished day yet
+            continue
         doc = om.previous_runs(site["lat"], site["lon"], model, hourly, s, e, cache_dir="data/raw/om_previous_runs/_cache")
         d = os.path.join(bb.PR, site["name"], model)
         os.makedirs(d, exist_ok=True)

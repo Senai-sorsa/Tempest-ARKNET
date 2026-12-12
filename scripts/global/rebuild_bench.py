@@ -25,6 +25,8 @@ def case_files(tag):
 def check_not_holdout(st):
     h = tomllib.load(open(os.path.join(ROOT, "configs", "global_holdout.toml"), "rb"))
     assert not set(st.station) & set(h["igra"]), "a comparison station is a holdout IGRA site"
+    from tempest.geo.holdout import locked_mask   # audit AUD-025: great-circle radius around sites AND held IGRA stations
+    assert not locked_mask(st.lat, st.lon).any(), "a comparison station is within the locked holdout radius"
     for s in h["site"]:
         near = (abs(st.lat - s["lat"]) <= h["radius_deg"]) & (abs(((st.lon - s["lon"]) + 180) % 360 - 180) <= h["radius_deg"])
         assert not near.any(), f"a comparison station is within the holdout radius of {s['name']}"
@@ -256,11 +258,12 @@ def cmd_model(a):
     if os.path.exists(dst):
         raise SystemExit(f"{dst} exists: never overwritten, pick another --model-out")
     ga = GlobalAtmosphere(a.bundle)
+    if a.ztrop:   # AUD-105 (0mg), opt-in: the ztrop_clim input from this tropopause table instead of the bundle's tropo_clim.npz
+        ga.ztab = dict(np.load(a.ztrop))
     if a.pt:
         smp_obj, set_case = pt_raw(ga, c, a.pt, a.site_elev_input, a.ix_fill0)
     if a.raw:   # without --pt: v1.001's own ONNX graph raw (the fidelity check of the local mini model)
-        from tempest.calibrate import spread
-        spread.apply = lambda cal, x: x                                      # sample() already ran to_physical
+        ga.cal = None                                                        # audit AUD-067: skip calibration on this instance, not by patching spread.apply
         ga.floor, ga.end = np.zeros_like(ga.floor), np.full_like(ga.end, 1e9)   # blend weight 0 everywhere
     names = physical_names(); H = EG.heights()
     col = {v: [names.index(f"{v}_{int(h)}") for h in H] for v in EG.VARS}
@@ -408,6 +411,7 @@ if __name__ == "__main__":
     ap.add_argument("--obs-sigma", type=lambda s: [float(x) for x in s.split(",")], help="RA77g, with --obs: obs-error multiplier fed to a sigma-aware obs head (obs_sigma_range models; default 1); RA77h: comma list u,v,T,RH for a per-variable head")
     ap.add_argument("--obs-year", type=int, default=2022, help="RA77: the only year sampled with --obs (2021-2023; 2024-26 refused)")
     ap.add_argument("--ix-fill0", action="store_true", help="GX-I17c, opt-in, model with --pt: a missing daily index (BoM RMM ends 2024-02-24) -> 0 (its 1991-2020 mean), case years >= 2024 only; DEV 2022-23 rows unchanged")
+    ap.add_argument("--ztrop", help="AUD-105, opt-in, model: tropopause table (tempest.geo.tropo_clim fit output) for the ztrop_clim input; default the bundle's")
     ap.add_argument("--jobs", type=int, default=2, help="gram: parallel GRAM processes")
     ap.add_argument("--confirm", action="store_true", help="gram: the 2024 confirmation rows only -> conf_gram.npz (T39, once)")
     ap.add_argument("--gram24", choices=("merra2", "ncep"), help="gram: Earth-GRAM 2024b instead of 2016 -> dev_gram24m/n.npz (DEV years only)")

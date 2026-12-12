@@ -75,7 +75,7 @@ def freezing_levels(z, T, t0=273.15):
     A surface below 0 C with no crossing gives count 0 and NaN; an inversion gives up to 3 crossings."""
     z = np.asarray(z, float); d = np.asarray(T, float) - t0
     a, b = d[..., :-1], d[..., 1:]
-    x = (a > 0) != (b > 0)                                      # sign change between levels k and k+1
+    x = ((a > 0) != (b > 0)) & np.isfinite(a) & np.isfinite(b)    # sign change between levels k and k+1 (AUD-036: NaN levels never cross)
     zc = np.where(x, z[:-1] + (z[1:] - z[:-1]) * a / np.where(x, a - b, 1.0), np.nan)
     n = x.sum(-1)
     lo = np.where(n > 0, np.take_along_axis(zc, np.argmax(x, -1)[..., None], -1)[..., 0], np.nan)

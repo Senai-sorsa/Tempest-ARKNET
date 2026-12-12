@@ -18,8 +18,8 @@ This file gives a researcher the measured state of the system: what works, what 
   - small variogram, cold-point and jet-extreme terms;
   - a derived-quantity term;
   - a small along-height spectral CRPS term.
-- **Inputs** (about 60):
-  - place statics (orography, land fraction, Köppen class, and so on), with raw lat/lon hidden from the network;
+- **Inputs** (72 cond inputs in the shipped bundle_v3; 168 in GX22k, i.e. 72 + 96 rebuild extras):
+  - place statics (orography, land fraction, coast distance, terrain roughness), with raw lat/lon hidden from the network;
   - season and solar hour;
   - climatology inputs: per-place harmonic mean and spread tables built from ERA5, plus EOF scores;
   - climate indices: ONI, QBO 30/50 hPa, WWV;
@@ -58,9 +58,17 @@ This file gives a researcher the measured state of the system: what works, what 
 - Rate on the laptop: one generator arm trains in about 1 h and is benched in about 40 min.
 - Larger runs go on a university A100 cluster with a limited service-unit budget: short capped trials first, full runs only after a local win.
 
+## Update 2026-12-12
+
+- **Mode F retrain done (block C).** Recipe confirmed on two seeds: conv 64, init from the plain net, lr 2e-4, T 12-18 km loss weight x3, bounded RH head (0nl). A single full-size net splits across seeds; a two-seed ensemble (`mf2r_rec_ens2`) passes every rule (0nt). The D5 mix stays, with lead-banded weights and the clim arm off at 0-2 days (0ny v3, confirmed on a second clim seed in 0o0).
+- **Final combination blocks:** A/B, D, F/G and I pass (A misses the strict v 0-1 km bar, decision D2). Block H, the card pair, closed after 4 arms.
+- **Flight realism:** 10 FR tests pass (flights scored as flights, lidar time decorrelation, correlation length, importance sampling, design envelope, thermals, mountain waves). Sub-grid T' fails one band (10-18 km) and ships as opt-in below 10 km. The 18 km seam and the low-level jet stay open.
+- **Audits:** all 140 external findings triaged, 0 open code items. Winner's-curse check passes on 3 seeds.
+- **Gap found: transfer by region.** The models are global and the bench is worldwide, but every score is pooled. Transfer tests TR1-TR4 (per region, leave-one-region-out refits, the no-station path, Mode F by region) are next. Details: `docs/TESTING_AND_RESULTS_2026-12-12.md`.
+
 ## Update 2026-12-10
 
-- **Final combination (draft for the freeze; nothing frozen).** Generator GX22k (seed 100), then RV1 V3 (mean shrink of u 0-1 km), then CM1c (station-climate member mix, weight 0.85 on the model). All three are opt-in; the defaults are unchanged. Sheet: `docs/FINAL_COMBINATION.md`. Every trial, gate and test since 2026-12-07 is summarised in `docs/TESTING_AND_RESULTS_2026-12-10.md`.
+- **Final combination (draft for the freeze; nothing frozen).** Generator GX22k (seed 100), then RV1 V3 (mean shrink of u and v at all heights, per-band k), then CM1c (station-climate member mix, weight 0.85 on the model). All three are opt-in; the defaults are unchanged. Sheet: `docs/FINAL_COMBINATION.md`. Every trial, gate and test since 2026-12-07 is summarised in `docs/TESTING_AND_RESULTS_2026-12-10.md`.
 - **GX22k** fixes weakness A3: the fine-tune no longer splices a frozen-base T draw above 11 km (`ft_anchor_fade` T = 3 km). It passes on seeds 100 and 200; seed 0 costs +0.7 % on two tail cells (seed noise).
 - **Leave-one-out:** every layer earns its place (dropping CM1c +1.4 % T 0-1 km, V3 +0.7 % u shear 0-1 km, GX22k +0.9 % vario v). Full stack vs the previous base: u 0-1 km -2.0 %, T 0-1 km -1.4 %, v 0-1 km -0.9 % (the strict gate wants -1.0; open decision D2).
 - **Earth-GRAM 2026, ratios only:** better in 12 of 15 cells, ties in the other 3, no cell worse.

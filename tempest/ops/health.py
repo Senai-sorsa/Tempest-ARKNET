@@ -26,8 +26,12 @@ def scan(root, now):
     if not os.path.isdir(raw):
         return out
     for site in sorted(os.listdir(raw)):
+        if not os.path.isdir(os.path.join(raw, site)):   # AUD-057: stray files (README, .DS_Store) are not sites
+            continue
         for source in sorted(os.listdir(os.path.join(raw, site))):
             d = os.path.join(raw, site, source)
+            if not os.path.isdir(d):
+                continue
             names = sorted(f[:-8] for f in os.listdir(d) if f.endswith(".json.gz"))
             daily = source == "ecmwf_ec46"
             def parse(nm):
@@ -67,7 +71,7 @@ def log_summary(root, now):
 def assets_check(path):
     mf = os.path.join(path, "manifest.json")
     if not os.path.exists(mf):
-        return dict(present=False)
+        return dict(present=False, problems=[f"{mf}: missing"])   # AUD-053: no manifest is a problem, not OK
     man = json.load(open(mf, encoding="utf-8"))
     bad = []
     for name, want in man["files"].items():

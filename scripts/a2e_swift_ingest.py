@@ -26,6 +26,8 @@ PER = ["unorth", "vwest", "w", "ustream", "vcross", "wdir", "tsonic", "t", "p", 
 
 def nan_rolling_mean(x, n):
     """Trailing n-sample mean of a 1-D series, NaN if any NaN inside the window."""
+    if len(x) < n:   # audit AUD-138: keep len(x)
+        return np.full(len(x), np.nan)
     c = np.concatenate([[0.0], np.cumsum(np.where(np.isnan(x), 0.0, x))])
     bad = np.concatenate([[0], np.cumsum(np.isnan(x).astype(np.int64))])
     out = (c[n:] - c[:-n]) / n

@@ -318,6 +318,8 @@ def run_importance(simulate, atmospheres, threshold, priors=None, n=200, tilt=2.
         x = np.asarray(metric, float)
         if x.shape != (m,):
             raise ValueError("metric array needs one value per atmosphere")
+    if not np.isfinite(x).all():                        # AUD-095: argsort ranks NaN highest, which put the most draws on NaN-metric atmospheres
+        raise ValueError(f"metric is not finite for atmospheres {np.flatnonzero(~np.isfinite(x)).tolist()[:10]}")
     r = np.argsort(np.argsort(x, kind="stable"), kind="stable")
     z = _ppf_normal((r + 0.5) / m)
     lq = float(tilt) * z
