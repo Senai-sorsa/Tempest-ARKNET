@@ -79,6 +79,9 @@ New Mode F bundle:
 - Reproducibility depends on the device: the .pt generators draw noise on their device. ONNX bundles run on CPU and are deterministic per seed.
 - The mix weights were fit for an HRES / IFS source. A GEFS source would need its own fit, which no longer matters while D5 is off.
 
+- Served path (found after the freeze, 0op / 0or): the frozen modeF_v2 bundle has no rep_sd / rep_bias tables, so its served spread is far too narrow at 24 h (miss 5-95 T 0.51-0.58). Opt-in fix: models/global/modeF_v2_rep; the default stays modeF_v2 until the user says go.
+- EESC table ended mid-2024 (0oq): 2025+ cases crashed the V2 runtime; fixed by a bounded slope extrapolation, values inside the table unchanged.
+
 ## Environment
 
 Python 3.14.8, torch 2.11.0+cu128, onnxruntime 1.32.0, numpy 2.5.4, Windows 11.

@@ -36,12 +36,21 @@ def table(path=TABLE):
     return np.r_[yr[0] - 1, yr] + 0.5, np.r_[2 * e[0] - e[1], e]
 
 
+EXTRAP_YEARS = 5.0   # CMP 0op (2026-12-12): the table ends mid-2024, so every 2025+ case crashed the V2 runtime
+
+
 def values(times, path=TABLE):
     t = np.asarray(times, "datetime64[s]")
     y = 1970 + t.astype("datetime64[s]").astype(float) / (365.2425 * 86400)
     ty, te = table(path)
-    assert y.min() >= ty[0] - 0.51 and y.max() <= ty[-1] + 0.51, "time outside the EESC table"
-    return np.interp(y, ty, te).astype(np.float32)
+    assert y.min() >= ty[0] - 0.51 and y.max() <= ty[-1] + EXTRAP_YEARS, "time outside the EESC table"
+    # shortcut: past the old clamp edge (last row + 0.51 yr, values there unchanged) the last annual slope continues (EESC falls
+    # smoothly, ~-13 ppt/yr in 2020-24), at most EXTRAP_YEARS; refetch the ODGI table yearly
+    edge = ty[-1] + 0.51
+    late = y > edge
+    v = np.interp(y, ty, te)
+    v[late] = te[-1] + (y[late] - edge) * (te[-1] - te[-2]) / (ty[-1] - ty[-2])
+    return v.astype(np.float32)
 
 
 POL = "eesc_pol"

@@ -154,6 +154,37 @@ def test_rk2c_bundle_rep_sd_widens_sd_only(bundle, tmp_path):
     assert np.array_equal(mu, mu0) and np.allclose(sd, np.sqrt(sd0 ** 2 + 0.25), rtol=1e-5)
 
 
+def test_cmp_bundle_rep_bias_shifts_mu_only(bundle, tmp_path):
+    """CMP 2026-12-13 (opt-in): a rep_bias table shifts mu by it, sd unchanged; bundles without it unchanged."""
+    import shutil
+    b = tmp_path / "b"
+    shutil.copytree(bundle, b)
+    gf0 = gfm.GlobalForecast(str(bundle))
+    assert gf0.rep_bias is None
+    with np.load(b / "tables.npz") as t:
+        tab = {k: t[k] for k in t.files}
+    rb = np.linspace(-1, 1, mf.D).astype(np.float32)
+    np.savez(b / "tables.npz", rep_bias=rb, rep_sd=np.full(mf.D, 0.5, np.float32), **tab)
+    gf = gfm.GlobalForecast(str(b))
+    fc = np.linspace(-5, 30, mf.D).astype(np.float32)
+    a = (fc, 35.0, 20.0, 100.0, np.datetime64("2023-06-01T12"), 48.0)
+    mu0, sd0 = gf0.correct(*a)
+    mu, sd = gf.correct(*a)
+    assert np.allclose(mu, mu0 + rb, atol=1e-6) and np.allclose(sd, np.sqrt(sd0 ** 2 + 0.25), rtol=1e-5)
+
+
+def test_cmp_modeF_v2_rep_bundle_matches_tables():
+    """The opt-in modeF_v2_rep bundle = modeF_v2 nets + the RK2 2016-2021 rep_bias / rep_sd (as the CMP V2base arm)."""
+    import os
+    if not os.path.isdir("models/global/modeF_v2_rep"):
+        pytest.skip("modeF_v2_rep not built")
+    with np.load("models/global/modeF_v2_rep/tables.npz") as t, np.load("models/global/modeF_v2/tables.npz") as t0:
+        assert all(np.array_equal(t[k], t0[k]) for k in t0.files)
+        rs = np.load("data/kit/rebuild/rk2/rep_sd_2016_2021_uvtrh.npz")["rep_sd"].reshape(-1)
+        rb = np.load("data/kit/rebuild/rk2/rep_bias_2016_2021_uvtrh.npz")["rep_bias"].reshape(-1)
+        assert np.allclose(t["rep_sd"], rs) and np.allclose(t["rep_bias"], rb) and t["rep_sd"].shape == (mf.D,)
+
+
 def test_0nw_conv_export_and_seed_ensemble_bundle(tmp_path):
     """0nw (opt-in): a B1 conv net exports with ONNX parity, and a 2-member bundle moment-matches the members (as mf_seed_ens)."""
     r = fake_rows(3000)

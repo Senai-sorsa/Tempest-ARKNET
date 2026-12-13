@@ -109,6 +109,7 @@ class GlobalForecast:
         with np.load(j("tables.npz")) as t:
             self.xm, self.xs, self.ys, self.C = t["xm"], t["xs"], t["ys"], t["C"]
             self.rep_sd = t["rep_sd"] if "rep_sd" in t.files else None   # RK2c, opt-in: balloon representativeness sd (D,)
+            self.rep_bias = t["rep_bias"] if "rep_bias" in t.files else None   # CMP 2026-12-13, opt-in: balloon representativeness mean (D,)
         self.chol = np.linalg.cholesky(self.C.astype(np.float64))
         o = ort.SessionOptions()
         o.intra_op_num_threads = 2
@@ -142,6 +143,8 @@ class GlobalForecast:
             mu, sd = mus.mean(0), np.sqrt((sds ** 2).mean(0) + mus.var(0))
         if self.rep_sd is not None:
             sd = np.sqrt(sd ** 2 + self.rep_sd ** 2)
+        if self.rep_bias is not None:
+            mu = mu + self.rep_bias
         return mu, sd
 
     def arms(self, fc, lat, lon, oro, valid, lead_h):
@@ -154,7 +157,8 @@ class GlobalForecast:
         for s_, xx, ys in [(s_, x, self.ys) for s_ in [self.sess, *self.members]] + [(self.q, xq, self.q_ys)]:
             o = s_.run(None, {"x": xx})[0]
             sd = np.exp(np.clip(o[0, D:], -7, 5)) * ys
-            out.append((o[0, :D] * ys, sd if self.rep_sd is None else np.sqrt(sd ** 2 + self.rep_sd ** 2)))
+            m_ = o[0, :D] * ys if self.rep_bias is None else o[0, :D] * ys + self.rep_bias
+            out.append((m_, sd if self.rep_sd is None else np.sqrt(sd ** 2 + self.rep_sd ** 2)))
         return out
 
     def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None):
