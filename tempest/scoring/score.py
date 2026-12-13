@@ -187,6 +187,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--qmc", action="store_true", help="L3-37: quasi-random (scrambled Sobol, sample.sobol_normal) generator noise instead of torch.randn; outputs get a _qmc suffix")
     ap.add_argument("--calib", help="range calibration from tempest.calibrate.spread (outputs get a _cal suffix)")
+    ap.add_argument("--allow-cal-overlap", action="store_true", help="score even when the calibration was fitted on scored years (audit S2-03: refused by default)")
     ap.add_argument("--first-test-year", type=int, help="score only from this year (keep the calibration year out)")
     ap.add_argument("--last-test-year", type=int, help="score only up to this year; later years are not used at all")
     ap.add_argument("--seasonal", help="monthly width factors from tempest.calibrate.seasonal (needs --calib); outputs get a _seas suffix")
@@ -243,6 +244,8 @@ def main():
         held = (year >= a.first_test_year) & (year <= (a.last_test_year or 9999))
     cal = spread.load(a.calib, a.model)
     if cal and "fit_year" in cal and int(cal["fit_year"]) >= int(year[held].min() if held.any() else 9999):  # audit #18: fit rows run through fit_year inclusive
+        if not a.allow_cal_overlap:                                                                            # audit S2-03: fail closed
+            raise SystemExit(f"calibration fitted through {int(cal['fit_year'])} overlaps the scored years (pass --allow-cal-overlap to score anyway)")
         print(f"WARNING: calibration fitted through {int(cal['fit_year'])} overlaps the scored years", flush=True)
     a.m = a.m or (int(cal["m"]) if cal else 50)
     sampler.qmc_m = a.m if a.qmc else 0

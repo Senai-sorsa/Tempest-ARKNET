@@ -54,10 +54,10 @@ def _download(lat, lon, elev_m, model, now):
         doc = json.loads(_log.fetch(url, tries=2, timeout=120))
         if "hourly" not in doc:
             raise RuntimeError(f"no hourly block: {str(doc)[:200]}")
-        tmp = path.with_suffix(".tmp")
-        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")   # audit S1-14: a unique temp file, so two workers refreshing one cache cannot collide
+        with open(fd, "wb") as raw, gzip.open(raw, "wt", encoding="utf-8") as f:
             json.dump(doc, f)
-        tmp.replace(path)
+        Path(tmp).replace(path)
         return doc, None
     except Exception as e:  # noqa: BLE001  (network or bad response: use the most recent forecast we have)
         old = sorted(CACHE.glob(f"{key}_*.json.gz"))
@@ -84,8 +84,11 @@ def _at_time(prof, t_utc):
     ts = np.datetime64(t_utc.replace(tzinfo=None), "s").astype(np.int64)
     if not times[0] <= ts <= times[-1]:
         return None
-    i = min(int(np.searchsorted(times, ts, "right")) - 1, len(times) - 2)
-    w = (ts - times[i]) / (times[i + 1] - times[i])
+    i = max(min(int(np.searchsorted(times, ts, "right")) - 1, len(times) - 2), 0)
+    if len(times) == 1:                                                 # audit AUD-018: one time step gave 0/0 = NaN
+        return {k: prof[k][:, 0].astype(np.float64) for k in ("u", "v", "T", "RH", "t2m", "sp", "rh2m")}
+    gap = times[i + 1] - times[i]
+    w = (ts - times[i]) / gap if gap else 0.0
     return {k: (1 - w) * prof[k][:, i].astype(np.float64) + w * prof[k][:, i + 1].astype(np.float64)
             for k in ("u", "v", "T", "RH", "t2m", "sp", "rh2m")}
 

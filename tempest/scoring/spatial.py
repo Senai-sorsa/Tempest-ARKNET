@@ -127,6 +127,8 @@ def aoa_fit(X, folds, weights=None, q=0.95):
     dbar = tree.query(Z, k=2)[0][:, 1].mean()
     dbar = dbar if dbar > 0 else 1.0
     di_cv = _nnd_cv(Z, np.asarray(folds)) / dbar
+    if not np.isfinite(di_cv).any():   # audit AUD-108
+        raise ValueError("aoa_fit needs at least two CV folds")
     return dict(mu=mu, sd=sd, w=w, ref=Z, dbar=dbar, thr=float(np.quantile(di_cv[np.isfinite(di_cv)], q)), di_cv=di_cv)
 
 
@@ -143,13 +145,16 @@ FLAGS = np.array(["inside", "near", "outside"])
 def aoa_flag(di, thr, near=1.5):
     """'inside' (DI <= thr), 'near' (<= near * thr), 'outside'."""
     di = np.asarray(di, float)
-    return FLAGS[(di > thr).astype(int) + (di > near * thr).astype(int)]
+    bad = ~np.isfinite(di) | (di > near * thr)                        # audit S2-05: a NaN DI fails closed ('outside')
+    return FLAGS[np.where(bad, 2, (di > thr).astype(int))]
 
 
 def di_error_fit(di, err, n_bins=10):
     """Monotone (non-decreasing) DI -> expected error curve from binned means: dict(x, y) for np.interp."""
     di, err = np.asarray(di, float), np.asarray(err, float)
     edges = np.unique(np.quantile(di, np.linspace(0, 1, n_bins + 1)))
+    if len(edges) < 2:   # audit AUD-107: all DI equal -> one flat point
+        return dict(x=di[:1], y=np.array([err.mean()]))
     b = np.clip(np.searchsorted(edges, di, "right") - 1, 0, len(edges) - 2)
     x = np.array([di[b == i].mean() for i in range(len(edges) - 1) if (b == i).any()])
     y = np.array([err[b == i].mean() for i in range(len(edges) - 1) if (b == i).any()])
@@ -162,7 +167,8 @@ def di_error(fit, di):
 
 def shrink_weight(di, thr):
     """Weight on a learned boundary-layer bias: 1 inside the AOA, falling linearly to 0 at twice the threshold."""
-    return np.clip(2.0 - np.asarray(di, float) / thr, 0.0, 1.0)
+    w = np.clip(2.0 - np.asarray(di, float) / thr, 0.0, 1.0)
+    return np.where(np.isfinite(w), w, 0.0)                            # audit S2-05: NaN DI -> no learned bias (climate fallback)
 
 
 # ---------------------------------------------------------------- checks
@@ -173,6 +179,9 @@ def seam_check(x, stats, tol):
     rows = []
     for k, v in stats.items():
         v = np.asarray(v, float)[o]
+        if len(v) < 2:   # audit AUD-110: one bin has no step
+            rows.append(dict(stat=k, max_step=0.0, at=float(np.asarray(x, float)[o][0]) if len(v) else np.nan, tol=float(tol[k]), ok=True))
+            continue
         step = np.abs(np.diff(v, 2)) / 2 if len(v) > 2 else np.abs(np.diff(v))
         i = int(np.argmax(step))
         rows.append(dict(stat=k, max_step=float(step[i]), at=float(np.asarray(x, float)[o][i + 1]), tol=float(tol[k]),

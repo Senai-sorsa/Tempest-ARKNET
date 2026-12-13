@@ -30,7 +30,7 @@ def process(src, site):
             if len(x) != len(hdr): bad += 1; continue
             x = list(x); x[0], x[1] = iso(x[0]), iso(x[1])
             for i in range(2, len(x)):
-                if x[i].strip() in ("-999", "-999.0", ""): x[i] = ""
+                if _missing(x[i]): x[i] = ""
                 else: ok[i] += 1
             w.writerow(x)
     n -= bad
@@ -39,6 +39,11 @@ def process(src, site):
         for i in range(2, len(hdr)): w.writerow([hdr[i], ok[i], n, f"{100*ok[i]/max(n,1):.1f}"])
     print(f"{site:14s} {src.name}: {n} rows ({bad} malformed dropped) -> {out}")
 
-for z, site in SITES.items():
-    for p in sorted(SRC.glob(f"sodar.{z}.*.csv")):
-        if not p.name.endswith(".clean.csv"): process(p, site)
+def _missing(s):   # audit AUD-142: -999.00 etc. are the same sentinel
+    try: return s.strip() == "" or float(s) == -999.0
+    except ValueError: return False
+
+if __name__ == "__main__":   # audit AUD-142: no ingestion on import
+    for z, site in SITES.items():
+        for p in sorted(SRC.glob(f"sodar.{z}.*.csv")):
+            if not p.name.endswith(".clean.csv"): process(p, site)

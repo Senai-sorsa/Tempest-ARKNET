@@ -58,3 +58,28 @@ def test_wwv_scale_does_not_break_the_draw_and_qbo_phase_is_used():
     assert fc.fit(tab, origin, 6)["beta"].shape[0] == 4 * fc.LAGS + 2      # AU-8: phase terms off by default
     assert np.all(np.linalg.eigvalsh(np.corrcoef(np.random.default_rng(0).normal(size=(50, 4)).T)) > 0) and f["cov"].shape == (4, 4)
     assert f["beta"].shape[0] == 4 * fc.LAGS + 2 + 3             # lags, month harmonics, QBO phase sin / cos / amplitude
+
+
+def test_a_missing_month_keeps_lags_and_targets_on_their_dates():
+    """AUD-060: deleting one month must not shift the lag window or target of the other origins by a row."""
+    tab = _table()
+    gap = tab.index[200]
+    cut = tab.drop(index=gap)                                  # the month is gone, not NaN
+    cal = fc.calendar(cut)
+    assert len(cal) == len(tab) and cal.loc[gap].isna().all() and cal.index.equals(tab.index)
+    origin, h = tab.index[300], 3
+    full, holed = fc.fit(tab, origin, h), fc.fit(cut, origin, h)
+    hit = (holed["org"][:, None] - np.arange(fc.LAGS) == 200).any(1) | (holed["org"] + h == 200)
+    assert not hit.any()                                       # no origin whose window or target is the gap survives
+    assert set(full["org"]) - set(holed["org"]) == set(range(200 - h, 200 - h + 1)) | set(range(200, 200 + fc.LAGS))
+    X = fc._design(cal, holed["org"], holed["qbo_sd"])          # inputs and targets come from the right dates
+    assert np.array_equal(X, fc._design(tab, holed["org"], holed["qbo_sd"]))
+    assert np.array_equal(cal[indices.COLS].to_numpy()[holed["org"] + h], tab[indices.COLS].to_numpy()[holed["org"] + h])
+    d = fc.draw(cut, origin, h, 500, np.random.default_rng(0))
+    assert np.isfinite(d).all()
+    lag = fc.draw_lag(cut, origin, 6, 3, fc.draw(cut, origin, 6, 50, np.random.default_rng(1))[:, 0], np.random.default_rng(2))
+    assert np.isfinite(lag).all()
+    try:
+        fc.fit(cut, tab.index[202], 1); raise AssertionError("an origin whose own window holds the gap must raise")
+    except ValueError:
+        pass

@@ -27,7 +27,8 @@ WMAX = 150.0   # m/s; anything larger is a fill value, not wind
 
 def holdout():
     h = tomllib.load(open(os.path.join(ROOT, "configs", "global_holdout.toml"), "rb"))
-    return h, lambda la, lo: any(abs(la - s["lat"]) <= h["radius_deg"] and abs(((lo - s["lon"]) + 180) % 360 - 180) <= h["radius_deg"] for s in h["site"])
+    from tempest.geo.holdout import locked_mask   # audit AUD-026: also the great-circle radius around held IGRA stations
+    return h, lambda la, lo: bool(locked_mask(la, lo)) or any(abs(la - s["lat"]) <= h["radius_deg"] and abs(((lo - s["lon"]) + 180) % 360 - 180) <= h["radius_deg"] for s in h["site"])
 
 
 def igra_sites():

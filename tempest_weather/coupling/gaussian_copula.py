@@ -33,6 +33,8 @@ class GaussianCopula:
         self._dists = [distributions.build(m) for m in self.marginals]
 
     def draw(self, k, rng=None, stratified=False):
+        if stratified:                                                  # audit AUD-077: the flag was silently ignored
+            raise NotImplementedError("the Gaussian copula has no stratified draw; use stratified=False")
         rng = rng or np.random.default_rng()
         z = rng.standard_normal((k, len(self.columns))) @ self._chol.T
         u = norm_cdf(z)

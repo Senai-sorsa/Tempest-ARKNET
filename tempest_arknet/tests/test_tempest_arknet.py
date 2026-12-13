@@ -121,6 +121,12 @@ def test_subgrid_is_opt_in():
     assert np.array_equal(sub.runs["u"][node], std.runs["u"][node]) and (sub.runs["v"][~node] != std.runs["v"][~node]).all()
     assert sub.runs["temp"].equals(std.runs["temp"]) and "subgrid-wind-gx21-statistical-not-model-output" in sub.info["quality"]
     assert not any("subgrid" in s for s in std.info["quality"])
+    raw, fl = mc(subgrid="raw"), mc(realism="flight", subgrid_t=False, subgrid_amp="stationary")   # FR-6/FR-7 opt-ins: same node rule, own flag
+    flt, rawt = mc(realism="flight"), mc(subgrid="raw", subgrid_t=True, subgrid_amp="cond")   # 0o8 / 0of: flight carries subgrid_t and FR-4 cond by default
+    assert flt.runs.equals(rawt.runs) and not flt.runs["temp"].equals(fl.runs["temp"]) and raw.runs["temp"].equals(std.runs["temp"])
+    assert raw.runs.equals(fl.runs) and np.array_equal(raw.runs["u"][node], std.runs["u"][node]) and (raw.runs["u"][~node] != sub.runs["u"][~node]).all()
+    assert "subgrid-wind-gx21raw-statistical-not-model-output" in fl.info["quality"] and mc(realism="tables").runs.equals(std.runs)
+    assert raises(ValueError, lambda: mc(realism="physics")) and raises(ValueError, lambda: mc(realism="flight", subgrid=True))
 
 
 def test_height_frame_is_opt_in():
@@ -180,6 +186,7 @@ def test_profile_mean_and_sigma():
     assert abs(mid["temp"] - (m["temp"][0] + m["temp"][1]) / 2) < 1e-9
     assert raises(ValueError, p.at, 5000)
     assert p.info["mode"] == "ai"
+    assert p.info["model_version"] == "1.001"                    # audit S3-13
 
 
 def test_monte_carlo_views():

@@ -25,7 +25,7 @@ def inflate(x, cols, f):
     """-> copy of x with member deviations about the ensemble mean scaled by f at cols, clipped to 0-100."""
     out = x.copy()
     blk = out[..., cols]
-    mu = blk.mean(1, keepdims=True)
+    mu = np.nanmean(blk, 1, keepdims=True)   # audit AUD-121: one NaN member must not blank the rest
     out[..., cols] = np.clip(mu + f * (blk - mu), 0.0, 100.0)
     return out
 

@@ -6,6 +6,7 @@
 Built-in sites live in data/sites.toml; user sites in <cache>/sites.toml (TEMPEST_CACHE overrides the folder).
 """
 import difflib
+import json
 import os
 import re
 from dataclasses import dataclass
@@ -122,7 +123,8 @@ def add_site(name, lat, lon, elevation=None, tz=None, declination_deg=None, look
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 existing = f.read()
-        block = (f'\n[[site]]\nname = "{s.name}"\nlat = {s.lat}\nlon = {s.lon}\nelevation_m = {s.elevation_m:.1f}\ntz = "{s.tz}"\n'
+        q = lambda x: json.dumps(str(x), ensure_ascii=False)   # AUD-090: a TOML basic string (quotes, backslashes, control chars escaped)
+        block = (f'\n[[site]]\nname = {q(s.name)}\nlat = {s.lat}\nlon = {s.lon}\nelevation_m = {s.elevation_m:.1f}\ntz = {q(s.tz)}\n'
                  + (f"declination_deg = {declination_deg}\n" if declination_deg is not None else ""))
         _files.atomic_write(path, existing + block)
     return s

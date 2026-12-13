@@ -254,7 +254,12 @@ class Coupled:
             x = self.data[rng.integers(0, len(self.data), n)] if self._cond is None else self._draw_conditional(n, rng)
         else:
             x = self._draw_copula(n, rng)
-        return self._apply_knobs(x)
+        x = self._apply_knobs(x)
+        if self._cond is not None and self._cond[0] != "weights":   # AUD-092: adjust() knobs must not move the pinned observations
+            x = np.array(x, float)
+            for j, v in zip(self._cond[1], self._obs.values()):
+                x[:, j] = v
+        return x
 
     def _draw_copula(self, n, rng):
         D = len(self.names)

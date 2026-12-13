@@ -26,6 +26,7 @@ import os
 import numpy as np
 import pandas as pd
 
+RH_SPREAD = 1.30   # 0oa (2026-12-12): default rh_spread, fit on b5 2019-21 (f* 1.30), DEV 2022-23 0-5 km RH CRPS -1.57 % [-1.90, -1.25]; 1.0 = old output
 M_CAL = 199          # the spread calibration and the blend fit both use blocks of 199 samples per query
 ELEV_RANGE = (-450.0, 9000.0)   # m above MSL accepted for elevation= (Dead Sea shore .. above Everest)
 DZ_NOTE = 1000.0     # m: |site - grid| above this is an extrapolation of the shift; flagged in info, not refused
@@ -105,11 +106,27 @@ def scale_members(x, scale):
     return y.astype(np.float32)
 
 
+def rh_spread_members(x, f, top_m=5000.0):
+    """B4 (opt-in): (rows, 179) physical members -> RH profile member deviations about the mean scaled by f below top_m
+    (heights above the grid ground), clipped to 0..100 %; every other column unchanged (RH2-RH4: x1.35 at 0-5 km gave
+    -2 % RH CRPS for the T59p recipe; the factor for a shipped model is fit on <= 2021 at the freeze)."""
+    from tempest.output.site_shift import H, NH
+    y = np.asarray(x, np.float64).copy()
+    c = 3 * NH + np.flatnonzero(H < top_m)
+    m = y[:, c].mean(0, keepdims=True)
+    y[:, c] = np.clip(m + f * (y[:, c] - m), 0.0, 100.0)
+    return y.astype(np.float32)
+
+
 def blend_block(x, q, r, floor, end, col_band):
     """x (m, D) calibrated members, q (m, D) sorted table quantiles, r = DI / thr, floor / end (B,) -> (blended, w (B,))."""
     from tempest.scoring import clim_blend as cb
     w = np.array([float(cb.rule_w([r], f, e)[0]) for f, e in zip(floor, end)])
     return cb.blend(x[None], q[None], w[col_band][None])[0], w
+
+
+class BundleError(RuntimeError, SystemExit):
+    """audit S6-03: an unusable bundle. A RuntimeError, so `except Exception` callers can handle it; still a SystemExit for the existing CLI paths."""
 
 
 class GlobalAtmosphere:
@@ -121,23 +138,24 @@ class GlobalAtmosphere:
         if not os.path.isdir(bundle):
             raise FileNotFoundError(f"no global bundle at {bundle}: copy models/global/bundle_v3 (and data/raw/era5_static) from the cluster")
         j = lambda n: os.path.join(bundle, n)  # noqa: E731
-        g = json.load(open(j("gates.json")))
+        with open(j("gates.json"), encoding="utf-8") as fh:
+            g = json.load(fh)
         if not g.get("pass_all"):
-            raise SystemExit(f"{bundle}: export gates did not pass ({g.get('pass')}); not a usable bundle")
+            raise BundleError(f"{bundle}: export gates did not pass ({g.get('pass')}); not a usable bundle")
         self.names, self.K = [str(x) for x in g["cond_names"]], int(g["members"])
         self.noise_dim, self.nu, self.chi_dims, self.sp_offset = int(g["noise_dim"]), float(g["nu"]), int(g["chi_dims"]), g["sp_offset"]
         cal = glob.glob(j("*.calib*.npz"))
         if len(cal) != 1:
-            raise SystemExit(f"{bundle}: expected one spread calibration file, found {cal}")
+            raise BundleError(f"{bundle}: expected one spread calibration file, found {cal}")
         self.cal = dict(np.load(cal[0]))
         if "m" in self.cal and int(self.cal["m"]) != M_CAL:
-            raise SystemExit(f"{cal[0]}: fitted with m = {int(self.cal['m'])}, the blend with m = {M_CAL}")
+            raise BundleError(f"{cal[0]}: fitted with m = {int(self.cal['m'])}, the blend with m = {M_CAL}")
         self.aoa = dict(np.load(j("aoa_v3.npz")))
         if [str(x) for x in self.aoa["cond_names"]] != self.names:
-            raise SystemExit("aoa_v3.npz input columns differ from the model's")
+            raise BundleError("aoa_v3.npz input columns differ from the model's")
         self.ctab, self.ztab = dict(np.load(j("clim_2deg.npz"))), dict(np.load(j("tropo_clim.npz")))
         if [str(x) for x in self.ctab["names"][-3:]] != ["t2m", "sp", "rh2m"]:
-            raise SystemExit("clim_2deg.npz: last columns are not t2m, sp, rh2m")
+            raise BundleError("clim_2deg.npz: last columns are not t2m, sp, rh2m")
         cv = np.load(j("curve.npz"))
         self.floor, self.end = cv["floor"].astype(float), cv["end"].astype(float)
         self.col_band, self.bands = band_columns([str(x) for x in cv["bands"]]), [str(x) for x in cv["bands"]]
@@ -209,9 +227,9 @@ class GlobalAtmosphere:
         from scipy.stats import chi2, norm
         z = norm.ppf(np.clip(chi2.cdf(chi, nu), 1e-12, 1 - 1e-12))
         z = rho * z + np.sqrt(1 - rho * rho) * rng.standard_normal(np.shape(chi))
-        return chi2.ppf(norm.cdf(z), nu).astype(np.float32)
+        return chi2.ppf(np.clip(norm.cdf(z), 1e-12, 1 - 1e-12), nu).astype(np.float32)   # audit AUD-037: cdf 1.0 gave +inf
 
-    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None, scale=1.0):
+    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None, scale=1.0, rh_spread=None):
         """-> (n, 179) physical samples and info (AOA r / flag, blend weight per band, drivers, ground height).
         elevation (m above MSL, default None = heights above the grid ground, unchanged output): heights above this site
         instead, by tempest.output.site_shift method site_shift (default site_shift.DEFAULT) after the blend.
@@ -222,7 +240,8 @@ class GlobalAtmosphere:
         aux (opt-in, default None = unchanged output): an auxiliary profile {"u"|"v"|"T": (heights_m, values)}, heights above the
         same ground as the output, that the ensemble mean is moved onto (members keep their spread); see aux_override.
         scale (GX9, opt-in, default 1.0 = unchanged output; Earth-GRAM rpscale analogue): members = mean + scale * (member - mean)
-        in physical space after the blend, mean over all drawn rows, RH clipped to 0..100 %; 0 = every member the ensemble mean."""
+        in physical space after the blend, mean over all drawn rows, RH clipped to 0..100 %; 0 = every member the ensemble mean.
+        rh_spread (B4): RH profile spread factor below 5 km, see rh_spread_members; default None = RH_SPREAD (1.30 since 0oa), 1.0 = the old output."""
         from tempest.calibrate import spread
         from tempest.generator.sample import to_physical
         from tempest.scoring import clim_blend as cb
@@ -234,6 +253,9 @@ class GlobalAtmosphere:
             raise ValueError("n must be >= 1")
         if not (np.isfinite(scale) and 0.0 <= scale <= 10.0):
             raise ValueError(f"scale must be in 0 .. 10, got {scale}")
+        rh_spread = RH_SPREAD if rh_spread is None else rh_spread
+        if not (np.isfinite(rh_spread) and 0.0 <= rh_spread <= 10.0):
+            raise ValueError(f"rh_spread must be in 0 .. 10, got {rh_spread}")
         from tempest.output import site_shift as ss
         if elevation is not None:
             elevation = float(elevation)
@@ -255,14 +277,15 @@ class GlobalAtmosphere:
         if chain is not None:
             key = (float(lat), float(lon), len(cond))
             step = chain.get("step", 0) + 1 if chain.get("key") == key else 0
-            noise = self.noise(len(cond), np.random.default_rng([seed, step]) if CHAIN_STEP_SEED and step else rng)
+            srng = np.random.default_rng([seed, step]) if CHAIN_STEP_SEED and step else rng   # audit AUD-038: chi_step reused the unstepped rng
+            noise = self.noise(len(cond), srng)
             if CHAIN_STEP_SEED:
                 chain["step"] = step
             if chain.get("key") == key:
                 dt_h = abs((t - chain["time"]) / pd.Timedelta(hours=1))
                 rho = float(np.exp(-dt_h / CHAIN_TAU_H))
                 chi_rho = rho if CHAIN_CHI_TAU_H is None else float(np.exp(-dt_h / CHAIN_CHI_TAU_H))
-                chi = self.chi_step(chain["chi"], chi_rho, self.nu, rng) if CHAIN_CHI else chain["chi"]
+                chi = self.chi_step(chain["chi"], chi_rho, self.nu, srng) if CHAIN_CHI else chain["chi"]
                 if CHAIN_MIX is not None:
                     k2 = chain.get("k2", 0) + 1; chain["k2"] = k2
                     noise = (chain_mix_step(chain, dt_h, noise[0], np.random.default_rng([seed, 16, k2]), CHAIN_MIX), chi)
@@ -285,6 +308,8 @@ class GlobalAtmosphere:
         full = np.concatenate(out)
         if scale != 1.0:
             full = scale_members(full, scale)
+        if rh_spread != 1.0:
+            full = rh_spread_members(full, rh_spread)
         out = full[:n].astype(np.float32)
         dz = None if elevation is None else elevation - z0
         if dz:                                            # None or 0: no shift, the same numbers as without elevation
@@ -293,7 +318,7 @@ class GlobalAtmosphere:
             ref = ss.apply(full.astype(np.float64), dz, method) if dz else full
             out = aux_override(out, ref.astype(np.float64).mean(0), aux)
         r_all = float(np.median(rb))
-        flag = str(FLAGS[int(r_all > 1) + int(r_all > 1.5)])
+        flag = str(FLAGS[int(r_all > 1) + int(r_all > 1.5)] if np.isfinite(r_all) else FLAGS[-1])   # audit S6-03: a NaN distance is not 'inside'
         info = dict(lat=lat, lon=lon, time_utc=str(t), ground_m=z0, n=n, drivers=note, aoa_r=r_all, aoa=flag,
                     blend_w=dict(zip(self.bands, np.mean(ws, 0).round(3).tolist())),
                     elevation_m=elevation, grid_elevation_m=z0, dz_m=dz, heights_above="grid" if elevation is None else "site",

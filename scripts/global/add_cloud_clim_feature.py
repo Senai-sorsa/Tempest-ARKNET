@@ -98,8 +98,10 @@ def _selftest():
     tab = {"mu": c["mu"][None], "logvar": c["logvar"][None], "lat": np.array([10.0]), "lon": np.array([lon]), "last": np.array(2003)}
     global LAST
     LAST, keep = 2003, LAST
-    v = values(tab, np.array([11.0]), np.array([31.0]), np.array(["2010-01-01T00"], "datetime64[h]"))
-    LAST = keep
+    try:   # audit AUD-122
+        v = values(tab, np.array([11.0]), np.array([31.0]), np.array(["2010-01-01T00"], "datetime64[h]"))
+    finally:
+        LAST = keep
     assert abs(v[0, 0] - 0.7) < 0.03 and abs(v[0, 2] - 6.0) < 0.05 and abs(v[0, 1] - np.log(0.05)) < 0.3, v
     assert nearest({"lat": np.array([0.0, 50.0]), "lon": np.array([179.5, 0.0])}, [1.0], [-179.5])[0] == 0   # dateline wrap
 

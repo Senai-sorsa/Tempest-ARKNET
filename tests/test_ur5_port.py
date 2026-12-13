@@ -14,7 +14,9 @@ def test_ur5_sequence_low_wind_only():
     A = api._assets()
     post = A["post"]
     kw = dict(offsets=(0, 1, 2), n=398, seed=3)
+    rt = api.OPTIONS["coherence_fine_retie"]
     try:
+        api.OPTIONS["coherence_fine_retie"] = False                              # retie (0o8 default) runs after ur5 on 100-3000 m; isolate ur5 here
         A["post"] = {k: v for k, v in (post or {}).items() if k != "ur5"}
         a0, _ = api.atmosphere_sequence(32.0, -106.0, "2013-04-15T18:00:00+00:00", **kw)
         A["post"]["ur5"] = _table(0.5)
@@ -24,6 +26,7 @@ def test_ur5_sequence_low_wind_only():
         a1, i1 = api.atmosphere_sequence(32.0, -106.0, "2013-04-15T18:00:00+00:00", **kw)
     finally:
         A["post"], api.OPTIONS["ur5_sequence"] = post, True
+        api.OPTIONS["coherence_fine_retie"] = rt
     assert "sequence-10m-wind:ur5-wd1" in i1[0]["quality"]
     for k in range(3):
         assert np.array_equal(a0[k]["u"], a2[k]["u"])

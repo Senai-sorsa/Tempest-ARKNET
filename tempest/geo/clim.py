@@ -24,7 +24,9 @@ def basis(times, lon):
     return np.stack([x * z for x in a for z in d], -1)          # (n, 35)
 
 
-def fit(times, lon, y, last_year=2025):
+def fit(times, lon, y, last_year=2023):
+    if last_year > 2023:                                        # audit S2-02: 2024-25 are test years (as clim_global / koppen)
+        raise ValueError("the climatology fit uses training years only (last_year <= 2023)")
     t = np.asarray(times).astype("datetime64[s]")
     if (t >= np.datetime64(f"{last_year + 1}-01-01")).any():
         raise ValueError(f"climatology fit refuses valid times after {last_year} (training years only)")

@@ -1,0 +1,17 @@
+rows RH convention: legacy (modeF_v1)
+epoch 0: train 0.4118 val 0.4082
+epoch 1: train 0.4067 val 0.4036
+epoch 2: train 0.4008 val 0.4015
+epoch 3: train 0.3938 val 0.3993
+epoch 4: train 0.3869 val 0.3981
+epoch 5: train 0.4065 val 0.3979
+epoch 6: train 0.3958 val 0.3971
+epoch 7: train 0.3840 val 0.3964
+epoch 8: train 0.3900 val 0.3962
+epoch 9: train 0.3830 val 0.3955
+epoch 10: train 0.3944 val 0.3952
+epoch 11: train 0.3756 val 0.3948
+epoch 12: train 0.3916 val 0.3947
+epoch 13: train 0.3959 val 0.3946
+epoch 14: train 0.3903 val 0.3946
+wrote results/MF_global/t57a_clim_p100.pt: best validation CRPS (standardised) 0.3946

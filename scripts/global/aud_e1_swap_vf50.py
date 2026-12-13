@@ -28,6 +28,7 @@ def main(src, dst, old="vf50", new="vf50g5"):
     if os.path.exists(dst):
         raise SystemExit(f"{dst} exists: never overwritten")
     z = np.load(src, allow_pickle=False)
+    assert pd.DatetimeIndex(pd.to_datetime(z["row_time"])).max() < pd.Timestamp("2026-01-01"), "training rows must be <= 2025"   # audit AUD-113
     names = [str(x) for x in z["cond_names"]]
     assert old in names and new not in names, (old, new, names)
     cond = z["cond"].copy()

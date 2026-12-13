@@ -18,7 +18,7 @@ def pct(a, b, groups, rng, nb=2000):
     sa, sb = np.bincount(gi, a, len(ug)), np.bincount(gi, b, len(ug))
     k = rng.integers(0, len(ug), (nb, len(ug)))
     bt = 100 * (sb[k].sum(1) / sa[k].sum(1) - 1)
-    return 100 * (sb.sum() / sa.sum() - 1), np.percentile(bt, [2.5, 5, 95, 97.5])
+    return 100 * (sb.sum() / sa.sum() - 1), np.nanpercentile(bt, [2.5, 5, 95, 97.5])   # audit AUD-127: an all-zero draw is 0/0
 
 
 def main(arm_a, arm_b, csv, year):

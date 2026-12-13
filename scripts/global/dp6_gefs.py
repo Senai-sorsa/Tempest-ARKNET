@@ -88,6 +88,18 @@ def lagmode(arm):
 
 CLIM = None   # DP10, opt-in: clim_global table path (fit <= 2015) fed as the Mode F clim-prior input
 LEAD_GATE = False   # DP10c, opt-in: T57c learned lead gate toward the clim prior (needs CLIM); False = the plain net
+LEAD_BASIS = ()     # A1, opt-in: lead time scales (h) for the bounded lead inputs; () = off
+INIT = None         # C1, opt-in: checkpoint path to fine-tune from (e.g. dp6_A.pt, HRES-trained); None = from scratch
+FREEZE = 0          # C1: hidden layers of INIT kept fixed
+LR = 1e-3           # learning rate (1e-3 = the v1 value)
+GATE_NOCLIM = False # A2, opt-in (with LEAD_GATE): the trunk does not see the clim prior
+COL_WEIGHT = None   # F2, opt-in: (D,) training-loss weights from --col-weight
+SWA = 0             # B5, opt-in: average the last k epochs
+CONV = 0            # B1, opt-in: vertical conv branch channels
+TAIL_W = 0.0        # F1, opt-in: tail pinball weight
+RH_BOUNDED = False  # B4, opt-in: censored-Gaussian CRPS for RH in [0, 100] % (training loss and validation)
+FC_DERIVED = False  # CON-24 (SpaceX audit), opt-in: explicit stability/shear inputs (layer |dV|/dz, dT/dz) appended to the forecast summary
+FC_DROP = ()        # C2, opt-in: (var, min height): those fc input columns become their 2016-17 train mean (input and anchor), stored in the checkpoint; () = off
 CLIM_DROP = ()      # DP10d, opt-in: clim column-name prefixes + min height, e.g. ("RH", 12000): those prior columns become constant (no information); () = all columns
 
 
@@ -111,18 +123,93 @@ def _clim():
     return _drop_clim(tab, CLIM_DROP[0], float(CLIM_DROP[1])) if CLIM_DROP else tab
 
 
+def col_weight(spec):
+    """F2: 'VAR:LO-HI:W[,...]' (heights in m, LO <= h < HI) -> (D,) weights, 1 elsewhere."""
+    w = np.ones(len(PROFILE) * NH, np.float32)
+    for part in spec.split(","):
+        v, rng_, x = part.split(":")
+        lo, hi = (float(q) for q in rng_.split("-"))
+        c = np.flatnonzero((HEIGHTS >= lo) & (HEIGHTS < hi))
+        assert len(c) and v in PROFILE, part
+        w[PROFILE.index(v) * NH + c] = float(x)
+    return w
+
+
+_SUMMARY = mg.summary
+
+
+def _summary_derived(members):
+    """CON-24: mg.summary + per layer of the member-mean profile: wind shear |dV|/dz (m/s per km) and lapse rate dT/dz (K per km)."""
+    x = np.asarray(members, np.float32).mean(1)
+    dz = np.diff(HEIGHTS).astype(np.float32) / 1000.0
+    lv = lambda v: x[:, PROFILE.index(v) * NH:(PROFILE.index(v) + 1) * NH]
+    sh = np.hypot(np.diff(lv("u"), axis=1), np.diff(lv("v"), axis=1)) / dz
+    return np.concatenate([_SUMMARY(members), sh, np.diff(lv("T"), axis=1) / dz], 1).astype(np.float32)
+
+
+def _use_derived(on):
+    mg.summary = _summary_derived if on else _SUMMARY
+
+
+def _fc_drop(r, spec):
+    """C2: column ids and train-mean (2016-17) constants for the fc columns of var at >= zmin m."""
+    var, zmin = spec
+    c = np.asarray([PROFILE.index(var) * NH + k for k, h in enumerate(HEIGHTS) if h >= zmin])
+    assert len(c), f"fc drop: no {var} columns at >= {zmin} m"
+    tr = (r["year"] >= 2016) & (r["year"] <= 2017)
+    return c, r["fc"][tr][:, c].astype(np.float64).mean(0).astype(r["fc"].dtype)
+
+
+def _apply_fc_drop(r, fd):
+    """C2: copy of r with the dropped fc columns set to the stored constants (no information; the net learns them from the rest)."""
+    if not fd:
+        return r
+    r = dict(r); r["fc"] = r["fc"].copy(); r["fc"][:, fd["cols"]] = fd["vals"]
+    return r
+
+
+def _init():
+    import torch
+    return torch.load(INIT, map_location="cpu", weights_only=False) if INIT else None
+
+
 def train_arm(arm, epochs, seed, tag=""):
+    keep = mg.TRAIN, mg.VAL   # audit AUD-111: restore the module's default split afterwards
     mg.TRAIN, mg.VAL = (2016, 2017), (2018, 2018)   # 2019 stays untouched for the judge
-    r = load(arm)
-    mg.train(r, arm_path(arm, tag), width=1024, depth=3, epochs=epochs, cosine=True, dropout=0.1, wd=1e-4, seed=seed, lag=lagmode(arm), clim=_clim(), lead_gate=LEAD_GATE)
+    try:
+        r = load(arm)
+        _use_derived(FC_DERIVED)
+        fd = None
+        if FC_DROP:
+            c, v = _fc_drop(r, FC_DROP)
+            fd = {"cols": c, "vals": v, "spec": FC_DROP}
+            r = _apply_fc_drop(r, fd)
+        mg.train(r, arm_path(arm, tag), width=1024, depth=3, epochs=epochs, cosine=True, dropout=0.1, wd=1e-4, seed=seed, lag=lagmode(arm), clim=_clim(), lead_gate=LEAD_GATE,
+                 lead_basis=LEAD_BASIS, init=_init(), freeze=FREEZE, lr=LR, gate_noclim=GATE_NOCLIM, col_weight=COL_WEIGHT, swa=SWA, conv=CONV, tail_weight=TAIL_W, rh_bounded=RH_BOUNDED)
+        if fd or FC_DERIVED:   # C2 / CON-24: preds() applies the same input path for this checkpoint
+            import torch
+            ck = torch.load(arm_path(arm, tag), map_location="cpu", weights_only=False)
+            if fd:
+                ck["fc_drop"] = fd
+            if FC_DERIVED:
+                ck["fc_derived"] = True
+            torch.save(ck, arm_path(arm, tag))
+    finally:
+        mg.TRAIN, mg.VAL = keep
+        _use_derived(False)
 
 
 def preds(arm, r, tag=""):
     import torch
-    ck = torch.load(arm_path(arm, tag), weights_only=False)
+    ck = torch.load(arm_path(arm, tag), map_location="cpu", weights_only=False)
     if ck.get("clim") and not CLIM:
         raise ValueError("this arm was trained with the clim prior: pass --clim")
-    X = mg.lag_inputs(r, ck.get("lag", False), _clim() if ck.get("clim") else None)
+    r = _apply_fc_drop(r, ck.get("fc_drop"))
+    _use_derived(ck.get("fc_derived", False))
+    try:
+        X = mg.lag_inputs(r, ck.get("lag", False), _clim() if ck.get("clim") else None, ck.get("lead_basis", ()))
+    finally:
+        _use_derived(False)
     mu, sd = mg.predict(ck, X)
     return r["fc"] + mu, sd
 
@@ -282,6 +369,18 @@ def selfcheck():
     x = np.where(rng.random(200000) < 0.5, rng.normal(0.3, 1.2, 200000), rng.normal(2.0, 0.5, 200000))
     mc = np.abs(x - 0.7).mean() - 0.5 * np.abs(x - rng.permutation(x)).mean()
     assert abs(crps_mix2(0.5, 0.3, 1.2, 2.0, 0.5, 0.7) - mc) < 0.01, (crps_mix2(0.5, 0.3, 1.2, 2.0, 0.5, 0.7), mc)
+    # C2 fc drop: only the chosen columns change, to the 2016-17 mean; off = the same dict
+    q = {"fc": rng.normal(size=(40, len(PROFILE) * NH)).astype(np.float32), "year": np.repeat([2016, 2017, 2018, 2019], 10)}
+    c, v = _fc_drop(q, ("RH", 12000))
+    w = _apply_fc_drop(q, {"cols": c, "vals": v})
+    assert _apply_fc_drop(q, None) is q and np.array_equal(np.delete(w["fc"], c, 1), np.delete(q["fc"], c, 1))
+    assert np.allclose(w["fc"][:, c], q["fc"][:20, c].mean(0), atol=1e-6) and all(HEIGHTS[k - PROFILE.index("RH") * NH] >= 12000 for k in c)
+    # CON-24 derived inputs: off = mg.summary itself; on = summary + 2 (NH - 1) columns; known shear / lapse values
+    assert mg.summary is _SUMMARY
+    f = np.zeros((2, 1, len(PROFILE) * NH), np.float32); iu, iT = PROFILE.index("u") * NH, PROFILE.index("T") * NH
+    f[:, 0, iu:iu + NH] = HEIGHTS / 1000.0 * 3; f[:, 0, iT:iT + NH] = 288 - 6.5 * HEIGHTS / 1000.0
+    d = _summary_derived(f); k = _SUMMARY(f).shape[1]
+    assert d.shape[1] == k + 2 * (NH - 1) and np.allclose(d[:, :k], _SUMMARY(f)) and np.allclose(d[:, k:k + NH - 1], 3, atol=1e-3) and np.allclose(d[:, k + NH - 1:], -6.5, atol=1e-3)
     print(f"selfcheck ok (alpha {al:.3f} for 0.6)")
 
 
@@ -299,9 +398,29 @@ if __name__ == "__main__":
     ap.add_argument("--clim", help="DP10, opt-in: clim_global table (fit <= 2015) as the clim-prior input; trains / scores arms that use it")
     ap.add_argument("--lead-gate", action="store_true", help="DP10c, opt-in (train, needs --clim): T57c learned lead gate toward the clim prior")
     ap.add_argument("--clim-drop", help="DP10d, opt-in (with --clim, train and score alike): VAR:MIN_M, e.g. RH:12000 = those prior columns carry no information")
+    ap.add_argument("--lead-basis", help="A1, opt-in (train): comma list of lead time scales in h, e.g. 24,72,168")
+    ap.add_argument("--init", help="C1, opt-in (train): checkpoint to fine-tune from, e.g. results/MF_global/dp6_A.pt")
+    ap.add_argument("--freeze", type=int, default=0, help="C1: hidden layers of --init kept fixed")
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--gate-noclim", action="store_true", help="A2, opt-in (with --lead-gate): the trunk does not see the clim prior")
+    ap.add_argument("--col-weight", help="F2, opt-in: VAR:LO-HI:W[,...] training-loss weights, e.g. T:1000-5000:3")
+    ap.add_argument("--tail-weight", type=float, default=0.0, help="F1, opt-in: weight of the tail-quantile pinball term")
+    ap.add_argument("--conv", type=int, default=0, help="B1, opt-in: channels of a vertical 1-D conv branch added to the MLP")
+    ap.add_argument("--rh-bounded", action="store_true", help="B4, opt-in (train): RH scored by the CRPS of the Gaussian censored to [0, 100] %%")
+    ap.add_argument("--fc-drop", help="C2, opt-in (train): VAR:MIN_M, e.g. RH:12000 = those GEFS input columns carry no information (q above 100 hPa is a copy)")
+    ap.add_argument("--fc-derived", action="store_true", help="CON-24, opt-in (train): explicit layer wind shear and lapse-rate inputs")
+    ap.add_argument("--swa", type=int, default=0, help="B5, opt-in: average the weights of the last k epochs")
     a = ap.parse_args()
+    LEAD_BASIS = tuple(float(x) for x in a.lead_basis.split(",")) if a.lead_basis else ()
+    INIT, FREEZE, LR = a.init, a.freeze, a.lr
+    GATE_NOCLIM, SWA, CONV, TAIL_W = a.gate_noclim, a.swa, a.conv, a.tail_weight
+    COL_WEIGHT = col_weight(a.col_weight) if a.col_weight else None
     CLIM = a.clim
     LEAD_GATE = a.lead_gate
+    RH_BOUNDED = a.rh_bounded
+    FC_DERIVED = a.fc_derived
+    if a.fc_drop:
+        FC_DROP = (a.fc_drop.split(":")[0], float(a.fc_drop.split(":")[1]))
     if a.clim_drop:
         CLIM_DROP = (a.clim_drop.split(":")[0], float(a.clim_drop.split(":")[1]))
     selfcheck()

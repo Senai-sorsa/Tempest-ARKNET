@@ -71,7 +71,7 @@ def _clock(text):
 
 def parse_moment(x, tz, ref=None, now=None):
     """-> (aware datetime in tz, date_only: bool). Accepts datetime, ISO date or date-time, bare clock ('08:00', '10am', takes the date of `ref`), 'today 14:00', 'tomorrow 10am'."""
-    now = now or datetime.now(tz)
+    now = datetime.now(tz) if now is None else as_utc(now)   # AUD-015: ISO strings and naive (= UTC) times
     if isinstance(x, datetime):
         return (x if x.tzinfo else x.replace(tzinfo=tz)), False
     if isinstance(x, date):

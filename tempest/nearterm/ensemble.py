@@ -54,7 +54,8 @@ def to_profiles(doc, elevation=None, liquid_phase=True):
     M, T = t2m.shape
     t2m = t2m + 273.15
     sp = sp * 100.0
-    lev = lambda base: np.stack([get(f"{base}_{p}hPa") for p in LEVELS], -1)          # (M, T, L)
+    nan_if_none = lambda a: np.full((M, T), np.nan) if a is None else a                # audit S2-11: an all-null level (underground 1000 hPa) crashed np.stack
+    lev = lambda base: np.stack([nan_if_none(get(f"{base}_{p}hPa")) for p in LEVELS], -1)          # (M, T, L)
     temp, rh, ws, wd, gh = (lev(b) for b in ("temperature", "relative_humidity", "wind_speed", "wind_direction", "geopotential_height"))
     temp = temp + 273.15
     if liquid_phase:
@@ -65,7 +66,7 @@ def to_profiles(doc, elevation=None, liquid_phase=True):
     above = (np.array(LEVELS)[None, None, :] * 100.0 < sp[..., None] - 500.0) & (agl > 0)
     agl = np.where(above, agl, np.nan)
     shape = agl.shape[:-1] + (1,)
-    hw = np.concatenate([np.full(shape, 10.0), agl], -1)
+    hw = np.concatenate([np.full(shape, 10.0), np.where(agl > 10.0, agl, np.nan)], -1)   # AUD-054: a level below the 10 m anchor broke log_first
     ht = np.concatenate([np.full(shape, 2.0), agl], -1)
     rh_anchor = rh2m if rh2m is not None else np.take_along_axis(np.where(above, np.clip(rh, 0, 100), np.nan), np.argmax(above, -1)[..., None], -1)[..., 0]  # lowest above-ground level (Gemini 2026-11-20)
     out = dict(

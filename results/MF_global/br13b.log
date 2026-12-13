@@ -1,0 +1,20 @@
+== BR13b start Mon Dec  7 10:33:53 CST 2026
+rows RH convention: legacy (modeF_v1)
+rows 100 m wind: fixed 1.4 x 10 m
+epoch 0: train 0.4101 val 0.4070
+epoch 1: train 0.4085 val 0.4026
+epoch 2: train 0.3997 val 0.4007
+epoch 3: train 0.3945 val 0.3987
+epoch 4: train 0.3877 val 0.3975
+epoch 5: train 0.4060 val 0.3965
+epoch 6: train 0.3973 val 0.3963
+epoch 7: train 0.3842 val 0.3954
+epoch 8: train 0.3900 val 0.3952
+epoch 9: train 0.3825 val 0.3949
+epoch 10: train 0.3921 val 0.3946
+epoch 11: train 0.3765 val 0.3945
+epoch 12: train 0.3916 val 0.3944
+epoch 13: train 0.3950 val 0.3944
+epoch 14: train 0.3870 val 0.3944
+wrote results/MF_global/br13b_p100.pt: best validation CRPS (standardised) 0.3944
+== BR13b done Mon Dec  7 10:35:38 CST 2026

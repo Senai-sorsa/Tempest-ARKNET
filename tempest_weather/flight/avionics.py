@@ -55,6 +55,8 @@ def compute(z_true_m, pressure_Pa, temp_K, rh_pct=None, geometric=True):
     """Profiles (nz,) or (N, nz) from the first level up (the first level is the pad). -> dict: z_true_agl_m, z_baro_msl_m, z_baro_agl_m, altimeter_bias_m, refractivity_N, dN_dz_per_km,
     k_factor, radio_horizon_km."""
     z = np.asarray(z_true_m, float)
+    if z.ndim != 1 or z.size < 2:                                                                            # audit S1-11: gradient needs two levels
+        raise ValueError("compute needs a 1-D height grid with at least two levels")
     p = np.atleast_2d(np.asarray(pressure_Pa, float))
     T = np.atleast_2d(np.asarray(temp_K, float))
     z_agl = z - z[0]
@@ -68,4 +70,5 @@ def compute(z_true_m, pressure_Pa, temp_K, rh_pct=None, geometric=True):
         k = 1.0 / den
     kh = np.where(den > 0.05, np.clip(k, 0.2, 20.0), 20.0)                                                   # Gemini 2026-11-20: ducting (dN/dz <= -157 /km) -> long horizon, not the 0.2 floor
     horizon = np.sqrt(2.0 * kh * RE * np.maximum(z_agl, 0.0)[None, :]) / 1000.0
-    return dict(z_true_agl_m=z_agl, z_baro_msl_m=zb, z_baro_agl_m=zb_agl, altimeter_bias_m=zb_agl - z_agl[None, :], refractivity_N=N, dN_dz_per_km=dN * 1000.0, k_factor=k, radio_horizon_km=horizon)
+    return dict(z_true_agl_m=z_agl, z_baro_msl_m=zb, z_baro_agl_m=zb_agl, altimeter_bias_m=zb_agl - z_agl[None, :], refractivity_N=N, dN_dz_per_km=dN * 1000.0, k_factor=k, radio_horizon_km=horizon,
+                trapping=den <= 0.0)                                                                         # audit S1-11: k <= 0 / inf means ducting, flag it

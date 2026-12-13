@@ -30,8 +30,7 @@ CODE = {"u": (0.01, 0), "v": (0.01, 0), "t": (0.01, 200), "r": (0.01, 0), "z": (
         "u10": (0.01, 0), "v10": (0.01, 0), "u100": (0.01, 0), "v100": (0.01, 0),
         "t2m": (0.01, 200), "d2m": (0.01, 200), "sp": (2.0, 80000)}
 N_POINTS, N_TERRAIN, DAY0 = 6000, 1500, np.datetime64("1991-01-01")
-IGRA_LIST = "data/raw/igra_list/igra2-station-list.txt"
-HOLDOUT = "configs/global_holdout.toml"
+from tempest.geo.holdout import HOLDOUT, IGRA_LIST   # noqa: E402  audit S3-04: the repo-anchored paths, not CWD-relative copies
 
 
 def wmo_region(sid):
@@ -100,7 +99,8 @@ def terrain_weights(store):
 
 def points(store=None):
     """dict of point arrays: lat, lon, ilat, ilon, igra id ('' for lattice, 'T' for terrain points); holdouts removed."""
-    h = tomllib.load(open(HOLDOUT, "rb"))
+    with open(HOLDOUT, "rb") as fh:
+        h = tomllib.load(fh)
     st = igra_stations()
     held = h.get("igra") or pick_igra_holdouts(st, h["seed"])
     byid = {s[0]: s for s in st}

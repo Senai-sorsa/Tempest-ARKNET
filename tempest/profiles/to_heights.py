@@ -116,8 +116,8 @@ def interp_columns(h, x, targets, log_below=None, log_first=False):
         h0, h1 = np.take_along_axis(h, k0, -1), np.take_along_axis(h, k1, -1)
         x0, x1 = np.take_along_axis(x, k0, -1), np.take_along_axis(x, k1, -1)
         with np.errstate(invalid="ignore", divide="ignore"):
-            w_log = (np.log(t) - np.log(h0)) / (np.log(h1) - np.log(h0))
             w = (t - h0) / (h1 - h0)
+            w_log = np.where(h0 > 0, (np.log(t) - np.log(h0)) / (np.log(h1) - np.log(h0)), w)   # audit AUD-048: log(0) at a 0 m level gave NaN
             if log_below is not None and t < log_below:
                 w = w_log
             elif log_first:

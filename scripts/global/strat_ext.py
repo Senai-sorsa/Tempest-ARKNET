@@ -66,6 +66,8 @@ def test_station_mask(d):
     lo = np.array([np.median(d["lon"][d["st"] == i]) for i in range(len(d["station"]))])
     dlon = np.abs((lo[:, None] - s.lon.to_numpy()[None] + 180) % 360 - 180)
     near = (np.abs(la[:, None] - s.lat.to_numpy()[None]) <= 1) & (dlon <= 1)
+    a, b = np.radians(la)[:, None], np.radians(s.lat.to_numpy())[None]   # audit AUD-028: plus 1 deg great circle (the box misses high-lat neighbours)
+    near |= np.degrees(np.arccos(np.clip(np.sin(a) * np.sin(b) + np.cos(a) * np.cos(b) * np.cos(np.radians(dlon)), -1, 1))) <= 1
     m = near.any(1)
     assert np.isin(s.station, d["station"][m]).sum() >= 40, "comparison stations missing from the rows"
     return m

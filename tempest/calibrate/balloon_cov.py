@@ -194,11 +194,13 @@ def predict(tab, era, cov, di=None, thr=None):
     for vi in range(len(PROFILE)):
         X = _design(cov, era[:, vi])
         mu[:, vi] = np.einsum("nhc,hc->nh", X, tab["mean"][vi])
-        sd[:, vi] = np.exp(np.einsum("nhc,hc->nh", X, tab["logsd"][vi]) + LOG_HALFNORMAL)
+        sd[:, vi] = np.exp(np.minimum(np.einsum("nhc,hc->nh", X, tab["logsd"][vi]) + LOG_HALFNORMAL, 700.0))   # audit S2-13: no inf sd
     if di is not None:
+        if thr is None:                                               # audit AUD-041
+            raise ValueError("di needs thr")
         from tempest.scoring.spatial import shrink_weight
         bl = np.asarray(HEIGHTS) < BL_TOP
-        mu[:, :, bl] *= shrink_weight(np.asarray(di), thr)[:, None, None]
+        mu[:, :, bl] *= shrink_weight(np.atleast_1d(np.asarray(di, float)), thr)[:, None, None]
     return mu, sd
 
 

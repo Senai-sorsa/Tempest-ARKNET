@@ -110,7 +110,7 @@ def forecast_profile(fields, z_sfc_m, bl):
     t2m, u10, v10 = (np.atleast_1d(np.asarray(fields[k], float)) for k in ("t2m", "u10", "v10"))
     zs = np.atleast_1d(np.asarray(z_sfc_m, float)) * G0
     lapse, dpd_low = boundary_inputs(t, r, z, t2m, zs)
-    ratio = np.asarray(bl["ratio"])[np.digitize(lapse, LAPSE_BINS)]
+    ratio = np.where(np.isfinite(lapse), np.asarray(bl["ratio"])[np.digitize(lapse, LAPSE_BINS)], np.nan)   # audit AUD-016: NaN lapse landed in the top bin
     d2m = t2m - np.clip(float(bl["dpd_a"]) + float(bl["dpd_b"]) * dpd_low, 0.0, 60.0)
     prof, rh2m = profiles_from_levels(z, u, v, t, r, zs, u10, v10, ratio * u10, ratio * v10, t2m, d2m)
     out = {k: x[0] for k, x in prof.items()}

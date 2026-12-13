@@ -35,9 +35,9 @@ def _list(prefix, fetch):
     return re.findall(r"<Key>([^<]+)</Key>", body.decode() if isinstance(body, bytes) else body)
 
 
-def _get(url, timeout=60):
-    with urllib.request.urlopen(url, timeout=timeout) as r:
-        return r.read()
+def _get(url, timeout=30):
+    from tempest_weather_v2 import _net   # audit S1-12: honour offline mode, retries and the User-Agent like every other fetch
+    return _net.fetch(url, service="nexrad", timeout=timeout)
 
 
 def parse_nvw(data):
@@ -69,7 +69,8 @@ def latest_profile(site, when_utc, max_age_min=45, fetch=None):
     from tempest_weather_v2.timeutil import as_utc
     t = as_utc(when_utc if isinstance(when_utc, datetime) else str(when_utc))   # audit S3-007: astimezone() read a naive time as host-local
     best = None
-    for hh in (t, t - timedelta(hours=1)):
+    for k_h in range(int(math.ceil(max_age_min / 60.0)) + 1):     # audit AUD-019: only 2 hourly prefixes were listed whatever max_age_min was
+        hh = t - timedelta(hours=k_h)
         for k in _list(f"{site}_NVW_{hh:%Y_%m_%d_%H}", fetch):
             m = re.search(r"_(\d{4})_(\d{2})_(\d{2})_(\d{2})_(\d{2})_(\d{2})$", k)
             if not m:

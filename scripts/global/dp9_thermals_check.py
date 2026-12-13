@@ -35,7 +35,7 @@ def parcel_zi(theta_s, theta_lv, h_lv):
     n = len(theta_s)
     zi = np.full(n, np.nan)
     for i in range(n):
-        ok = np.isfinite(h_lv[i]) & (h_lv[i] > 0)
+        ok = np.isfinite(h_lv[i]) & (h_lv[i] > 0) & np.isfinite(theta_lv[i])   # audit AUD-117
         h = np.r_[0.0, h_lv[i][ok]]
         th = np.r_[theta_s[i], theta_lv[i][ok]]
         o = np.argsort(h)

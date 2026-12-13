@@ -157,6 +157,8 @@ def site_shift(phys, dz, shift_mode=None, top_m=1500.0):
     d2 = dz[:, None]
     t = phys[:, 4 * nh].astype(np.float64)
     phys[:, 4 * nh + 1] *= np.exp(-G0 * dz / (RD * (t - LAPSE * dz / 2)))
+    if shift_mode not in (None, "const", "pbl"):                      # audit AUD-086: a typo ran 'pbl'
+        raise ValueError(f"shift_mode must be None, 'const' or 'pbl', got {shift_mode!r}")
     if shift_mode is None:
         w = np.exp(-HEIGHTS / SHIFT_SCALE)
     else:
@@ -248,7 +250,7 @@ def pit_apply(ginv, groups, x, damp=1.0, keep_order=True):
     m = x.shape[1]
     lev = (np.arange(m) + 0.5) / m
     xs = np.sort(x, axis=1)
-    out = np.empty_like(xs)
+    out = xs.copy()                                                   # audit AUD-075: columns of an unknown group kept garbage; now left unchanged
     groups = np.asarray(groups)
     for g in range(ginv.shape[0]):
         pos = np.clip(np.interp(lev, PIT_GRID, ginv[g]) * m - 0.5, 0, m - 1)

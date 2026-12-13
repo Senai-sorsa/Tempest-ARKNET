@@ -19,12 +19,13 @@ DATA = os.path.join(ROOT, "data", "train", "rebuild_g4v3_1M.npz")
 
 def knn(Zq, Zr, k, chunk=32):
     """Indices of the k nearest rows of Zr for each row of Zq (squared Euclidean, float32 matmul)."""
+    assert 1 <= k <= len(Zr), "k must be 1..len(Zr)"
     rr = (Zr * Zr).sum(1)
     out = np.empty((len(Zq), k), np.int64)
     for s in range(0, len(Zq), chunk):
         q = Zq[s:s + chunk]
         d = rr[None, :] - 2.0 * (q @ Zr.T)
-        out[s:s + chunk] = np.argpartition(d, k, 1)[:, :k]
+        out[s:s + chunk] = np.argpartition(d, k - 1, 1)[:, :k]   # audit AUD-118: kth is 0-based
     return out
 
 

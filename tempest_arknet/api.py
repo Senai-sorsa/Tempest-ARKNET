@@ -334,12 +334,33 @@ def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
     kw = dict(kw)
     extension = kw.pop("extension", "std76")
     subgrid = kw.pop("subgrid", False)   # GX21 opt-in: fine-scale u, v between the model heights (tempest_arknet/subgrid.py)
+    subgrid_t = kw.pop("subgrid_t", None)   # 0m9: shear-sheet T' below 10 km (tempest_arknet/subgrid.py add_t); needs subgrid="raw"; None = on with realism="flight" (0o8 flip, 0mk PASS), else off
+    realism = kw.pop("realism", "tables")   # FR-7 / R13-S1: "tables" = past output; "flight" = the FR-6 ledger stack (subgrid="raw")
+    if realism not in ("tables", "flight"):
+        raise ValueError('realism must be "tables" or "flight"')
+    if subgrid_t is None:
+        subgrid_t = realism == "flight"
+    if realism == "flight":
+        if subgrid not in (False, "raw"):
+            raise ValueError('realism="flight" sets subgrid="raw"; do not combine it with subgrid=True')
+        subgrid = "raw"
+    if subgrid_t and subgrid != "raw":
+        raise ValueError('subgrid_t=True needs subgrid="raw" (or realism="flight"): T\' is fitted on the raw-sonde wind')
+    subgrid_amp = kw.pop("subgrid_amp", None)   # FR-4 (0oe): "cond" = sub-grid amplitude from each draw's own resolved state
+    if subgrid_amp is None:   # 0of: on by default with realism="flight" (FR-4 ship judge PASS s0+s1, tropo window 1.056 vs 0.894)
+        subgrid_amp = "cond" if subgrid == "raw" and realism == "flight" else "stationary"
+    if subgrid_amp not in ("stationary", "cond"):
+        raise ValueError('subgrid_amp must be "stationary" or "cond"')
+    if subgrid_amp == "cond" and subgrid != "raw":
+        raise ValueError('subgrid_amp="cond" needs subgrid="raw" (or realism="flight"): it is fitted on the raw-sonde residual')
     height_frame = kw.pop("height_frame", "g0")   # GX24d opt-in: "wgs84" moves model levels to true (lat-aware) heights
     if height_frame not in ("g0", "wgs84"):
         raise ValueError(f"height_frame must be 'g0' or 'wgs84', not {height_frame!r}")
     if extension not in EXTENSIONS:
         raise ValueError(f"extension must be one of {EXTENSIONS}")
     atm, info = _atmospheres(site, t, n, seed, kw.pop("mode", None), kw.pop("obs", "auto"), kw)
+    from . import MODEL_VERSION                                          # audit S3-13: provenance in Profile.info
+    info = dict(info, model_version=MODEL_VERSION)
     if height_frame == "wgs84":
         atm, info = _to_wgs84(atm, site), dict(info, quality=list(info["quality"]) + ["height-frame-wgs84-gx24d"])
     z_top = site.elev_m + TOP_AGL_M
@@ -355,8 +376,14 @@ def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
     cols = _columns(atm, site.elev_m, alt_m, strat)
     if subgrid:
         from . import subgrid as sg
-        cols = sg.add(cols, alt_m - site.elev_m, seed)
-        info = dict(info, quality=list(info["quality"]) + ["subgrid-wind-gx21-statistical-not-model-output"])
+        kind = "raw" if subgrid == "raw" else "gx21"   # FR-6 opt-in: subgrid="raw" (raw-sonde refit; pair with Dryden high-passed at 20 m)
+        state = dict(u=atm["u"], v=atm["v"], T=atm["T"], lat=site.lat, month=t.month) if subgrid_amp == "cond" else None
+        cols = sg.add(cols, alt_m - site.elev_m, seed, kind, state)
+        info = dict(info, quality=list(info["quality"]) + [sg.FLAG[kind]] + (["realism-flight-pair-with-dryden-highpass-20m"] if kind == "raw" else [])
+                    + (["subgrid-amp-fr4-state-conditional"] if state is not None else []))
+        if subgrid_t:
+            cols = sg.add_t(cols, alt_m - site.elev_m, seed)
+            info = dict(info, quality=list(info["quality"]) + ["subgrid-temp-0m9-shear-sheet-below-10km-statistical-not-model-output"])
     return t, alt_m, cols, info
 
 
@@ -438,11 +465,14 @@ class Profile:
         return out
 
     def at(self, alt_m: float) -> pd.Series:
-        """Mean profile linearly interpolated to one altitude (m above MSL)."""
+        """Mean profile interpolated to one altitude (m above MSL): linear, p and rho in log space (as realisation); dir_from from the interpolated u, v."""
         m = self.mean
         if not m["alt_m"].min() <= alt_m <= m["alt_m"].max():
             raise ValueError(f"{alt_m} m is outside the profile")
-        return pd.Series({c: np.interp(alt_m, m["alt_m"], m[c]) for c in m.columns if c != "dir_from"})
+        out = {c: (np.exp(np.interp(alt_m, m["alt_m"], np.log(m[c]))) if c in LOG_INTERP else np.interp(alt_m, m["alt_m"], m[c]))   # audit S1-17
+               for c in m.columns if c != "dir_from"}
+        out["dir_from"] = float(wind_dir_from(out["u"], out["v"]))
+        return pd.Series(out)
 
 
 @dataclass
@@ -483,7 +513,10 @@ def profile(site: LaunchSite, when, tz: str | None = None, *, top_m: float | Non
     Statistics of `n` atmospheres. `top_m` defaults to 30 km MSL (as earthgram); above 18 km over the site the
     values come from the standard-atmosphere extension (flagged in info["quality"]). extension="balloon" (opt-in)
     uses the balloon-trained 19-34 km extension instead; its release gate failed (docs/results/GLOBAL_STRAT_EXT.md).
-    subgrid=True (opt-in) adds statistical fine-scale u, v between the model heights (GX21; tempest_arknet/subgrid.py).
+    subgrid=True (opt-in) adds statistical fine-scale u, v between the model heights (GX21; tempest_arknet/subgrid.py); subgrid="raw" the raw-sonde refit (FR-6).
+    subgrid_t=True (needs subgrid="raw") adds shear-sheet sub-grid T' below 10 km (0m9); rho, sos follow at fixed p. On by default with realism="flight" (subgrid_t=False turns it off).
+    subgrid_amp="cond" (needs subgrid="raw"; default "cond" with realism="flight", else "stationary") scales the sub-grid wind per model layer from each draw's own N2, shear, Ri, tropopause distance, latitude and season (FR-4).
+    realism="flight" (opt-in, default "tables") = subgrid="raw" + subgrid_t; fly it with the engine's dryden_highpass_m=20 so turbulence is not counted twice.
     height_frame="wgs84" (opt-in) puts the model levels at true lat-aware heights (GX24d); default "g0" (past behaviour).
     mode= "auto" (default) / "ensemble" / "forecast" / "past" / "ai"; obs= "auto" / True / False (latest METAR).
     Other keywords go to tempest_weather.api.atmosphere_set (era5_store=, assets=, now=, ...).
@@ -502,10 +535,16 @@ def monte_carlo(site: LaunchSite, when, tz: str | None = None, *, n: int = 100, 
 def launch_window(site: LaunchSite, date, tz: str, hours=range(9, 18), *, top_m: float | None = None,
                   step_m: float = 250, **kw) -> pd.DataFrame:
     """Mean profiles for each local hour on `date`, stacked with a `local_time` column."""
-    day = pd.Timestamp(date).normalize()
+    day = pd.Timestamp(date)
+    if day.tzinfo is not None:                                          # audit AUD-082: tz_localize on an aware day raised TypeError
+        day = day.tz_convert(tz).tz_localize(None)
+    day = day.normalize()
+    hours = list(hours)
+    if not hours:
+        raise ValueError("launch_window needs at least one hour")
     frames = []
-    for h in hours:
-        local = (day + pd.Timedelta(hours=h)).tz_localize(tz)
+    for h in hours:   # audit S1-07: DST days: a skipped hour moves forward, a repeated hour is the first (daylight) one
+        local = (day + pd.Timedelta(hours=h)).tz_localize(tz, nonexistent="shift_forward", ambiguous=True)
         frames.append(profile(site, local, top_m=top_m, step_m=step_m, **kw).mean.assign(local_time=local))
     out = pd.concat(frames, ignore_index=True)
     return out[["local_time", *out.columns[:-1]]]

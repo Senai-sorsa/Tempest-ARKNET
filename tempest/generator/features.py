@@ -13,7 +13,7 @@ FEATURES = list(BASE_FEATURES)  # active list; mutated in place by set_active
 # columns that come from the climate state: drawn together from one earlier row when the future drivers are unknown
 DRIVER_NAMES = ["oni", "wwv", "qbo30", "qbo50", "oni_pos", "oni_neg", "oni_lag3"]
 # audit S1-004: daily circulation inputs (tempest.ingest.vortex.TABLES) are NOT redrawn in the drivers-unknown scores, so that score is optimistic for models that use them
-DAILY_INPUTS = ("vd50", "vf50", "vx50", "ux50", "am", "ad", "uj", "vf50g5", "ujg5", "vf50g10")
+DAILY_INPUTS = ("vd50", "vf50", "vx50", "ux50", "am", "ad", "uj", "vf50g5", "ujg5", "vf50g10", "ixnao", "ixpna", "ixrmm1", "ixrmm2")   # AUD-006: + GX-I17c daily indices
 
 
 def oracle_inputs() -> list[str]:

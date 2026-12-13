@@ -1,6 +1,6 @@
 """The `tempest` command line (spec I-9, P-3, P-11). It mirrors the Python API; `python -m tempest_weather_v2 ...` runs the same code.
 
-    tempest weather spaceport_america "2027-06-16 10:00" [--all] [--percentile 10 50 90] [--marginal] [--format ras|openrocket|openrocket-csv] [--units si|us]
+    tempest weather spaceport_america "2027-06-16 10:00" [--all] [--percentile 10 50 90] [--marginal] [--format table|ras|openrocket|json] [--units si|us]
     tempest weather 32.99 -106.97 "2027-06-16 09:00-13:00" --all
     tempest weather midland --likely "2027-06-16 10:00" --earliest 08:00 --latest "2027-06-17 16:00"
     tempest distribution midland "2027-06-16 10:00" wind_speed temperature
@@ -114,8 +114,10 @@ def _parser():
     return ap
 
 
-def _split_variables(rest):
+def _split_variables(rest, windowed=False):
     place, extra = _split_place(rest)
+    if windowed:                                                          # audit S3-05: --likely/--earliest/--latest give the time, so every token is a variable
+        return place, None, extra
     if not extra:
         raise ValueError("give a time and at least one variable")
     return place, extra[0], extra[1:]
@@ -142,8 +144,8 @@ def cmd_weather(a):
 
 
 def cmd_distribution(a):
-    place, when, variables = _split_variables(a.rest)
-    L = _build_launch(a, list(map(str, place)) + [when])
+    place, when, variables = _split_variables(a.rest, bool(a.likely or a.earliest or a.latest))
+    L = _build_launch(a, list(map(str, place)) + ([when] if when is not None else []))
     out = L.distribution(variables, spread=a.spread)
     for k, r in out.items():
         q = r["quantiles_display"]
@@ -152,8 +154,8 @@ def cmd_distribution(a):
 
 
 def cmd_couple(a):
-    place, when, variables = _split_variables(a.rest)
-    L = _build_launch(a, list(map(str, place)) + [when])
+    place, when, variables = _split_variables(a.rest, bool(a.likely or a.earliest or a.latest))
+    L = _build_launch(a, list(map(str, place)) + ([when] if when is not None else []))
     c = L.couple(variables, method=a.method)
     x = c.draw(a.draw)
     head = ",".join(f"{n} [{c.display_units[n]}]" for n in c.names)
@@ -172,6 +174,8 @@ def cmd_couple(a):
 
 
 def cmd_atmospheres(a):
+    if a.percentile is not None and a.format != "openrocket-csv":         # audit S3-11: --percentile picks one profile, only for --format openrocket-csv
+        raise ValueError("--percentile needs --format openrocket-csv (the .tempest file keeps every atmosphere)")
     L = _build_launch(a, a.rest)
     if a.format == "openrocket-csv":
         import numpy as np
@@ -212,7 +216,7 @@ def cmd_doctor(a):
     ok(f"Python {v.major}.{v.minor}.{v.micro}") if v >= (3, 12) else bad(f"Python {v.major}.{v.minor} is too old", "install Python 3.12 or newer")   # audit D3-014: pyproject requires >= 3.12
     try:
         import numpy as np
-        ok(f"numpy {np.__version__}") if tuple(int(x) for x in np.__version__.split(".")[:2]) >= (1, 26) else bad(f"numpy {np.__version__} is older than 1.26", "pip install -U numpy")
+        ok(f"numpy {np.__version__}") if tuple(int(x) for x in np.__version__.split(".")[:2]) >= (2, 0) else bad(f"numpy {np.__version__} is older than 2.0 (pyproject floor)", "pip install -U numpy")
     except ImportError:
         bad("numpy is missing", "pip install numpy")
     try:

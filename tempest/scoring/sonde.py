@@ -75,6 +75,7 @@ def main():
     ap.add_argument("--device")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--calib", help="range calibration from tempest.calibrate.spread (outputs get a _cal suffix)")
+    ap.add_argument("--allow-cal-overlap", action="store_true", help="score even when the calibration was fitted on scored years (audit S2-03: refused by default)")
     ap.add_argument("--first-test-year", type=int, help="score only from this year (keep the calibration year out)")
     ap.add_argument("--last-test-year", type=int, help="score only up to this year")
     ap.add_argument("--hour", type=int, default=0, choices=[0, 12], help="A24 (2026-11-10): launch hour of the scored AND climatology soundings, 0 = 00Z (about 17 h solar, the default) or 12 = 12Z (about 05 h solar, night; outputs get a _12z suffix)")
@@ -123,6 +124,8 @@ def main():
     last = min(last, a.last_test_year or last)
     cal = spread.load(a.calib, a.model)
     if cal and "fit_year" in cal and int(cal["fit_year"]) >= held_from:  # audit #18: fit rows run through fit_year inclusive
+        if not a.allow_cal_overlap:                                                                            # audit S2-03: fail closed
+            raise SystemExit(f"calibration fitted through {int(cal['fit_year'])} overlaps the scored years from {held_from} (pass --allow-cal-overlap to score anyway)")
         print(f"WARNING: calibration fitted through {int(cal['fit_year'])} overlaps the scored years from {held_from}", flush=True)
     a.m = a.m or (int(cal["m"]) if cal else 50)
     scal = a.station_calib_year

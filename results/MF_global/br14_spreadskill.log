@@ -1,0 +1,25 @@
+== fc5g_p100.pt on mfg_rows_p100.npz, val 2021, n = 30000
+  u    0.0- 1.0 km  slope 1.08  cov80 0.802  rmse/sd d1 1.07 d5 1.08 d10 1.06  all 1.07
+  u    1.0- 5.0 km  slope 1.07  cov80 0.800  rmse/sd d1 1.03 d5 1.04 d10 1.06  all 1.06
+  u    5.0-12.0 km  slope 1.06  cov80 0.803  rmse/sd d1 0.99 d5 1.06 d10 1.05  all 1.06
+  u   12.0-30.0 km  slope 1.07  cov80 0.799  rmse/sd d1 1.02 d5 1.05 d10 1.07  all 1.05
+  v    0.0- 1.0 km  slope 1.07  cov80 0.801  rmse/sd d1 1.04 d5 1.08 d10 1.05  all 1.07
+  v    1.0- 5.0 km  slope 1.08  cov80 0.798  rmse/sd d1 1.04 d5 1.08 d10 1.06  all 1.07
+  v    5.0-12.0 km  slope 1.09  cov80 0.805  rmse/sd d1 1.00 d5 1.05 d10 1.06  all 1.07
+  v   12.0-30.0 km  slope 1.08  cov80 0.797  rmse/sd d1 1.04 d5 1.05 d10 1.08  all 1.05
+  T    0.0- 1.0 km  slope 1.13  cov80 0.795  rmse/sd d1 1.06 d5 1.10 d10 1.12  all 1.10
+  T    1.0- 5.0 km  slope 1.07  cov80 0.791  rmse/sd d1 1.07 d5 1.08 d10 1.05  all 1.07
+  T    5.0-12.0 km  slope 1.04  cov80 0.805  rmse/sd d1 1.01 d5 1.04 d10 1.03  all 1.03
+  T   12.0-30.0 km  slope 1.05  cov80 0.789  rmse/sd d1 1.08 d5 1.07 d10 1.05  all 1.05
+  RH   0.0- 1.0 km  slope 1.03  cov80 0.796  rmse/sd d1 1.09 d5 1.11 d10 1.03  all 1.06
+  RH   1.0- 5.0 km  slope 0.89  cov80 0.810  rmse/sd d1 1.26 d5 1.13 d10 0.94  all 1.03
+  RH   5.0-12.0 km  slope 0.83  cov80 0.822  rmse/sd d1 1.60 d5 1.15 d10 0.92  all 1.02
+  RH  12.0-30.0 km  slope 0.98  cov80 0.821  rmse/sd d1 0.81 d5 1.49 d10 0.99  all 1.04
+Traceback (most recent call last):
+  File "C:\Users\Senai\AppData\Local\Temp\claude\s\670539649372\scratchpad\br14_spreadskill.py", line 51, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\AppData\Local\Temp\claude\s\670539649372\scratchpad\br14_spreadskill.py", line 35, in main
+    s = {k: v[i] for k, v in r.items()}
+            ~^^^
+IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed

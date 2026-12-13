@@ -32,6 +32,7 @@ from tempest.profiles.to_heights import HEIGHTS, PROFILE
 NH = len(HEIGHTS)
 D = mf.D
 CACHE = Path(tempfile.gettempdir()) / "tempest_arknet_cache"
+MIX_COUPLED = True   # D1 (0lm: shear CRPS 1.5-11.8 % better, marginals within 0.04 %; default since 2026-12-12, 0o9): one arm pick per member on a mix bundle; False = 0nx per-column picks
 META_URL = "https://api.open-meteo.com/data/ecmwf_ifs025/static/meta.json"
 SOURCE = "ECMWF IFS (deterministic, Open-Meteo ecmwf_ifs025) + Tempest global mode F corrector"
 
@@ -67,10 +68,10 @@ def _cached(lat, lon, day, elevation, now, fetch):
         doc = fetch(lat, lon, day, elevation)
         if "hourly" not in doc:
             raise RuntimeError(f"no hourly block: {str(doc)[:200]}")
-        tmp = path.with_suffix(".tmp")
-        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")   # audit S1-14: a unique temp file, so two workers refreshing one cache cannot collide
+        with open(fd, "wb") as raw, gzip.open(raw, "wt", encoding="utf-8") as f:
             json.dump(doc, f)
-        tmp.replace(path)
+        Path(tmp).replace(path)
         return doc, None
     except Exception as e:  # noqa: BLE001  (network or bad response: the most recent forecast we have)
         old = sorted(CACHE.glob(f"{key}_*.json.gz"))
@@ -110,6 +111,15 @@ class GlobalForecast:
         o = ort.SessionOptions()
         o.intra_op_num_threads = 2
         self.sess = ort.InferenceSession(j("corrector.onnx"), o, providers=["CPUExecutionProvider"])
+        self.members = [ort.InferenceSession(j(f), o, providers=["CPUExecutionProvider"]) for f in self.manifest.get("members", [])]   # 0nw, opt-in
+        self.mix = self.manifest.get("mix")   # 0nx, opt-in: D5 mixture of the nets + a clim-prior arm
+        if self.mix:
+            from tempest.geo import clim_global as cg
+            self.q = ort.InferenceSession(j(self.mix["q"]), o, providers=["CPUExecutionProvider"])
+            with np.load(j(self.mix["q_tables"])) as t:
+                self.q_xm, self.q_xs, self.q_ys = t["xm"], t["xs"], t["ys"]
+            self.clim = cg.load(j(self.mix["clim"]))
+            self.mix_w = np.load(j(self.mix["weights"]))   # (K, D), or (L, K, D) per lead band with mix["lead_hi"] (0ny)
         self.lead_max_h = float(self.manifest["lead_h"][1])
         self.served = self.gates.get("served_lead_h", [0, self.lead_max_h])
 
@@ -118,11 +128,31 @@ class GlobalForecast:
         r = dict(fc=fc[None], lat=np.array([lat]), lon=np.array([lon]), oro=np.array([oro]),
                  valid=np.array([np.datetime64(valid, "h")]), lead_h=np.array([lead_h]))
         X = mf.inputs(r)
-        o = self.sess.run(None, {"x": ((X - self.xm) / self.xs).astype(np.float32)})[0]
+        x = ((X - self.xm) / self.xs).astype(np.float32)
+        o = self.sess.run(None, {"x": x})[0]
         sd = np.exp(np.clip(o[0, D:], -7, 5)) * self.ys
+        mu = o[0, :D] * self.ys
+        if self.members:   # 0nw seed ensemble (bundle opt-in): moment-matched Gaussian, as mf_seed_ens.py (0nt)
+            os_ = [o] + [s.run(None, {"x": x})[0] for s in self.members]
+            mus = np.stack([q[0, :D] * self.ys for q in os_])
+            sds = np.stack([np.exp(np.clip(q[0, D:], -7, 5)) * self.ys for q in os_])
+            mu, sd = mus.mean(0), np.sqrt((sds ** 2).mean(0) + mus.var(0))
         if self.rep_sd is not None:
             sd = np.sqrt(sd ** 2 + self.rep_sd ** 2)
-        return o[0, :D] * self.ys, sd
+        return mu, sd
+
+    def arms(self, fc, lat, lon, oro, valid, lead_h):
+        """0nx (mix bundles): [(mu, sd) (D,)] per arm (corrector, members, clim arm q), each sd with rep_sd added, as correct()."""
+        r = dict(fc=fc[None], lat=np.array([lat]), lon=np.array([lon]), oro=np.array([oro]),
+                 valid=np.array([np.datetime64(valid, "h")]), lead_h=np.array([lead_h]))
+        x = ((mf.inputs(r) - self.xm) / self.xs).astype(np.float32)
+        xq = ((mf.inputs(r, clim=self.clim) - self.q_xm) / self.q_xs).astype(np.float32)
+        out = []
+        for s_, xx, ys in [(s_, x, self.ys) for s_ in [self.sess, *self.members]] + [(self.q, xq, self.q_ys)]:
+            o = s_.run(None, {"x": xx})[0]
+            sd = np.exp(np.clip(o[0, D:], -7, 5)) * ys
+            out.append((o[0, :D] * ys, sd if self.rep_sd is None else np.sqrt(sd ** 2 + self.rep_sd ** 2)))
+        return out
 
     def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None):
         from tempest.geo.statics import statics
@@ -152,7 +182,13 @@ class GlobalForecast:
         rng = np.random.default_rng(seed)
         b = int(lead_bin_index(np.array([round(lead_h / 24)]))[0])
         z = rng.standard_normal((n, D)) @ self.chol[b].T
-        x = (fc + mu + sd * z).astype(np.float32)
+        if self.mix:   # 0nx: per-column arm choice (seeded), same copula normals
+            w = self.mix_w if "lead_hi" not in self.mix else self.mix_w[int(np.searchsorted(self.mix["lead_hi"], lead_h))]   # served <= 240 <= last edge
+            x = (fc + mf.mix_draw([(m_[None], s_[None]) for m_, s_ in self.arms(fc, lat, lon, oro, np.datetime64(t_hr, "h"), lead_h)], w, m=n, seed=(seed, 1),
+                                  z=z[None], coupled=MIX_COUPLED)[0]).astype(np.float32)   # (seed, 1): arm picks on their own stream, not the z stream
+            flags += ["modeF-mix-d5"] + (["modeF-mix-d1-coupled"] if MIX_COUPLED else [])
+        else:
+            x = (fc + mu + sd * z).astype(np.float32)
         rh = slice(PROFILE.index("RH") * NH, (PROFILE.index("RH") + 1) * NH)
         x[:, rh] = np.clip(x[:, rh], 0, 100)
         iT, iR = PROFILE.index("T") * NH, PROFILE.index("RH") * NH

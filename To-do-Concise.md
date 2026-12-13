@@ -1,6 +1,75 @@
 # To-do (concise) — updated every check-in; done items are deleted
 
-**Status 2026-12-06 06:4x:** SB11k (12 km anchor, 4.5 km taper) is still the anchor reference. I5d (directional slope inputs) PASSES on rough terrain (u/v 0-1 km -5.9/-3.4 vs SB11k -5.0/-2.0). Its seed-100 check plus a QBO check (I5ds) is training. SB11l and SB11m FAIL. SB11n (anchor from 11 km) is scoring. Next: I5e (a second slope scale). Shipping stays behind the freeze HOLD.
+**Status 2026-12-12 11:3x:** combination blocks A-I closed (FINAL_COMBINATION §5). The final investigation is running: the K-check rerun fi1 passed except K6 (a closed variant), TR1/TR2/TR4/TR5 regional transfer tests are done or running, and the gap list is in docs/results/FINAL_INVESTIGATION_2026-12-12.md. Waiting on the user: commit, freeze, flips, GEFS mix fit, tropo_clim refit.
+
+[x] **0l5:** I1 lead decay (GEFS 2019, corrected for the fc swap bug): days 11-16 near-clim in 16/16 cells -> clim-ramp router enough there; ss 1.00-1.17 (no bad cell); lead input needs rescaling for 384 h.
+
+[x] **0l6:** I2 HRES DEV 2022: same near-clim by day 16; HRES keeps a little more long-lead skill than GEFS; no T 12-18 over-confidence.
+
+[x] **0l7:** I3 GEFS spread/skill by lead x lat: mild uniform over-confidence (1.02-1.20), sd factor gains < 0.1 % -> no spread term in the retrain.
+
+[x] **0l8:** I7 lat-aware D5 mix weights: pooled enough (all cells within ±0.11 %); keep the ship form.
+
+[x] **0l9:** I8 lead-aware D5 mix weights: pooled enough (within ±0.10 %); with 0l8 the D5 ship form needs no lat/lead split. (superseded for the full stack by 0ny: lead-resolved v3 weights)
+
+[x] **0la:** I9 D5 mix cov90 on GEFS 2019: 64/64 cells in [0.87, 0.93] (0.874-0.928): no extra widening on the mix.
+
+[x] **0lb:** I10 D5 mix cov90 on HRES DEV 2022: 64/64 cells in [0.87, 0.93] (0.878-0.925): no extra widening on the HRES mix either.
+
+[x] **0lc:** I11 D5 mix cov99 on HRES DEV 2022: 57/64 in [0.975, 0.995], all < 0.99: tails slightly light; test a heavier tail (I12).
+
+[x] **0ld:** I6 GEFS clim-arm learning curve: 2016-only vs 2016-17 is worse by 1.3-3.7 % in 16/16 cells (seed <= 0.06 %): data-limited; more GEFS years would help.
+
+[x] **0le:** I13 HRES plain-arm learning curve: 2018-20 vs 2016-20 is +0.3 to +0.9 % worse in 12/16 cells: mildly data-limited; GEFS (0ld) gains more from extra years.
+
+[x] **0lf:** I14 HRES training-window recency: 2016-18 worse than 2018-20 in 16/16 cells (6/16 over the bar; T +0.5 to +1.3 %): inconclusive by rule, T drifts; include 2021 at the retrain.
+
+[x] **0lg:** I12 Student-t tails on the HRES mix: cov99 64/64 in band (0.978-0.992), log score better 16/16 (RH aloft most); CRPS check next (I12b).
+
+[x] **0lh:** I15 add 2021 to HRES arm training: R2 no gain (0/16 cells past the bar, gaps -0.5 to +0.3 %); including 2021 at the retrain is harmless, not a lever.
+
+[x] **0li:** I16 HRES mix weights: S2 fit needed (equal weights lose up to +1.25 % at 0-1 km, long lead); 2021 fit is within 0.03 % of a 2022 oracle, so keep per var x band weights as is.
+
+[x] **0lj:** I17 HRES mix cov90 by latitude zone: regionally calibrated 48/48 (0.867-0.926); no regional widening needed.
+
+[x] **0lk:** I18 HRES mix cov90 by season: seasonally calibrated 64/64 (0.882-0.918); no seasonal widening needed.
+
+[x] **0ll:** I19 HRES mix cov90 by predicted-sd tercile: spread-calibrated 48/48 (0.876-0.939); no sd-dependent recal needed.
+
+[x] **0lm:** I20/D1 mix coherence: COUPLING NEEDED 6/6 (shear CRPS -1.5 to -11.8 %, marginal +0.04 %); opt-in mix_draw(coupled=True, z=copula) added, default bit-for-bit.
+
+[x] **0ln:** C2 GEFS q copy check: no step at 16.5 km (gap grows smoothly from 14 km); C2 dropped, no re-fetch.
+
+[x] **0lo:** A1 lead basis: 3 variants all neutral (0-1/16 cells), dropped.
+
+[x] **0lp:** C1 HRES-pretrained init + GEFS fine-tune (lr 3e-4): PASS + seed-1 twin PASS (~-0.25 % all-column every lead); c1d (freeze 1) PASS, twin queued; c1e lr 5e-4 FAIL, c1f lr 2e-4 PASS 16/16, twin queued.
+[x] **0lq:** FR-0 realism card built; R4-S1 rank reorder FAIL in 13 variants (instability is in node marginals; comonotone bound still superadiab x3.4); turning fix kept opt-in.
+[ ] **0lr:** Q2 F2/B5: f2a, f2b, b5a, b5b FAIL neutral; b1a (conv 64) PASS 15/16, twin PASS 16/16 (confirmed); f1a/f1b FAIL; a2b FAIL (4 cells worse, RH +0.56 %), a2c FAIL hard; Q2 done.
+[~] **0ls:** R6-S2 copula map: borderline PASS on light set (u 12 h + T 36 h, VS 179.5 vs 182.5); confirm on full 2021 build. Full set: 71/160 vs 51, ES/VS better, but T 5-12 km lag -0.076 out (strict FAIL); T 48 h / u-only / seed-1 all keep T 5-12 km lag ~-0.07: strict FAIL, net gain.
+[~] **0lt:** FR-6 ledger dev: GX21-raw + Dryden high-pass 20 m PASS (s3 0.3); shipped GX21 overshoots 1.4-2x; 2019 judge pending extraction.
+[x] **0lu:** FR-7 opt-in switch: subgrid="raw", realism="flight", Dryden highpass_m; tests pass, defaults bit-for-bit; physics setting + R13-S2 assert skipped.
+[x] **0lv:** FR-8 R2-S4 opt-in C1 Dryden length-scale blend (l_blend): slope breaks 0.60 -> 0.007, scales within +-10 %, 0-1 km ledger shift <= 0.01; default unchanged.
+[~] **0lw:** FR-8 R2-S3 Thorpe layers: dev FAIL (truth varies 30x by sonde type, halves 27 %); mixture-gap model best aloft; kurtosis-best s 0.4/0.45/0.1 keeps FR-6 PASS; 2019 judge pending.
+[~] **0lx:** FR-10 R1-S5 T sub-grid: dev FAIL by one band; GW coupling unsupported (c ~0); shear-sheet T' passes 0-2 and 2-10 km (D_T, Ri); 10-18 km D_T 0.88 vs Ri trade-off; density rule unattainable (truth 0.59 %); 2019 judge pending.
+[x] **0ly:** FR-11 R5-S5 LLJ at SGP: base FAIL (freq 0.38, members 25 % slow at 300-750 m); QM to lidar + IGRA rank reorder chosen on VAL, DEV PASS both seeds (freq 0.90, nose 0 m, Vmax 0.97); site-specific QM, model bias is the real fix.
+[x] **0lz:** FR-10 R3-S3 mountain-wave w: v3 (k x 2) judge PASS, R 0.76, rho_st 0.86 (2 stations); sensitivity with 6 mountain stations still PASS (R 0.76, rho_st 0.94); US only, no trapped lee waves.
+[x] **0m0:** FR-9 balloon flights as flights (DEV 2023, 400 ascents): PASS with per-flight seeds (cov50 0.50, cov90 0.90, tails in range, E low tail on the 0.075 edge); first run's twin FAIL came from common random numbers; slight east lean.
+[x] **0m1:** FR-12 18 km seam (DEV 2022-23): FAIL, dead end after 11 variants; VAL-chosen I_W3T8 passes VAL but over-spreads T on DEV (1.22 / 1.15) because DEV truth steps are smaller; default unchanged.
+[x] **0m2:** FR-13 R8-S1 wind decorrelation in time (SGP lidar, DEV 2022-23): PASS on variant 5 (per-band law on VAL, max err 0.057); variants 1-4 FAIL; DEV looked at 5 times (disclosed); R9 still open.
+[x] **0m3:** FR-13 R9-S1 horizontal correlation length (ERA5 0.25 deg boxes, DEV 2022-23): PASS (exp law, max err 0.034); L 475 km at 925 hPa to 1870 km at 200 hPa; synoptic only (ERA5 smooth below ~50-100 km).
+[x] **0m4:** FR-14 R10-S1 importance sampling of tail loads (3 sites, chosen 2022, scored 2023): PASS with a 1.5 k 6, sd 0.60-0.64 of plain (about 2.5x fewer draws), no consistent bias.
+[x] **0m6:** FR-10 R3-S1 (a) heat-flux proxy from profile quantities: PASS with a small MLP using low-level RH (DEV rho 0.855, median 0.994, boxes 0.97-1.02); linear forms without RH fail rho only.
+[x] **0ma:** FR-0 full card 3-seed baseline: PASS, stable (in band 51/51/50 of 162, 99 % of ratios within 0.05 log across seeds, p90 0.006). BUFR reference row still open (covered by perfect-node harnesses).
+[x] **0m9:** FR-10 R1-S5 2019 judge: FAIL by one band like dev; shear-sheet T' passes 0-2 / 2-10 km (D_T 0.97-1.02, Ri 0.99-1.05), 10-18 km Ri 1.26 / D_T50 0.89. Kit-only.
+[x] **0m8:** FR-0 realism convective adjustment (opt-in card `--adjust a1 --adjust-cap 9 --adjust-cap-zmin 1000 --adjust-cap-zmax 12000`): PARTIAL, superadiabatic and Ri<0.25 excess aloft 3-17x -> 0.65-1.9x, ES/VS and DT unchanged; misses: 0-1 km Ri at 500 m 1.6x, superadiabatic aloft 0. Default flip queued.
+[x] **0m7:** FR-10 R3-S1 (b) thermals vs Cloudnet lidar per z/zi bin: PASS with the shipped Lenschow form vs hourly total sigma_w (flat sites 1.08-1.20, rho 0.64, no night thermals); Granada still 2x (reported only).
+[x] **0m5:** FR-14 R10-S2 design-envelope shear buildups (GRUAN, DEV 2022-23): PASS with RS41 only (exceedance 0.048-0.053 / 0.009-0.012); RS92 + RS41 FAIL at 0.5-1 km (RS92 noisier winds); envelope_member() ready, not wired in.
+
+[x] **0l4:** D5 GEFS year swap PASS 16/16 (mix is not a one-year fit). Rerun 2026-12-11 with the GEFS fc fix: 0l1 and 0l4 both still PASS 16/16, numbers within ~1 pt.
+
+[ ] **Defaults table drafted** (FINAL_COMBINATION.md §5): waits on the user; Mode F fix list (FINISHING_PLAN §2b) waits on approval.
+
+[x] **2026-12-10 22:xx:** D5 opt-in mix_draw + GEFS PASS 16/16 (0l1); B4 opt-in rh_spread (0l2); E2 lidar 2024-26 moved to data/raw/locked_2024_26, G4 crons OK, decisions D1/D2/D5/B4/D6/C6/D9 recorded (0l3). Open: G1/G2 commit + pushes, D12 freeze (not yet).
 
 [ ] **Downloads running (2026-12-08):** D22 sshf (CDS), D28b GFS 2019-20 (data/raw/fetch_d28b.log), D26 GEFS c00 2016-19 (~7 min/month, 48 months), D12-alt Cloudnet lidar wind + w (ARM SGP unavailable). Done: D25 METAR, D30 PIREP. Then: BR10e wind refit on D28+D28b, D26 spread members, station-holdout split (code).
 
@@ -549,3 +618,98 @@ Processes to finish and check:
 - [x] 0kz Mode F compute timing: 0.009 ms/profile vs climate 1.63 (fetch dominates); GRAM forecast-mode race waits on E7 (wgrib2).
 - [x] 0l0 C8 lat-aware IGRA: stores igra_heights_cur (g0) + igra_heights_c8 (WGS84) built from new raw; default check FAIL 98.96 % (old store stale vs 11-20/21 converter fixes, raw unchanged); frame FAIL on 'grows' only (polar flat above tropopause), signs right, < 0.5 K. Use c8 store at freeze rebuild.
 - [x] 0l0 follow-up: igra_heights_c8 / _cur schema == old store (20 stations) -> drop-in for the freeze rebuild.
+- [x] 2026-12-11 hygiene (from the Mode F ideas review): export() now refuses --lag checkpoints (runtime has no lag input); dp6_gefs preds() loads with map_location=cpu. Defaults unchanged; 27 Mode F / flags-off tests pass. Ideas list: docs/plans/MODEF_IDEAS_2026-12-11.md.
+- [x] 0mb AUD-112 obsop mixer guard PASS (2021 hard limit, locked rows dropped, zero-weight raises; 6 mix files clean).
+- [x] 0mc AUD-060 index forecast calendar PASS (gap test + byte-identical draws); follow-up: tempest_weather/sources/indices.py gap handling.
+- [x] 0md AUD-105 tropopause next-level: v2 moves 10 % of subtropical point-months by -2.4 km -> retrain on the opt-in route (0mg).
+- [x] 0me coherence step 1 code (R8-S1 fine law opt-in, u/v only, default bit-for-bit); score 0mf.
+- [x] 0mh doc fixes audit 033-154 (Plan D3) in gemini-research worktree; 154 left (logs say -0.41); commit needs OK
+- [x] 0mi coherence step 2 (Mode F lag table): closed on data, no 6/12 h same-run error pairs <= 2021 locally; GEFS fetch queued as question
+- [x] 0mj AUD-060 follow-up: gap handling ported into tempest_weather/sources/indices.py; snapshot bit-for-bit; gap parity tests pass
+- [x] 0mk 0m9 opt-in build: subgrid_t=True (needs subgrid="raw") adds shear-sheet T' below 10 km; kit-exact, defaults unchanged; flip needs OK
+- [x] 0mf coherence step 1 score: FAIL both seeds (sequence too coherent vs afternoon lidar; fine law ON worse); option stays off; variant 1 (afternoon re-tie, fr13_coh_split.py) running
+- [x] 0mf variants: v1 whole-residual re-tie FAIL 0-1 km (0.145); v2 anomaly-only re-tie (fr13_coh_split2.py) PASS both seeds (max err 0.090-0.100); port as opt-in next
+- [x] 0ml coherence step 4: raw GX22k vs shipped stack FAIL (no tie, 0-5 km shear/vario/speed tails +0.6..1.8 %); shear tail -> calibration item (F3 / I12b)
+- [x] 0mm audit triage (Plan D4): 140 findings all closed (117 tagged fixes, 7 untagged fixes, 3 Plan A, 13 doc); 032/034/144 ported to gemini-research worktree (uncommitted); table docs/reviews/triage/AUDIT_COMPREHENSIVE_TRIAGE_2026-12-11.md
+- [x] 0mn coherence fine re-tie ported as opt-in OPTIONS["coherence_fine_retie"] (default off): pkg == kit (0.0), tests pass; default flip needs OK
+- [ ] I12b2 (Student-t mix CRPS) killed 15:35 by low-memory guard while 4 jobs ran; rerun alone as i12b3 when the machine is quiet
+- [x] 0mo SpaceX CON-04 split-half replication of gx22k gain: PASS 3 seeds (vario ~-1 % replicates in 2022/2023/even/odd)
+- [ ] 0mp SpaceX CON-24 Mode F --fc-derived (shear/lapse inputs): coded, selfcheck ok, queued in run_bag_queue2.sh
+- [ ] 0mq Q3 pre-freeze kink checks: K2-K5 PASS; K1 pytest, K6, K7 queued (run_bag_queue3.sh); runbook data/kit/rebuild/q3/README_Q3.md
+- [ ] 0mr MS1 CONFIRMED (_st1b + twin): ask OK for Mode F retrain with conv 64 + HRES init
+- [ ] 0ms C2: _c2a, _c2b FAIL; spool ladder _c2c-_c2e (HRES init)
+- [x] 0mt Q3: K1 fails only under OMP_NUM_THREADS=8 (golden hashes thread-sensitive, defaults fine); K6 gx22tp2 0 wins -> keep v1 gx22k_tfade3
+- [x] 0mt K1 full pytest PASS with default thread env (643 passed)
+- [ ] 0mu B4 bounded RH: _b4a, _b4b FAIL (_b4b potential: 4/16 RH cells); spool ladder _b4c-_b4e
+- [ ] 0mv I12b3 self-check stop (grid); I12b4 k 3201 running
+- [x] 0mw CON-24 FD: _fd1 FAIL (4/16, 3 bad); closed at 0mx (no potential)
+- [x] 0mx cut list + approvals recorded (spool stopped; C2, FD closed; plan docs/plans/FINAL_VARIANT_TEST_PLAN.md)
+- [ ] 0my Mode F retrain stage 1 running (run_mf_retrain.sh); then stage 2 ship net, stage 3 GEFS; then the 7-8 h combination test
+- [ ] 0mz combination test phase 1 running (run_final_combo.sh) + retrain stage 2 queued (run_mf_stage2.sh); phase 2 = blocks C/D on the stage-2 nets, then F/G flight, I end-to-end
+- [x] 0n0 combo blocks F/G flight joint stack: full 35/35 in-band both seeds vs tables 7; keep sub-grid wind + T' (LOO -5 / -26), Dryden-hp20 outside the metric (G2 small-dz check queued), l_blend pbl joins (no cost)
+- [x] 0n1 combo block I flight e2e: realism=flight + subgrid_t through the API, 6 sites x 3 seeds, all checks ok, T' rms within 4 % of fit
+- [x] 0n2 combo blocks A/B profile: full stack better in every 0-1 km cell, v only 0.9 % (known 0kr cost); LOO keeps CM1c, V3, GX22k on both seeds
+- [x] 0n3 combo block D Mode F stack (shipped net): PASS, 240 h u/v/T 0-1 km -7.5/-4.0/-6.7 %, LOO keeps s150, T10e, GX1
+- [x] 0n4 combo block H card pair adjust x gauss: FAIL both seeds (Ri<0.25 shares return, 5-12 km x2.3 vs x0.9); superadiab + lags + ES/VS kept; H3 variants (gauss on T/RH only; gauss <= 12 km) next
+- [x] 0n5 H3a gauss on T/RH only: FAIL (Ri 5-12 km fixed 1.02, but VS +1.35 %, 51/160); H3b (gauss <= 12 km) cut on user request, rerun later as fc_h3b_s0r
+- [x] 0n6 I12b4r t-mix CRPS: worst RH12-18 +0.24 % (> 0.1 %) -> Student-t only for the 99 % envelope; F9 out of block E
+- [x] 0n7 H3b gauss <= 12 km: FAIL (63/160; only Ri 12-18 km fixed, VS +0.99 %); H3c reorder blend w 0.5 next
+- [x] 0n8 H3c reorder w 0.5: FAIL (59/160; Ri<0.25 OUT in all 4 bands). Block H closed: no card pair, single cards stay opt-in
+- [x] 0n9 MF retrain conv64 s0 vs plain: FAIL (12-18 km 0-2 d RH +1.5 %, T +0.6 %; 10/16 better at 8-10 d); rung conv64i (init plain, lr 3e-4) runs next
+- [x] 0na INFO plain fix_rh rows vs ref_p100: winds level, T 1-5 km +1-2 % worse (T12-18 0-2 d -2.5 %); watch item for block C net swap
+- [x] 0nb INFO stage-1 conv64 vs shipped net: worse in 39 cells (T0-1 +2-3 %), expected for the small recipe; stage 2 (shipped hyper-params) decides the swap
+- [x] 0nc FAIL mfr conv64i GPU twins: s0g 12/16 better, 0 worse, RH12-18 0-2 d +0.45 %; s1g T12-18 +0.9..+3.4 %; stratosphere only -> rung cw2 (col-weight T/RH 12-18 km x2) running
+- [x] 0nd FAIL mfr cw2 (T/RH 12-18 km x2): s0g RH12-18 0-2 d +0.77 %; s1g T12-18 0-2 d +0.8 % (from +3.4); one cell each -> rung cwT2rb running
+- [x] 0ne FAIL mfr cwT2rb (T x2 + rh-bounded): s0g RH12-18 0-2 d +0.32 % (limit 0.3), s1g T12-18 0-2 d +0.7 % -> rung cwT3rb running
+- [x] 0nf FAIL mfr conv64i s0 CPU gate (15/16, RH12-18 0-2 d +0.46 %): agrees with GPU s0g; stage 2 recipe waits for the cwT3rb verdict
+- [x] 0ng POTENTIAL mfr cwT3rb (T x3 + rh-bounded): s0g PASS (RH12-18 +0.24 %), s1g FAIL T12-18 0-2 d +0.6 % -> rungs swa5 and lr1.5e-4 running
+- [x] 0nh PASS (info, 1 seed) block C: retrained plain mf2g_plain_s0 vs shipped net in the stack, 2/36 better, 0 worse -> seed 1 twin needed
+- [x] 0ni FAIL mfr rung swa5 (cwT3rb + --swa 5) s1g: T12-18 0-2 d +0.6 %, same as cwT3rb; SWA closed for this ladder
+- [x] 0nj POTENTIAL mfr rung lr1.5e-4 (cwT3rb + --lr 1.5e-4): s1g PASS (13/16), s0g FAIL RH12-18 0-2 d +0.36 % -> rungs 8 lr2e-4, 9 lr1.5e-4 + RH x1.5 running
+- [x] 0nk FAIL block C info twin mf2g_plain_s1: 1 cell worse (120 h u 1-5 km), no headline CI < 0; 0nh re-read = FAIL too (its PASS was the stack rule): plain retrain is no swap candidate
+- [x] 0nl CONFIRMED mfr rung 8 cwT3rblr2 (cwT3rb + lr 2e-4): s1g 11/16, s0g 15/16, 0 worse, RH +0.10 % max -> recipe for stage 2b
+- [x] 0nm PASS block I pytest: 632 pass + 13 golden fail only under OMP/MKL=4; golden files rerun in default env 79/79
+- [x] 0no stage 2b v1 mf2r_rec s0: gate FAIL 2/16 vs plain, but block C SWAP PASS vs shipped (4/36, 240 h u 0-1 km)
+- [ ] mf2r_rec s1 swap twin (run_mf2r_var3.sh SEEDS=1) -> both seeds SWAP PASS = block C swap candidate
+- [x] 0np stage 2b v2 rh15 s0: gate FAIL 6/16, SWAP PASS (4/36); raw net ~1 % behind shipped at 8-10 d (stack recovers)
+- [x] 0ns rh15 s1: gate PASS 14/16, swap FAIL by headline CI only; scr s0 swap PASS. No single net passes the swap on 2 seeds
+- [x] 0nt seed ensembles: rec_ens2 7/36 PASS, rh15_ens2 6/36 PASS, plain control FAIL -> block C pick mf2r_rec_ens2 (ship needs OK + opt-in ensemble path)
+- [x] 0nv block D LOO on mf2r_rec_ens2: keep rep_sd (25 cells), rep_bias (8), s150/T10e/GX1
+- [x] 0nw conv + seed-ensemble bundle export path (opt-in, tested); bundle build waits for the freeze
+- [x] 0nu clim-arm Q + 3-arm mix refit on 2021: 16/16 at 8-10 d, 0 worse -> PASS, mix stays (weights final_combo/mf2q_mix3_rec_b_w.npz)
+- [x] 0nx mix bundle path (export mix=..., runtime arms()/mix draw, opt-in, tested); bundle build waits for the freeze
+- [x] 0ny mix in the full stack: v1/v2 FAIL (24 h u12-18 +0.8/+0.6), v3 Q off at 0-2 d PASS (0 worse, 120 h gains); lead-banded bundle weights added (opt-in, tested)
+- [x] 0nz rec-recipe clim arm: v4 (all leads) FAIL at 24 h u/v12-18, v4b 3/36 < v3 4/36 -> v3 weights stay
+- [x] 0o0 seed agreement (clim arm seed 1, v3 form): 0 worse -> v3 stands
+- [x] 0o1 fi1 K-check rerun: all gates PASS (K6 = closed variant)
+- [x] 0o2 TR1/TR2: stack transfers except trop v 5-12 km +0.5 % (CM1c); G fit must cover every band
+- [x] 0o3 TR4: Mode F pick beats shipped in every band (ERA5 DEV 2022)
+- [x] 0o4 TR5 per-band fit FAIL -> pooled fit stays
+- [ ] 0o5 open gaps: commit (asks user), freeze (held); GEFS-source D5 mix = post-freeze MF-src retrain; FR-3 2019 judge PASS -> FR-4 + FR-6 2019 judges running
+- [x] 0o6 GX22le (<= 2021 tropo table retrain) PASS, arm R +-0.0 %: freeze build uses it
+- [x] 0o7 rebuild_rh.py ztrop crash fixed
+- [x] 0o8 default flips: subgrid_t on in realism="flight"; coherence_fine_retie on
+- [x] 0o9 D1 coupled Mode F mix draws on by default (mix bundles only)
+- [x] 0oa rh_spread <= 2021 fit: f* 1.30, DEV 0-5 km -1.57 % -> default flipped
+- [x] 0ob final external audit fixes (sheet docs/results/AUDIT_SPACEX_FRR_2026-12-12.md) + FR-3 PARAMS_RAW flip
+- [x] 0oc FR-4 conditional amplitude judge PASS (CV rho 0.727; D ratio 1.092 / 1.024)
+- [x] 0od FR-6 ledger judge PASS for V7 on both seeds (already the realism="flight" stack)
+- [x] 0oe MFO2 split-half winner's curse PASS (out-of-half -1.37 %, optimism 0.27 pt); C8 pairs/truth self-checks ok; FR-4 ported to subgrid.py/api
+- [x] 0of FR-4 cond amplitude on by default in realism="flight" (tropo window 1.056 vs 0.894)
+- [x] 0og MFO3 blocked splits: LEAN overall (lat optimism +0.52); shipped rec_ens2 robust in all blocks, keep it
+- [ ] C8 GX22c8 s100/s200 train + score vs gx22le (rule in configs/rebuild/gx22c8_s100.toml), chain_GX22c8.log
+- [ ] MFO1 fresh rec/plain Mode F pairs -> swap_verdict vs shipped (rule in run_mfo1.sh)
+- [x] 0nq stage 2b v3 scr s0 (from scratch): gate FAIL 12/16 but 15 cells > 0.5 % worse; closed (swap stack queued in chain5)
+- [x] 0nr rec s1: gate PASS 14/16 (s0 FAIL -> not confirmed); swap FAIL by headline CI only (240 h u 0-1 -3.0 [-6.3,+0.6]), 0 worse; raw net ~= shipped
+- [ ] run_mf2r_chain5.sh: rh15 s1 twin alone, scr swap stack, rec s0 info judge r2
+- [ ] rerun info judge mf2r_rec_s0 vs shipped alone (>= 22 GB free), new log name
+- [x] 0nn CONFIRMED mfr rung 9 cwT3RH15rblr15 (s1g 13/16, s0g 16/16, RH +0.25 % max): fallback recipe for stage 2b
+- [ ] 0ms C2: _c2c FAIL too; _c2d last, else close
+- [ ] 0mu B4: _b4c FAIL (bad 20); _b4d, _b4e left (HRES init)
+- [x] RESUME after power-off: done 22:41 (new spool, _fd2r, i12b4r); BUFR extract needs user OK
+- [x] 0oj rebase_overlay keeps ple_edges (C8 bench fix; test_rebase_overlay.py); gx22c8p_s100 patched, s200 on _c8xp
+- [x] 0oh GX22le bundle (ztrop opt-in, stack.json c5b51aa9893c01ac) GPU runtime check PASS (diff 0); CPU differs by device draw only
+- [x] 0oi MFO1 fresh seeds PASS (rec 9/36 and 6/36 vs shipped, >= plain 6 and 3): mf2r_rec_ens2 pick confirmed, kept
+- [x] 0ok C8 GX22c8p FAIL (T 5-18 km +0.5 to +1.0 % both seeds, winds tie): keep gx22le, no C8 bundle; C8b (wind-only c8 heights) later
+- [x] pytest_0oh full suite (default env, after 0oh-0ok edits): 890 passed, 4 skipped, 0 failed (fi/pytest_0oh.log)
+- [x] 0om default-path bitcheck vs 24cd7c2 PASS (4/4 bit-identical; ref via finder-filtering wrapper, first ref invalid)

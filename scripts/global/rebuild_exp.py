@@ -94,7 +94,8 @@ def coverage(x, y, sel):
         xx, yy = x[v][sel], y[v][sel]; ok = np.isfinite(yy)
         for lo, hi in ((5, 95), (1, 99)):
             ql, qh = np.nanpercentile(xx, lo, 1), np.nanpercentile(xx, hi, 1)
-            r[f"miss{lo}-{hi} {v}"] = np.mean(((yy < ql) | (yy > qh))[ok])
+            okq = ok & np.isfinite(ql) & np.isfinite(qh)   # audit AUD-030: an all-NaN arm is not a hit
+            r[f"miss{lo}-{hi} {v}"] = np.mean(((yy < ql) | (yy > qh))[okq])
     return r
 
 

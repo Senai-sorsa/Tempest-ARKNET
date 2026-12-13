@@ -43,14 +43,15 @@ def forecasts(site, model, var, day):
 
 def track(err):
     """err: DataFrame index day x hour (NaN allowed). -> EWMA bias, count, EWMA variance after each day (same shape)."""
-    b, v, n = np.zeros(24), np.zeros(24), np.zeros(24)
+    b, v, n = (np.zeros(err.shape[1]) for _ in range(3))   # audit AUD-143: any column count
     B, V, N = [], [], []
     for _, e in err.iterrows():
         e = e.to_numpy()
         ok = np.isfinite(e)
         n = n + ok
+        bp = b   # audit AUD-143: the variance update uses the bias before this day
         b = np.where(ok, np.where(n == 1, e, (1 - ALPHA) * b + ALPHA * np.nan_to_num(e)), b)
-        v = np.where(ok, np.where(n == 1, 0.0, (1 - ALPHA) * v + ALPHA * (np.nan_to_num(e) - b) ** 2), v)
+        v = np.where(ok, np.where(n == 1, 0.0, (1 - ALPHA) * v + ALPHA * (np.nan_to_num(e) - bp) ** 2), v)
         B.append(b.copy()), V.append(v.copy()), N.append(n.copy())
     idx = err.index
     return pd.DataFrame(B, idx, err.columns), pd.DataFrame(V, idx, err.columns), pd.DataFrame(N, idx, err.columns)

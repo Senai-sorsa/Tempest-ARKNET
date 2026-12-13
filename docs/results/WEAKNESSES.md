@@ -78,8 +78,8 @@ This route works, but only where a long balloon record exists.
 |---|---|---|---|
 | **E3** `mix_cap05` | Mix the station climatology into the members (cap 0.5) | u/v/T 0–1 −4.5 / −3.1 to −3.4 / −5.2 to −6.3 %; minT −10.2 % | Works |
 | **E4** `mix_schaake` | E3 + Schaake reordering, scored on 2024 | u/v/T 0–1 −6.0 / −2.9 / −5.6 %; T 5–12 +1.1 % worse; BLH 2023 −13.9 %, cov .80 | Works (opt-in) |
-| **E5** | Use the nearest station's climatology for a site without one | Keeps ~75 % of the gain overall; ~90 % within 1,000 km | Works close to a station |
-| **E6** | Mix in a *neighbour's* climatology alongside your own | The fitted weight is ≈ 0 | The gain is site-specific |
+| **E5** | Schaake templates from the nearest station's balloons for a site without its own record | Keeps ~75 % of the gain overall; ~90 % within 1,000 km | Works close to a station |
+| **E6** | Climatology mixture from the nearest *other* station's balloons instead of your own | The fitted weight is ≈ 0 | The gain is site-specific |
 | **I8** | Few-sounding adaptation (bias + spread shrinkage, then residual mixture) | N = 30: u −2.3, v 0, T −0.5 to −0.6 vs E3 u −4.5, T −5.2 | FAIL, closed. T needs a multi-year record. |
 | **I8 v3** | Pool the 3 nearest stations | No gain (best kappa says ignore neighbours; stations sit a median 2,224 km apart) | Not testable here |
 | **I8 v4** | E3 with the record cut to N soundings | N 300 → about half the gain; N 3000 → 85–90 %; full: u −4.9, v −2.7, T −4.1 | Product rule: residual mixture below ~300 soundings, climatology mixture above |
@@ -258,7 +258,7 @@ What ships today is an AOA flag (`aoa`, `aoa_r`; r > 1 means outside the trainin
 - **What would reopen it:**
   - **D24**: IAGOS aircraft take-off and landing profiles, 0–12 km, 2022–23, at airports more than 150 km from any IGRA station. Used for scoring, not training. Free registration; likely < 2 GB. Priority raised 2026-12-07. It needs the user's OK before downloading.
   - Or a terrain head with explicit **terrain-only inputs**, with no features that can locate a station (RA75f idea, not run).
-- **Not affected:** the I5n two-network candidate (adoption blocked on cost) and the E5 nearest-station climatology for sites within 1,000 km of a station.
+- **Not affected:** the I5n two-network candidate (adoption blocked on cost) and the E5 nearest-station Schaake templates for sites within 1,000 km of a station.
 
 ---
 
@@ -347,7 +347,7 @@ What ships today is an AOA flag (`aoa`, `aoa_r`; r > 1 means outside the trainin
 |---|---|---|---|---|
 | **1. 0–1 km (OPEN-04)** | **Active** | Own-station chain BLH −13.9 % (needs a record). Generator RA78f restored inversions (0.24) but runs 0.3–0.55 K warm. | Station-vs-grid T offset in balloon targets | RA78g (training) → RA78h `--agl-frame` → I8b |
 | **2. Member realism** | Paused | Post-hoc realism options (RA28 turning, RA22 / RA23g convective adjustment), all score-neutral | Ri excess is on the shear side; lapse fixes cost the cold tail | RA25, RA26, RA33b, RA66, a shear-side Ri fix |
-| **3. No-station places (OPEN-03)** | **Parked** | I5n two-network PASS candidate; climatology blend 39 → 19 failing bands; E5 nearest-station ~75 % | No independent off-network truth; learned heads memorise stations | D24 IAGOS (needs your OK), or a terrain-only-input head |
+| **3. No-station places (OPEN-03)** | **Parked** | I5n two-network PASS candidate; climatology blend 39 → 19 failing bands; E5 nearest-station Schaake ~75 % | No independent off-network truth; learned heads memorise stations | D24 IAGOS (needs your OK), or a terrain-only-input head |
 | **4. Wind tail 1–5 km** | Stopped (ceiling) | T46c (bank × 0.5); WT2 cells95t ties GRAM on DEV but did not hold out of sample | Climate-mode input ceiling (H3a) | RK2 Mode F vs GRAM-with-GFS (22 GB RAM gate); D21 |
 
 ### Lessons that apply to all four

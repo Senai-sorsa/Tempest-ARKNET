@@ -24,7 +24,7 @@ def shrink(X, cm, k):
 def mix(X, C, w, min_launches=10):
     """CM1c (as data/kit/rebuild/cm1c_profile.build, one w): X, C {v: (n, M, L)} -> whole clim launches in the last members."""
     M = X["u"].shape[1]; out = {v: X[v].copy() for v in VARS}
-    ok = np.isfinite(C["u"]).any(2) & np.isfinite(C["T"]).any(2)
+    ok = np.logical_and.reduce([np.isfinite(C[v]).any(2) for v in VARS])   # audit AUD-039: v was not checked
     order = np.argsort(~ok, 1, kind="stable"); nv = ok.sum(1)
     k = int(round((1 - w) * M))
     for v in VARS:
@@ -44,6 +44,8 @@ class StackAtmosphere:
         from tempest.output.global_atmosphere import GlobalAtmosphere
         from tempest.scoring.score import physical_names
         self.ga = GlobalAtmosphere(os.path.join(ROOT, cfg["base_bundle"]))
+        if cfg.get("ztrop"):   # opt-in (GX22le, 0oh): the generator's ztrop_clim table, as rebuild_bench --ztrop; absent = the base bundle's
+            self.ga.ztab = dict(np.load(os.path.join(ROOT, cfg["ztrop"])))
         self.ga.cal = None                                                    # raw: no spread calibration ...
         self.ga.floor, self.ga.end = np.zeros_like(self.ga.floor), np.full_like(self.ga.end, 1e9)   # ... and blend weight 0
         H, names = np.asarray(cfg["heights_m"]), physical_names()

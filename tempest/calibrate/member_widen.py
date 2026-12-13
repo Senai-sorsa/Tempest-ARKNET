@@ -11,6 +11,8 @@ import numpy as np
 def layer_widen(x, h, k=1.1, top=18000.0):
     """RA63: x (n, M, L) -> same with each member's layer-mean (h <= top, weights = np.gradient(h)) departure scaled by k."""
     w = np.gradient(np.asarray(h, float)) * (np.asarray(h) <= top)
+    if w.sum() <= 0:                                                  # audit AUD-044: no height at or below top gave 0 / 0
+        return x.copy()
     a = x - x.mean(1, keepdims=True)
     return x + (k - 1) * (a * w).sum(-1, keepdims=True) / w.sum()
 

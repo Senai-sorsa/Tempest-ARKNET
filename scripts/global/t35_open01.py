@@ -88,9 +88,10 @@ def main():
             UF = fc[:, None] + (g - g.mean(1, keepdims=True))
             s = {k: ev.crps_ens(x, y) for k, x in (("F", F), ("UF", UF), ("G", g))}
             s["B1"] = np.abs(y - fc)
-            cov = {k: ((np.percentile(x, 5, 1) <= y) & (y <= np.percentile(x, 95, 1))).mean() for k, x in (("F", F), ("UF", UF))}
+            hit = {k: (np.percentile(x, 5, 1) <= y) & (y <= np.percentile(x, 95, 1)) for k, x in (("F", F), ("UF", UF))}
             for name, lo, hi in EG.BANDS:
                 b = (H >= lo) & (H < hi)
+                cov = {k: hit[k][:, b].mean() for k in hit}   # audit AUD-031: per band, not all heights
                 d = {k: s[k][:, b].mean(1) for k in s}
                 mean, l95, h95 = ev.boot_diff(d["F"] - d["UF"], cells[m], rng)
                 rel = 100 / d["UF"].mean()

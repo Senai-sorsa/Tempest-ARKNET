@@ -31,7 +31,8 @@ def openrocket_wind_csv(profile_df: pd.DataFrame, path: Path) -> Path:
 def summary_table(profile_df: pd.DataFrame, every_m: float = 1000) -> pd.DataFrame:
     """Rows roughly every `every_m` metres, with altitude also in ft and speed in mph, for printing."""
     alts = profile_df["alt_m"]
-    keep = ((alts - alts.iloc[0]) % every_m).round(6) == 0
+    rem = (alts - alts.iloc[0]) % every_m
+    keep = (rem.round(6) == 0) | ((every_m - rem).round(6) == 0)       # audit AUD-017: 30.48-m multiples left a remainder of every_m - 1e-13
     t = profile_df[keep].copy()
     t.insert(1, "alt_ft", t["alt_m"] * M_TO_FT)
     if "speed" in t:

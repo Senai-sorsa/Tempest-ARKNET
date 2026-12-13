@@ -57,7 +57,7 @@ Stage names are **G0-G6** so they do not clash with AUTOPILOT's flight-tool "sta
 
 ### G0. Setup and locks (CPU, ~2 h)
 - `configs/global_holdout.toml` (the locked places of §3.1) and a loader check that refuses them and dates ≥ 2026-07-01 unless `TEMPEST_FINAL_GLOBAL=1`; a test for the check.
-- Static fields for any point: ERA5 invariants (z, lsm, sdor, slor, anor, isor; from the Earthmover/ARCO invariant fields) + distance to coast from the land-sea mask + TPI over 0.25° neighbours; Köppen class from the ERA5 climate (computed, no new download). One module `tempest/geo/statics.py`, cached per point.
+- Static fields for any point: ERA5 invariants (z, lsm, sdor, slor, anor, isor; from the Earthmover/ARCO invariant fields) + distance to coast from the land-sea mask + TPI over 0.25° neighbours; Köppen class from the ERA5 climate (computed, no new download) (not built; statics.py has no Köppen, audit 145). One module `tempest/geo/statics.py`, cached per point.
 - Spherical-harmonic encoder `tempest/geo/sh.py` (real SH up to L via associated Legendre recursion; numpy and torch; test: orthonormality on a HEALPix grid, values at the poles finite).
 - Harmonic climatology fitter `tempest/geo/clim.py`: per point, per height and variable, μ and σ as annual (3 harmonics) × diurnal (2 harmonics) Fourier series fitted on the training years only; the global version on a 1° grid with 12 EOFs (D) at G4.
 

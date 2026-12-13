@@ -64,6 +64,8 @@ def cmd_clim(a):
 def cmd_model(a):
     new(os.path.join(RB.OUT, a.model_out + ".npz"))
     RB.EG.VARS = ("RH",)                                       # cmd_model samples exactly as for u/v/T (seed = case index), keeps RH
+    for k, v in dict(ix_fill0=False, obs=None, obs_file=None, obs_sigma=None, obs_year=2022, ztrop=None).items():   # audit AUD-024: RB.cmd_model reads these (ztrop: 0mg, fixed 0o7)
+        vars(a).setdefault(k, v)
     RB.cmd_model(a)
 
 

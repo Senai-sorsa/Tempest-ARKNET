@@ -37,8 +37,11 @@ def load_indices(last="2023-12-31"):
 
 
 def crps(X, y):
-    M = X.shape[1]; Xs = np.sort(X, 1); w = (2 * np.arange(1, M + 1) - M - 1)[None, :, None]
-    return np.nanmean(np.abs(X - y[:, None]), 1) - np.nansum(w * Xs, 1) / (M * (M - 1))
+    # audit AUD-114: weights and normaliser from the finite count k (sort puts NaN last), NaN below 2 members
+    M = X.shape[1]; Xs = np.sort(X, 1); k = np.isfinite(X).sum(1)
+    w = 2 * np.arange(1, M + 1)[None, :, None] - k[:, None] - 1
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(k >= 2, np.nanmean(np.abs(X - y[:, None]), 1) - np.nansum(w * Xs, 1) / (k * (k - 1)), np.nan)
 
 
 def selfcheck(T):

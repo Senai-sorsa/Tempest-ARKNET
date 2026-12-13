@@ -103,7 +103,7 @@ def main(argv=None):
         rows = np.flatnonzero((pr["point"] == p) & ~np.isfinite(gru).any((1, 2)))
         if not len(o) or not len(rows):
             continue
-        holdout.check(lat=pts["lat"][p:p + 1], lon=pts["lon"][p:p + 1], times=pr["time"][rows[:1]], what=f"GRUAN {os.path.basename(f)}")
+        holdout.check(lat=pts["lat"][p:p + 1], lon=pts["lon"][p:p + 1], times=pr["time"][rows], what=f"GRUAN {os.path.basename(f)}")
         k = twin(pr["time"][rows], d["time"][o], a.tol_min)
         hit = rows[k >= 0]
         src = o[k[k >= 0]]
@@ -136,7 +136,7 @@ def main(argv=None):
             g = load_igra(fi)
             go = np.argsort(g["time"], kind="stable")
             i, j, gi = new_rows(d["time"][o], st, np.asarray(g["time"])[go], a.tol_min)
-            holdout.check(lat=pts["lat"][p:p + 1], lon=pts["lon"][p:p + 1], times=st[j[:1]], what=f"GRUAN {os.path.basename(f)}")
+            holdout.check(lat=pts["lat"][p:p + 1], lon=pts["lon"][p:p + 1], times=st[j], what=f"GRUAN {os.path.basename(f)}")
             n = 0
             for li, sj, ii in zip(o[i], j, go[gi]):
                 k = (p, int(st[sj].astype(np.int64)))

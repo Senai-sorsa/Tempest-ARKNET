@@ -24,11 +24,16 @@ class AcousticRayTracer:
         self.c = np.sqrt(GAMMA_R * np.asarray(temp_K, float)) if sound_speed is None else np.asarray(sound_speed, float)
         self.u, self.v = np.asarray(wind_u_mps, float), np.asarray(wind_v_mps, float)
 
-    def trace_ray_fan(self, source_alt_m, azimuths_deg, depression_angles_deg, n_int=400, midpoint=False):
+    def trace_ray_fan(self, source_alt_m, azimuths_deg, depression_angles_deg, n_int=400, midpoint=False, ground_alt_m=0.0):
         """Rays from (0, 0, source_alt_m) to the ground. azimuths: direction of propagation, degrees clockwise from north; depression: degrees below the horizontal.
         midpoint=True (IL-136, opt-in) evaluates the integrands at the middle of every height step instead of the trapezoid on its ends, which is finite where a ray nearly turns.
         -> dict of (n_az, n_dep) arrays: x_east_m, y_north_m, travel_time_s, reaches_ground (False where the ray turns upward or has no downward start), turning_height_m."""
-        z = np.linspace(0.0, float(source_alt_m), n_int)
+        if not float(source_alt_m) > float(ground_alt_m):              # audit S6-02: a source at/below the ground gave negative travel times
+            raise ValueError(f"source_alt_m ({source_alt_m}) must be above ground_alt_m ({ground_alt_m}), on the profile's height datum")
+        if self.z[0] > float(ground_alt_m) + 100.0:
+            import warnings
+            warnings.warn(f"the profile starts at {self.z[0]:.0f} m, above ground_alt_m {ground_alt_m:.0f} m: an ASL profile needs ground_alt_m = the pad elevation", stacklevel=2)
+        z = np.linspace(float(ground_alt_m), float(source_alt_m), n_int)
         zi = 0.5 * (z[1:] + z[:-1]) if midpoint else z                  # where the integrands are read
         c, u, v = (np.interp(zi, self.z, a) for a in (self.c, self.u, self.v))
         c_src, u_src, v_src = (float(np.interp(source_alt_m, self.z, a)) for a in (self.c, self.u, self.v))
@@ -46,7 +51,7 @@ class AcousticRayTracer:
                 c_eff = c_eff * (1.0 + zi / R_EARTH)
                 c_eff_src = c_eff_src * (1.0 + float(source_alt_m) / R_EARTH)
             for j, beta in enumerate(dep):
-                if beta <= 0.0:                                            # audit #9: cos is even; an upward or horizontal ray never comes down to the ground in this model
+                if beta <= 0.0 or beta > np.pi / 2:                    # audit #9 / AUD-070 (past vertical the ray ran backwards): cos is even; an upward or horizontal ray never comes down to the ground in this model
                     continue
                 a = np.cos(beta) / c_eff_src
                 s = a * c_eff                                              # cos(theta) along the ray

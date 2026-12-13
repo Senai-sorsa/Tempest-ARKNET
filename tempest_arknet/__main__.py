@@ -133,6 +133,8 @@ def _global_forecast_cli(mode, args) -> int:
     except (ValueError, FileNotFoundError, RuntimeError, LookupError, SystemExit) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
+    from . import MODEL_VERSION                                          # audit S3-13: provenance in the saved info
+    info = dict(info, model_version=MODEL_VERSION)
     print(json.dumps(info, indent=1, default=str))
     if a.out:
         np.savez(a.out, samples=df.to_numpy(np.float32), names=np.array(list(df.columns)), info=json.dumps(info, default=str))

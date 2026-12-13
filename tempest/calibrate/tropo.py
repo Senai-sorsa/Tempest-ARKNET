@@ -15,7 +15,8 @@ LAPSE_MAX = 2.0                                  # K/km
 BINS = np.arange(-4000.0, 4000.1, 500.0)         # distance from the tropopause, m (bin edges)
 
 
-def tropopause(T, z, z_min=5000.0, z_max=20000.0, coldest=True):
+def tropopause(T, z, z_min=5000.0, z_max=20000.0, coldest=True, next_level=False):
+    """next_level=True (AUD-105, opt-in): with no level within 2 km above, test the next level up instead (coarse grids)."""
     T, z = np.atleast_2d(np.asarray(T, float)), np.asarray(z, float)
     out = np.full(len(T), np.nan)
     lapse = -np.diff(T, axis=1) / (np.diff(z) / 1000.0)            # K/km between levels i and i+1
@@ -27,6 +28,8 @@ def tropopause(T, z, z_min=5000.0, z_max=20000.0, coldest=True):
                 continue
             top = z[i] + 2000.0
             j = np.flatnonzero((z > z[i]) & (z <= top))
+            if not len(j) and next_level:
+                j = np.array([i + 1])
             if not len(j) or not np.isfinite(T[r, j]).all():
                 continue
             if all((T[r, i] - T[r, jj]) / ((z[jj] - z[i]) / 1000.0) <= LAPSE_MAX for jj in j):

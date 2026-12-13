@@ -20,7 +20,7 @@ def _val(v):
     if isinstance(v, (int, float)):
         return repr(v)
     if isinstance(v, str):
-        return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+        return '"' + v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t") + '"'   # audit AUD-141
     if isinstance(v, (list, tuple)):
         return "[" + ", ".join(_val(x) for x in v) + "]"
     if isinstance(v, dict):
@@ -46,7 +46,7 @@ def default_keys():
 def build(delta_path, overrides=()):
     with open(delta_path, "rb") as f:
         delta = tomllib.load(f)
-    with open(delta.pop("base", BASE), "rb") as f:
+    with open(os.path.join(REPO, delta.pop("base", BASE)), "rb") as f:   # audit AUD-141: relative to the repo, not the CWD
         cfg = tomllib.load(f)
     for k, v in delta.items():
         cfg[k] = {**cfg[k], **v} if isinstance(v, dict) and isinstance(cfg.get(k), dict) else v

@@ -222,16 +222,18 @@ class Atmosphere:
     def perturbed(self, perturbation):
         """A copy of this reader with a frozen wind perturbation (dict z, east, north, up; see `perturbation=`) added to the wind tables; used by the harness for the wind-persistence increment."""
         samples, k, kw = self._ctor
-        return Atmosphere(samples, k, perturbation=perturbation, **kw)
+        a = Atmosphere(samples, k, perturbation=perturbation, **kw)
+        a.elevation_m = self.elevation_m                   # AUD-093: keep an anchor(on_mismatch='shift') elevation
+        return a
 
     # ---- coordinate handling
-    def _agl(self, alt):
-        z = np.asarray(alt, np.float64) * (FT if self._ft else 1.0)
-        return z - self.elevation_m if self.reference == "asl" else z
+    def _agl(self, alt, _si=False):                    # audit S1-08: _si = SI metres ASL, read without touching shared state (thread-safe)
+        z = np.asarray(alt, np.float64) * (FT if self._ft and not _si else 1.0)
+        return z - self.elevation_m if _si or self.reference == "asl" else z
 
-    def _check_top(self, z):
+    def _check_top(self, z, _si=False):
         if self.above_top == "raise" and np.any(z > self._t.g_top + 1e-6):
-            raise AboveTopError(f"altitude above the top of the profile ({self._t.g_top + (self.elevation_m if self.reference == 'asl' else 0):.0f} m); set above_top to 'hold', 'decay' or 'climatology'")
+            raise AboveTopError(f"altitude above the top of the profile ({self._t.g_top + (self.elevation_m if _si or self.reference == 'asl' else 0):.0f} m); set above_top to 'hold', 'decay' or 'climatology'")
 
     def _pos(self, z):
         t = self._t
@@ -268,9 +270,9 @@ class Atmosphere:
         return g(L[2]), g(L[0]), g(L[1]), g(L[3]), math.exp(g(L[4])), g(L[5]), g(L[6])
 
     # ---- wind
-    def wind_many(self, alts):
-        z = self._agl(alts)
-        self._check_top(z)
+    def wind_many(self, alts, _si=False):
+        z = self._agl(alts, _si)
+        self._check_top(z, _si)
         pos = self._pos(z)
         t = self._t
         up, e, n = self._interp(t.w, pos), self._interp(t.u, pos), self._interp(t.v, pos)
@@ -283,6 +285,8 @@ class Atmosphere:
         if self.above_top == "decay":
             over = np.maximum(z - t.g_top, 0.0)
             vec = vec * np.exp(-over / t.scale).astype(np.float32)[..., None]
+        if _si:
+            return vec
         out = vec[..., list(self._perm)] * self._sign
         return out / np.float32(FT) if self._ft else out
 
@@ -297,9 +301,9 @@ class Atmosphere:
         return self.wind_many(np.asarray(alt, np.float64))
 
     # ---- air
-    def air_many(self, alts):
-        z = self._agl(alts)
-        self._check_top(z)
+    def air_many(self, alts, _si=False):
+        z = self._agl(alts, _si)
+        self._check_top(z, _si)
         t = self._t
         pos = self._pos(z)
         T, lnp = self._interp(t.T, pos).astype(np.float64), self._interp(t.lnp, pos).astype(np.float64)
@@ -314,7 +318,7 @@ class Atmosphere:
             rho = np.where(above, np.exp(lnp2) / (RD * tv), rho)
             a = np.where(above, np.sqrt((_core.gamma_moist(tv, 0.0) if _core.SOS_VARIABLE else GAMMA) * RD * tv), a)   # audit S6-004
         p = np.exp(lnp)
-        if self._ft:
+        if self._ft and not _si:
             return np.stack([(T - 273.15) * 1.8 + 32.0, p / INHG, rho / SLUG_FT3, a / FT], -1)
         return np.stack([T, p, rho, a], -1)
 
@@ -344,12 +348,7 @@ class Atmosphere:
             L = t.lists()
             return AtmosphereConditions(L[3][i] + (L[3][i + 1] - L[3][i]) * f, math.exp(L[4][i] + (L[4][i + 1] - L[4][i]) * f),
                                         L[5][i] + (L[5][i + 1] - L[5][i]) * f, L[6][i] + (L[6][i + 1] - L[6][i]) * f)
-        saved = (self._ft, self.reference)
-        self._ft, self.reference = False, "asl"
-        try:
-            T, p, rho, a = self.air_many(float(alt))
-        finally:
-            self._ft, self.reference = saved
+        T, p, rho, a = self.air_many(float(alt), _si=True)
         return AtmosphereConditions(float(T), float(p), float(rho), float(a))
 
     def velocity(self, alt):
@@ -371,12 +370,7 @@ class Atmosphere:
                 r = math.log(max(z, z0) / z0) / den
                 return np.array((L[2][i] + (L[2][i + 1] - L[2][i]) * f, u1 * r, v1 * r))
             return np.array((L[2][i] + (L[2][i + 1] - L[2][i]) * f, L[0][i] + (L[0][i + 1] - L[0][i]) * f, L[1][i] + (L[1][i + 1] - L[1][i]) * f))
-        saved = (self._ft, self.reference, self._perm, self._sign)
-        self._ft, self.reference, self._perm, self._sign = False, "asl", (0, 1, 2), np.ones(3, np.float32)
-        try:
-            return self.wind_many(float(alt)).astype(np.float64)
-        finally:
-            self._ft, self.reference, self._perm, self._sign = saved
+        return self.wind_many(float(alt), _si=True).astype(np.float64)
 
     def anchor(self, launch_altitude_m, tolerance_m=10.0, on_mismatch="raise"):
         """Check (or, with on_mismatch="shift", adopt) the simulator's pad elevation (F10)."""
@@ -384,6 +378,7 @@ class Atmosphere:
             return self
         if on_mismatch == "shift":
             self.elevation_m = float(launch_altitude_m)
+            self._t._tail = None                           # AUD-093: the above-top tail was cached for the old elevation
             return self
         raise ValueError(f"launch altitude {launch_altitude_m:.1f} m differs from the atmosphere's site elevation {self.elevation_m:.1f} m by more than {tolerance_m} m; "
                          "give the pad elevation when you generate the atmosphere, or anchor(..., on_mismatch='shift')")
@@ -392,14 +387,9 @@ class Atmosphere:
         """M17: this one coherent atmosphere as the inputs of RocketPy's custom atmosphere (SI, heights above sea level): dict(pressure, temperature, wind_u, wind_v), each a list of (altitude_m, value) pairs
         with wind_u east and wind_v north. Use one per run so the wind, temperature and pressure of a run come from the same sampled day (RocketPy's own dispersion samples its inputs independently):
             env.set_atmospheric_model(type="custom_atmosphere", **atm.rocketpy_inputs())     # env = rocketpy.Environment(...) with the pad's latitude / longitude / elevation"""
-        saved = (self._ft, self.reference, self._perm, self._sign)
-        self._ft, self.reference, self._perm, self._sign = False, "asl", (0, 1, 2), np.ones(3, np.float32)
-        try:
-            alts = np.arange(self.elevation_m, self._t.g_top + self.elevation_m + 0.1, step_m)
-            T, p, _, _ = self.air_many(alts).T
-            vec = self.wind_many(alts)
-        finally:
-            self._ft, self.reference, self._perm, self._sign = saved
+        alts = np.arange(self.elevation_m, self._t.g_top + self.elevation_m + 0.1, step_m)
+        T, p, _, _ = self.air_many(alts, _si=True).T
+        vec = self.wind_many(alts, _si=True)
         off = 0.0 if reference == "asl" else self.elevation_m if reference == "agl" else None
         if off is None:
             raise ValueError("reference must be 'asl' (heights above sea level) or 'agl' (above the pad): the RocketPy docs say only 'height in meters', so check once which your Environment expects")
@@ -408,15 +398,10 @@ class Atmosphere:
 
     def to_openrocket_csv(self, path, step_m=100.0):
         """Tabular atmosphere for OpenRocket (spec 4): altitude_m, temp_K, pressure_Pa, wind_speed_ms, wind_from_deg (heights above sea level)."""
-        saved = (self._ft, self.reference, self._perm, self._sign)
-        self._ft, self.reference, self._perm, self._sign = False, "asl", (0, 1, 2), np.ones(3, np.float32)
-        try:
-            top = self._t.g_top + self.elevation_m
-            alts = np.arange(self.elevation_m, top + 0.1, step_m)
-            T, p, _, _ = self.air_many(alts).T
-            vec = self.wind_many(alts)
-        finally:
-            self._ft, self.reference, self._perm, self._sign = saved
+        top = self._t.g_top + self.elevation_m
+        alts = np.arange(self.elevation_m, top + 0.1, step_m)
+        T, p, _, _ = self.air_many(alts, _si=True).T
+        vec = self.wind_many(alts, _si=True)
         spd = np.hypot(vec[:, 1], vec[:, 2])
         frm = (np.degrees(np.arctan2(-vec[:, 1], -vec[:, 2])) + 360.0) % 360.0
         with open(path, "w", encoding="utf-8", newline="") as f:

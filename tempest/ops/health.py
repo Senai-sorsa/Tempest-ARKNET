@@ -26,12 +26,20 @@ def scan(root, now):
     if not os.path.isdir(raw):
         return out
     for site in sorted(os.listdir(raw)):
+        if not os.path.isdir(os.path.join(raw, site)):   # AUD-057: stray files (README, .DS_Store) are not sites
+            continue
         for source in sorted(os.listdir(os.path.join(raw, site))):
             d = os.path.join(raw, site, source)
+            if not os.path.isdir(d):
+                continue
             names = sorted(f[:-8] for f in os.listdir(d) if f.endswith(".json.gz"))
             daily = source == "ecmwf_ec46"
             def parse(nm):
-                return datetime.strptime(nm, "%Y%m%d").replace(tzinfo=timezone.utc) if daily else datetime.strptime(nm, "%Y%m%d_%Hz").replace(tzinfo=timezone.utc)
+                try:                                                      # audit S2-08: a stray .json.gz (backup.json.gz) is skipped, not a crash
+                    return datetime.strptime(nm, "%Y%m%d" if daily else "%Y%m%d_%Hz").replace(tzinfo=timezone.utc)
+                except ValueError:
+                    return None
+            names = [n for n in names if parse(n) is not None]
             stamps = [parse(n) for n in names]
             newest = max(stamps) if stamps else None
             have = set(stamps)
@@ -67,7 +75,7 @@ def log_summary(root, now):
 def assets_check(path):
     mf = os.path.join(path, "manifest.json")
     if not os.path.exists(mf):
-        return dict(present=False)
+        return dict(present=False, problems=[f"{mf}: missing"])   # AUD-053: no manifest is a problem, not OK
     man = json.load(open(mf, encoding="utf-8"))
     bad = []
     for name, want in man["files"].items():
@@ -90,6 +98,11 @@ def main():
     now = datetime.now(timezone.utc)
     rep = dict(time=str(now), sources=scan(a.root, now), logger=log_summary(a.root, now), assets=assets_check(a.assets))
     problems = [k for k, v in rep["sources"].items() if v["stale"] or v["recent_gap"]] + rep["assets"].get("problems", [])
+    if not rep["sources"]:                                               # audit S2-08: no ingest folders (dead daemon, unmounted disk) is not OK
+        problems.append(f"no ingest sources under {os.path.join(a.root, 'raw')}")
+    lg = rep["logger"]
+    if lg.get("rejected_last_3d", 0) > lg.get("stored_last_3d", 0):      # more rejected than stored files in 3 days
+        problems.append(f"logger rejected {lg['rejected_last_3d']} vs stored {lg['stored_last_3d']} in the last 3 days")
     rep["ok"] = not problems
     for k, v in rep["sources"].items():
         print(f"{k:<48} files {v['files']:>3}  newest {v['newest'][:16]}  age {v['age_hours']} h  missing(14d) {len(v['missing_slots_14d'])}  {'STALE' if v['stale'] else ''}{' GAP' if v['recent_gap'] else ''}")
