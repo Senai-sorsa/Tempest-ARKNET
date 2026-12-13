@@ -272,3 +272,26 @@ def test_0nx_mix_bundle_sample_end_to_end(tmp_path, monkeypatch):
     xl, il = gfm.GlobalForecast(str(tmp_path / "bl"), override=True).sample(35.0, 20.0, "2026-12-03T18:10", n=64, seed=3, now=now, fetch=lambda *_: fake_doc(start))
     xp, _ = gfm.GlobalForecast(str(tmp_path / "bp"), override=True).sample(35.0, 20.0, "2026-12-03T18:10", n=64, seed=3, now=now, fetch=lambda *_: fake_doc(start))
     assert "modeF-mix-d5" in il["quality"] and np.allclose(xl, xp, atol=1e-3)
+
+
+def test_freeze_rh_convention_and_forecast_default(tmp_path):
+    """freeze 2026-12-12: fix_rh rows -> manifest rh = fix_rh -> the runtime builds d2m from a liquid RH (r_mixed); legacy rows
+    keep the old manifest and r_mixed False; the public forecast default is models/global/modeF_v2 (fix_rh rec_ens2, no D5 mix: 0og)."""
+    import json
+    import os
+    from tempest_arknet import api
+    r = fake_rows(2000)
+    np.savez(tmp_path / "copula.npz", C=np.tile(np.eye(mf.D, dtype=np.float32), (4, 1, 1)))
+    ck = mf.train(r, str(tmp_path / "c.pt"), width=16, depth=1, epochs=1, device="cpu", seed=0, log=lambda *_: None)
+    for name, flag in (("legacy", None), ("fixrh", True)):
+        rows = tmp_path / f"rows_{name}.npz"
+        np.savez(rows, **(r if flag is None else dict(r, fix_rh=np.array(True))))
+        man, _ = ev.export(ck, str(tmp_path / "copula.npz"), str(rows), str(tmp_path / name))
+        assert man.get("rh") == (None if flag is None else "fix_rh")
+        assert gfm.GlobalForecast(str(tmp_path / name), override=True).r_mixed is bool(flag)
+    assert api.FORECAST_BUNDLE == "models/global/modeF_v2"
+    b = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), api.FORECAST_BUNDLE)
+    if os.path.isdir(b):   # bundle files are not in git: checked where present
+        m = json.load(open(os.path.join(b, "manifest.json")))
+        assert m["rh"] == "fix_rh" and m["members"] == ["corrector_m1.onnx"] and "mix" not in m
+        assert json.load(open(os.path.join(b, "gates.json")))["status"] == "pass"

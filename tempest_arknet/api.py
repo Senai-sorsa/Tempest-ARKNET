@@ -226,7 +226,7 @@ def _atmospheres(site: LaunchSite, t: pd.Timestamp, n, seed, mode, obs, kw):
     obs ("auto" / True / False): move the ground wind and temperature toward the latest nearby METAR;
     "auto" = when the launch time is in the ensemble's past or at most 6 h ahead of now.
     R9 (2026-12-01, global gate passed): outside every regional asset area, auto first tries the global corrected
-    forecast (models/global/modeF_v1, leads 0-10 days), the raw ensemble the flagged fallback. kw global_forecast=
+    forecast (FORECAST_BUNDLE = models/global/modeF_v2 since the 2026-12-12 freeze, leads 0-10 days), the raw ensemble the flagged fallback. kw global_forecast=
     None (default: on only if that bundle's gate status is "pass") / True / False. Inside the regional areas: unchanged.
     """
     gfc = kw.pop("global_forecast", None)
@@ -563,7 +563,7 @@ def _global_forecast(bundle: str):
 
 
 GLOBAL_MODES = ("climate", "forecast", "auto")
-FORECAST_BUNDLE = "models/global/modeF_v1"
+FORECAST_BUNDLE = "models/global/modeF_v2"   # freeze 2026-12-12 (0nt / 0og): mf2r_rec_ens2, no D5 mix (0og); modeF_v1 and modeF_v2_mix3L stay loadable by path
 
 
 def _check_elevation(elevation):

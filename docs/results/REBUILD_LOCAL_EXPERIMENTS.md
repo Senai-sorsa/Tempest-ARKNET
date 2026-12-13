@@ -12515,3 +12515,29 @@ c4_default_bitcheck.py dumped the default regional API outputs (denver and westt
 Pitfall found: the editable install puts a meta-path finder ahead of PYTHONPATH, so a plain PYTHONPATH=ref run imports the working tree and the check passes trivially. The first reference (c4bit_ref_24cd.npz) had this fault and is invalid. The valid reference (c4bit_ref_24cd_r2.npz) was made with a wrapper that drops the editable finders from sys.meta_path and asserts the imported module file lies under the ref tree. The freeze-time rerun must use the same wrapper.
 
 Secret rescan the same day: no email, NetID or allocation hits in the 193 changed text files; data/raw/gruan_cookie.txt is not in the change list.
+
+## 0ol: C8 / C8b device-matched (2026-12-12)
+
+The C8 arms (gx22c8p, gx22c8b) were benched on CPU and the gx22le base on GPU. The .pt generator draws torch.randn on its device, so the paired members shared no noise. Rescored against the CPU gx22le benches (gx22le_s100_cpu, gx22le_s200_cpu), on truths c8, cur and g0 (same result on all three).
+
+- C8b: s100 tw spd>q90 5-12 and 12-18 km -0.1 %, nothing worse; s200 all ties. Verdict TIE.
+- C8p: s100 crps T 0-1 -0.1 %, v 5-12 +0.0 %; s200 crps u 0-1 -0.1 %, v 0-1 -0.0 %, tw T>q90 1-5 / 5-12 +0.3 %, tw T<q10 5-12 +0.2 %. Letter-borderline, in substance a wash.
+
+Decision: GX22le stays the generator. No C8 bundle. The latitude-aware IGRA height frame stays a documented limit of this freeze (the 0ok FAIL is withdrawn, see 0on).
+
+## 0on: device re-audit of the verdicts (2026-12-12)
+
+Why: 0oh found that the .pt generator draws its noise on its device. A paired comparison between a CPU bench and a GPU bench loses its common random numbers, and that alone gives 0.5-1.8 % cell differences.
+
+Method: the correlation of member anomalies (member minus ensemble mean, T, first 200 cases) between two bench npz files. Same device and a related architecture give r 0.8-0.98 (0.25-0.33 on the arm / cn case sets). Different devices give r 0.00-0.01. Inventory: 21 CPU, 238 GPU and 248 undetermined benches (data/kit/rebuild/dev_inventory.txt). Pairs: 474 exp logs (data/kit/rebuild/dev_pairs.txt).
+
+Findings:
+- Mixed-device verdicts: 0ok (C8), the first C8b read, and the 'vs ra78h_tz1k' leg of 0k9 (L1 lidar). 0ok and C8b were rescored device-matched in 0ol (TIE). The 0k9 PASS stands on its device-matched vs-S2 and vs-clim legs.
+- Matched: 0kq (C1 b5, all CPU), 0kn (L1b), and the b5 refits of V3 / CM1c (each arm is refit on its own members, so no paired noise).
+- Not affected: every DEV bench before 2026-12-09 ran on the GPU (no script pinned CPU), and the old T / E-series and t43 ONNX pairs share no torch noise.
+
+Freeze flip: tempest/output/stack_atmosphere.py DEFAULT -> models/global/bundle_v3_gx22le (was bundle_v3_gx22k, still loadable by path); test tests/test_stack_ztrop.py::test_default_is_gx22le.
+
+## 0oo: freeze, Mode F v2 (2026-12-12)
+
+The freeze ships mf2r_rec_ens2 as models/global/modeF_v2: two nets, moment-matched, on the fix_rh RH convention. It ships without the D5 mix, because 0og found the mix edge is partly selection optimism; the mix bundle is kept as modeF_v2_mix3L. Runtime fix: for fix_rh bundles the manifest now carries rh = fix_rh, and GlobalForecast builds d2m from a liquid lowest-level RH, as in training (r_mixed). Legacy bundles are unchanged. Checks: export 2.4e-06, served path 5.3e-07 PASS, c4 default bitcheck 4/4 PASS. Full record: docs/results/FREEZE_RECORD_2026-12-12.md.

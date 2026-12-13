@@ -713,3 +713,6 @@ Processes to finish and check:
 - [x] 0ok C8 GX22c8p FAIL (T 5-18 km +0.5 to +1.0 % both seeds, winds tie): keep gx22le, no C8 bundle; C8b (wind-only c8 heights) later
 - [x] pytest_0oh full suite (default env, after 0oh-0ok edits): 890 passed, 4 skipped, 0 failed (fi/pytest_0oh.log)
 - [x] 0om default-path bitcheck vs 24cd7c2 PASS (4/4 bit-identical; ref via finder-filtering wrapper, first ref invalid)
+- [x] 0ol C8b / C8p device-matched vs gx22le CPU benches: TIE (C8b nothing worse; C8p wash): gx22le kept, IGRA frame documented limit
+- [x] 0on device re-audit: only 0ok, first C8b read and 0k9 vs-ra78 leg were mixed-device; 0ok FAIL withdrawn (TIE), 0k9 PASS stands; StackAtmosphere default -> bundle_v3_gx22le
+- [x] 0oo freeze 2026-12-12: FORECAST_BUNDLE = modeF_v2 (rec_ens2, no mix); record docs/results/FREEZE_RECORD_2026-12-12.md. Next: comparison test (Earth-GRAM ratios vs V1 vs V2 vs climatology).

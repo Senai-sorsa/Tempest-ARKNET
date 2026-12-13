@@ -81,15 +81,17 @@ def _cached(lat, lon, day, elevation, now, fetch):
             return json.load(f), f"fetch-failed-using-cached-run-{old[-1].stem.split('_')[-2]}_{old[-1].stem.split('_')[-1].replace('.json', '')}"
 
 
-def profile_from_doc(doc, i, lat, lon, oro):
-    """Open-Meteo hourly doc, hour index i -> (fc (176,), t2m, sp, rh2m) through the training-row conversion (R7)."""
+def profile_from_doc(doc, i, lat, lon, oro, r_mixed=False):
+    """Open-Meteo hourly doc, hour index i -> (fc (176,), t2m, sp, rh2m) through the training-row conversion (R7).
+    r_mixed (bundle manifest rh = fix_rh): the IFS level RH is water/ice, as the fix_rh rows, so d2m goes liquid first."""
     from tempest.geo import global_store as gs
     from tempest_weather.forecast import fields_from_openmeteo
     f = fields_from_openmeteo(doc, i)
     col = lambda a: np.asarray(a, np.float32)[None, :, None]                     # (time 1, level, point 1)
     one = lambda a: np.asarray([[a]], np.float32)
     m = mf.levels_to_store(f["level_hpa"], col(f["u"]), col(f["v"]), col(f["t"]), col(f["r"]), col(f["z"]),
-                           dict(u10=one(f["u10"]), v10=one(f["v10"]), t2m=one(f["t2m"]), sp=one(f["sp"])), np.array([oro], float))
+                           dict(u10=one(f["u10"]), v10=one(f["v10"]), t2m=one(f["t2m"]), sp=one(f["sp"])), np.array([oro], float),
+                           r_mixed=r_mixed)
     p, rh2m = gs.profiles(m, dict(lat=np.array([lat]), lon=np.array([lon])), np.array([0]), slice(0, 1), oro_m=np.array([oro]))
     fc = np.concatenate([p[v][0, 0] for v in PROFILE]).astype(np.float32)
     return fc, float(f["t2m"]), float(f["sp"]), float(np.asarray(rh2m)[0, 0])
@@ -121,6 +123,7 @@ class GlobalForecast:
             self.clim = cg.load(j(self.mix["clim"]))
             self.mix_w = np.load(j(self.mix["weights"]))   # (K, D), or (L, K, D) per lead band with mix["lead_hi"] (0ny)
         self.lead_max_h = float(self.manifest["lead_h"][1])
+        self.r_mixed = self.manifest.get("rh") == "fix_rh"   # freeze 2026-12-12: fix_rh bundles (modeF_v2); legacy bundles False as before
         self.served = self.gates.get("served_lead_h", [0, self.lead_max_h])
 
     def correct(self, fc, lat, lon, oro, valid, lead_h):
@@ -173,7 +176,7 @@ class GlobalForecast:
         lead_h = (t_hr - start).total_seconds() / 3600.0
         if not self.served[0] <= lead_h <= self.served[1]:
             raise LookupError(f"lead {lead_h:.0f} h outside the served range {self.served} h (run {start:%Y-%m-%d %H}Z)")
-        fc, t2m, sp, rh2m = profile_from_doc(doc, times.index(key), lat, lon, oro)
+        fc, t2m, sp, rh2m = profile_from_doc(doc, times.index(key), lat, lon, oro, self.r_mixed)
         if not np.isfinite(fc).all():
             raise ValueError(f"the forecast profile has missing values (usual cause: high ground, {oro:.0f} m here; the IFS "
                              "levels stop at 50 hPa, below the profile top 18 km above ground, so training had no rows "

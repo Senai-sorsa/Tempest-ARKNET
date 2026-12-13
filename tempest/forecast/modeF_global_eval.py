@@ -410,6 +410,8 @@ def export(ck, copula, rows_path, out, gates=None, version="modeF_v1", n_check=1
                copula=os.path.relpath(copula), onnx_vs_torch_maxabs=diff)
     if ck.get("conv"):
         man["net"]["conv"] = int(ck["conv"])
+    if bool(r.get("fix_rh", False)):   # freeze 2026-12-12: rows on the fix_rh RH convention -> the runtime builds d2m the same way
+        man["rh"] = "fix_rh"
     if members:
         man["members"] = names[1:]
         man["ensemble"] = "moment-matched Gaussian over corrector.onnx + members: mu = mean mu_i, sd^2 = mean sd_i^2 + var mu_i (0nt)"

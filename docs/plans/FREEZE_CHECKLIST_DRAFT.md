@@ -1,4 +1,4 @@
-# Freeze checklist (DRAFT, 2026-12-10)
+# Freeze checklist (DRAFT, 2026-12-10; executed 2026-12-12, see docs/results/FREEZE_RECORD_2026-12-12.md)
 
 This is a draft only. Nothing here has been executed. The freeze (D12) waits on your OK, and so do the final test and the final Earth-GRAM 2026 comparison that follow it. Locks still apply: no TEMPEST_FINAL_GLOBAL=1, no --confirm-test, no 2024-26 scoring, no holdout stations.
 
@@ -9,13 +9,13 @@ This is a draft only. Nothing here has been executed. The freeze (D12) waits on 
 - [x] D2: v 0-1 km accepted at -0.9 % (bar -1.0), known limit A4 - decided 2026-12-10.
 - [x] D5: Mode F 3-arm mix, opt-in (`modeF_global.mix_draw`) - decided 2026-12-10; weights refit on <= 2021 at the freeze.
 - [x] D6: the Mode F REV reading kept as is - decided 2026-12-10 (Questionstoasklater). (Audit S3-09: D1/D2/D5 reconciled with FINAL_COMBINATION.)
-- [ ] C6: whether to regenerate tests/golden_train.json, and only if D1 changes the trained default.
+- [x] C6 (2026-12-12: no; the trained default is unchanged, the generator switch is a runtime bundle): whether to regenerate tests/golden_train.json, and only if D1 changes the trained default.
 - [ ] G1 / G2: commit everything since 79c8b29. First check the deleted tempest_g_bundle.tar.sha256.
 
 ## 0a. Changes since the draft (2026-12-12; read before the freeze)
 
 - D1 is superseded by **GX22le** (row 0o6 PASS): gx22k_tfade3 retrained on the <= 2021 tropopause table (AUD-105 leak removal). It needs `ztrop_clim` from data/kit/rebuild/aud105/tropo_clim_v1_le2021.npz at run time, so its stack bundle sets the opt-in `"ztrop"` key (0oh). The old bundle_v3_gx22k stays as it is (GX22k, base tropo table).
-- C8 (latitude-aware IGRA store, GX22c8p): **FAIL** (0ok; T 5-18 km +0.5 to +1.0 % on both seeds). GX22le stays; no C8 bundle; the IGRA item below is a documented limit. GX22le bundle GPU runtime check PASS, diff 0 (0oh).
+- C8 (latitude-aware IGRA store, GX22c8p / GX22c8b): ~~FAIL (0ok)~~ **TIE** after the device re-audit (0on): the 0ok arms ran on CPU and the base on GPU. Device-matched (0ol): C8b ties everywhere, C8p a wash. GX22le stays; no C8 bundle; the IGRA item below is a documented limit. GX22le bundle GPU runtime check PASS, diff 0 (0oh).
 - FR-4 state-conditional sub-grid amplitude: default in realism="flight" (0of).
 - rh_spread factor 1.30 fit on <= 2021 (0oa): done.
 - Mode F: shipped mf2r_rec_ens2 kept; random-half (MFO2) PASS and blocked-split (MFO3, 0og) LEAN, with the shipped pick robust in every block. MFO1 fresh seeds 2-5 PASS (0oi): the pick replicates.
@@ -62,7 +62,7 @@ At freeze time, re-hash everything. Any mismatch with this table must be explain
 - [ ] ONNX gates: bundle_v3/gates.json was computed on 2024-25 gate rows (the export_onnx default --first-year 2024), and rerunning it would score locked years. So at freeze time, check it by hash only (table above); a rerun is only allowed on 2021 rows (`--first-year 2021 --last-year 2021`, as 0kj did).
 - [ ] The secret check (0kx passed on 2026-12-10; 0om rescan of the 193 changed text files on 2026-12-12 found no email/NetID/allocation hits and the cookie not in the change list; keep the untracked docs/notes/Global work on supercomputer.md out of the commit): data/raw/gruan_cookie.txt is not staged, and no email, NetID, allocation or absolute Earth-GRAM numbers appear in tracked files.
 
-- [ ] IGRA store (0l0): data/igra_heights predates the 11-20/21 converter fixes. Retrain the base on data/igra_heights_c8 (WGS84, current code) or data/igra_heights_cur (g0), and record which one, before the freeze.
+- [x] IGRA store (0l0), closed 2026-12-12: the retrain on data/igra_heights_c8 was run (C8 / C8b) and ties device-matched (0ol / 0on), so the shipped base stays on data/igra_heights; documented limit. Was: data/igra_heights predates the 11-20/21 converter fixes. Retrain the base on data/igra_heights_c8 (WGS84, current code) or data/igra_heights_cur (g0), and record which one, before the freeze.
 
 ## 3. Freeze record (to write at freeze time)
 

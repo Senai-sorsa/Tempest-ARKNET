@@ -12,7 +12,7 @@ import hashlib, json, os, sys
 import numpy as np, pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DEFAULT = os.path.join(ROOT, "models", "global", "bundle_v3_gx22k")
+DEFAULT = os.path.join(ROOT, "models", "global", "bundle_v3_gx22le")   # freeze 2026-12-12 (D1, rows 0o6 / 0oh / 0on): GX22le; bundle_v3_gx22k stays loadable by path
 VARS = ("u", "v", "T")
 
 
