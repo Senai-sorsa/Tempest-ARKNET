@@ -1,8 +1,6 @@
 # To-do (concise) — updated every check-in; done items are deleted
 
-**Status 2026-12-13:** frozen (a7b9c3b). The Earth-GRAM 2026 comparison (0op) is done: V2 beats GRAM in climate mode (10/12 cells, DEV + 2024 + 2025) and in forecast-mode wind; the served Mode F path needs the rep tables (0or, opt-in). Fix 0oq (EESC past 2024) in. Waiting on the user: flip api.FORECAST_BUNDLE to modeF_v2_rep. Next: G0 prep.
-
-[ ] **0or flip:** api.FORECAST_BUNDLE -> models/global/modeF_v2_rep (needs user go; recommended).
+**Status 2026-12-15:** frozen (a7b9c3b) + CMP (2aaf419). Earth-GRAM 2026 comparison (0op) done: V2 beats GRAM in climate mode (10/12 cells, DEV + 2024 + 2025) and in forecast-mode wind. Default flip 0os done: api.FORECAST_BUNDLE = models/global/modeF_v2_rep. Fix 0oq (EESC past 2024) in. Next: layer port, then G0 prep.
 
 [ ] **Layer port:** serve s150 / T10e / GX1 layers in Mode F (worth 1-2 % overall, ~4 % T at 240 h).
 

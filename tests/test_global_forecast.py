@@ -307,7 +307,7 @@ def test_0nx_mix_bundle_sample_end_to_end(tmp_path, monkeypatch):
 
 def test_freeze_rh_convention_and_forecast_default(tmp_path):
     """freeze 2026-12-12: fix_rh rows -> manifest rh = fix_rh -> the runtime builds d2m from a liquid RH (r_mixed); legacy rows
-    keep the old manifest and r_mixed False; the public forecast default is models/global/modeF_v2 (fix_rh rec_ens2, no D5 mix: 0og)."""
+    keep the old manifest and r_mixed False; the public forecast default is models/global/modeF_v2_rep since 0or (modeF_v2 fix_rh rec_ens2 nets, no D5 mix: 0og, + rep tables)."""
     import json
     import os
     from tempest_arknet import api
@@ -320,9 +320,11 @@ def test_freeze_rh_convention_and_forecast_default(tmp_path):
         man, _ = ev.export(ck, str(tmp_path / "copula.npz"), str(rows), str(tmp_path / name))
         assert man.get("rh") == (None if flag is None else "fix_rh")
         assert gfm.GlobalForecast(str(tmp_path / name), override=True).r_mixed is bool(flag)
-    assert api.FORECAST_BUNDLE == "models/global/modeF_v2"
+    assert api.FORECAST_BUNDLE == "models/global/modeF_v2_rep"
     b = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), api.FORECAST_BUNDLE)
     if os.path.isdir(b):   # bundle files are not in git: checked where present
         m = json.load(open(os.path.join(b, "manifest.json")))
         assert m["rh"] == "fix_rh" and m["members"] == ["corrector_m1.onnx"] and "mix" not in m
         assert json.load(open(os.path.join(b, "gates.json")))["status"] == "pass"
+        with np.load(os.path.join(b, "tables.npz")) as t:   # 0or: the served default carries the evaluated rep tables
+            assert "rep_bias" in t.files and "rep_sd" in t.files

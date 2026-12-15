@@ -114,7 +114,7 @@ def _global_forecast_cli(mode, args) -> int:
     from .api import GLOBAL_MODES, global_atmosphere
     ap = argparse.ArgumentParser(prog="tempest_arknet global --mode forecast|auto")
     ap.add_argument("--bundle", default="models/global/bundle_v3", help="climate bundle (auto falls back to it)")
-    ap.add_argument("--forecast-bundle", default="models/global/modeF_v2")   # freeze 2026-12-12, as api.FORECAST_BUNDLE
+    ap.add_argument("--forecast-bundle", default="models/global/modeF_v2_rep")   # 0or flip 2026-12-15, as api.FORECAST_BUNDLE
     ap.add_argument("--lat", type=float, required=True)
     ap.add_argument("--lon", type=float, required=True)
     ap.add_argument("--when", required=True, help="UTC time (naive) or a time with an offset")
