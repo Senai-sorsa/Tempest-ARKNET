@@ -31,6 +31,9 @@ def regime_rho(tpl):
     med = np.median(tpl[:, 0])
     r = []
     for sel in (tpl[:, 0] < med, tpl[:, 0] >= med):
+        if sel.sum() < 2:                                                  # audit AUD-087: a constant hour 0 left the calm half empty
+            r.append(float("nan"))
+            continue
         a = np.concatenate([z[sel, 0], z[sel, 1]])
         b = np.concatenate([z[sel, 1], z[sel, 2]])
         r.append(float(np.corrcoef(a, b)[0, 1]))
@@ -43,7 +46,9 @@ def scale(x, s):
 
 
 def nearest(T, lat, lon):
-    return int(np.argmin((T["lat"] - lat) ** 2 + (T["lon"] - lon) ** 2))
+    dl = T["lon"] - lon
+    dl = np.where(np.abs(dl) > 180.0, (dl + 180.0) % 360.0 - 180.0, dl)       # audit D3-012: across the antimeridian (no-op otherwise); no cos(lat), see the audit log
+    return int(np.argmin((T["lat"] - lat) ** 2 + dl ** 2))
 
 
 def apply(T, p, times, us, vs, rng, anchor=False):

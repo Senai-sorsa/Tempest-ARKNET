@@ -82,8 +82,9 @@ def gmst_table(root="data/raw/indices", window=60):
 def gmst_at(sm, times):
     """Smoothed GMST for each timestamp's month (float32); months past the table carry the last value forward."""
     months = pd.DatetimeIndex(times).to_period("M").to_timestamp()
-    i = np.clip(sm.index.searchsorted(months, side="right") - 1, 0, len(sm) - 1)  # latest table month at or before each one
-    return sm.to_numpy()[i].astype(np.float32)
+    i = sm.index.searchsorted(months, side="right") - 1  # latest table month at or before each one
+    out = sm.to_numpy()[np.clip(i, 0, len(sm) - 1)].astype(np.float32)
+    return np.where(i < 0, np.float32(np.nan), out)  # audit AUD-062: months before the table were given its first value
 
 
 def oni_lag(table, times, months=3):
@@ -91,23 +92,28 @@ def oni_lag(table, times, months=3):
     return at(table, pd.DatetimeIndex(times) - pd.DateOffset(months=months))[:, 0]
 
 
-def analog(table, times, lag_days, m, rng, before, k=8):
+def analog(table, times, lag_days, m, rng, before, k=8, causal_sd=False):
     """Driver values for m samples per time when only values `lag_days` old are known (PLAN A6, option 5).
     For each time, the k past months of the same calendar month (year < before) whose values lag_days earlier are
     nearest (standardised) to this time's lag-day-old values; each sample takes one of them's own month values.
-    -> (N, m, 4) in COLS order (same as at()). Tested on 2024-25: beats random draws up to ~90 days, ties at 180."""
+    -> (N, m, 4) in COLS order (same as at()). Tested on 2024-25: beats random draws up to ~90 days, ties at 180.
+    causal_sd (blueprint item 13, opt-in): standardise with the months of years < before only; the default uses the whole
+    table, which leaks later years into the distance weights (WWV scale off by up to 18 % for before=2000, < 2 % from 2020)."""
     times = pd.DatetimeIndex(times)
     lag = pd.Timedelta(days=lag_days)
-    sd = np.nanstd(table[COLS].to_numpy(np.float64), 0)
-    now = at(table, times - lag) / sd
+    sd = np.nanstd((table[table.index.year < before] if causal_sd else table)[COLS].to_numpy(np.float64), 0)
+    now = at(table, times.to_period("M").to_timestamp() - lag) / sd   # audit AUD-050: same month-start anchor as cand - lag (mid-month times leaked the target month)
     out = np.full((len(times), m, len(COLS)), np.nan, np.float32)
     for mo in np.unique(times.month):
         r = np.flatnonzero(times.month == mo)
         cand = table.index[(table.index.month == mo) & (table.index.year < before)]
         cand = cand[np.isfinite(at(table, cand - lag)).all(1) & np.isfinite(at(table, cand)).all(1)]
         kk = min(k, len(cand))
+        if kk == 0:                                    # audit D2-003: no usable analog month: leave NaN instead of crashing
+            continue
         near = np.argsort(((now[r][:, None] - (at(table, cand - lag) / sd)[None]) ** 2).sum(-1), 1)[:, :kk]
         out[r] = at(table, cand[near[np.arange(len(r))[:, None], rng.integers(0, kk, (len(r), m))].ravel()]).reshape(len(r), m, -1)
+        out[r[~np.isfinite(now[r]).all(1)]] = np.nan   # audit D2-003: unknown lag-day values: NaN, not the earliest years (all-NaN distances sort first)
     return out
 
 

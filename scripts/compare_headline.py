@@ -31,10 +31,10 @@ def compare(base, new, kind="unknown", tol=0.0, require_gauss=False):
     rows = []
     for k in common:
         x, y = b.loc[k], n.loc[k]
-        sk_worse = y[s + "_hi"] < x[s + "_lo"]
+        sk_worse = y[s + "_hi"] < x[s + "_lo"] or (pd.isna(y[s]) and not pd.isna(x[s]))   # audit AUD-134: a NaN candidate band is not a pass
         sk_better = y[s + "_lo"] > x[s + "_hi"]
         disjoint = y[c + "_hi"] < x[c + "_lo"] or y[c + "_lo"] > x[c + "_hi"]
-        cov_worse = disjoint and abs(y[c] - 0.99) > abs(x[c] - 0.99)
+        cov_worse = (disjoint and abs(y[c] - 0.99) > abs(x[c] - 0.99)) or (pd.isna(y[c]) and not pd.isna(x[c]))
         cov_better = disjoint and abs(y[c] - 0.99) < abs(x[c] - 0.99)
         rows.append(dict(var=k[0], band=k[1], skill15_base=x[s], skill15_new=y[s], d_skill15=y[s] - x[s],
                          skill_flag="WORSE" if sk_worse else "better" if sk_better else "",

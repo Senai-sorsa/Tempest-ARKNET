@@ -25,7 +25,15 @@ samples file.
 - **All 24 hours and two regions (2026-11-10):** NM/TX (31-34 N, 108-101 W) and Denver (38-40 N, 106-104 W) are served at every hour (`tempest_weather/assets*`, see `docs/results/FINAL_REPORT.md` section 11); forecast mode (mode F) answers 0.75-7.5 days ahead at 02-20 h solar in both.
 - **Tool (Phase 5).** Plan in `docs/plans/PHASE5_TOOL.md`.
 - Full history, every experiment and its numbers with intervals: [docs/plans/PLAN.md](docs/plans/PLAN.md); Phase 4 log: [docs/logs/PHASE4_LOG.md](docs/logs/PHASE4_LOG.md); work plan: `docs/plans/PHASED_PLAN.md`.
-  The 2024-25 years are "development" years (used for many decisions); 2026 January-June is the untouched final test.
+  The 2024-25 years are "development" years (used for many decisions); 2026 July-October is the untouched final test.
+
+## Known limits (2026-12-12)
+
+- Global forecast: the GEFS rows cover leads up to 240 h only. Days 11-16 use the climate ramp, which is close to climatology by day 16 (0l5).
+- The D5 mix weights were fit on HRES/IFS 2021 rows. The runtime source is GEFS. The mix form passed on GEFS-trained arms, but a GEFS-source refit waits for the Mode F source retrain.
+- Sequences: the fine-wind re-tie (`coherence_fine_retie`, on by default) uses one SGP afternoon law (16-18 UTC) at every site and hour.
+- realism="flight" adds sub-grid T' below 10 km only. It failed the 10-18 km judge, so T stays a straight line between levels above 10 km.
+- Mode F decisions were judged on 78 balloon cases (RK2 2023), plus 338 k ERA5 rows by region. The 2026H2 final test is the fresh-data check.
 
 ## Run
 
@@ -40,8 +48,8 @@ python -m tempest.calibrate.station                # balloon correction map
 python -m tempest.generator.build_dataset --profiles P.zarr --station-map M.npz --rh-target dpd   # training file
 python -m tempest.generator.train --data D.npz --out models/X.pt --max-year 2023 --min-year 1991 --config configs/generator_p2f.toml
 python -m tempest.calibrate.spread --model models/X.pt --data D.npz --year 2023 --from-year 2021 --rows 60000 --m 199
-python -m tempest.scoring.score --model models/X.pt --data D.npz --m 199 --first-test-year 2024 --last-test-year 2025 --calib models/X.calib2021.npz [--extras --stress --joint J]
-python -m tempest.scoring.sonde --model models/X.pt --data D.npz --profiles P.zarr --m 199 --first-test-year 2024 --last-test-year 2025 --calib models/X.calib2021.npz
+python -m tempest.scoring.score --model models/X.pt --data D.npz --m 199 --first-test-year 2024 --last-test-year 2025 --calib models/X.calib2021.npz [--extras --stress --joint J]   # FINAL TEST ONLY: 2024-25 are locked test years (after the freeze, with the owner's go)
+python -m tempest.scoring.sonde --model models/X.pt --data D.npz --profiles P.zarr --m 199 --first-test-year 2024 --last-test-year 2025 --calib models/X.calib2021.npz   # FINAL TEST ONLY (as above)
 python -m tempest.output.atmosphere --lat 32.99 --lon -106.97 --when "2027-06-16 15:00" --out out/demo     # one call -> coupled atmosphere files
 python scripts/compare_headline.py OLD_headline.csv NEW_headline.csv           # the phase pass rule
 ```

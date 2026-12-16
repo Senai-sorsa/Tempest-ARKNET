@@ -31,6 +31,8 @@ def predict(station, t_utc, history, lead):
     """Predictive mean and sd (m/s) of the station's u and v at t_utc + lead hours. `history[s]` = hourly (u, v) rows, newest last, the last row valid at t_utc; the station needs 6 rows,
     each of its 3 nearest stations (A['<st>_nbrs']) 3. Also returns the equivalent soft-observation gain and normalised anomaly (see Launch.observe_nowcast)."""
     from tempest_weather_v2 import obs as O
+    from tempest_weather_v2.timeutil import as_utc
+    t_utc = as_utc(t_utc)   # audit S1-03: aware local times / ISO strings indexed the UTC climatology by local hour
     A = _asset()
     if lead not in LEADS:
         raise ValueError(f"lead must be one of {LEADS} hours, got {lead!r}")

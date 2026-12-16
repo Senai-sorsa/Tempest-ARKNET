@@ -43,7 +43,8 @@ def nll(y, sigma, xi, kappa):
 
 def _unpack(th, X):
     k = X.shape[1]
-    return np.exp(X @ th[:k]), np.exp(th[k]), np.exp(th[k + 1])         # sigma, xi > 0 (heavy tail), kappa > 0
+    e = lambda a: np.exp(np.clip(a, -700.0, 700.0))                     # audit S2-13: no overflow to inf during the search; identical inside the float range
+    return e(X @ th[:k]), e(th[k]), e(th[k + 1])                         # sigma, xi > 0 (heavy tail), kappa > 0
 
 
 def fit_band(y, X):
@@ -135,13 +136,15 @@ def check(pr, pts, k=5, size_km=1000.0, seed=0):
             s, xi, ka = _unpack(th, Xb)
             for q in QS:
                 lo, hi = 0.0, float(np.nanmax(yb)) * 10 + 1
+                while cdf(hi, s, xi, ka).mean() < q and hi < 1e9:          # audit D2-009: widen the bracket for heavy tails (no-op when it already holds q)
+                    hi *= 2.0
                 for _ in range(60):                                         # mixture quantile by bisection
                     mid = 0.5 * (lo + hi)
                     lo, hi = (mid, hi) if cdf(mid, s, xi, ka).mean() < q else (lo, mid)
                 emp = float(np.quantile(yb, q))
                 rows.append(dict(fold=f, band=f"{b[0]}-{b[1]}", q=q, n=len(yb), model=0.5 * (lo + hi), empirical=emp,
                                  ratio=0.5 * (lo + hi) / emp))
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame(rows, columns=["fold", "band", "q", "n", "model", "empirical", "ratio"])   # audit AUD-046: no fold -> KeyError
     df["pass"] = (df["ratio"] - 1).abs() <= TOL
     return df
 

@@ -18,10 +18,14 @@ def _cov(x, y, p):
     return coverage90(x, y, p)
 
 
-def pit_table(x, y, groups, bins=10):
-    """x (N, m, D), y (N, D) -> rows (var, band, bin_0..bin_9) with the share of truths in each PIT bin."""
+def pit_table(x, y, groups, bins=10, m_plus_1=False):
+    """x (N, m, D), y (N, D) -> rows (var, band, bin_0..bin_9) with the share of truths in each PIT bin.
+    m_plus_1 (audit D2-004, opt-in): rank (k + 0.5) / (m + 1), flat for a calibrated ensemble; the default k / m puts the
+    m + 1 ranks into bins unevenly (bin 9 about +20 % at m = 50)."""
     m = x.shape[1]
     rank = ((x < y[:, None]).sum(1) + 0.5 * (x == y[:, None]).sum(1)) / m  # randomised ties are not needed: ties are rare
+    if m_plus_1:
+        rank = (rank * m + 0.5) / (m + 1)
     idx = np.minimum((rank * bins).astype(int), bins - 1)
     rows = []
     for v, b, sel in groups:

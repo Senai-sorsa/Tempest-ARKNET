@@ -37,12 +37,15 @@ def table(unknown, clim15, truth, cond, names, groups, min_n=200):
                     rows.append(dict(season=s, enso=e, time=t, var=v, band=b, n=int(r.sum()),
                                      cov99=cov[r][:, sel].mean(),
                                      skill15=1 - cu[r][:, sel].mean() / cc[r][:, sel].mean()))
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=["season", "enso", "time", "var", "band", "n", "cov99", "skill15"])   # audit S2-12: no cell >= min_n kept no columns
 
 
 def write(stem, unknown, clim15, truth, cond, names, groups, min_n=200):
     t = table(unknown, clim15, truth, cond, names, groups, min_n)
     t.to_csv(stem + "_stress.csv", index=False)
+    if t.empty:
+        print(f"\nSTRESS: no cell has >= {min_n} rows (header-only CSV written)")
+        return t
     with pd.option_context("display.width", 200, "display.float_format", "{:.4f}".format):
         print(f"\nSTRESS ({len(t)} cells with >= {min_n} rows): worst 10 by |cov99 - 0.99|")
         print(t.assign(dev=(t.cov99 - 0.99).abs()).nlargest(10, "dev").drop(columns="dev").to_string(index=False))

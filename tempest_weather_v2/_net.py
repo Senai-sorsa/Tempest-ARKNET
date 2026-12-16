@@ -10,7 +10,9 @@ The hooks ``opener``, ``sleep`` and ``clock`` are injectable so everything is te
 """
 import json
 import os
+import contextlib
 import random
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -25,6 +27,7 @@ RATE_LIMITS = {"opentopodata": (1.0, 1000), "aviationweather": (1.0, None), "iem
 USER_AGENT = "tempest-weather/2 (+https://github.com/Senai-sorsa/Tempest-ARKNET)"
 
 _offline = None          # None = look at the environment
+_tls = threading.local() # audit S1-13: a per-thread offline override (offline_here), checked before _offline
 _last_call = {}          # service -> monotonic time of the last call (this process)
 
 
@@ -41,7 +44,20 @@ def set_offline(flag):
     _offline = None if flag is None else bool(flag)
 
 
+@contextlib.contextmanager
+def offline_here():
+    """Offline for this thread only, inside the with-block (other threads keep their setting)."""
+    prev = getattr(_tls, "offline", None)
+    _tls.offline = True
+    try:
+        yield
+    finally:
+        _tls.offline = prev
+
+
 def is_offline():
+    if getattr(_tls, "offline", None):
+        return True
     if _offline is not None:
         return _offline
     return os.environ.get("TEMPEST_OFFLINE", "").strip().lower() in ("1", "true", "yes", "on")
@@ -51,7 +67,7 @@ def _rate_limit(service, sleep, clock):
     if service not in RATE_LIMITS:
         return
     gap, per_day = RATE_LIMITS[service]
-    wait = gap - (clock() - _last_call.get(service, -1e9))
+    wait = min(gap, gap - (clock() - _last_call.get(service, -1e9)))   # audit AUD-102: a different clock could ask for hours of sleep
     if wait > 0:
         sleep(wait)
     if per_day:
@@ -68,9 +84,12 @@ def _rate_limit(service, sleep, clock):
     _last_call[service] = clock()
 
 
+MAX_RETRY_AFTER_S = 60.0
+
+
 def _backoff(attempt, retry_after, rng):
     if retry_after is not None:
-        return retry_after
+        return min(float(retry_after), MAX_RETRY_AFTER_S)   # audit S1-13: a server's 'Retry-After: 86400' blocked for a day
     base = BACKOFF[min(attempt, len(BACKOFF) - 1)]
     return base * (1.0 + 0.25 * (2.0 * rng.random() - 1.0))
 
@@ -111,6 +130,9 @@ def fetch_json(url, **kw):
 
 def download_resumable(url, dest, *, sha256=None, chunk=1 << 20, opener=None, **kw):
     """Download to `dest` through `<dest>.partial`, resuming with an HTTP Range request. Verifies `sha256` when given (a mismatch deletes the file and raises)."""
+    timeout = kw.pop("timeout", READ_TIMEOUT)                   # audit D3-011: **kw was accepted and silently dropped
+    if kw:
+        raise TypeError(f"download_resumable() got unsupported arguments {sorted(kw)}")
     if is_offline():
         raise OfflineError(f"offline mode: not downloading {url}")
     opener = opener or urllib.request.urlopen
@@ -119,7 +141,7 @@ def download_resumable(url, dest, *, sha256=None, chunk=1 << 20, opener=None, **
     have = os.path.getsize(part) if os.path.exists(part) else 0
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **({"Range": f"bytes={have}-"} if have else {})})
     try:
-        with opener(req, timeout=READ_TIMEOUT) as resp:
+        with opener(req, timeout=timeout) as resp:
             status = getattr(resp, "status", 200)
             mode = "ab" if have and status == 206 else "wb"     # a server that ignores Range sends the whole file: start over
             with open(part, mode) as f:

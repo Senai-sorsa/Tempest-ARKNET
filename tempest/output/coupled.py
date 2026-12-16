@@ -61,11 +61,11 @@ def build(phys, elev_site, drivers, query=None, member=None, weight=None, stratu
 
 def _corr(x, spearman=False):
     """Correlation of columns of x (n, d); constant columns give 0 off the diagonal and 1 on it."""
+    ok = np.asarray(x, np.float64).std(0) > 1e-12                     # audit AUD-001: ranks of a constant column are not constant
     if spearman:
         x = np.argsort(np.argsort(x, axis=0), axis=0).astype(np.float64)
     x = x - x.mean(0)
     sd = x.std(0)
-    ok = sd > 1e-12
     z = np.where(ok, x / np.where(ok, sd, 1), 0.0)
     c = z.T @ z / len(x)
     c[~ok, :] = 0

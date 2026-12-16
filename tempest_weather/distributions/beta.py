@@ -24,6 +24,8 @@ class Beta(Dist):
 
     @staticmethod
     def fit(x):
+        if np.size(x) < 2:                                            # audit AUD-023: ddof=1 on one sample gave NaN parameters
+            raise ValueError("need at least 2 samples to fit")
         x = np.clip(np.asarray(x, float), 1e-4, 1 - 1e-4)
         m, v = x.mean(), max(x.var(ddof=1), 1e-8)
         k = max(m * (1 - m) / v - 1, 1e-2)

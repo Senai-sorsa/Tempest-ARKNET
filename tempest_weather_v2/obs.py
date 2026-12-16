@@ -50,12 +50,14 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 def nearest(lat, lon, k=3, max_km=150.0, stations=None):
     """The k nearest stations within max_km: [(id, distance_km, elevation_m)] sorted by distance."""
-    rows = sorted((haversine_km(lat, lon, la, lo), sid, el) for sid, (la, lo, el) in (stations or STATIONS).items())
+    rows = sorted((haversine_km(lat, lon, la, lo), sid, el) for sid, (la, lo, el) in (STATIONS if stations is None else stations).items())
     return [(sid, d, el) for d, sid, el in rows if d <= max_km][:k]
 
 
 def latest_report(station, when_utc, hours=6, fetch=None):
     """-> (time_utc, Metar) of the newest report at or before `when_utc` within `hours`, or (None, None). `fetch(url) -> bytes` is injectable (tests); the default goes through _net with the iem rate limit."""
+    from tempest_weather_v2.timeutil import as_utc
+    when_utc = as_utc(when_utc)                        # audit S3-006: a naive time could not be compared with the aware report times
     end = when_utc + timedelta(minutes=1)
     start = when_utc - timedelta(hours=hours)
     q = (f"?station={station}&data=metar&year1={start.year}&month1={start.month}&day1={start.day}&hour1={start.hour}&minute1=0"
@@ -68,7 +70,7 @@ def latest_report(station, when_utc, hours=6, fetch=None):
             text = row["metar"]
         except (KeyError, ValueError):
             continue
-        if t <= when_utc and (best is None or t > best[0]):
+        if start <= t <= when_utc and (best is None or t > best[0]):   # AUD-091: the query starts on the hour, so enforce the lower bound here
             try:
                 best = (t, _metar.parse(text))
             except _metar.MetarError:

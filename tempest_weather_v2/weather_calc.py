@@ -59,6 +59,8 @@ _CARD = ("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WS
 
 
 def cardinal(deg):
+    if not math.isfinite(float(deg)):                                  # audit AUD-096: NaN raised ValueError
+        return "?"
     return _CARD[int((float(deg) % 360.0) / 22.5 + 0.5) % 16]
 
 
@@ -87,6 +89,9 @@ def upper_wind_max(u, v, z_agl, lo_m=5000.0):
     """Peak wind speed above `lo_m` AGL (the jet-stream corridor) and its height. -> (speed (N,), height (N,))."""
     z = np.asarray(z_agl, float)
     sel = z >= lo_m
+    if not sel.any():                                                   # audit AUD-097: a profile below lo_m crashed argmax
+        nan = np.full(np.shape(u)[0], np.nan)
+        return nan, nan.copy()
     s = np.hypot(u[:, sel], v[:, sel])
     j = s.argmax(1)
     return s.max(1), z[sel][j]
@@ -125,7 +130,7 @@ def _schmidt(nmax, theta):
 
 def declination_deg(lat, lon, year=2026.0):
     """Magnetic declination (degrees east of true north) at the surface from the degree-4 IGRF-13 field; secular variation to `year`. Geocentric latitude from geodetic (WGS84)."""
-    phi = math.radians(lat)
+    phi = math.radians(max(-89.9999, min(89.9999, lat)))   # audit S3-017: sin(theta) = 0 at a pole (ZeroDivisionError); declination is undefined there anyway
     lat_c = math.atan((1.0 - 6.694380e-3) * math.tan(phi))
     theta, lam, dt = math.pi / 2.0 - lat_c, math.radians(lon), year - 2020.0
     P, dP = _schmidt(4, theta)

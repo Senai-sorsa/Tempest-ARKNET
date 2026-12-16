@@ -45,7 +45,7 @@ _TO_SI = {
     "pressure": {"hpa": (1.0, 0.0), "mb": (1.0, 0.0), "mbar": (1.0, 0.0), "pa": (0.01, 0.0), "kpa": (10.0, 0.0), "inhg": (33.8639, 0.0), "psi": (68.9476, 0.0)},              # to hPa
     "angle": {"deg": (1.0, 0.0), "": (1.0, 0.0)},
 }
-_UNIT_RE = re.compile(r"^\s*([-+]?\d*\.?\d+(?:e[-+]?\d+)?)\s*(?:°|deg)?\s*([a-zA-Z/%]*)\s*$")
+_UNIT_RE = re.compile(r"^\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s*((?:°|deg)?\s*[a-zA-Z/%]*)\s*$")
 
 
 def resolve_name(name):
@@ -68,7 +68,7 @@ def parse_quantity(x, kind, units="us"):
         m = _UNIT_RE.match(str(x))
         if not m:
             raise ValueError(f"cannot read the quantity {x!r}: write a number with a unit, e.g. '4600 ft', '14 mph', '82 F', '1013 hPa'")
-        val, unit = float(m.group(1)), m.group(2).lower()
+        val, unit = float(m.group(1)), re.sub(r"\s+", "", m.group(2).lower().replace("°", "deg"))   # audit AUD-098: "20 deg" lost its unit
         if unit == "":
             return parse_quantity(val, kind, units)
     table = _TO_SI[kind]

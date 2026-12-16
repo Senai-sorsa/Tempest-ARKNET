@@ -36,7 +36,9 @@ def units_of(name):
 def _at(profile, z):
     if not 10.0 <= z <= 18000.0:
         raise ValueError(f"height {z} m is outside 10-18000 m above ground")
-    return np.stack([np.interp(z, HEIGHTS, row) for row in profile]) if profile.ndim == 2 else None
+    if np.ndim(profile) != 2:                                           # audit AUD-079: returned None -> silent NaN
+        raise ValueError(f"profile must be (samples, heights), got shape {np.shape(profile)}")
+    return np.stack([np.interp(z, HEIGHTS, row) for row in profile])
 
 
 def evaluate(atm, names, rng=None, score_fn=None):
@@ -62,7 +64,7 @@ def evaluate(atm, names, rng=None, score_fn=None):
             v = np.maximum(atm["gust_mu"] - atm["gust_beta"] * np.log(-np.log(u)), np.hypot(atm["u"][:, 0], atm["v"][:, 0]))      # G = max(gust, wind): never below the 10 m wind (W8c)
         elif name == "flight_score":
             from tempest_weather import ranking
-            v = (score_fn or ranking.flight_score)(atm)
+            v = score_fn(atm) if score_fn else ranking.flight_score(atm, rng=rng)   # audit AUD-078: rng was not passed on
         elif _AT.match(name):
             kind, z = _AT.match(name).group(1), float(_AT.match(name).group(2))
             if kind in ("wind_speed", "wind_dir"):

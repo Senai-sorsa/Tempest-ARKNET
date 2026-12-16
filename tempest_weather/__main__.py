@@ -23,7 +23,7 @@ def main(argv=None):
         p.add_argument("--elevation", type=float, help="launch site elevation in metres (default: the grid cell's); temperature and pressure are moved to it")
         p.add_argument("--n", type=int, default=1024)
         p.add_argument("--seed", type=int, default=0)
-        p.add_argument("--mode", choices=["past", "recent", "week", "medium", "ai"])
+        p.add_argument("--mode", choices=["past", "recent", "week", "medium", "ai", "forecast"])   # audit AUD-146: = modes.NAMES
         p.add_argument("--era5-store", help="local ERA5 profiles zarr for past dates (or set TEMPEST_ERA5_STORE)")
         p.add_argument("--assets", help="folder with model.npz etc. (default: the assets folder next to this file)")
         if name == "atmosphere":

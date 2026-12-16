@@ -1,0 +1,76 @@
+# REBUILD BUFR-B arm (step 1): as BUFR-A but heights <= 2 km come from the high-res BUFR sounding where finite (NCEI 2017-2021, non-holdout). Question: does it improve u 0-1 km on DEV 2022-23? Needs DATA=data/train/rebuild_balloon_ft_uv_bufrB.npz, MAXY=2021.
+# REBUILD T59p arm: T59n (adopted) with depart_scale_smooth T = 500 m instead of 1000 m: T59n fixed T miss (.122) but left T power too smooth (3-8 / 1-3 km .79 / .79); sigma 500 m keeps more of the extra spread at 1-3 km. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59n arm: T59l (T bank x1.7) with depart_scale_smooth T = 1000 m: the extra 0.7 of the T anomaly comes from a height-smoothed copy (Gaussian sigma 1 km keeps ~45 % of 5 km and ~80 % of 10 km wavelengths, <1 % of 2 km), so T miss should drop like T59l without its T 1-3 km power 1.46. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59l arm: T59j with the T departure bank x1.7 instead of x1.4. The seed check (t59j_s100) showed T59j's T miss .127/.043 is real (T59h .119/.038): adding the wind bank narrowed T. Target: T miss ~.118 with CRPS kept. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59j arm: T59i with the wind bank at x0.7 instead of x1.0. T59i (01:57) overshot H10 power (u 3-8 km 1.28, v 1-3 km 1.21) and gave back ~1 point of T59h's 0-1 km u CRPS; x0.7 targets ~half the added power. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59i arm: T59h + the wind departure bank (x1.0, T46c height ramps). H10 (01:4x) showed T59h too smooth at 1-3 km vertical wavelength (u .69, v .79 vs T46c .88/1.02) and v misses .133/.044 vs the 100-member nominal .119/.039. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59h arm: T59d (balloon u/v, T = ERA5) + the departure bank for T only (T46c T settings), so T keeps its representativeness spread (T59d: T miss .174/.075, minT collapse, bank was off). Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59d arm: T59a with balloon u/v departures only (T stays ERA5), full height. Needs DATA=data/train/rebuild_balloon_ft_uv.npz (build_balloon_ft.py --vars u,v), MAXY=2021.
+# REBUILD T59a arm: fine-tune T46c (init, same normalisation) on IGRA soundings 1991-2021 at the training points (scripts/global/build_balloon_ft.py:
+# ERA5 + height-interpolated balloon u/v/T departure). lr 1e-4, early stop on balloon validation blocks. The depart bank is OFF (the targets
+# are already balloons). Needs DATA=data/train/rebuild_balloon_ft.npz, MAXY=2021. Gate: DEV 0-1 km u/v/T <= station clim, nothing above 1 km worse than T46c.
+# REBUILD T46c arm: T46 (wind x1 below 1 km, x1.3 from 3 km) + depart_var_zmin u/v 1 km (wind departures x0.5 at the ground, full from 1 km). Between T46 (FA .165, under-corrected) and T46b (FA .125 but miss1-99 .045, vshear +2 %). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# REBUILD T43 arm: T42 (adopted) + ad = CPC daily AO (N) / AAO (S), 5-day mean ending 2 days before the row time (vf50 timing; T37's monthly am was neutral). Target: the wind cells (input-limited per the 06:4x analysis). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# G4 version 3 (docs/plans/GLOBAL_PLAN.md G4, 2026-11-29): generator_global_studt with raw lat / lon hidden from the network
+# (ignore_inputs; they stay in the data for scoring). Build with g4.sh V3=1 (build_global --clim-sfc).
+noise_dim = 32      # random numbers per sample; fed in with the inputs and into every block's layer norm
+width = 512         # hidden units per layer
+depth = 4           # residual blocks (about 2.8 M parameters)
+m = 4               # samples per row for the loss (ECMWF trains AIFS-CRPS with 4)
+crps_alpha = 1.0    # T6d: fully fair
+es_weight = 0.1     # share of the joint energy score next to the per-value CRPS
+step_weight = 0.5   # CRPS on height-to-height steps (wind shear); without it samples had 1/2-1/3 of the real shear
+members = 4         # independently trained seeds, trained side by side on the GPU, pooled at sampling time
+batch = 4096
+lr = 1e-4           # T59a: fine-tune
+weight_decay = 1e-4
+steps = 3000        # T59a
+eval_every = 250
+patience = 10       # evaluations without improvement before stopping
+val_years = 3       # last years of the training span used for validation
+val_block_frac = 0.1  # T32: validation = 10 % of 14-day blocks from every year <= 2021 (3-day gaps); needs MAXY=2021
+val_rows = 50000
+seed = 0
+
+# ---- Phase 2 variant p2e: p2d with a stronger shear-tail weight (dose response)
+shear_tail_weight = 1.0
+shear_tail_q = 0.9
+
+# ---- p2f: P2-e + EMA of the weights (2.5 alone)
+ema_decay = 0.999
+
+# ---- G2: draw a group (box / Koppen class) uniformly, then a row inside it, so 377 NM/TX points do not dominate 81-point boxes
+balance_groups = true
+
+# ---- G3+: the G2 studt candidate (best G2 leave-one-box-out at the most different boxes, 2026-11-27) = generator_l3_studt
+noise_t_dims = 8
+noise_t_nu = 4.0
+noise_t_head = 4      # the first 4 t numbers scale a zero-init output head: the layer norms otherwise erase an extreme draw's size
+
+# ---- G4 v3: no raw coordinates (rotate-longitude leak, polar extrapolation); place enters via statics + climatology
+ignore_inputs = ["lat", "lon"]
+
+# ---- T1 arm
+derived_weight = 0.3
+
+# ---- T6a arm (balloon departure bank, years <= 2021)
+depart_bank = "data/train/depart_bank.npz"   # T59i: on for u, v, T
+depart_vars = ["u", "v", "T"]
+depart_scale = 1.0
+keep_last = false                   # T59a: best on balloon validation
+depart_prob = 0.7
+
+# ---- T29: combined winners
+spec_weight = 0.1                                   # T1c
+depart_var_scale = { u = 0.7, v = 0.7, T = 1.7 }   # T59i: wind x1.0 (T46c x1.3): the u/v targets are already balloon
+depart_scale_anom = true                            # T24: scale the spread, keep the mean x1
+depart_scale_zmax = 16000.0                         # T26: x1 from 18 km up (all three variables)
+depart_scale_zmin = { T = [4000.0, 0.0, 0.0], u = [1000.0, 1000.0, 1000.0], v = [1000.0, 1000.0, 1000.0] }   # as T46c
+depart_scale_smooth = { T = 500.0 }                   # T59n: extra T spread at long vertical wavelengths only
+
+# ---- T34: vortex driver as a network input and a straight-line effect
+linear_features = ["year", "oni", "wwv", "qbo30", "qbo50", "vf50"]
+depart_var_zmin = { u = 1000.0, v = 1000.0 }        # as T46c
+
+# ---- T59a
+init = "models/rebuild/t46c_wind_half.pt"

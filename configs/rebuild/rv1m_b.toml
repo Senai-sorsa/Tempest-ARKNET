@@ -1,0 +1,95 @@
+# RV1m-b (2026-12-08): RA78h_tz1k recipe + mean_slope_weight 0.5 (in-batch slope of obs on ensemble mean pulled to 1). Same rule as RV1m-a.
+# RA78h (2026-12-07 09:2x): RA78g with the T bank factor x1 below 1 km in mid/polar zones (depart_scale_zmin T = [4000, 1000, 1000]; was [4000, 0, 0]). RA78g removed the warm bias (|bias| <= 0.12 K at 50-1500 m, as i5f_ft) and passed BLH50 2023 (-3.2 vs -0.1) but spread +7 % at 10-500 m (truth>q90 0.06-0.07, inversion share 0.21, tw T<q10 0-1 km 1 pt worse): the balloon targets already carry the low-level T anomalies, so the x1.7 bank double-counts there. Gate vs i5f_ft: as RA78g (BLH50 2023 >= 2 pt better, cov80 up, inversion share >= 0.22, no t46 cell > 0.5 pt worse, T 10-500 m truth>q90 0.08-0.11).
+# RA78g (2026-12-07 08:5x): RA78f with the balloon T departures taken out of their per-station, per-month mean (scripts/global/debias_departure.py; T59f idea). RA78f moved the member inversion share 0.19 -> 0.24 and BLH50 2023 -0.1 -> -1.8, but members ran +0.3..+0.55 K warm at 10-1000 m (T 0-1 km -2.4 -> -0.4 %, tw T>q90 0-1 km +20 % worse) because the departures carry a steady +0.14..+0.51 K offset from ERA5 (all decades, 00 and 12 UTC). Debiased targets: offset 0, inversion share 0.26 (soundings 0.26-0.27). Gate vs i5f_ft: BLH50 2023 >= 2 pt better with cov80 up and member inversion share >= 0.22; T 0-1 km and every other t46 cell not > 0.5 pt worse; |T bias| <= 0.15 K at 10-1000 m; T miss rates not worse.
+# REBUILD I5f (2026-12-06 08:3x, re-based): I5e fine-tune with the SB11n anchor (ft_anchor_zmin 11 km) from i5e_base. DATA=data/train/rebuild_balloon_ft_uvrh_ee_tfs_tfd25.npz. Gate vs i5e_ft: rough quarter u/v 0-1 km not worse by > 0.2 pt; QBO-E tw spd 12-18 better; polar T<q10 12-18 <= +4.5; vario u/v within 2 pt of sb4_ee.
+# REBUILD I5e fine-tune: SB11k recipe from i5e_base. Needs DATA=data/train/rebuild_balloon_ft_uvrh_ee_tfs_tfd25.npz, MAXY=2021. Gate vs i5d_ft: rough quarter u/v 0-1 km >= 0.5 pt better on one, the other not worse; all-domain nothing > 0.5 pt worse.
+# REBUILD I5d fine-tune: SB11k recipe (12 km anchor, 4.5 km taper, the adopted anchor reference) from i5d_base. Needs DATA=data/train/rebuild_balloon_ft_uvrh_ee_tfs_tfd.npz, MAXY=2021. Gate vs sb11k: u/v 0-1 km >= 0.5 pt better (or one >= 0.5 better, the other not worse), nothing > 0.5 pt worse; rough quarter as exp_I5c_oro.
+# REBUILD I5c fine-tune: SB11h recipe (sb4_ee + 12 km anchor, 6 km taper) from i5c_base. Needs DATA=data/train/rebuild_balloon_ft_uvrh_ee_tfs.npz (station terrain + eesc), MAXY=2021. Gate vs sb11h: u/v 0-1 km >= 0.5 pt better, nothing > 0.5 pt worse; rough-terrain quarter as exp_I5b_oro.
+# SB11h (2026-12-06 01:2x): SB11f with ft_anchor_taper = 6000 m (shift fades to 0 at 18 km). SB11f vario v +2.5 pt vs sb4_ee (gate 2), tails passed; a longer fade keeps more of the data's cross-seam structure.
+# SB11f (2026-12-06 00:5x): SB11d with ft_anchor_taper = 3000 m: anchored levels shifted to meet the data at the 12 km seam, the shift fading to 0 by 15 km (SB11c/d vario u/v +11-13 pt: the independent anchor draw broke the cross-seam correlation).
+# SB11d (2026-12-05 23:5x): SB11c (anchor >= 12 km, keep_last) with ft_anchor_vars = u, v, T: RH keeps the balloon targets (SB11c val RH crps 0.462 vs sb4_ee 0.431).
+# SB11b (2026-12-05 21:4x): SB11 with the anchor splice fixed (anchor_splice: levels, not height differences; SB11 stacked init increments on the data level, u sd 14-18 km 8 -> 12 m/s, tw spd 12-18 +25.6 %). Same gate as SB11.
+# SB4 (2026-12-05 12:5x): cold-T tail combination = i9_ft (EESC input) + SB2 T bank cap (depart_scale_zmax T = 10 km). I9 alone +1.6 %, SB2 alone +1.9 % (gate <= +1 %)
+# REBUILD I9 fine-tune: H5d recipe from i9_base on rebuild_balloon_ft_uvrh_ee.npz. Gate: T 12-18 km CRPS >= 1 % better than the 2-seed t59p_uvrh mean, no cell > 0.5 pt worse.
+# REBUILD H5d arm: T59p unchanged, fine-tune targets add the balloon RH departure (build_balloon_ft.py --vars u,v,RH, clipped 0-100 %, |dep| > 50 % dropped). No RH bank slot (depart_vars stays u, v, T). Needs DATA=data/train/rebuild_balloon_ft_uvrh.npz, MAXY=2021. Gate: RH 0-5 km CRPS <= -2 % vs T59p, u/v/T within 0.2 pt.
+# REBUILD T59p arm: T59n (adopted) with depart_scale_smooth T = 500 m instead of 1000 m: T59n fixed T miss (.122) but left T power too smooth (3-8 / 1-3 km .79 / .79); sigma 500 m keeps more of the extra spread at 1-3 km. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59n arm: T59l (T bank x1.7) with depart_scale_smooth T = 1000 m: the extra 0.7 of the T anomaly comes from a height-smoothed copy (Gaussian sigma 1 km keeps ~45 % of 5 km and ~80 % of 10 km wavelengths, <1 % of 2 km), so T miss should drop like T59l without its T 1-3 km power 1.46. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59l arm: T59j with the T departure bank x1.7 instead of x1.4. The seed check (t59j_s100) showed T59j's T miss .127/.043 is real (T59h .119/.038): adding the wind bank narrowed T. Target: T miss ~.118 with CRPS kept. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59j arm: T59i with the wind bank at x0.7 instead of x1.0. T59i (01:57) overshot H10 power (u 3-8 km 1.28, v 1-3 km 1.21) and gave back ~1 point of T59h's 0-1 km u CRPS; x0.7 targets ~half the added power. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59i arm: T59h + the wind departure bank (x1.0, T46c height ramps). H10 (01:4x) showed T59h too smooth at 1-3 km vertical wavelength (u .69, v .79 vs T46c .88/1.02) and v misses .133/.044 vs the 100-member nominal .119/.039. Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59h arm: T59d (balloon u/v, T = ERA5) + the departure bank for T only (T46c T settings), so T keeps its representativeness spread (T59d: T miss .174/.075, minT collapse, bank was off). Needs DATA=data/train/rebuild_balloon_ft_uv.npz, MAXY=2021.
+# REBUILD T59d arm: T59a with balloon u/v departures only (T stays ERA5), full height. Needs DATA=data/train/rebuild_balloon_ft_uv.npz (build_balloon_ft.py --vars u,v), MAXY=2021.
+# REBUILD T59a arm: fine-tune T46c (init, same normalisation) on IGRA soundings 1991-2021 at the training points (scripts/global/build_balloon_ft.py:
+# ERA5 + height-interpolated balloon u/v/T departure). lr 1e-4, early stop on balloon validation blocks. The depart bank is OFF (the targets
+# are already balloons). Needs DATA=data/train/rebuild_balloon_ft.npz, MAXY=2021. Gate: DEV 0-1 km u/v/T <= station clim, nothing above 1 km worse than T46c.
+# REBUILD T46c arm: T46 (wind x1 below 1 km, x1.3 from 3 km) + depart_var_zmin u/v 1 km (wind departures x0.5 at the ground, full from 1 km). Between T46 (FA .165, under-corrected) and T46b (FA .125 but miss1-99 .045, vshear +2 %). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# REBUILD T43 arm: T42 (adopted) + ad = CPC daily AO (N) / AAO (S), 5-day mean ending 2 days before the row time (vf50 timing; T37's monthly am was neutral). Target: the wind cells (input-limited per the 06:4x analysis). Needs DATA=data/train/rebuild_g4v3_1M_vfad.npz.
+# G4 version 3 (docs/plans/GLOBAL_PLAN.md G4, 2026-11-29): generator_global_studt with raw lat / lon hidden from the network
+# (ignore_inputs; they stay in the data for scoring). Build with g4.sh V3=1 (build_global --clim-sfc).
+noise_dim = 32      # random numbers per sample; fed in with the inputs and into every block's layer norm
+width = 512         # hidden units per layer
+depth = 4           # residual blocks (about 2.8 M parameters)
+m = 4               # samples per row for the loss (ECMWF trains AIFS-CRPS with 4)
+crps_alpha = 1.0    # T6d: fully fair
+es_weight = 0.1     # share of the joint energy score next to the per-value CRPS
+step_weight = 0.5   # CRPS on height-to-height steps (wind shear); without it samples had 1/2-1/3 of the real shear
+members = 4         # independently trained seeds, trained side by side on the GPU, pooled at sampling time
+batch = 4096
+lr = 1e-4           # T59a: fine-tune
+weight_decay = 1e-4
+steps = 3000        # T59a
+eval_every = 250
+patience = 10       # evaluations without improvement before stopping
+val_years = 3       # last years of the training span used for validation
+val_block_frac = 0.1  # T32: validation = 10 % of 14-day blocks from every year <= 2021 (3-day gaps); needs MAXY=2021
+val_rows = 50000
+seed = 0
+
+# ---- Phase 2 variant p2e: p2d with a stronger shear-tail weight (dose response)
+shear_tail_weight = 1.0
+shear_tail_q = 0.9
+
+# ---- p2f: P2-e + EMA of the weights (2.5 alone)
+ema_decay = 0.999
+
+# ---- G2: draw a group (box / Koppen class) uniformly, then a row inside it, so 377 NM/TX points do not dominate 81-point boxes
+balance_groups = true
+
+# ---- G3+: the G2 studt candidate (best G2 leave-one-box-out at the most different boxes, 2026-11-27) = generator_l3_studt
+noise_t_dims = 8
+noise_t_nu = 4.0
+noise_t_head = 4      # the first 4 t numbers scale a zero-init output head: the layer norms otherwise erase an extreme draw's size
+
+# ---- G4 v3: no raw coordinates (rotate-longitude leak, polar extrapolation); place enters via statics + climatology
+ignore_inputs = ["lat", "lon"]
+
+# ---- T1 arm
+derived_weight = 0.3
+
+# ---- T6a arm (balloon departure bank, years <= 2021)
+depart_bank = "data/train/depart_bank.npz"   # T59i: on for u, v, T
+depart_vars = ["u", "v", "T"]
+depart_scale = 1.0
+keep_last = true   # SB11c: anchored RH makes balloon-val early stop restore step 250
+depart_prob = 0.7
+
+# ---- T29: combined winners
+spec_weight = 0.1                                   # T1c
+depart_var_scale = { u = 0.7, v = 0.7, T = 1.7 }   # T59i: wind x1.0 (T46c x1.3): the u/v targets are already balloon
+depart_scale_anom = true                            # T24: scale the spread, keep the mean x1
+depart_scale_zmax = { u = 16000.0, v = 16000.0, T = 10000.0 }   # SB2: T extra spread stops at 10 km
+depart_scale_zmin = { T = [4000.0, 1000.0, 1000.0], u = [1000.0, 1000.0, 1000.0], v = [1000.0, 1000.0, 1000.0] }   # as T46c
+depart_scale_smooth = { T = 500.0 }                   # T59n: extra T spread at long vertical wavelengths only
+
+# ---- T34: vortex driver as a network input and a straight-line effect
+linear_features = ["year", "oni", "wwv", "qbo30", "qbo50", "vf50", "eesc"]
+depart_var_zmin = { u = 1000.0, v = 1000.0 }        # as T46c
+
+# ---- T59a
+init = "models/rebuild/i5e_base.pt"
+ft_anchor_zmin = 11000.0
+ft_anchor_vars = ["u", "v", "T"]   # SB11d
+ft_anchor_taper = 4500.0   # SB11k
+
+# ---- RV1m
+mean_slope_weight = 0.5

@@ -24,6 +24,7 @@ from torch import nn
 from tempest.profiles.to_heights import HEIGHTS
 
 GATE_CRPS, GATE_TAIL, GATE_MS, GATE_MB = 0.003, 0.01, 250.0, 75.0
+GATE_CRPS_ABS = False   # audit D1-005: True gates on the mean |relative change| per column (opposite signs cannot cancel); False = signed mean as before
 NH = len(HEIGHTS)
 
 
@@ -143,6 +144,8 @@ def gates(paths, w, cond, y, m=100, seed=0, threads=4):
                 continue
             raise
         s[k] = sess.run(None, feed)[0].reshape(n, m, -1)
+        if k == "fp32":                                                           # before the sp offset: the torch graph leaves it out too
+            res["fp32_vs_torch_maxabs"] = float(np.abs(s[k].reshape(len(c), -1) - ref_torch).max())
         if w.sp_offset is not None:                                               # y holds the full sp; the graph leaves the offset out (as Sampler adds it)
             from tempest.generator.sample import standard_pressure
             j, ec = w.sp_offset
@@ -157,11 +160,13 @@ def gates(paths, w, cond, y, m=100, seed=0, threads=4):
             sess.run(None, one)
         res[f"{k}_ms_per_{m}"] = (time.perf_counter() - t) / 20 * 1000
         res[f"{k}_mb"] = os.path.getsize(p) / 1e6
-    res["fp32_vs_torch_maxabs"] = float(np.abs(s["fp32"].reshape(len(c), -1) - ref_torch).max())
-    res["int8_crps_rel"] = float(np.nanmean(cc["int8"] / cc["fp32"] - 1))           # mean over columns of the relative change
-    res["int8_crps_rel_worst_col"] = float(np.nanmax(np.abs(cc["int8"] / cc["fp32"] - 1)))
+    with np.errstate(divide="ignore", invalid="ignore"):   # audit S3-018: a zero fp32 CRPS column is NaN (skipped by nanmean), not inf
+        rel = np.where(cc["fp32"] > 0, cc["int8"] / np.where(cc["fp32"] > 0, cc["fp32"], 1.0) - 1, np.nan)
+    res["int8_crps_rel"] = float(np.nanmean(rel))           # mean over columns of the relative change
+    res["int8_crps_rel_worst_col"] = float(np.nanmax(np.abs(rel)))
+    res["int8_crps_rel_abs"] = float(np.nanmean(np.abs(rel)))
     res["int8_tail_rel"] = res["int8_shear999"] / res["fp32_shear999"] - 1
-    res["pass"] = dict(crps=abs(res["int8_crps_rel"]) <= GATE_CRPS, tail=abs(res["int8_tail_rel"]) <= GATE_TAIL,
+    res["pass"] = dict(crps=abs(res["int8_crps_rel_abs" if GATE_CRPS_ABS else "int8_crps_rel"]) <= GATE_CRPS, tail=abs(res["int8_tail_rel"]) <= GATE_TAIL,
                        speed=res["int8_ms_per_%d" % m] < GATE_MS, size=res["int8_mb"] < GATE_MB,
                        export=res["fp32_vs_torch_maxabs"] < 1e-3 * max(1.0, float(np.abs(ref_torch).max())))
     res["pass_all"] = all(res["pass"].values())
@@ -175,14 +180,19 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--rows", type=int, default=2000)
     ap.add_argument("--m", type=int, default=100)
-    ap.add_argument("--first-year", type=int, default=2024)
+    ap.add_argument("--first-year", type=int, default=2021)   # audit S3-02: default gate rows 2021 (as 0kj ran it), was 2024-25 (locked test years)
+    ap.add_argument("--last-year", type=int, default=2021, help="last gate-row year; 2024-25 only with TEMPEST_FINAL_GLOBAL=1, 2026 never")
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     from tempest.generator.train import load_npz
     d = load_npz(a.data)
     yr = np.asarray(d["year"])
-    idx = np.flatnonzero((yr >= a.first_year) & (yr <= 2025))                     # G stages never read 2026 rows
+    if a.last_year >= 2026 or (a.last_year >= 2024 and os.environ.get("TEMPEST_FINAL_GLOBAL") != "1"):   # audit S3-02: fail closed on test years
+        raise SystemExit(f"export_onnx: gate rows through {a.last_year} would read locked test years (2024-25 need TEMPEST_FINAL_GLOBAL=1; 2026 never)")
+    idx = np.flatnonzero((yr >= a.first_year) & (yr <= a.last_year))              # G stages never read 2026 rows
+    if not len(idx):
+        raise SystemExit(f"export_onnx: no gate rows in {a.first_year}-{a.last_year} in {a.data}")
     idx = np.sort(np.random.default_rng(0).choice(idx, min(a.rows, len(idx)), replace=False))
     ck = torch.load(a.model, map_location="cpu", weights_only=True)
     w, f32 = export(ck, a.out, d["cond"].shape[1])

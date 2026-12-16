@@ -62,9 +62,12 @@ def _t(s):
 def parse(text):
     """Parse one METAR/SPECI report (everything after RMK is ignored)."""
     tokens = str(text).replace("\n", " ").strip().split()
-    if "RMK" in tokens:
-        tokens = tokens[: tokens.index("RMK")]
+    for stop in ("RMK", "TEMPO", "BECMG", "NOSIG"):    # AUD-094: remarks and trend (forecast) groups are not the observation
+        if stop in tokens:
+            tokens = tokens[: tokens.index(stop)]
     if tokens and tokens[0] in ("METAR", "SPECI"):
+        tokens = tokens[1:]
+    if tokens and tokens[0] in ("COR", "AMD"):                  # audit D3-008: 'METAR COR KTCS ...' lost the station id
         tokens = tokens[1:]
     f = {}
     for i, tok in enumerate(tokens):
@@ -88,6 +91,8 @@ def parse(text):
             f["var_from_deg"], f["var_to_deg"] = float(m.group(1)), float(m.group(2))
             continue
         m = _TEMP.match(tok)
+        if m and i + 1 < len(tokens) and tokens[i + 1] == "SM":    # audit S1-04: '1/2 SM' is a visibility fraction, not T/Td
+            m = None
         if m and "temp_c" not in f:
             f["temp_c"] = _t(m.group(1))
             if m.group(2):

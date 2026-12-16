@@ -11,6 +11,8 @@ class Weibull(Dist):
 
     @staticmethod
     def fit(x):
+        if np.size(x) < 2:                                            # audit AUD-023: ddof=1 on one sample gave NaN parameters
+            raise ValueError("need at least 2 samples to fit")
         x = np.maximum(np.asarray(x, float), 1e-9)
         top = x.max()
         x = x / top                                               # the shape does not depend on the units; this keeps x**k finite

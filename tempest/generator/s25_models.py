@@ -303,11 +303,11 @@ class MoEGenerator(Generator, Tables):
     def aux_loss(self):
         return self.head[1].aux_loss
 
-    def forward(self, cond, m=1, eps=None):
+    def forward(self, cond, m=1, eps=None, chi=None, obs=None, xs=None):   # audit AUD-008: Generator callers pass chi / obs / xs
         self.head[1].ctx = cond[:, self.doy_cols]
         if not self.training:
             self.head[1].aux_loss = None
-        return super().forward(cond, m, eps)
+        return super().forward(cond, m, eps, chi, obs, xs)
 
 
 # ---------------------------------------------------------------- H4: EOF large scale + AR(1) small scale
@@ -570,7 +570,8 @@ def load_teacher(path, norm, device):
                 raise ValueError(f"teacher {path} has a different normalisation ({key}); train the student on the same data, years and seed")
         c = mb["cfg"]
         mdl = make_generator(c.get("arch", "mlp"), mb["n_cond"], mb["n_out"], c["noise_dim"], c["width"], c["depth"], linear_cols=mb.get("linear_cols"),
-                             **({"product_pairs": mb["product_pairs"]} if mb.get("product_pairs") else {}), **mb.get("model_kw", {}))
+                             **({"product_pairs": mb["product_pairs"]} if mb.get("product_pairs") else {}), **({"interactions": True} if c.get("interactions") else {}),
+                             **mb.get("model_kw", {}))   # audit S1-010: train.py passes interactions outside model_kw, so it was dropped here
         mdl.load_state_dict(mb["state"])
         models.append(mdl.to(device).eval().requires_grad_(False))
     return _Teacher(models).to(device)

@@ -1,0 +1,10 @@
+2026-11-30 18:35:49 [G5_v3] start export
+2026-11-30 18:41:40 [G5_v3] done export
+2026-11-30 18:41:40 [G5_v3] start bundle
+2026-11-30 18:41:42 [G5_v3] done bundle
+2026-11-30 18:41:42 [G5_v3] G5 finished for results/G4_v3/pool_generator_global_v3_s0.pt; bundle in models/global/bundle_v3, sizes in results/G5_v3/bundle.csv; return results/G5_v3 + models/global/onnx_v3/gates.json (docs/global/RESULTS_FORMAT.md)
+2026-11-30 21:16:40 [G5_v3] start export
+2026-11-30 21:19:54 [G5_v3] done export
+2026-11-30 21:19:54 [G5_v3] start bundle
+2026-11-30 21:19:57 [G5_v3] done bundle
+2026-11-30 21:19:57 [G5_v3] G5 finished for results/G4_v3/pool_generator_global_v3_s0.pt; bundle in models/global/bundle_v3, sizes in results/G5_v3/bundle.csv; return results/G5_v3 + models/global/onnx_v3/gates.json (docs/global/RESULTS_FORMAT.md)

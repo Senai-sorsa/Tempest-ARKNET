@@ -11,6 +11,8 @@ class Gumbel(Dist):
 
     @staticmethod
     def fit(x):
+        if np.size(x) < 2:                                            # audit AUD-023: ddof=1 on one sample gave NaN parameters
+            raise ValueError("need at least 2 samples to fit")
         x = np.asarray(x, float)
         beta = max(x.std(ddof=1) * np.sqrt(6) / np.pi, 1e-9)
         for _ in range(100):  # fixed point of the likelihood equation for the scale

@@ -44,6 +44,8 @@ def sites(path="configs/sites.toml"):
 
 def slot(now=None):
     now = now or datetime.now(timezone.utc)
+    if now.tzinfo is not None:                                         # audit AUD-059: aware non-UTC times named the wrong slot (naive = UTC)
+        now = now.astimezone(timezone.utc)
     return f"{now:%Y%m%d}_{now.hour // 12 * 12:02d}z"
 
 
@@ -67,7 +69,10 @@ def fetch(url, tries=4, timeout=180):
             if e.code in (400, 404):  # a bad request will not improve on retry
                 raise
             if e.code == 429:
-                wait = int(e.headers.get("Retry-After", 60))
+                try:
+                    wait = int(e.headers.get("Retry-After", 60))
+                except (TypeError, ValueError):  # audit D2-011: an HTTP-date Retry-After crashed the retry loop
+                    wait = 60
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             err = e
         time.sleep(min(wait, 600))
@@ -88,6 +93,8 @@ def validate(doc, model):
         if var in OPTIONAL.get(model, ()):
             continue
         members = [k for k in h if k == var or (k.startswith(var + "_member") and k[len(var) + 7:].isdigit())]
+        if not members:                                               # audit AUD-058: no member columns passed as OK
+            return False, f"{var}: no members"
         if expect and len(members) != expect:
             return False, f"{var}: {len(members)} members, expected {expect}"
         lo, hi = next(((a, b) for p, a, b in RANGES if var.startswith(p)), (-1e9, 1e9))
@@ -97,7 +104,8 @@ def validate(doc, model):
             if len(col) != n_t:
                 return False, f"{m}: length {len(col)} != {n_t}"
             vals = [x for x in col[:72] if x is not None]  # the first 3 days must be present and in range
-            if len(vals) < 72 or min(vals) < lo or max(vals) > hi:
+            rest = [x for x in col[72:] if x is not None]  # audit S2-09: later hours may be missing, but what is there must be in range too
+            if len(vals) < 72 or min(vals) < lo or max(vals) > hi or (rest and (min(rest) < lo or max(rest) > hi)):
                 bad += 1
         worst = max(worst, bad)
         if members and bad / len(members) > MAX_BAD_MEMBER_FRAC:

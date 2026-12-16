@@ -36,6 +36,11 @@ def pack(ckpt, prefix, arrays):
     x4r = set(kw) == {"anom"} and kw["anom"].get("mean_only") and "mask" not in kw["anom"]     # New_Plan 28.11: X4-R offset table (scripts/x4r_build.py) is ported
     extra = [k for k, bad in (("model_kw", bool(kw) and not x4r), ("arch", c.get("arch", "mlp") not in (None, "mlp")),
                               ("interactions", bool(c.get("interactions"))), ("product_pairs", bool(m0.get("product_pairs")))) if bad]
+    for j, mj in enumerate(members[1:], 1):   # audit AUD-047: every member must match member 0's layout
+        cj = mj["cfg"]
+        if (mj.get("model_kw") or {}) != kw or bool(cj.get("interactions")) != bool(c.get("interactions")) or cj.get("arch", "mlp") != c.get("arch", "mlp") \
+                or bool(mj.get("product_pairs")) != bool(m0.get("product_pairs")) or list(mj["linear_cols"]) != list(m0["linear_cols"]):
+            extra.append(f"member {j} differs from member 0")
     if extra:
         raise SystemExit(f"{prefix or 'model'}: checkpoint uses {extra}, which the numpy engine does not implement; port them to tempest_weather/engine.py first")
     meta = dict(members=len(members), n_cond=m0["n_cond"], n_out=m0["n_out"], linear_cols=list(m0["linear_cols"]), noise_dim=c["noise_dim"], width=c["width"],
@@ -102,6 +107,7 @@ def main():
     ap.add_argument("--modef-bl", default="models/modeF_bl.npz", help="boundary-layer tables fitted with the forecast converter")
     ap.add_argument("--modef-rows", default="data/modeF", help="training rows (per-year npz) from which the error-profile templates of the Schaake shuffle are taken")
     ap.add_argument("--modef-ridge", action="store_true", help="IL-80: also store the per-lead ridge regression (and a pool of its residuals) so forecast mode can mix the network 50:50 with the ridge")
+    ap.add_argument("--modef-ridge-free-intercept", action="store_true", help="audit D1-008 (opt-in): do not shrink the ridge's intercept column (off = lambda 200 on it too, as il6_modeF.py)")
     ap.add_argument("--modef-coarse", type=int, default=4, help="every k-th height of the forecast profile is a network input")
     ap.add_argument("--indices", default="data/raw/indices")
     ap.add_argument("--profiles", default="data/pilot/profiles80.zarr", help="for the grid points and their elevations")
@@ -163,12 +169,12 @@ def main():
                                 extra[s_ - 1, c, b] = np.argsort(np.argsort(x_, axis=0), axis=0).astype(np.uint8)
                 arrays["post/rank_extra"] = extra
         else:
-            tpl = np.zeros((144, 199, 179), np.float16)
+            tpl = np.zeros((144, 199, 179), np.float32)   # audit R3S1-002: float16 overflowed sp (Pa > 65504 -> inf, its ranks lost)
             for k in range(144):
                 r = tr[keys[tr] == k]
                 if len(r):
                     pick = np.sort(rng_t.choice(r, 199, replace=len(r) < 199))
-                    tpl[k] = to_physical(np.asarray(dd["target"][pick])).astype(np.float16)
+                    tpl[k] = to_physical(np.asarray(dd["target"][pick])).astype(np.float32)
             arrays["post/tpl"] = tpl
     if a.post_smap:
         sm = np.load(a.post_smap)
@@ -260,7 +266,10 @@ def main():
                 k = lead == L
                 mu, sd = h_all[k].mean(0), h_all[k].std(0) + 1e-6
                 Z = np.concatenate([(h_all[k] - mu) / sd, np.ones((k.sum(), 1))], 1)
-                W = np.linalg.solve(Z.T @ Z + 200.0 * np.eye(Z.shape[1]), Z.T @ o_all[k])                 # same ridge as scripts/il6_modeF.py (lambda 200)
+                reg = 200.0 * np.eye(Z.shape[1])
+                if a.modef_ridge_free_intercept:
+                    reg[-1, -1] = 0.0
+                W = np.linalg.solve(Z.T @ Z + reg, Z.T @ o_all[k])                 # same ridge as scripts/il6_modeF.py (lambda 200)
                 res = o_all[k] - Z @ W
                 pick = rng.choice(len(res), min(3000, len(res)), replace=False)
                 arrays[f"modef_ridge/L{L}/mu"], arrays[f"modef_ridge/L{L}/sd"], arrays[f"modef_ridge/L{L}/W"] = mu.astype(np.float32), sd.astype(np.float32), W.astype(np.float32)

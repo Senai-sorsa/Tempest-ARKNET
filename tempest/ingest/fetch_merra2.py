@@ -37,7 +37,7 @@ def box_index(lat0, lat1, lon0, lon1):
     """Degrees -> inclusive index ranges on the MERRA-2 grid (lat -90 + 0.5 j, lon -180 + 0.625 i)."""
     import math
     return (math.floor((lat0 + 90) / 0.5), math.ceil((lat1 + 90) / 0.5),
-            math.floor((lon0 + 180) / 0.625), math.ceil((lon1 + 180) / 0.625))
+            math.floor((lon0 + 180) / 0.625), min(575, math.ceil((lon1 + 180) / 0.625)))   # audit D2-008: lon 180 is index 0 again; the last column is 575
 
 
 def url(year, month, day, idx, s=None):

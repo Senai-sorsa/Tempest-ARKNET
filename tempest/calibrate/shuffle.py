@@ -25,6 +25,8 @@ def cell_keys(keys, cell, n_lon=29):
     """Scoring-group keys (point id x 144 + month x 12 + hour bin; point ids run n_lon per latitude row, southern row first) -> keys of block x month x hour bin, blocks of cell x cell points."""
     k_ = np.asarray(keys)
     pid = k_ // 144
+    if (n_lon - 1) // cell >= 100:                       # audit S3-008: blocks are packed base 100 per row
+        raise ValueError(f"cell_keys: {n_lon} longitudes / cell {cell} gives >= 100 blocks per row (base-100 packing)")
     return ((pid // n_lon // cell) * 100 + (pid % n_lon) // cell) * 144 + k_ % 144
 
 
@@ -51,5 +53,7 @@ def group_template(target, keys, year, idx, m, rng, before_year, pooled=False, c
     tr = np.flatnonzero(year < before_year)
     tr = tr[np.argsort(keys[tr], kind="stable")]
     lo, hi = np.searchsorted(keys[tr], keys[idx], "left"), np.searchsorted(keys[tr], keys[idx], "right")
+    emp = hi == lo                                       # audit S2-007: a group with no training row took tr[lo] (a neighbouring group) m times; draw from all training rows instead
+    lo, hi = np.where(emp, 0, lo), np.where(emp, len(tr), hi)
     pick = tr[np.minimum(lo[:, None] + (rng.random((len(idx), m)) * np.maximum(hi - lo, 1)[:, None]).astype(np.int64), len(tr) - 1)]
     return to_physical(np.asarray(target[pick.ravel()])).reshape(len(idx), m, -1)

@@ -7,11 +7,13 @@
 """
 import os
 import tomllib
+from pathlib import Path
 
 import numpy as np
 
-HOLDOUT = "configs/global_holdout.toml"
-IGRA_LIST = "data/raw/igra_list/igra2-station-list.txt"
+_ROOT = Path(__file__).resolve().parents[2]   # audit S3-04: anchored at the repo, not the working directory
+HOLDOUT = str(_ROOT / "configs/global_holdout.toml")
+IGRA_LIST = str(_ROOT / "data/raw/igra_list/igra2-station-list.txt")
 CUTOFF = np.datetime64("2026-07-01")
 
 
@@ -21,7 +23,8 @@ class HoldoutError(RuntimeError):
 
 def places(path=HOLDOUT, igra_list=IGRA_LIST):
     """(lat, lon arrays of every locked place, radius_deg)."""
-    h = tomllib.load(open(path, "rb"))
+    with open(path, "rb") as f:
+        h = tomllib.load(f)
     pts = [(s["lat"], s["lon"]) for s in h["site"]]
     held = set(h["igra"])
     with open(igra_list) as f:   # same fixed-width columns as fetch_global.igra_stations

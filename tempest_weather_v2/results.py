@@ -63,6 +63,8 @@ class Weather:
 
     def __str__(self):
         rows = [(k, VARIABLES[k][0], *self._row(k)) for k in self.fields()]
+        if not rows:                                             # audit D3-013: max() of an empty list raised
+            return self.label or "(no fields)"
         w0, w1, w2 = max(len(r[0]) for r in rows), max(len(r[1]) for r in rows), max(len(r[2]) for r in rows)
         head = f"{self.label}\n" if self.label else ""
         lines = [f"{k:<{w0}}  {d:<{w1}}  {v:>{w2}} {u}".rstrip() for k, d, v, u in rows]
@@ -92,9 +94,11 @@ class Weather:
         g = lambda k: names.to_units(k, self._v[k], "si")
         sd = wind_std_ms if wind_std_ms is not None else self._v.get("wind_10m_std")      # estimated from the gust model: (gust - mean) / 3
         lines = ["OpenRocket launch conditions", f"  Launch altitude (m):               {g('elevation'):.1f}", f"  Average wind speed (m/s):          {g('wind_10m') if 'wind_10m' in self._v else g('wind_speed'):.1f}"]
-        if sd is not None and (self._v.get('wind_10m') or self._v.get('wind_speed')):
-            spd = self._v.get('wind_10m', self._v.get('wind_speed'))
-            lines.append(f"  Wind standard deviation (m/s):     {sd:.2f}   (turbulence intensity {100 * sd / max(spd, 1e-6):.0f} %, estimated from the gust model)")
+        spd = self._v['wind_10m'] if 'wind_10m' in self._v else self._v.get('wind_speed')   # AUD-088: the same speed the line above prints
+        if sd is not None and spd:
+            lines.append(f"  Wind standard deviation (m/s):     {sd:.2f}   (turbulence intensity {100 * sd / spd:.0f} %, estimated from the gust model)")
+        elif sd is not None:
+            lines.append(f"  Wind standard deviation (m/s):     {sd:.2f}   (estimated from the gust model)")
         lines += [f"  Wind direction (deg, from):        {self._v.get('wind_10m_from_deg', self._v['wind_from_deg']):.0f}", f"  Temperature (C):                   {g('temperature'):.1f}",
                   f"  Station pressure (mbar):           {g('station_pressure'):.1f}"]
         return "\n".join(lines)

@@ -11,6 +11,8 @@ class Lognormal(Dist):
 
     @staticmethod
     def fit(x):
+        if np.size(x) < 2:                                            # audit AUD-023: ddof=1 on one sample gave NaN parameters
+            raise ValueError("need at least 2 samples to fit")
         lx = np.log(np.maximum(np.asarray(x, float), 1e-12))
         return dict(mu=lx.mean(), sigma=max(lx.std(ddof=1), 1e-9))
 

@@ -1,0 +1,7 @@
+C:\Users\Senai\AppData\Local\Temp\claude\s\670539649372\scratchpad\br13e_tail.py:50: RuntimeWarning: Mean of empty slice
+  a, b = np.nanmean(ta, 1), np.nanmean(tb, 1); ok = np.isfinite(a)
+BR13e tail check, val 2021, n = 30000, M = 50; A = br13b_p100.pt, B = br13e_p100.pt
+  u   miss5-95 A 0.144 B 0.138 | tail CRPS (top 10 % |obs-fc|) 6.137 6.068 -1.1 % [-1.3, -1.0]
+  v   miss5-95 A 0.145 B 0.137 | tail CRPS (top 10 % |obs-fc|) 6.213 6.133 -1.3 % [-1.4, -1.2]
+  T   miss5-95 A 0.149 B 0.144 | tail CRPS (top 10 % |obs-fc|) 2.262 2.240 -1.0 % [-1.1, -0.8]
+  RH  miss5-95 A 0.136 B 0.143 | tail CRPS (top 10 % |obs-fc|) 14.438 14.188 -1.7 % [-1.9, -1.6]

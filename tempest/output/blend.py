@@ -9,6 +9,8 @@ def bilinear(grid_lat, grid_lon, lat, lon):
     index = {(round(float(a), 4), round(float(b), 4)): i for i, (a, b) in enumerate(zip(grid_lat, grid_lon))}
 
     def axis(u, x):
+        if len(u) == 1:                                               # audit AUD-040: one row / column gave 0 / 0
+            return (u[0], u[0]), (1.0, 0.0)
         j = int(np.clip(np.searchsorted(u, x, "right"), 1, len(u) - 1))
         f = float(np.clip((x - u[j - 1]) / (u[j] - u[j - 1]), 0.0, 1.0))
         return (u[j - 1], u[j]), (1.0 - f, f)

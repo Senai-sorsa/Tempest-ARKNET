@@ -25,7 +25,7 @@ from tempest_weather.sources.indices import Indices
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOX = dict(lat=(31.0, 34.0), lon=(-108.0, -101.0))      # default only; the assets carry their own grid and the check in atmosphere_set uses it
 M_CAL = 199
-OPTIONS = {"permute_blocks": True, "forecast_single_shift": True, "forecast_grid_elevation": True, "forecast_fill_top": True, "unbiased_blend": True, "ur5_sequence": True, "gust_speed_switch": True}   # forecast_fill_top / unbiased_blend: audit 2026-11-14 plain bugs, ON by default, False = old behaviour (see _fill_forecast_top, _blend_rows)
+OPTIONS = {"permute_blocks": True, "forecast_single_shift": True, "forecast_grid_elevation": True, "forecast_fill_top": True, "unbiased_blend": True, "ur5_sequence": True, "gust_speed_switch": True, "coherence_fine_law": False, "coherence_fine_retie": True}   # forecast_fill_top / unbiased_blend: audit 2026-11-14 plain bugs, ON by default, False = old behaviour (see _fill_forecast_top, _blend_rows)
 #   # ur5_sequence (WD1, New_Plan 28.11 item 12, ON by default; False = old sequences): climate-mode sequences get the 10 m speed map + spread scale + regime chain of tempest_weather/ur5.py when the assets carry post/ur5
 #   # IL-139 (plain bug, ON by default since 2026-11-08; False = old slicing): shuffle the members inside every M_CAL block before the first n rows are kept, so a partial last block is a random subset, not its first rows; forecast_single_shift (AU-2, plain bug, ON by default; False = old line): forecast and past rows all move by elev - grid elevation; forecast_grid_elevation (AU-3, plain bug, ON by default; False = old request): Open-Meteo surface values asked for at the grid height, and moved there with a flag when the response is at another height
 
@@ -71,7 +71,7 @@ def _post_process(A, x, doy, sh, pts=None, grid=None):
     post = A.get("post")
     if not post:
         return x
-    month, hb = int(doy / 365.25 * 12) % 12, int(sh / 2) % 12
+    month, hb = min(int(doy / 365.25 * 12), 11), int(sh / 2) % 12   # audit AUD-068: doy 366 wrapped to January
     if "pit" in post:                                                    # loop 2 H1 (opt-in asset): PIT recalibration at a damped strength, right after the range map
         x = _core.pit_apply(post["pit"][0], post["pit"][1], x, post["pit"][2])
     if "seasonal" in post:
@@ -80,7 +80,8 @@ def _post_process(A, x, doy, sh, pts=None, grid=None):
         ncol = -(-len(np.unique(np.round(grid["lon"], 3))) // post["cell"])   # longitudes per grid row (29 for NM/TX)
         step = float(np.diff(np.unique(np.round(grid["lat"], 4))).min())     # the grid's own spacing (0.25 deg in every shipped set; was hard-coded)
         lat_i = np.rint((grid["lat"][pts] - grid["lat"].min()) / step).astype(int) // post["cell"]
-        lon_i = np.rint((grid["lon"][pts] - grid["lon"].min()) / step).astype(int) // post["cell"]
+        step_lon = float(np.diff(np.unique(np.round(grid["lon"], 4))).min())   # audit S3-008: the lon spacing (was the lat step; equal in every shipped set)
+        lon_i = np.rint((grid["lon"][pts] - grid["lon"].min()) / step_lon).astype(int) // post["cell"]
         r = post["rank"][lat_i * ncol + lon_i, month * 12 + hb]               # (groups, 199, 179)
         if "rank_extra" in post:                                         # G3: a different template draw for each block (set g mod K), so a pool > 199 does not repeat one copula
             K = 1 + len(post["rank_extra"])
@@ -537,6 +538,8 @@ def atmosphere_set(lat, lon, when, n=1024, predicted=False, seed=0, elevation=No
     groups = 1 if predicted else int(np.ceil(n / M_CAL))
     total = n if predicted else groups * M_CAL
     drv, drv_note = A["indices"].draws(t_utc, total, rng, expected=predicted)
+    if drv_note.startswith("date before the index record"):                # audit D3-002: the climate-driver indices for this date are a stand-in, not the observed values
+        quality = quality + ["climate-indices-before-record-stand-in"]
     names = A["net"].names
     # each block of M_CAL atmospheres (one range-map unit) comes from one of the four surrounding grid points, blocks allocated by the bilinear weights: smooth in space and every atmosphere stays whole
     if used == "past" or len(pts) == 1:
@@ -547,7 +550,8 @@ def atmosphere_set(lat, lon, when, n=1024, predicted=False, seed=0, elevation=No
         row_pt = _blend_rows(pts, wts, groups, rng) if OPTIONS["unbiased_blend"] else np.repeat(np.repeat(pts, _core.allocate(wts, groups, rng)), M_CAL)
     elev_row = g["elev"][row_pt].astype(float)
     cond = _core.feature_matrix(names, g["lat"][row_pt], g["lon"][row_pt], elev_row, elev_row, t_utc.timetuple().tm_yday, sh, t_utc.year, drv[:, 0], drv[:, 3], drv[:, 1], drv[:, 2],
-                                gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None)
+                                gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None,
+                                oni_lag3=A["indices"].oni_lag(t_utc) if "oni_lag3" in names else None)   # audit S6-001
     if used == "past":
         store = era5_local.open_store(store_path)
         if predicted:                                    # no model error: the ERA5 value itself, every sample identical
@@ -572,8 +576,11 @@ def atmosphere_set(lat, lon, when, n=1024, predicted=False, seed=0, elevation=No
             quality = quality + fflags
             ep = np.full(n, elev_grid)                                   # audit #14: the forecast profile is the one at grid point p; the w head must see p's inputs, not the bilinear rows'
             cond = _core.feature_matrix(names, np.full(n, g["lat"][p]), np.full(n, g["lon"][p]), ep, ep, t_utc.timetuple().tm_yday, sh, t_utc.year, drv[:n, 0], drv[:n, 3], drv[:n, 1], drv[:n, 2],
-                                        gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None)
+                                        gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None,
+                                oni_lag3=A["indices"].oni_lag(t_utc) if "oni_lag3" in names else None)   # audit S6-001
         except Exception as e:  # noqa: BLE001  (network, unexpected response: the climate generator answers, and says so)
+            if mode == "forecast":                                          # audit S1-06: an explicit forecast request fails closed, never a silent climatology
+                raise RuntimeError(f"mode='forecast' was requested but the forecast failed: {type(e).__name__}: {e}") from e
             used, quality = "ai", ["fallback-mode", f"forecast-fetch-failed:{type(e).__name__}"]
             phys = None
     else:
@@ -664,6 +671,14 @@ def atmosphere_sequence(lat, lon, when, offsets=(-3, -2, -1, 0, 1, 2, 3, 4, 5, 6
         sfc_r = np.stack([rr[:, :, 2 * nh], rr[:, :, 2 * nh], rr[:, :, 3 * nh]], 2)
         reg_kw = dict(rho_regime=np.concatenate([rr, sfc_r], 2),
                       regime_of=lambda x: np.digitize(np.hypot(x[:, I3] - x[:, 0], x[:, nh + I3] - x[:, nh]), cr["edges"]))
+    if OPTIONS["coherence_fine_law"] and kap_full is not None:                    # FR-13 R8-S1 (opt-in): the nugget of u and v decorrelates by the lidar law, not at once; T, RH and the surface columns keep the instant re-draw
+        D = rho_full.shape[1]
+        def _fine(lag_h):
+            f = np.broadcast_to(np.eye(lag_h.shape[0])[..., None], lag_h.shape + (D,)).copy()
+            w = _coh.fine_rho(_core.HEIGHTS, 60.0 * lag_h)
+            f[..., :nh], f[..., nh:2 * nh] = w, w
+            return f
+        reg_kw["fine"] = _fine
     out = _coh.sequence(cols, list(offsets), rho_full, np.random.default_rng(seed + 7), kap_full, **reg_kw)
     elev = sets[0][1]["elevation_m"]
     T5 = (own.get("post") or {}).get("ur5")
@@ -676,6 +691,15 @@ def atmosphere_sequence(lat, lon, when, offsets=(-3, -2, -1, 0, 1, 2, 3, 4, 5, 6
             x[:, nh:2 * nh] += (b - x[:, nh])[:, None] * taper[None, :]
         for _, i in sets:
             i["quality"] = list(i["quality"]) + ["sequence-10m-wind:ur5-wd1"]
+    if OPTIONS["coherence_fine_retie"]:                                           # FR-13 0mf variant 2 (ON by default since 2026-12-12, 0o8; False = old behaviour): afternoon re-tie of the fine u, v residual 100-3000 m (validated with coherence_fine_law off)
+        if OPTIONS["coherence_fine_law"]:
+            raise ValueError("coherence_fine_retie was validated with coherence_fine_law off; switch one of them off")
+        rr = np.random.default_rng(seed + 13)
+        for c in (slice(0, nh), slice(nh, 2 * nh)):
+            for x, y in zip(out, _coh.fine_retie([x[:, c] for x in out], _core.HEIGHTS, offsets, rr)):
+                x[:, c] = y
+        for _, i in sets:
+            i["quality"] = list(i["quality"]) + ["sequence-fine-retie:afternoon-law-sgp-16-18utc"]
     for k, ((atm, info), x) in enumerate(zip(sets, out)):
         if fix_w:
             _refresh_w(atm, cols[k][:, :4 * nh], x[:, :4 * nh])

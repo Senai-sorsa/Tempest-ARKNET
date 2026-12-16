@@ -19,6 +19,7 @@ from tempest_weather.distributions import norm_cdf, norm_ppf
 
 NH = _core.NH
 VARS = ("wind_u", "wind_v", "temp_K", "rh_pct")
+T_MIN_K = 150.0      # blueprint item 7: physical floor for T; fine to 18 km (coldest tropopause ~185 K). shortcut: the polar-summer mesopause reaches ~130 K, lower to ~100 K when the model goes to 80 km
 
 
 def feature_names():
@@ -79,7 +80,7 @@ class TempestFlightSimEngine:
         key = ("_ts", j)
         if key not in self.__dict__:
             s, n = self._sorted[:, j], len(self._sorted)
-            k = max(int(self.TAIL_FRAC * n), 2)
+            k = min(max(int(self.TAIL_FRAC * n), 2), n - 1)                 # audit AUD-074: k >= n raised IndexError
             zs = norm_ppf(self._probs)
             lo = (zs[k] - zs[0]) / (s[k] - s[0]) if s[k] > s[0] else 0.0
             hi = (zs[-1] - zs[-1 - k]) / (s[-1] - s[-1 - k]) if s[-1] > s[-1 - k] else 0.0
@@ -110,14 +111,17 @@ class TempestFlightSimEngine:
         return out
 
     # ---- module 2
-    def condition_on_observations(self, obs, sensor_sigma=None, inflate=1.5, inflate_decay_m=None, soft=False, localize_m=None):
+    def condition_on_observations(self, obs, sensor_sigma=None, inflate=1.5, inflate_decay_m=None, soft=False, localize_m=None, localize_psd=False):
         """obs: {(variable, height_m): measured value}; variables wind_u, wind_v (m/s), temp_K, rh_pct, pressure_Pa (surface, height 0). Heights must be model heights (10, 50, 100 ... 18000 m)
         or 2 m for temp_K / rh_pct. sensor_sigma: physical standard deviation of the sensors (one number or {variable: sigma}); default: practically exact pins. inflate: factor on the posterior variance of the unobserved columns (1.0 = the pure Schur complement; 1.5 is the default: the check in
         scripts/s6_condition_eval.py found the pure version too sharp: 90 % intervals held 80-86 % of balloons, 88-92 % with 1.5).
         inflate_decay_m (IL-138, opt-in; None = the single scalar): the variance of every unobserved column is multiplied by 1 + (inflate - 1) exp(-d / inflate_decay_m), d = distance in metres from the
         column's height to the nearest observed height: the sharpness the pure update has near a measurement is corrected there, and columns far from every measurement (still close to the prior) are not widened.
         localize_m (G1, opt-in; None = off): Gaspari-Cohn taper of the covariance between observed and unobserved columns with their height distance (half-width in metres, zero beyond 2x), so a pinned 10 m wind cannot move the
-        stratosphere through a noisy long-range correlation. Not yet judged on balloons: keep off until `scripts/` shows it wins."""
+        stratosphere through a noisy long-range correlation. Not yet judged on balloons: keep off until `scripts/` shows it wins.
+        localize_psd (blueprint item 32, opt-in; False = the G1 taper above): tapering only the observed-unobserved block makes the implied joint matrix
+        non-PSD, so the posterior gets negative eigenvalues that are clipped to 0 (lost variance). True tapers the whole correlation matrix (a Schur
+        product with the Gaspari-Cohn matrix, which stays PSD), so the observed block and the posterior are tapered consistently."""
         idx, y = [], []
         for (var, h), val in obs.items():
             k = (var, float(h))
@@ -134,22 +138,26 @@ class TempestFlightSimEngine:
         else:
             sig = np.array([sensor_sigma.get(tuple(self.names[i]), sensor_sigma.get(self.names[i][0], 0.0)) if isinstance(sensor_sigma, dict) else float(sensor_sigma) for i in idx])   # P3: a (variable, height) key overrides the variable's sigma
             lat_sig = np.maximum(sig / self._sd[idx], 1e-3)              # physical sensor sd -> latent units (about the sd of the column)
-        C11 = self.corr[np.ix_(idx, idx)] + np.diag(lat_sig ** 2)
-        C21 = self.corr[np.ix_(un, idx)]
+        R = self.corr
+        if localize_m and localize_psd:
+            hh = np.array([n[1] if n[1] > 0 else 0.0 for n in self.names])
+            R = self.corr * _gaspari_cohn(np.abs(hh[:, None] - hh[None, :]), float(localize_m))
+        C11 = R[np.ix_(idx, idx)] + np.diag(lat_sig ** 2)
+        C21 = R[np.ix_(un, idx)]
         taper = None
-        if localize_m:
+        if localize_m and not localize_psd:
             hh = np.array([n[1] if n[1] > 0 else 0.0 for n in self.names])
             taper = _gaspari_cohn(np.abs(hh[:, None] - hh[idx][None, :]), float(localize_m))             # (P, len(idx))
             C21 = C21 * taper[un]
         gain = np.linalg.solve(C11, C21.T).T
         mu = gain @ y
-        S = self.corr[np.ix_(un, un)] - gain @ C21.T
+        S = R[np.ix_(un, un)] - gain @ C21.T
         scale = float(inflate)
         if soft:                  # opt-in: noisy observations do NOT pin their columns; the full Gaussian posterior over every column (the observed ones included) given the observations and their errors
-            C_all = self.corr[:, idx] if taper is None else self.corr[:, idx] * taper
+            C_all = R[:, idx] if taper is None else R[:, idx] * taper
             g_all = np.linalg.solve(C11, C_all.T).T
-            un, mu, S = np.arange(P), g_all @ y, self.corr - g_all @ C_all.T
-        if inflate_decay_m:       # after the soft branch (Gemini 2026-11-20: it was before it, so soft + decay lost the inflation entirely)
+            un, mu, S = np.arange(P), g_all @ y, R - g_all @ C_all.T
+        if inflate_decay_m and len(idx):       # AUD-073 (no obs = nothing to inflate); after the soft branch (Gemini 2026-11-20: it was before it, so soft + decay lost the inflation entirely)
             h = np.array([self.names[i][1] if self.names[i][1] > 0 else 0.0 for i in range(P)])    # pressure (height 0) and the 2 m values sit at the surface
             d = np.abs(h[un][:, None] - h[idx][None, :]).min(1)
             f = np.sqrt(1.0 + (float(inflate) - 1.0) * np.exp(-d / float(inflate_decay_m)))
@@ -163,12 +171,12 @@ class TempestFlightSimEngine:
     def clear_observations(self):
         self._post = None
 
-    def conditioned(self, obs, sensor_sigma=None, inflate=1.5, inflate_decay_m=None, soft=False, localize_m=None):
+    def conditioned(self, obs, sensor_sigma=None, inflate=1.5, inflate_decay_m=None, soft=False, localize_m=None, localize_psd=False):
         """F6: a NEW engine conditioned on obs; this one is left untouched (condition_on_observations mutates self._post, a hazard when one engine is shared between runs)."""
         new = copy.copy(self)
         new.__dict__ = dict(self.__dict__)
         new._post = None
-        return new.condition_on_observations(obs, sensor_sigma, inflate, inflate_decay_m, soft, localize_m)
+        return new.condition_on_observations(obs, sensor_sigma, inflate, inflate_decay_m, soft, localize_m, localize_psd)
 
     def _blocked_normals(self, stream, run_id, n, d, block=256):
         """F1/F2: (n, d) standard normals where every block of `block` rows has its own generator keyed on (seed, stream, run_id, block index): a run of n rows starts with exactly the rows of a
@@ -193,6 +201,8 @@ class TempestFlightSimEngine:
             y = mu[None, :]
         else:
             u = np.clip(np.asarray(u_matrix, float), 1e-9, 1 - 1e-9)
+            if u.ndim != 2 or len(u) == 0 or u.shape[1] == 0:   # audit S1-16: a 1-D or empty matrix crashed deep inside _nearest
+                raise ValueError(f"u_matrix must be (N >= 1, k >= 1) uniforms, got shape {u.shape}")
             N, k = u.shape
             k = min(k, D)
             load = vecs * np.sqrt(vals)[None, :]
@@ -214,7 +224,7 @@ class TempestFlightSimEngine:
         ll = np.zeros(len(self.pool))
         for (var, h), val in obs.items():
             j = self.index[(var, float(h))]
-            s = sensor_sigma.get(var, 1.0) if isinstance(sensor_sigma, dict) else float(sensor_sigma)
+            s = sensor_sigma.get((var, float(h)), sensor_sigma.get(var, 1.0)) if isinstance(sensor_sigma, dict) else float(sensor_sigma)
             ll += -0.5 * ((self.pool[:, j] - float(val)) / max(s, 1e-9)) ** 2
         w = np.exp(ll - ll.max())
         w /= w.sum()
@@ -226,7 +236,7 @@ class TempestFlightSimEngine:
         shortcut: w/gust are not in the copula, so they follow the nearest pool atmosphere; upgrade by adding them as copula columns."""
         if self.atm.get("w") is None and self.atm.get("gust_mu") is None:
             return None
-        sd = np.where(self._sd > 0, self._sd, 1.0)
+        sd = np.where(self._sd > 1e-9, self._sd, 1.0)          # audit S3-001: _sd carries +1e-12, so "> 0" never caught a constant column (it then swamped the distance)
         P = self.pool / sd
         pp = (P ** 2).sum(1)
         return np.concatenate([np.argmin(pp[None, :] - 2 * (x[i:i + chunk] / sd) @ P.T, 1) for i in range(0, len(x), chunk)])
@@ -234,8 +244,8 @@ class TempestFlightSimEngine:
     def _finish(self, x, rows=None):
         x[:, 3 * NH:4 * NH] = np.clip(x[:, 3 * NH:4 * NH], 0, 100)
         x[:, -1] = np.clip(x[:, -1], 0, 100)
-        x[:, 2 * NH:3 * NH] = np.clip(x[:, 2 * NH:3 * NH], 150.0, 350.0)   # audit #29: the tail extrapolation is unbounded; keep T, t2m and sp physical
-        x[:, -3] = np.clip(x[:, -3], 150.0, 350.0)
+        x[:, 2 * NH:3 * NH] = np.clip(x[:, 2 * NH:3 * NH], T_MIN_K, 350.0)   # audit #29: the tail extrapolation is unbounded; keep T, t2m and sp physical
+        x[:, -3] = np.clip(x[:, -3], T_MIN_K, 350.0)
         x[:, -2] = np.clip(x[:, -2], 1000.0, 120000.0)
         out = dict(u=x[:, :NH], v=x[:, NH:2 * NH], T=x[:, 2 * NH:3 * NH], RH=x[:, 3 * NH:4 * NH], t2m=x[:, -3], sp=x[:, -2], rh2m=x[:, -1], z=np.asarray(_core.HEIGHTS, float))
         th = _core.thermo_column(_core.HEIGHTS, out["T"], out["RH"], out["sp"], t_sfc=out["t2m"], rh_sfc=out["rh2m"], z_sfc=self.elev)
@@ -259,15 +269,15 @@ class TempestFlightSimEngine:
 
     @staticmethod
     def check_outputs(batch, max_wind=150.0):
-        """C3: -> list of problems (empty = ok): NaN/inf, RH outside 0-100, T outside 150-340 K, p <= 0 or not decreasing with height, rho or a <= 0, wind above max_wind."""
+        """C3: -> list of problems (empty = ok): NaN/inf, RH outside 0-100, T outside 150-350 K, p <= 0 or not decreasing with height, rho or a <= 0, wind above max_wind."""
         bad = []
         for k, v in batch.items():
             if isinstance(v, np.ndarray) and v.dtype.kind == "f" and not np.isfinite(v).all():
                 bad.append(f"{k}: NaN or inf")
         if not ((batch["RH"] >= 0).all() and (batch["RH"] <= 100).all()):
             bad.append("RH outside 0-100")
-        if not ((batch["T"] > 150).all() and (batch["T"] < 340).all()):
-            bad.append("T outside 150-340 K")
+        if not ((batch["T"] >= T_MIN_K).all() and (batch["T"] <= 350.0).all()):   # audit S3-013: _finish clips to T_MIN_K, so the floor itself is valid; S1-16: and the cap to 350 K
+            bad.append(f"T outside {T_MIN_K:g}-350 K")
         if not (batch["p"] > 0).all():
             bad.append("p <= 0")
         if not (np.diff(batch["p"], axis=1) <= 0).all():
@@ -281,14 +291,15 @@ class TempestFlightSimEngine:
         return bad
 
     # ---- the one-call contract (blueprint section "Unified integration")
-    def sample_sobol_batch(self, u_sobol_matrix, k_atmo=6, include_dryden_turbulence=True, include_avionics_bias=True, dz_fine_m=2.0, turbulence_seed=0, z0_roughness_m=0.03, dryden_fixes=True, run_id=0, exact_ar=True, dryden_modelling=False, uw_corr=None, spectrum="dryden"):
+    def sample_sobol_batch(self, u_sobol_matrix, k_atmo=6, include_dryden_turbulence=True, include_avionics_bias=True, dz_fine_m=2.0, turbulence_seed=0, z0_roughness_m=0.03, dryden_fixes=True, run_id=0, exact_ar=True, dryden_modelling=False, uw_corr=None, spectrum="dryden", dryden_highpass_m=None, dryden_l_blend=None):
         """One vectorised call for a simulator. u_sobol_matrix (N, >= k_atmo [+ 4]): columns 0 .. k_atmo-1 drive the leading atmosphere modes; if the matrix has 4 more columns they are the
         1-cos gust (altitude, wavelength, direction, magnitude). -> dict with the coarse batch (u, v, T, RH, p, rho, a ... on the 44 heights), `fine` (Dryden fields on dz_fine_m) and
         `avionics` (barometric altitude, altimeter bias, refractivity, radio horizon) when asked for. dryden_fixes (IL-130; plain bug, ON by default since 2026-11-08 (set the argument to its old value to get the previous behaviour)): exact N^2, no boundary-layer leak above the layer, resolved w added.
         dryden_modelling (IL-135, OFF by default: a modelling choice, needs its own verdict): layer depth from the profile, gust peak from the sample's own gust law.
         run_id (F1/F2) keys the atmosphere residual and the Dryden noise on (seed, run_id, row block), None = the old stream; exact_ar (S1) uses the exact AR(2) transverse filter (both ON by default).
         G6 (opt-in, OFF by default): uw_corr (e.g. 0.35) couples the turbulent w to the along-wind turbulence (Reynolds stress); spectrum='karman' uses von Karman instead of Dryden shapes.
-        A7 (opt-in, default 0.03 unchanged): z0_roughness_m="site" uses the site roughness in info["z0_m"] (Launch.engine() sets it to Launch.z0(), the land-cover map median)."""
+        A7 (opt-in, default 0.03 unchanged): z0_roughness_m="site" uses the site roughness in info["z0_m"] (Launch.engine() sets it to Launch.z0(), the land-cover map median).
+        FR-6 (opt-in, OFF by default): dryden_highpass_m=20 keeps only turbulence wavelengths <= 20 m, the scale ledger for profiles that already carry sub-grid wind (tempest_arknet subgrid="raw"). dryden_l_blend (R2-S4, opt-in): "pbl" or a height for the C1 length-scale blend (dryden.envelopes)."""
         from tempest_weather.flight import avionics, dryden
         if isinstance(z0_roughness_m, str):
             if z0_roughness_m != "site" or self.info.get("z0_m") is None:
@@ -298,7 +309,7 @@ class TempestFlightSimEngine:
         batch = self.sample_sobol(u[:, :k_atmo], run_id=run_id)
         if include_dryden_turbulence:
             gust = tuple(u[:, k_atmo + i] for i in range(4)) if u.shape[1] >= k_atmo + 4 else None
-            batch["fine"] = dryden.synthesize(batch["z"], batch["u"], batch["v"], batch["T"], dz=dz_fine_m, seed=turbulence_seed, gust=gust, z0=z0_roughness_m, run_id=run_id, exact_ar=exact_ar, uw_corr=uw_corr, spectrum=spectrum,
+            batch["fine"] = dryden.synthesize(batch["z"], batch["u"], batch["v"], batch["T"], dz=dz_fine_m, seed=turbulence_seed, gust=gust, z0=z0_roughness_m, run_id=run_id, exact_ar=exact_ar, uw_corr=uw_corr, spectrum=spectrum, highpass_m=dryden_highpass_m, l_blend=dryden_l_blend,
                                              **(dict(w=batch.get("w"), exact_n2=True, bl_floor0=True) if dryden_fixes else {}),
                                              **(dict(h_pbl_from_profile=True, gust_params=(batch["gust_mu"], batch["gust_beta"]) if batch.get("gust_mu") is not None else None) if dryden_modelling else {}))
         if include_avionics_bias:

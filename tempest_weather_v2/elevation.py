@@ -124,12 +124,10 @@ def offline(lat, lon, path):
     j = int(np.clip(np.searchsorted(lo, lon) - 1, 0, len(lo) - 2))
     fy = (lat - la[i]) / (la[i + 1] - la[i])
     fx = (lon - lo[j]) / (lo[j + 1] - lo[j])
-    v = (
-        el[i, j] * (1 - fy) * (1 - fx)
-        + el[i + 1, j] * fy * (1 - fx)
-        + el[i, j + 1] * (1 - fy) * fx
-        + el[i + 1, j + 1] * fy * fx
-    )
+    c = np.array([el[i, j], el[i + 1, j], el[i, j + 1], el[i + 1, j + 1]])
+    w = np.array([(1 - fy) * (1 - fx), fy * (1 - fx), (1 - fy) * fx, fy * fx])
+    ok = (w > 0) & np.isfinite(c) & (c >= NODATA)       # AUD-089: no NODATA / NaN corner enters the blend; zero-weight corners are ignored
+    v = float((c[ok] * w[ok]).sum() / w[ok].sum()) if ok.any() else None
     res = abs(la[1] - la[0]) * 111_000.0
     return _valid(v), res
 
@@ -167,7 +165,7 @@ def lookup(lat, lon, source="auto", timeout=6.0, cache=True, verify=False, tol_m
         raise ValueError(f"({lat}, {lon}) is not a valid latitude/longitude")
     k = _key(lat, lon)
     c = _cache_read() if cache else {}
-    if cache and k in c and source in ("auto", c[k]["source"]):
+    if cache and not verify and k in c and source in ("auto", c[k]["source"]):   # audit S3-014: verify=True must ask two services, not return one cached value
         return Elevation(**c[k])
 
     names = (

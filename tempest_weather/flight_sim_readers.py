@@ -17,6 +17,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from tempest_weather import _core
 from tempest_weather._core import RD, RV, GAMMA, G0, es_liquid, mixing_q
 
 
@@ -44,7 +45,7 @@ class _Tail:
     """T and p above the top height, integrated from the top values with standard lapse rates (100 m steps, to 86 km)."""
 
     def __init__(self, z_top, t_top, p_top, geopotential=True):
-        self.z = np.arange(z_top, 86000.0 + 100.0, 100.0)
+        self.z = np.arange(z_top, max(86000.0, z_top) + 100.0, 100.0)   # audit D3-006: a top above 86 km kept [] (IndexError); now at least [z_top]
         # IL-131 (ON by default since 2026-11-08): the standard lapse layers and the hydrostatic step are in GEOPOTENTIAL height; the grid above is geometric (51 m apart at 18 km)
         hp = (lambda z: _RE * z / (_RE + z)) if geopotential else (lambda z: z)
         t, lnp = [t_top], [math.log(p_top)]
@@ -68,7 +69,7 @@ class _Sample:
         self.u, self.v, self.T, self.p, self.RH = g("u"), g("v"), g("T"), g("p"), g("RH")
         self.w = g("w") if samples.get("w") is not None and np.isfinite(np.asarray(samples["w"][k], float)).all() else np.zeros_like(self.u)   # audit #40: w=None -> calm
         self.k = k
-        if pad_node and all(key in samples for key in ("t2m", "sp", "rh2m")) and all(np.isfinite(float(np.asarray(samples[key][k]))) for key in ("t2m", "sp", "rh2m")):
+        if pad_node and self.site < self.z[0] and all(key in samples for key in ("t2m", "sp", "rh2m")) and all(np.isfinite(float(np.asarray(samples[key][k]))) for key in ("t2m", "sp", "rh2m")):
             # IL-131 (plain bug, ON by default since 2026-11-08; pad_node=False = old behaviour): a node at the pad (0 m above ground) with the surface state, so conditions(pad) is (t2m, sp, rh2m) and not the 10 m values. Wind there is the 10 m wind
             # reduced by the log-law ratio ln(2 / z0) / ln(10 / z0) = 0.72 (z0 = 3 cm); the vertical wind is zero at the ground.
             f = float(pad_wind_factor)
@@ -133,4 +134,4 @@ class TempestAtmosphere:
             t, p = self.tail.at(altitude_m)
             q = 0.0                                              # dry air up there
         tv = t * (1 + (RV / RD - 1) * q)
-        return AtmosphereConditions(t, p, p / (RD * tv), math.sqrt(GAMMA * RD * tv))
+        return AtmosphereConditions(t, p, p / (RD * tv), math.sqrt((float(_core.gamma_moist(t, q)) if _core.SOS_VARIABLE else GAMMA) * RD * tv))   # audit D3-006: honour the T13 opt-in like thermo_column

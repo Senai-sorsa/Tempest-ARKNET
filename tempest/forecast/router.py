@@ -25,7 +25,13 @@ def check(s):
     return s
 
 
+def _finite(lead_days):
+    if not np.isfinite(np.asarray(lead_days, float)).all():   # audit S2-06: NaN lead gave mode C, climate weight 0 and ensemble weight NaN
+        raise ValueError(f"lead_days must be finite, got {lead_days!r}")
+
+
 def mode(lead_days, s=None):
+    _finite(lead_days)
     s = check({**DEFAULTS, **(s or {})})
     if lead_days <= s["p_days"]:
         return "P"
@@ -50,6 +56,7 @@ def ramp(x, start, end):
 
 def climate_weight(lead_days, s=None):
     """Share of samples that should come from the climate model at this lead (0 = all forecast side)."""
+    _finite(lead_days)
     s = check({**DEFAULTS, **(s or {})})
     lead = np.asarray(lead_days, float)
     w = np.where(lead > s["f2_days"], ramp(lead, *s["m_blend"]), 0.0)
@@ -58,7 +65,8 @@ def climate_weight(lead_days, s=None):
 
 def ensemble_weight(lead_days, s=None):
     """Share of samples from the live ensemble (versus the sub-seasonal / climate side) in the 10-15 day hand-over."""
-    s = {**DEFAULTS, **(s or {})}
+    _finite(lead_days)
+    s = check({**DEFAULTS, **(s or {})})
     return 1.0 - ramp(lead_days, *s["ens_blend"])
 
 

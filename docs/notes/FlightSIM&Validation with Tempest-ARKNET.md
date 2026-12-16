@@ -87,7 +87,7 @@ Pad air and wind along the climb (mean over the sampled atmospheres): Prometheus
 ## 6. Is the "adjust to actual values" mode built right?
 
 Yes, in two forms, both exercised here end to end:
-1. **`past` mode:** ERA5 for the exact hour, corrected to balloons. Works for any date 1990-2025 inside the NM/TX box once the ERA5 profile store is configured. *Flaw found and fixed during this work:* without the store path the tool silently returned the climate estimate. `Launch` now has `era5_store=`, warns loudly ("fell back to the climate generator") and says so in the trust line.
+1. **`past` mode:** ERA5 for the exact hour, corrected to balloons. Works for any date 1991-2025 inside the NM/TX box once the ERA5 profile store is configured. *Flaw found and fixed during this work:* without the store path the tool silently returned the climate estimate. `Launch` now has `era5_store=`, warns loudly ("fell back to the climate generator") and says so in the trust line.
 2. **`Launch.observe(wind_10m=, wind_from_deg=, temperature=)`:** conditions the whole atmosphere on launch-day measurements (Schur-complement update: the observed values are pinned and the rest moves with the learned vertical correlations). Here it was fed the ASOS values. **Limits:** it takes only 10 m wind, direction and 2 m temperature (not pressure yet, not a morning balloon: `sounding="auto"` is the R2 module, not built), and it is marked "not yet validated". Result: for Juno III it brought the apogee error from +4.7 % to +2.8 %; for Prometheus and Heart of Steel it changed little (+8.8 % -> +11.1 %, -4.0 % -> -4.2 %). Three flights and a proxy station: no conclusion.
 
 ## 7. Flaws and limits found

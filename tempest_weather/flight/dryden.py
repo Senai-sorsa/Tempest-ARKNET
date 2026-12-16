@@ -15,6 +15,7 @@ numpy only. Reproducible: the same seed gives the same field.
 import numpy as np
 
 KAPPA, G, CP = 0.40, 9.80665, 1004.7
+NYQUIST_EXACT = False   # audit D3-007 (opt-in): the real Nyquist bin of irfft carries phi, not 2 phi, in the variance; False = old normaliser (small effect unless nz is tiny)
 
 
 def pbl_height(z, T, ri_crit_dtheta=1.0, default=1200.0):
@@ -28,22 +29,26 @@ def pbl_height(z, T, ri_crit_dtheta=1.0, default=1200.0):
     return np.clip(h, 200.0, 3000.0)
 
 
-def envelopes(z, u, v, T, z0=0.03, h_pbl=1200.0, ell_cat=20.0, exact_n2=False, bl_floor0=False):
+def envelopes(z, u, v, T, z0=0.03, h_pbl=1200.0, ell_cat=20.0, exact_n2=False, bl_floor0=False, l_blend=None):
     """z (nz,) heights above ground (m); u, v, T (N, nz) on that grid -> dict of (N, nz) arrays: sigma_u, sigma_w, L_u, L_w, ri.
     h_pbl: a number or one value per profile (N,). Opt-in fixes (IL-130): exact_n2 uses N^2 = (g / T)(dT/dz + g / cp) (the linearised theta made N^2 31 % low at 10 km, 45 % at 18 km);
-    bl_floor0 lets the boundary-layer factor go to 0 above the layer and adds a 0.05 m/s background (the 0.05 floor leaked surface turbulence up to 18 km)."""
+    bl_floor0 lets the boundary-layer factor go to 0 above the layer and adds a 0.05 m/s background (the 0.05 floor leaked surface turbulence up to 18 km).
+    l_blend (FR-8 / R2-S4, opt-in): None = the MIL piecewise L(z); "pbl" or a height (m) = a C1 blend in log L from the boundary-layer forms (L_w = z / 2, L_u = the MIL
+    formula, flat above 1000 ft where its slope is ~0) to the free-air 533 m (1750 ft), tanh of width 300 m centred on h_pbl ("pbl") or on that height."""
+    if not 0.0 < z0 < 10.0:                                                   # audit D3-007: log(10 / z0) <= 0 gave inf / negative u*
+        raise ValueError(f"z0 must be in (0, 10) m, got {z0}")
     z_s = np.maximum(z, 2.0)
     speed = np.hypot(u, v)
     v10 = np.array([np.interp(10.0, z_s, s) for s in speed])
     u_star = KAPPA * np.maximum(v10, 0.5) / np.log(10.0 / z0)
-    du, dv = np.gradient(u, z_s, axis=1), np.gradient(v, z_s, axis=1)
+    du, dv = np.gradient(u, z, axis=1), np.gradient(v, z, axis=1)   # audit AUD-012: z, not z_s (z_s repeats 2 m when z starts at 0)
     shear2 = np.maximum(du ** 2 + dv ** 2, 1e-6)
     if exact_n2:
-        n2 = (G / np.maximum(T, 150.0)) * (np.gradient(T, z_s, axis=1) + G / CP)
+        n2 = (G / np.maximum(T, 150.0)) * (np.gradient(T, z, axis=1) + G / CP)
         ri = n2 / shear2
     else:
         theta = T * (1.0 + 0.0098 * z_s[None, :] / np.maximum(T, 200.0))
-        dth = np.gradient(theta, z_s, axis=1)
+        dth = np.gradient(theta, z, axis=1)
         ri = (G / np.maximum(theta, 200.0)) * dth / shear2
     cat = np.sqrt(shear2) * ell_cat * np.clip((0.25 - ri) / 0.25, 0.0, 1.0)
     hp = np.asarray(h_pbl, float).reshape(-1, 1) if np.ndim(h_pbl) else float(h_pbl)
@@ -59,6 +64,14 @@ def envelopes(z, u, v, T, z0=0.03, h_pbl=1200.0, ell_cat=20.0, exact_n2=False, b
     L_w = np.clip(np.where(z_s < 305.0, 0.5 * z_s, 152.0), 2.5, 533.0)
     L_u = np.where(z_s < 304.8, 0.3048 * h_ft / (0.177 + 0.000823 * h_ft) ** 1.2, np.interp(z_s, [304.8, 609.6], [304.8, 533.0]))   # 1000 ft at 1000 ft, linear to 1750 ft at 2000 ft
     L_u = np.clip(L_u, 2.5, 533.0)
+    if l_blend is not None:
+        zc = hp if l_blend == "pbl" else float(l_blend)
+        sb = 0.5 * (1.0 + np.tanh((z_s[None, :] - zc) / 300.0))
+        Lw_bl = np.maximum(0.5 * z_s, 2.5)
+        Lu_bl = np.maximum(0.3048 * h_ft / (0.177 + 0.000823 * h_ft) ** 1.2, 2.5)
+        L_w = np.exp((1 - sb) * np.log(Lw_bl)[None, :] + sb * np.log(533.0))
+        L_u = np.exp((1 - sb) * np.log(Lu_bl)[None, :] + sb * np.log(533.0))
+        L_w, L_u = (np.broadcast_to(x, sigma_u.shape) for x in (L_w, L_u))
     return dict(sigma_u=sigma_u, sigma_w=sigma_w, L_u=np.broadcast_to(L_u, sigma_u.shape), L_w=np.broadcast_to(L_w, sigma_u.shape), ri=ri)
 
 
@@ -90,7 +103,7 @@ def _karman_field(n_rows, nz, dz, L, rng, kind):
     phi[:, 0] = 0.0                                                          # no mean
     coef = np.sqrt(phi) * (rng.standard_normal(phi.shape) + 1j * rng.standard_normal(phi.shape))
     x = np.fft.irfft(coef, n=m, axis=1)[:, :nz]
-    var = (4.0 * phi[:, 1:-1].sum(1) + 2.0 * phi[:, -1]) / m ** 2                 # the spectrum's own variance (E|coef|^2 = 2 phi); normalising each row by its SAMPLE sd overstated the variance across rows by 8-15 %
+    var = (4.0 * phi[:, 1:-1].sum(1) + (1.0 if NYQUIST_EXACT else 2.0) * phi[:, -1]) / m ** 2                 # the spectrum's own variance (E|coef|^2 = 2 phi); normalising each row by its SAMPLE sd overstated the variance across rows by 8-15 %
     return x / np.sqrt(np.maximum(var, 1e-30))[:, None]
 
 
@@ -101,14 +114,18 @@ def one_minus_cos(z, z_start, half_len, peak):
 
 
 def synthesize(z_coarse, u, v, T, dz=2.0, seed=0, gust=None, z0=0.03, h_pbl=1200.0, ell_cat=20.0, nsub=8, z_top=None, w=None, exact_n2=False, bl_floor0=False,
-               h_pbl_from_profile=False, gust_params=None, run_id=None, block=256, exact_ar=False, _rng=None, uw_corr=None, spectrum="dryden"):
+               h_pbl_from_profile=False, gust_params=None, run_id=None, block=256, exact_ar=False, _rng=None, uw_corr=None, spectrum="dryden", highpass_m=None, l_blend=None):
     """Fine-grid fields for N profiles. z_coarse (nz,) heights above ground, u, v, T (N, nz). gust: None or (u_alt, u_len, u_dir, u_mag) uniforms in (0, 1) (scalars or (N,) arrays) for the
     1-cos gust: start altitude over 0 .. 12 km, half-wavelength 15 .. 150 m, direction 0 .. 2 pi, peak 3 .. 15 m/s. -> dict: z, u_total, v_total, w_total (N, nzf), u_turb, v_turb, w_turb,
     gust_u, gust_v, sigma_u, sigma_w.
     Opt-in fixes (all off = the old behaviour): w (N, nz) resolved vertical wind added to w_total (IL-130); exact_n2, bl_floor0 (see `envelopes`); h_pbl_from_profile estimates the layer depth
     per profile (IL-135); run_id (F1/F2, opt-in) keys the noise on (seed, run_id, row block) so different runs get different noise and a run of N rows starts with exactly the rows of a run of fewer (the old
     seed + 0 stream repeated the same noise in every batch and changed with N); block = rows per noise block; exact_ar (S1, opt-in) steps the transverse Dryden filter with its exact discrete
-    transition and noise covariance (one step per dz, stationary start, no burn-in, no Euler sub-steps); gust_params = (gust_mu, gust_beta) arrays (N,) draw the 1-cos peak from the sample's own gust law (Gumbel-type, mean mu, scale beta) instead of uniform 3-15 m/s (IL-135)."""
+    transition and noise covariance (one step per dz, stationary start, no burn-in, no Euler sub-steps); gust_params = (gust_mu, gust_beta) arrays (N,) draw the 1-cos peak from the sample's own gust law (Gumbel-type, mean mu, scale beta) instead of uniform 3-15 m/s (IL-135).
+    highpass_m (FR-6 scale ledger, opt-in): drop horizontal turbulence at wavelengths > highpass_m (m) along the path, for use with sub-grid wind that already holds those scales
+    (tempest_arknet subgrid="raw", 20 m); w and the gust are unchanged. l_blend: see `envelopes` (R2-S4, opt-in)."""
+    if uw_corr and abs(float(uw_corr)) > 1.0:                                # audit D3-007: sqrt(1 - rho^2) is NaN for |rho| > 1
+        raise ValueError(f"uw_corr must be in [-1, 1], got {uw_corr}")
     z_coarse = np.asarray(z_coarse, float)
     u, v, T = (np.atleast_2d(np.asarray(a, float)) for a in (u, v, T))
     N = len(u)
@@ -120,7 +137,8 @@ def synthesize(z_coarse, u, v, T, dz=2.0, seed=0, gust=None, z0=0.03, h_pbl=1200
             g = None if gust is None else tuple(sub(x) for x in gust)
             gp = None if gust_params is None else tuple(sub(x) for x in gust_params)
             parts.append(synthesize(z_coarse, u[sl], v[sl], T[sl], dz, seed, g, z0, sub(h_pbl) if np.ndim(h_pbl) else h_pbl, ell_cat, nsub, z_top, None if w is None else np.asarray(w, float)[sl],
-                                    exact_n2, bl_floor0, h_pbl_from_profile, gp, run_id, block, exact_ar, np.random.default_rng(np.random.SeedSequence([int(seed), int(run_id), b0 // block])), uw_corr=uw_corr, spectrum=spectrum))
+                                    exact_n2, bl_floor0, h_pbl_from_profile, gp, run_id, block, exact_ar, np.random.default_rng(np.random.SeedSequence([int(seed), int(run_id), b0 // block])), uw_corr=uw_corr, spectrum=spectrum,
+                                    highpass_m=highpass_m, l_blend=l_blend))
         return {k: (parts[0][k] if k == "z" else np.concatenate([p[k] for p in parts])) for k in parts[0]}
     z_top = z_top or z_coarse[-1]
     zf = np.arange(z_coarse[0], z_top + dz, dz)
@@ -128,7 +146,7 @@ def synthesize(z_coarse, u, v, T, dz=2.0, seed=0, gust=None, z0=0.03, h_pbl=1200
     uf, vf, Tf = interp(u), interp(v), interp(T)
     if h_pbl_from_profile:
         h_pbl = pbl_height(zf, Tf)
-    env = envelopes(zf, uf, vf, Tf, z0, h_pbl, ell_cat, exact_n2=exact_n2, bl_floor0=bl_floor0)
+    env = envelopes(zf, uf, vf, Tf, z0, h_pbl, ell_cat, exact_n2=exact_n2, bl_floor0=bl_floor0, l_blend=l_blend)
     rng = _rng if _rng is not None else (np.random.default_rng(np.random.SeedSequence([int(seed), int(run_id), 0])) if run_id is not None else np.random.default_rng(seed))
     nz = len(zf)
     ug, vg, wg = np.zeros((N, nz)), np.zeros((N, nz)), np.zeros((N, nz))
@@ -183,6 +201,9 @@ def synthesize(z_coarse, u, v, T, dz=2.0, seed=0, gust=None, z0=0.03, h_pbl=1200
         hp = np.broadcast_to(np.asarray(h_pbl, float).reshape(-1, 1) if np.ndim(h_pbl) else float(h_pbl), (N, nz))
         rho = float(uw_corr) * np.clip(1.0 - zf[None, :] / hp, 0.0, 1.0) ** 1.5
         wg = np.sqrt(1.0 - rho ** 2) * wg - rho * env["sigma_w"] * u_par / np.maximum(env["sigma_u"], 1e-9)
+    if highpass_m:                                                            # FR-6 ledger: keep only wavelengths <= highpass_m (sub-grid wind carries the longer ones)
+        kk = np.fft.rfftfreq(nz, d=dz) < 1.0 / float(highpass_m)
+        ug, vg = (np.fft.irfft(np.where(kk, 0, np.fft.rfft(x, axis=1)), n=nz, axis=1) for x in (ug, vg))
     gu = gv = np.zeros((N, nz))
     if gust is not None:
         ua, ul, ud, um = (np.broadcast_to(np.asarray(g, float), (N,)) for g in gust)

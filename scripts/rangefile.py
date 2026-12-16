@@ -22,7 +22,12 @@ class RangeFile(io.RawIOBase):
         return self.pos
 
     def seek(self, off, whence=0):
-        self.pos = off if whence == 0 else self.pos + off if whence == 1 else self.size + off
+        if whence not in (0, 1, 2):   # audit AUD-137
+            raise ValueError(f"invalid whence {whence}")
+        pos = off if whence == 0 else self.pos + off if whence == 1 else self.size + off
+        if pos < 0:
+            raise ValueError("negative seek position")
+        self.pos = pos
         return self.pos
 
     def _blk(self, i):
@@ -52,6 +57,8 @@ class RangeFile(io.RawIOBase):
             blk = self._blk(i)
             off = p - i * self.block
             take = min(n - len(out), len(blk) - off)
+            if take <= 0:   # audit AUD-137: a short block would loop forever
+                raise IOError(f"short range response for block {i} ({len(blk)} bytes)")
             out += blk[off:off + take]
             p += take
         buf[:n] = out

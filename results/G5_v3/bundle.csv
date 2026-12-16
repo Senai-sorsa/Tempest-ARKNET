@@ -1,0 +1,12 @@
+file,mb
+generator_int8.onnx,32.29
+gates.json,0.00
+pool_generator_global_v3_s0.calib2021.npz,0.22
+clim_2deg.npz,34.48
+koppen.npz,0.62
+aoa_v3.npz,4.69
+egpd.npz,0.00
+balloon_cov.npz,0.03
+tropo_clim.npz,0.05
+curve.npz,0.00
+TOTAL,72.38

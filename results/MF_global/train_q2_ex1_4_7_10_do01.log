@@ -1,0 +1,16 @@
+epoch 0: train 0.4119 val 0.4088
+epoch 1: train 0.4030 val 0.4053
+epoch 2: train 0.4028 val 0.4027
+epoch 3: train 0.4014 val 0.4017
+epoch 4: train 0.3985 val 0.4009
+epoch 5: train 0.4042 val 0.4001
+epoch 6: train 0.4085 val 0.3994
+epoch 7: train 0.3920 val 0.3993
+epoch 8: train 0.4018 val 0.3988
+epoch 9: train 0.3861 val 0.3985
+epoch 10: train 0.3937 val 0.3982
+epoch 11: train 0.3970 val 0.3981
+epoch 12: train 0.3900 val 0.3979
+epoch 13: train 0.4006 val 0.3979
+epoch 14: train 0.3894 val 0.3979
+wrote results/MF_global/q2_ex1_4_7_10_do01.pt: best validation CRPS (standardised) 0.3979

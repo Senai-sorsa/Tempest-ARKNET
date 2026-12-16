@@ -69,6 +69,7 @@ def _speed_space_update(cond_u, cond_v, prior_speed, obs_speed, rho, z, rng):
 
 INFLATE_DECAY_M = None        # Gemini bug 2 was NOT a bug: the scalar 1.5 inflation at every height is what the balloon check (s6_condition_eval.py) found calibrated; fading it with distance (1500 m tried) drops the 90 % coverage of the unobserved upper levels from 0.88-0.94 back to 0.82-0.85 and loses a little CRPS. None = the scalar (as before the audit); a number in metres switches the fading on
 MEASURED_GUST_LAW = True       # W8c (a plain mismatch, B23): after observe(wind_10m=...) the gust uses api._gust_params_measured, the law fitted on MEASURED winds (validation CRPS 0.93 -> 0.51, 16+ m/s 12.95 -> 1.40); False = the model-wind law as before
+GUST_DRAWS = True               # audit S3-002: each member's gust is a draw from its Gumbel (the 90 % coverage 0.94-0.98 was validated on draws); False = every member's median gust as before (under-dispersed tails)
 
 FORMAT_VERSION = 1
 
@@ -199,20 +200,16 @@ class Launch:
             elif self._site is not None and self._site.elevation_m is not None:
                 self._elev = (float(self._site.elevation_m), "site-registry", [])
             else:
+                import contextlib
                 from tempest_weather_v2 import _net
-                prev_offline = _net._offline   # audit #41: restore the caller's setting, not the environment default
                 try:
-                    if self.offline:
-                        _net.set_offline(True)
-                    e = E.lookup(self.lat, self.lon)
+                    with (_net.offline_here() if self.offline else contextlib.nullcontext()):   # audit S1-13: this thread only, no global flip
+                        e = E.lookup(self.lat, self.lon)
                     self._elev = (float(e.m), e.source, ["elevation-source-" + e.source] if e.note else [])
                 except Exception as ex:   # noqa: BLE001  (all services failed, or offline)
                     self._elev = (None, "model-grid", ["elevation-from-model-grid"])
                     if self.verbose:
                         print(f"elevation lookup failed: {ex}")
-                finally:
-                    if self.offline:
-                        _net.set_offline(prev_offline)
         return self._elev
 
     # ---- time
@@ -535,6 +532,8 @@ class Launch:
             if v is not None:
                 obs[k] = v
         soft = any(v is not None for v in (age_hours, distance_km, elevation_diff_m))
+        if speed_space is False:    # audit S3-011: an explicit False clears a flag a chained earlier observe() set
+            obs.pop("_speed_space", None)
         if speed_space or (speed_space is None and OBS_SPEED_SPACE and soft):   # W6: update the 10 m speed in normal-score space of the prior's own speed distribution (see _speed_space_update); default for soft observations
             obs["_speed_space"] = True
         if t_update:                # G2-2 (opt-in, off by default; port rerun 2026-11-20 did not reproduce, New_Plan 28.11 item 13): widen the conditioned spread when the readings are far from the prior (_t_widen_factor)
@@ -564,7 +563,8 @@ class Launch:
         p = NC.predict(station, t_utc, history, int(lead))
         lat_s, lon_s, el_s = O.STATIONS[station]
         dist = O.haversine_km(self.lat, self.lon, lat_s, lon_s)
-        elev = float(self._ensure_pool()["samples"]["elevation_m"]) if self._pool is not None else (self.elevation_info()[0] or 0.0)
+        elev = float(self._ensure_pool()["samples"]["elevation_m"]) if self._pool is not None else self.elevation_info()[0]
+        elev = float(self._ensure_pool()["samples"]["elevation_m"] if elev is None else elev)     # audit S1-09: a raw (lat, lon) site offline gave 0 m
         if dist < O.OWN_STATION_KM:
             g = p["gain"]
             u, v = (p["clim"][i] + p["clim_sd"][i] * p["anomaly"][i] / g for i in (0, 1))
@@ -603,12 +603,18 @@ class Launch:
         z = [float(x) - elev for x in profile["heights_asl_m"]]
         if not (len(z) == len(profile["u"]) == len(profile["v"])) or len(z) < 2:
             raise ValueError(f"the {site} radar profile needs at least two levels with one u and one v each (got {len(z)} heights, {len(profile['u'])} u, {len(profile['v'])} v)")
+        zz, uu, vv = (np.asarray(a, float) for a in (z, profile["u"], profile["v"]))      # audit S3-012: np.interp needs finite, increasing heights
+        ok = np.isfinite(zz) & np.isfinite(uu) & np.isfinite(vv)
+        o = np.argsort(zz[ok], kind="stable")
+        z, pu, pv = zz[ok][o].tolist(), uu[ok][o], vv[ok][o]
+        if len(z) < 2:
+            raise ValueError(f"the {site} radar profile has fewer than two levels with finite height, u and v")
         rad = {}
         for h in levels_m:
             if float(h) not in [float(x) for x in _core.HEIGHTS]:
                 raise ValueError(f"radar level {h} m is not a model height ({list(_core.HEIGHTS)})")
             if z and min(z) <= h <= max(z):
-                rad[float(h)] = (float(np.interp(h, z, profile["u"])), float(np.interp(h, z, profile["v"])))
+                rad[float(h)] = (float(np.interp(h, z, pu)), float(np.interp(h, z, pv)))
         if not rad:
             raise ValueError(f"the {site} profile ({min(z):.0f}-{max(z):.0f} m above the pad) covers none of the levels {list(levels_m)}")
         obs = dict(self._obs)
@@ -681,8 +687,10 @@ class Launch:
         from tempest_weather_v2 import obs as O
         r = self.resolved_window()
         t0 = r.cells_utc[len(r.cells_utc) // 2].astype("datetime64[s]").astype(datetime).replace(tzinfo=_tz.utc)
-        stop = min(t0, now) if now is not None else t0                       # a report cannot be newer than the real clock
-        elev = float(self._ensure_pool()["samples"]["elevation_m"]) if self._pool is not None else (self.elevation_info()[0] or 0.0)
+        from tempest_weather_v2.timeutil import as_utc
+        stop = min(t0, as_utc(now)) if now is not None else t0              # a report cannot be newer than the real clock (audit S3-006: `now` may be naive UTC or an ISO string)
+        elev = float(self._ensure_pool()["samples"]["elevation_m"]) if self._pool is not None else self.elevation_info()[0]
+        elev = float(self._ensure_pool()["samples"]["elevation_m"] if elev is None else elev)     # audit S1-09: a raw (lat, lon) site offline gave 0 m
         tried, rejected = [], []
         for sid, dist, el in O.nearest(self.lat, self.lon, k=k, max_km=max_km):
             t, m = O.latest_report(sid, stop, hours=hours, fetch=fetch)
@@ -844,7 +852,9 @@ class Launch:
         u3, v3 = u[:, k3].mean(1), v[:, k3].mean(1)
         d["wind_3km"], d["wind_3km_from_deg"], d["_u3"], d["_v3"] = np.hypot(u3, v3), W.wind_from_deg(u3, v3), u3, v3
         if s.get("gust_mu") is not None and np.isfinite(np.asarray(s["gust_mu"], float)).all():
-            d["gust"] = np.maximum(np.asarray(s["gust_mu"], float) - np.asarray(s["gust_beta"], float) * np.log(-np.log(0.5)), d["wind_10m"])
+            mu_g, be_g = np.asarray(s["gust_mu"], float), np.asarray(s["gust_beta"], float)
+            q_g = np.random.default_rng(np.random.SeedSequence([self.seed, 7])).random(len(mu_g)) if GUST_DRAWS else np.full(len(mu_g), 0.5)
+            d["gust"] = np.maximum(mu_g - be_g * np.log(-np.log(q_g)), d["wind_10m"])   # audit S3-002: one Gumbel draw per member, clipped at the wind (the law's validated use)
         d["humidity"] = rh2m
         d["dew_point"] = W.dew_point_k(t2m, rh2m) - 273.15
         q = _core.mixing_q(t2m, rh2m, sp)
@@ -934,7 +944,9 @@ class Launch:
             vals["wind_10m_std"] = max(vals["gust"] - vals["wind_10m"], 0.0) / 3.0
         else:
             flags.append("gust-model-not-available")
-        site_decl = self._site.declination() if self._site else W.declination_deg(self.lat, self.lon, 2026.9)
+        mid = np.asarray(pool["launch_times"]).astype("datetime64[s]").astype("int64")
+        year = float(np.clip(1970.0 + np.median(mid) / (365.2425 * 86400.0), 2020.0, 2030.0))   # audit S1-18: the launch date, not a fixed 2026.9 (IGRF-13 SV, clipped to 2020-30)
+        site_decl = self._site.declination(year) if self._site else W.declination_deg(self.lat, self.lon, year)
         return Weather(vals, units=self.units, all_fields=all, label=label, flags=flags, provenance=self.provenance, trust=self.trust, declination=site_decl, notes=notes)
 
     def ground_wind_profile(self, percentiles=(10, 50, 90)):
@@ -960,7 +972,8 @@ class Launch:
         """Best-fit distribution per parameter and its empirical quantile table. spread='typical' needs weather-only variability, which the pool does not separate: it is flagged and 'full' is used."""
         if spread not in ("full", "typical"):
             raise ValueError("spread must be 'full' or 'typical'")
-        d = self._derive(self._ensure_pool()["samples"])
+        pool = self._ensure_pool()
+        d = self._derive(pool["samples"], pool["launch_times"])   # audit S3-020: z0 per sample month, as the other _derive callers
         out = {}
         for name in ([variables] if isinstance(variables, str) else variables):
             key = names.resolve_name(name)
@@ -980,7 +993,8 @@ class Launch:
 
     # ---- Call 3: couple()
     def couple(self, variables, method="whole_sample", k=None):
-        d = self._derive(self._ensure_pool()["samples"])
+        pool = self._ensure_pool()
+        d = self._derive(pool["samples"], pool["launch_times"])   # audit S3-020
         keys = [names.resolve_name(v) for v in variables]
         for kk in keys:
             if kk not in d:
@@ -1037,6 +1051,8 @@ class Launch:
         a1 = np.mean(e * (len(e) - 1 - np.arange(len(e))) / max(len(e) - 1, 1))    # Hosking-Wallis moment a1 = E[X (1 - F)] on the sorted exceedances
         xi = float(np.clip(2.0 - b0 / max(b0 - 2 * a1, 1e-12), -0.5, 0.3))     # k = a0 / (a0 - 2 a1) - 2, xi = -k
         sig = max(2 * b0 * a1 / max(b0 - 2 * a1, 1e-12), 1e-6)
+        if b0 - 2 * a1 <= 1e-9 * max(b0, 1e-12):   # audit S6-005: equal exceedances make the PWM denominator ~0 (scale ~1e12); use the exponential tail
+            xi, sig = 0.0, max(b0, 1e-6)
         k = int(strata)
         levels = float(quantile) + (1.0 - float(quantile)) * (np.arange(k) + 0.5) / k
         p = (levels - 0.95) / 0.05
@@ -1070,6 +1086,8 @@ class Launch:
         offsets: hours after the start of the launch window. -> list of AtmosphereSet, one per offset (same sample index = same trajectory). The ordinary pool keeps drawing each sample at its own random time
         of the window, which is right for one launch at an unknown time; use this when the same flight is tried at several hours. Needs assets with a lag-correlation table (api.atmosphere_sequence)."""
         n = int(n or self.n)
+        if self._obs or self._hrrr:   # audit S3-004: the sequence is drawn from the generator alone; say so instead of silently dropping the conditioning
+            warnings.warn("Launch.sequence() ignores this Launch's observations / HRRR anchor / site calibration: the sequence is the unconditioned climate generator", stacklevel=2)
         r = self.resolved_window()
         elev_m, _, _ = self.elevation_info()
         when = r.cells_utc[0].astype(datetime).replace(tzinfo=timezone.utc).isoformat()
@@ -1115,7 +1133,8 @@ class Launch:
         s = pool["samples"]
         meta = dict(format_version=FORMAT_VERSION, package_version=__version__, lat=self.lat, lon=self.lon, tz=self.tz_name, units=self.units, seed=self.seed, n=self.n,
                     site=self._site.name if self._site else None, window=pool["window"], modes=pool["modes"], elevation_source=pool["elevation_source"], flags=pool["flags"],
-                    provenance=self.provenance, day_share=pool["day_share"], obs={k: str(v) for k, v in self._obs.items()}, hrrr_note=self._hrrr["note"] if self._hrrr else None)
+                    provenance=self.provenance, day_share=pool["day_share"], obs={k: str(v) for k, v in self._obs.items()}, hrrr_note=self._hrrr["note"] if self._hrrr else None,
+                    created_utc=self.created.isoformat())   # audit S1-05: load() restores it, so stale() still sees the real age
         arrays = {f"s_{k}": np.asarray(v) for k, v in s.items()}
         arrays["launch_times"] = pool["launch_times"].astype("datetime64[s]").astype("int64")
         meta["sha256"] = _arrays_sha(arrays)                  # 5.2.20: the archive is hash-stamped; load refuses a file whose numbers changed
@@ -1141,6 +1160,8 @@ class Launch:
         if meta.get("site"):
             object.__setattr__(L, "_site", get_site(meta["site"]))
         object.__setattr__(L, "_loaded", True)
+        if meta.get("created_utc"):
+            object.__setattr__(L, "created", timeutil.as_utc(meta["created_utc"]))
         # the saved samples already carry the observations / HRRR anchor, but load does not restore them; keep the label so a reloaded file says what its numbers are
         notes, o = [], meta.get("obs") or {}
         n_obs = sum(not k.startswith("_") for k in o)
@@ -1153,9 +1174,7 @@ class Launch:
 
     def stale(self, now=None):
         """C1: True when the real clock has moved into a mode that differs from the one used (e.g. a climate estimate for a time that has since become a forecast)."""
-        now = now or datetime.now(timezone.utc)
-        if now.tzinfo is None:                                         # AU-17: a naive time is UTC, as everywhere else in the tool
-            now = now.replace(tzinfo=timezone.utc)
+        now = timeutil.as_utc(now or datetime.now(timezone.utc))      # AU-17: a naive time is UTC; audit S1-05: ISO strings too
         return (now - self.created).total_seconds() > 6 * 3600
 
     def __repr__(self):
@@ -1194,7 +1213,8 @@ class Launches:
         key = names.resolve_name(variable)
         out = []
         for L in self.launches:
-            x = L._derive(L._ensure_pool()["samples"])[key]
+            pool = L._ensure_pool()
+            x = L._derive(pool["samples"], pool["launch_times"])[key]   # audit S3-020
             out.append(np.nanpercentile(x, [50, 10, 90]))
         return np.array(out)
 

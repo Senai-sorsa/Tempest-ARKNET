@@ -20,7 +20,11 @@ def apply(table, x, month=None):
     """x (N, m, D) -> x + shift per column, kept inside the physical ranges. A (12, D) table (loop 2 H6, --by-month) needs month (N,) 1..12."""
     from tempest.generator.sample import clip_ranges
     sh = np.asarray(table["shift"])
-    sh = sh[None, None, :] if sh.ndim == 1 else sh[np.asarray(month, int) - 1][:, None, :]
+    if sh.ndim != 1:
+        month = np.atleast_1d(np.asarray(month, int))
+        if ((month < 1) | (month > 12)).any():                        # audit AUD-043: month 0 wrapped to December
+            raise ValueError("month must be 1..12")
+    sh = sh[None, None, :] if sh.ndim == 1 else sh[month - 1][:, None, :]
     return clip_ranges((x + sh).astype(x.dtype))
 
 

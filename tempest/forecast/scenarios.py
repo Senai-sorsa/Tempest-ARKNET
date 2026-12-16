@@ -15,6 +15,8 @@ def scenarios(samples, outcome_fn, pcts=(1, 25, 50, 75, 99), weights=None):
     n = len(out)
     if out.ndim != 1:
         raise ValueError("outcome_fn must return one number per sample")
+    if not np.isfinite(out).all():   # audit S2-04: a NaN outcome made every percentile pick sample 0
+        raise ValueError(f"outcome_fn returned {int((~np.isfinite(out)).sum())} non-finite values of {n}; drop or fix those samples first")
     if weights is None:
         targets = np.percentile(out, pcts)
     else:  # weighted percentiles (sample weights from the coupled file)
@@ -25,6 +27,7 @@ def scenarios(samples, outcome_fn, pcts=(1, 25, 50, 75, 99), weights=None):
         cw = np.cumsum(np.asarray(weights, float)[order])
         cw = (cw - 0.5 * np.asarray(weights, float)[order]) / cw[-1]
         targets = np.interp(np.asarray(pcts) / 100.0, cw, out[order])
-    picks = [int(np.argmin(np.abs(out - t))) for t in targets]
+    dist_ok = np.ones(n, bool) if weights is None else np.asarray(weights, float) > 0   # audit D2-007: never pick a zero-weight sample
+    picks = [int(np.argmin(np.where(dist_ok, np.abs(out - t), np.inf))) for t in targets]
     return [dict(percentile=p, index=i, outcome=float(out[i]), target=float(t), sample={k: v[i] for k, v in samples.items() if hasattr(v, "__len__") and len(v) == n})
             for p, i, t in zip(pcts, picks, targets)]

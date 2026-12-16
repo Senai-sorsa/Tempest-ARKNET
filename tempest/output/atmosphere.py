@@ -96,6 +96,11 @@ class Atmosphere:
         if "gmst" in feat.FEATURES:
             extras_kw = indices.feature_extras(feat.FEATURES, self.table, self.gm_table, pd.DatetimeIndex([t_utc]))
             extras_kw = {k: np.repeat(v, total) for k, v in extras_kw.items()}
+            if "oni_lag3" in extras_kw and not np.isfinite(extras_kw["oni_lag3"]).all():   # audit AUD-010: a future lag month was NaN -> all-NaN atmospheres
+                known = self.table.dropna(subset=["oni", "qbo30", "qbo50", "wwv"])
+                month = t_utc.to_period("M").to_timestamp()
+                h = int(min(60, (month.year - known.index[-1].year) * 12 + month.month - known.index[-1].month))
+                extras_kw["oni_lag3"] = index_forecast.draw_lag(known, known.index[-1], max(h, 1), 3, drv[:, 0], rng).astype(np.float32)
         cond = feat.features(self.pt_lat[row_pt], self.pt_lon[row_pt], elev_row, elev_row, doy, sh, t_utc.year, drv[:, 0], drv[:, 1], drv[:, 2], drv[:, 3], **extras_kw)
         phys = spread.apply(self.cal, self.sampler.profiles(cond).reshape(groups, M_CAL, -1)).reshape(total, -1)[:n]
         cond = cond[:n]

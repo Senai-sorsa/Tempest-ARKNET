@@ -52,7 +52,7 @@ def load_asos(st, years):
                 if kt > 0 and d is None:
                     continue
                 h = (t + timedelta(minutes=30)).replace(minute=0, second=0, microsecond=0)
-                if abs((t - h).total_seconds()) > 20 * 60 and (h - t).total_seconds() > 20 * 60:
+                if abs((t - h).total_seconds()) > 20 * 60:   # audit AUD-139: :21-:29 slipped through the old second clause
                     continue
                 if kt == 0:
                     uv = (0.0, 0.0)
