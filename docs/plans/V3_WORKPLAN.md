@@ -27,11 +27,11 @@ Order = cheapest safe first, then DEV experiments.
 
 | Id | Item (plan ref) | Pass rule (set before) |
 |---|---|---|
-| V3-01 | Gravity + geodesy + frames + solar (1.2): WGS84 Somigliana + J2 / free-air height term, geopotential H, geodetic <-> ECEF <-> ENU / NED, solar zenith / azimuth, local solar time | tests against closed-form values (g at equator / pole, H(z) inverse, ECEF round trip < 1 mm, solar noon zenith = abs(lat - decl) +- 0.5 deg) |
-| V3-02 | Derived thermo / gas / transport suite (1.3): Tv, theta, theta_e, scale height, gamma, a, Mw, cp, cv, R, mu (Sutherland), nu, k, Re/L, refractivity N, q, Td, e, r, LCL | tests vs US76 sea-level values (mu 1.789e-5, a 340.3 m/s, k 0.02533) and textbook moist values; pure function, no default change |
-| V3-03 | Trace-gas table (1.3): well-mixed VMRs (N2, O2, Ar, CO2, CH4, N2O) + MSIS species if available | number densities sum to n = p / kT within 0.1 % |
-| V3-04 | > 80 km splice (1.1): C1 cosine fairing 70-85 km into NRLMSIS 2.1 (pymsis, if the wheel is small), fixed or user F10.7 / Ap | continuity: value and slope jump at both fairing ends < 1 %; opt-in only |
-| V3-05 | Auxiliary-profile fairing (1.4): 5 km cosine `fair_auxiliary_profile()` + GRAM-style CSV writer | exact data below the obs top, exact model above top + 5 km, monotone weight |
+| V3-01 | Gravity + geodesy + frames + solar (1.2): WGS84 Somigliana + J2 / free-air height term, geopotential H, geodetic <-> ECEF <-> ENU / NED, solar zenith / azimuth, local solar time | tests against closed-form values (g at equator / pole, H(z) inverse, ECEF round trip < 1 mm, solar noon zenith = abs(lat - decl) +- 0.5 deg) -> **0ov PASS** |
+| V3-02 | Derived thermo / gas / transport suite (1.3): Tv, theta, theta_e, scale height, gamma, a, Mw, cp, cv, R, mu (Sutherland), nu, k, Re/L, refractivity N, q, Td, e, r, LCL | tests vs US76 sea-level values (mu 1.789e-5, a 340.3 m/s, k 0.02533) and textbook moist values; pure function, no default change -> **0ov PASS** |
+| V3-03 | Trace-gas table (1.3): well-mixed VMRs (N2, O2, Ar, CO2, CH4, N2O) + MSIS species if available | number densities sum to n = p / kT within 0.1 % -> **0ov PASS** |
+| V3-04 | > 80 km splice (1.1): C1 cosine fairing 70-85 km into NRLMSIS 2.1 (pymsis, if the wheel is small), fixed or user F10.7 / Ap | continuity: value and slope jump at both fairing ends < 1 %; opt-in only -> **0ov PASS** |
+| V3-05 | Auxiliary-profile fairing (1.4): 5 km cosine `fair_auxiliary_profile()` + GRAM-style CSV writer | exact data below the obs top, exact model above top + 5 km, monotone weight -> **0ov PASS** |
 | V3-06 | Dalcher-Kalnay damping for Mode F leads (Track 5) vs the GX1 cosine ramp | DEV 2022-23 CRPS: no cell worse with CI > 0 and >= 1 cell better -> serve as opt-in; flip only if all 240 h cells >= GX1 -> **0ow FAIL: GX1 stays** |
 | V3-07 | tau-DACI delayed online conformal sd scale (Track 5, BP-5) | DEV 2023 cov90 closer to 0.90 in >= 3 of 4 variables, CRPS not worse > 0.5 % -> **0ox PASS: opt-in daci=** |
 | V3-08 | Variogram score (Track 4) in the eval toolkit | test: proper (true model scores lower than shifted-correlation model on simulated data) -> **0oy PASS** |
