@@ -36,7 +36,7 @@ Order = cheapest safe first, then DEV experiments.
 | V3-07 | tau-DACI delayed online conformal sd scale (Track 5, BP-5) | DEV 2023 cov90 closer to 0.90 in >= 3 of 4 variables, CRPS not worse > 0.5 % -> **0ox PASS: opt-in daci=** |
 | V3-08 | Variogram score (Track 4) in the eval toolkit | test: proper (true model scores lower than shifted-correlation model on simulated data) -> **0oy PASS** |
 | V3-09 | VP-Kriging between columns (Track 3) | test: midpoint variance = 1.000 +- 0.01 on unit-variance fields (linear gives < 1) -> **0oy PASS** |
-| V3-10 | Low-level wind clim blend < 2 km (Pillar 2) + RA28 turning check | DEV: u / v 0-1 km CRPS better with CI > 0, no cell worse |
+| V3-10 | Low-level wind clim blend < 2 km (Pillar 2) + RA28 turning check | DEV: u / v 0-1 km CRPS better with CI > 0, no cell worse -> **0oz LW FAIL (closed, 4 variants + ceiling); RA28 PASS neutral, opt-in turning=** |
 | V3-11 | 18 km seam bias (+1.86 K) diagnostic + opt-in correction | DEV T 15-18 km bias halved, cov90 >= 0.80 |
 | V3-12 | Bundle SHA-256 in info (S3-13, Pillar 5) | test: hash stable, flag present; numbers unchanged -> **0oy PASS** |
 | V3-13 | iCE-vMFN rare-event sampler (Track 7) as a utility | test: analytical tail prob (Gaussian, 3 sigma) within 10 % at <= 1000 samples -> **0oy PASS** |

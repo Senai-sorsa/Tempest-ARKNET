@@ -39,3 +39,31 @@ def test_aoa_flag_and_raise(monkeypatch):
         sa2.profiles(cases, clim=C2, aoa="raise")
     with pytest.raises(ValueError, match="aoa must"):
         sa2.profiles(cases, clim=C2, aoa="off")
+
+
+def test_v3_10_ra28_turning_opt_in(monkeypatch):
+    """V3-10 / RA28 (0oz): turning=False (default) is bit-for-bit; turning=True rotates member u / v departures by the table
+    angle (veer for NH), keeps the ensemble mean and T, leaves the tropics and heights above the table alone; raw untouched."""
+    H = [10.0, 500.0, 1500.0, 3000.0]
+    t = {"heights_m": [10.0, 500.0, 1500.0], "nh": [0.0, 30.0, 90.0], "sh": [0.0, -30.0, -90.0]}
+    X = {v: np.random.default_rng(k).normal(size=(3, 6, 4)) for k, v in enumerate(SA.VARS)}
+    R = SA.ra28(X, np.array([45.0, 0.0, -45.0]), H, t)
+    for v in SA.VARS:
+        assert np.allclose(R[v].mean(1), X[v].mean(1))
+    assert np.array_equal(R["T"], X["T"]) and all(np.array_equal(R[v][1], X[v][1]) for v in "uv")    # T, tropics
+    assert all(np.array_equal(R[v][:, :, [0, 3]], X[v][:, :, [0, 3]]) for v in "uv")                  # 0 deg / above table
+    du, dv = X["u"][0, :, 2] - X["u"][0, :, 2].mean(), X["v"][0, :, 2] - X["v"][0, :, 2].mean()
+    ru, rv = R["u"][0, :, 2] - R["u"][0, :, 2].mean(), R["v"][0, :, 2] - R["v"][0, :, 2].mean()
+    assert np.allclose(ru, dv) and np.allclose(rv, -du)                                               # NH +90 = clockwise
+    ru, rv = R["u"][2, :, 2] - R["u"][2, :, 2].mean(), R["v"][2, :, 2] - R["v"][2, :, 2].mean()
+    du, dv = X["u"][2, :, 2] - X["u"][2, :, 2].mean(), X["v"][2, :, 2] - X["v"][2, :, 2].mean()
+    assert np.allclose(ru, -dv) and np.allclose(rv, du)                                               # SH -90 = backing
+    cases = pd.DataFrame(dict(lat=[45.0, -45.0], lon=[3.0, 4.0], time_utc=["2023-06-01T12"] * 2, elev=[0.0, 0.0]))
+    sa, C = _stub(monkeypatch, ["inside", "inside"])
+    sa.cfg["heights_m"] = H
+    out0, raw0 = sa.profiles(cases, clim=C)
+    out1, raw1 = sa.profiles(cases, clim=C, turning=False)
+    out2, raw2 = sa.profiles(cases, clim=C, turning=True)
+    assert all(np.array_equal(out0[v], out1[v]) and np.array_equal(raw0[v], raw2[v]) for v in SA.VARS)
+    assert np.array_equal(out2["T"], out0["T"]) and not np.allclose(out2["u"], out0["u"])
+    assert np.allclose(out2["u"].mean(1), out0["u"].mean(1))

@@ -12612,3 +12612,11 @@ Served as opt-in: tempest/calibrate/daci.py DelayedACI (observe(var, lead_bin, v
 - V3-13 iCE-vMFN: tempest/calibrate/ice_vmfn.py ice_vmfn(g, d, n=1000, delta=1.5). Gaussian 3-sigma tail: d 2 and d 10 within 10 % (20-seed margin check: max 9.5 % / 10.9 %, mean 2.5 % / 3.5 %; 1000 samples per level, 4-5 levels). The d 10 margin is thin.
 
 Tests: tests/test_v3_scores.py 3 pass; tests/test_global_forecast.py 19 pass.
+
+## 0oz: V3-10 low-level wind blend + RA28 turning (2026-12-15)
+
+- Script scripts/global/v3_10_lowwind.py (self-check: saved V2 == mix(shrink(raw)) atol 1e-4; lowmix at w_low = w is the identity). Fit on B5 2019-21 / 2021 only; scored DEV 2022-23 vs V2, station-block bootstrap 1000.
+- LW (clim blend of the last members below the ramp, unused clim launches): base w_low 0.40 (grid edge), ramp 1-2 km: u 0-1 km -0.60 %, v -0.20 %, u 1-5 -0.18 %. w 0.30 (_g0): u -0.73, v -0.17. Ramp 0.5-1.5 km (_z05): -0.72 / -0.17. Ramp 1-3 km (_z13): -0.73 / -0.17, v 1-5 +0.25. No CI excludes 0 -> FAIL each. The 2021 fit flattens below 0.3 and w 0 is no better; the ceiling equals the clim-vs-V2 tie at 0-1 km (CMP DEV ratio u 0.994, v 0.997). Closed: proven dead end.
+- RA28: theta(z) = median balloon veering minus median member veering, 10 m-1.5 km, NH lat > 15 / SH < -15, B5 2019-21; table tempest/output/ra28_theta.json (NH up to +14.8 deg, SH down to -11.1). DEV: NH member veering 6.8 -> 17.3 deg (balloons 22.4, ensemble mean 16.3); SH -8.5 -> -13.2 (balloons -15.0). CRPS within +-0.03 % in all cells, none worse -> PASS (neutral; physical-consistency fix).
+- Served: StackAtmosphere.ra28 + profiles(turning=False). Rotates member departures about the ensemble mean (mean kept), T untouched, tropics untouched, heights with theta 0 or above 1.5 km pass through exactly. Served vs script parity max 9.8e-4 (table rounded to 3 dp).
+- Logs data/kit/v3/v3_10_lowwind{,_g0,_z05,_z13}.log, params v3_10_params*.npz. Tests: tests/test_stack_aoa.py + test_flags_off + test_s25: 81 pass.

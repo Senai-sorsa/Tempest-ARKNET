@@ -14,6 +14,9 @@ import numpy as np, pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT = os.path.join(ROOT, "models", "global", "bundle_v3_gx22le")   # freeze 2026-12-12 (D1, rows 0o6 / 0oh / 0on): GX22le; bundle_v3_gx22k stays loadable by path
 VARS = ("u", "v", "T")
+HEIGHTS = (10, 50, 100, 150, 200, 300, 500, 750, 1000, 1250, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500,
+           7000, 7500, 8000, 8500, 9000, 9500, 10000, 10500, 11000, 11500, 12000, 12500, 13000, 13500, 14000, 14500, 15000,
+           15500, 16000, 16500, 17000, 17500, 18000)   # the 44 output heights (stack.json heights_m)
 
 
 def shrink(X, cm, k):
@@ -30,6 +33,31 @@ def mix(X, C, w, min_launches=10):
     for v in VARS:
         for i in np.flatnonzero(nv >= min_launches) if k else []:
             kk = min(k, nv[i]); out[v][i, M - kk:] = C[v][i, order[i, :kk]]
+    return out
+
+
+def ra28(X, lat, heights, table=None):
+    """V3-10 / RA28 (0oz, opt-in realism): rotate each member's u / v departure from the ensemble mean by theta(z, hemisphere)
+    from ra28_theta.json (heights above the table: 0); the ensemble mean is kept, T untouched, abs(lat) <= 15 untouched.
+    X {v: (n, M, L)}, lat (n,), heights (L,) m above the site."""
+    t = table or json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ra28_theta.json")))
+    H = np.asarray(heights, float); out = {v: np.array(X[v], copy=True) for v in VARS}
+    lat = np.asarray(lat, float)
+    for hem, sel in (("nh", lat > 15), ("sh", lat < -15)):
+        th = np.zeros(len(H))
+        for h, a in zip(t["heights_m"], t[hem]):
+            th[np.isclose(H, h)] = a
+        idx = np.flatnonzero(sel)
+        if not len(idx) or not th.any():
+            continue
+        j = np.flatnonzero(th)                             # heights with a 0 angle pass through exactly
+        ix = np.ix_(idx, np.arange(out["u"].shape[1]), j)
+        u, v = out["u"][ix], out["v"][ix]
+        mu, mv = np.nanmean(u, 1, keepdims=True), np.nanmean(v, 1, keepdims=True)
+        du, dv = u - mu, v - mv
+        r = np.radians(th[j])[None, None]                 # clockwise (veer) rotation of the (u, v) departure
+        out["u"][ix] = mu + du * np.cos(r) + dv * np.sin(r)
+        out["v"][ix] = mv - du * np.sin(r) + dv * np.cos(r)
     return out
 
 
@@ -61,11 +89,13 @@ class StackAtmosphere:
             return EG.clim_bank(c, np.random.default_rng(seed))
         return {v: np.full((len(c), self.M, len(self.col["u"])), np.nan, np.float32) for v in VARS}
 
-    def profiles(self, cases, seeds=None, clim=None, aoa="flag"):
+    def profiles(self, cases, seeds=None, clim=None, aoa="flag", turning=False):
         """cases DataFrame (lat, lon, time_utc, elev [m MSL], optional station) -> (final, raw), each {v: (n, M, 44)} float64,
         heights above the site. seeds: per-case sampler seeds (default 0..n-1). clim: station banks (default self.clim(cases)).
         aoa (CON-02/03, 0ou): the base bundle's area-of-applicability check per case, kept in self.aoa = [{aoa, aoa_r}];
-        "flag" (default; numbers unchanged) warns when a case is "outside", "raise" refuses it (ValueError)."""
+        "flag" (default; numbers unchanged) warns when a case is "outside", "raise" refuses it (ValueError).
+        turning (V3-10 / RA28, 0oz, opt-in): rotate member wind departures below 1.5 km so single members turn with height like
+        balloons (NH member turning +6.8 -> +17.3 deg vs +22.4 balloons on DEV 2022-23, CRPS neutral); raw is not touched."""
         if aoa not in ("flag", "raise"):
             raise ValueError('aoa must be "flag" or "raise"')
         import rebuild_bench as RB
@@ -94,4 +124,7 @@ class StackAtmosphere:
             with np.errstate(invalid="ignore"):
                 cm = np.nanmean(Cv, 1)                                   # all-NaN (no station) -> NaN -> model mean: no shrink
             Y[v] = shrink(raw[v], np.where(np.isfinite(cm), cm, np.nanmean(raw[v], 1)), self.k[v])
-        return mix(Y, {v: np.asarray(C[v], float) for v in VARS}, self.w, int(self.cfg["min_launches"])), raw
+        out = mix(Y, {v: np.asarray(C[v], float) for v in VARS}, self.w, int(self.cfg["min_launches"]))
+        if turning:
+            out = ra28(out, c.lat.to_numpy(float), self.cfg.get("heights_m", HEIGHTS))
+        return out, raw
