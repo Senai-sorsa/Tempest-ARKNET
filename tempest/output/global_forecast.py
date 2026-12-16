@@ -151,11 +151,27 @@ def station_clim(station, when, m, seed=1, root="."):
     return {v: np.asarray(d[v][pick, :NH], float) for v in ("u", "v", "T")}
 
 
+def bundle_sha256(bundle):
+    """V3-12: SHA-256 over the bundle's files (sorted relative names + bytes), so a served sample names the exact bundle."""
+    import hashlib
+    h = hashlib.sha256()
+    for root, dirs, files in os.walk(bundle):
+        dirs.sort()
+        for f in sorted(files):
+            p = os.path.join(root, f)
+            h.update(os.path.relpath(p, bundle).replace(os.sep, "/").encode() + b"\0")
+            with open(p, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
+    return h.hexdigest()
+
+
 class GlobalForecast:
     def __init__(self, bundle="models/global/modeF_v1", override=False):
         import onnxruntime as ort
         j = lambda f: os.path.join(bundle, f)
         self.manifest = json.load(open(j("manifest.json")))
+        self.sha256 = bundle_sha256(bundle)   # V3-12 (S3-13): content hash of the bundle files, reported in info
         self.gates = json.load(open(j("gates.json")))
         self.status = self.gates.get("status", "fail")
         if self.status == "fail" and not override:
@@ -220,9 +236,11 @@ class GlobalForecast:
             out.append((m_, sd if self.rep_sd is None else np.sqrt(sd ** 2 + self.rep_sd ** 2)))
         return out
 
-    def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None, clim=None):
+    def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None, clim=None, daci=None):
         """clim (0ot, opt-in): {u|v|T: (n, NH)} station balloon launches (station_clim(..., m=n)) for a gx1 bundle; None, or
-        a bundle without gx1, leaves the output as before."""
+        a bundle without gx1, leaves the output as before.
+        daci (V3-07, opt-in): a tempest.calibrate.daci.DelayedACI; u, v, T members are scaled about their mean by its scale
+        for this lead bin and run start (outcomes known by then). info["daci_lead_bin"] is the bin to observe() under."""
         from tempest.geo.statics import statics
         from tempest.forecast.modeF_global_eval import lead_bin_index
         t = _utc(when)
@@ -272,6 +290,14 @@ class GlobalForecast:
             elif self.gx1:
                 flags.append("modeF-gx1-off-no-station-clim")
             x = x.astype(np.float32)
+        if daci is not None:
+            sc = {}
+            for v in ("u", "v", "T"):
+                sl = slice(PROFILE.index(v) * NH, (PROFILE.index(v) + 1) * NH)
+                sc[v] = daci.scale(v, b, np.datetime64(start, "m"))
+                if sc[v] != 1.0:
+                    x[:, sl] = daci.apply(x[:, sl], sc[v]).astype(np.float32)
+            flags.append("modeF-daci-" + "-".join(f"{v}{sc[v]:.3f}" for v in sc))
         rh = slice(PROFILE.index("RH") * NH, (PROFILE.index("RH") + 1) * NH)
         x[:, rh] = np.clip(x[:, rh], 0, 100)
         iT, iR = PROFILE.index("T") * NH, PROFILE.index("RH") * NH
@@ -281,6 +307,8 @@ class GlobalForecast:
         if self.status != "pass":
             flags.append(f"gate-{self.status}")
         info = dict(mode="forecast", source=SOURCE, start_utc=f"{start:%Y-%m-%dT%H:%M}", lead_h=round(lead_h, 1),
-                    valid_utc=key, model_version=self.manifest.get("version"), gate_status=self.status,
+                    valid_utc=key, model_version=self.manifest.get("version"), bundle_sha256=self.sha256, gate_status=self.status,
                     ground_m=round(oro, 1), n=n, quality=["deterministic-ifs-input", *flags])
+        if daci is not None:
+            info["daci_lead_bin"] = b
         return out, info

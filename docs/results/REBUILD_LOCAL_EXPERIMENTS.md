@@ -12582,3 +12582,33 @@ New opt-in modules, defaults untouched (plan: docs/plans/V3_WORKPLAN.md):
 - V3-05 tempest/profiles/aux_fair.py: an auxiliary profile faired onto the columns with a cosine over fair_m (shift or replace mode, log space for p and rho), and a GRAM-style CSV writer. The F2 aux_override stays as it is.
 
 Tests: test_v3_geo_derived (5), test_v3_msis (4), test_v3_aux_fair (3) pass; with the api and rocketry tests 77 passed, 2 skipped.
+
+## 0ow: V3-06 Dalcher-Kalnay router vs GX1 (2026-12-15)
+
+scripts/global/v3_06_dk_router.py fits the logistic error growth dE/dt = (aE + s)(1 - E) per variable x band to the GEFS 2019 Q/clim lead curve (0l5 log, days 0.5-9.5), and turns it into a router weight w(t) = (E(t) - E(a_day)) / (1 - E(a_day)), clipped to [0, 1]. DEV 2023, 240 h, on top of s150 + T10e, vs the served GX1 ramp (8-14 d, w 0.25 at 240 h). Logs: data/kit/v3/v3_06_dk_router*.log.
+
+- a_day 8 (pre-registered): FAIL. No cell better with CI; u 0-1 km -3.2 %, v 5-12 km +1.9 %, inside CI.
+- a_day 6 and 7: worse aloft. a_day 9.5: u 0-1 +1.6 %*, T 0-1 +3.5 %* (worse).
+- a_day 9: u 0-1 -0.9 %* is the only significant cell. It was picked after 5 variants on the same 78 cases, so it is read as noise, not a pass.
+- No router: u 0-1 +6.0 %*, T 0-1 +6.3 %* vs GX1, so routing itself matters a lot; its exact shape at 240 h does not.
+
+Decision: GX1 stays. DEV has one long lead (240 h), so different ramp shapes cannot be separated; the re-test at 264-384 h on GEFS goes to V3 stage 2.
+
+## 0ox: V3-07 tau-DACI (2026-12-15)
+
+Delayed adaptive conformal spread scale. Per variable x lead, cases in valid-time order; an outcome counts only once its valid time <= the issue time of the forecast being scaled. log s += 0.05 (miss - 0.10), miss = share of heights outside the central 90 % member interval of the served (already scaled) forecast. Applied on the full stack (s150 + T10e + GX1). Log: data/kit/v3/v3_07_tau_daci.log.
+
+- cov90 u 0.842 -> 0.867, v 0.862 -> 0.878, T 0.845 -> 0.868 (all closer to 0.90).
+- CRPS u -0.18 %, v -0.09 %, T -0.10 %. Final scales 1.06-1.18 (T 120 h highest).
+- Rule (3 of 3 variables, no RH truth on DEV): PASS.
+
+Served as opt-in: tempest/calibrate/daci.py DelayedACI (observe(var, lead_bin, valid, miss), scale(var, lead_bin, issue), miss_share) and GlobalForecast.sample(..., daci=state), which scales u / v / T about the member mean after the layers and GX1 and flags modeF-daci-u..-v..-T... info['daci_lead_bin'] gives the bin to observe under. Not a default: the package has no live outcome feed. Test: daci=None and an empty state give the same draws; delay respected; spread scaled, mean, v and RH untouched.
+
+## 0oy: V3-08 / 09 / 12 / 13 utilities (2026-12-15)
+
+- V3-08 variogram score: modeF_global_eval.variogram_ens(x (n, M, D), y (n, D), p=0.5, w=None -> 1/abs(i-j)). On AR1 fields (rho 0.9, D 12) the true model scores < 0.8 x an ensemble with independent members while CRPS differs by < 3 %, so it sees vertical correlation that CRPS misses. Chunk-invariant; a perfect forecast scores 0.
+- V3-09 VP-Kriging: tempest/profiles/vp_kriging.py kriging_weights (ordinary kriging, exponential correlation 300 km, weights sum to 1, exact at a column) and vp_blend (weighted mean of column means; anomalies blended then rescaled to the weighted mean variance). Midpoint of two unit-variance fields: variance 1 +- 0.01 (linear blend < 0.6).
+- V3-12 bundle SHA-256: global_forecast.bundle_sha256 over sorted relative paths + bytes; info['bundle_sha256']. Stable, path-independent, changes with any file; draws unchanged.
+- V3-13 iCE-vMFN: tempest/calibrate/ice_vmfn.py ice_vmfn(g, d, n=1000, delta=1.5). Gaussian 3-sigma tail: d 2 and d 10 within 10 % (20-seed margin check: max 9.5 % / 10.9 %, mean 2.5 % / 3.5 %; 1000 samples per level, 4-5 levels). The d 10 margin is thin.
+
+Tests: tests/test_v3_scores.py 3 pass; tests/test_global_forecast.py 19 pass.

@@ -126,6 +126,23 @@ def crps_ens(x, y, fair=False):
     return a - (w * x).sum(1) / (M * (M - 1) if fair else M ** 2)
 
 
+def variogram_ens(x, y, p=0.5, w=None, chunk=64):
+    """V3-08: variogram score of order p (Scheuerer and Hamill 2015) per row, numpy, for evaluation (the s25 term is the torch
+    loss). x (n, M, D) members, y (n, D) -> (n,). w (D, D) pair weights (upper triangle used), default 1 / |i - j|.
+    Lower is better; it scores the dependence between columns that CRPS cannot see."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    D = y.shape[1]
+    i, j = np.triu_indices(D, 1)
+    wp = 1.0 / (j - i) if w is None else np.asarray(w, float)[i, j]
+    out = np.empty(len(y))
+    for a in range(0, len(y), chunk):
+        xs, ys = x[a:a + chunk], y[a:a + chunk]
+        ds = (np.abs(xs[..., i] - xs[..., j]) ** p).mean(1)
+        dy = np.abs(ys[:, i] - ys[:, j]) ** p
+        out[a:a + chunk] = ((dy - ds) ** 2 * wp).sum(1)
+    return out
+
+
 def boot_diff(d, cells, rng, nb=2000):
     """mean of d (n,) and a cell-block bootstrap 95 % interval."""
     u, inv = np.unique(cells, return_inverse=True)

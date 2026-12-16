@@ -32,18 +32,19 @@ Order = cheapest safe first, then DEV experiments.
 | V3-03 | Trace-gas table (1.3): well-mixed VMRs (N2, O2, Ar, CO2, CH4, N2O) + MSIS species if available | number densities sum to n = p / kT within 0.1 % |
 | V3-04 | > 80 km splice (1.1): C1 cosine fairing 70-85 km into NRLMSIS 2.1 (pymsis, if the wheel is small), fixed or user F10.7 / Ap | continuity: value and slope jump at both fairing ends < 1 %; opt-in only |
 | V3-05 | Auxiliary-profile fairing (1.4): 5 km cosine `fair_auxiliary_profile()` + GRAM-style CSV writer | exact data below the obs top, exact model above top + 5 km, monotone weight |
-| V3-06 | Dalcher-Kalnay damping for Mode F leads (Track 5) vs the GX1 cosine ramp | DEV 2022-23 CRPS: no cell worse with CI > 0 and >= 1 cell better -> serve as opt-in; flip only if all 240 h cells >= GX1 |
-| V3-07 | tau-DACI delayed online conformal sd scale (Track 5, BP-5) | DEV 2023 cov90 closer to 0.90 in >= 3 of 4 variables, CRPS not worse > 0.5 % |
-| V3-08 | Variogram score (Track 4) in the eval toolkit | test: proper (true model scores lower than shifted-correlation model on simulated data) |
-| V3-09 | VP-Kriging between columns (Track 3) | test: midpoint variance = 1.000 +- 0.01 on unit-variance fields (linear gives < 1) |
+| V3-06 | Dalcher-Kalnay damping for Mode F leads (Track 5) vs the GX1 cosine ramp | DEV 2022-23 CRPS: no cell worse with CI > 0 and >= 1 cell better -> serve as opt-in; flip only if all 240 h cells >= GX1 -> **0ow FAIL: GX1 stays** |
+| V3-07 | tau-DACI delayed online conformal sd scale (Track 5, BP-5) | DEV 2023 cov90 closer to 0.90 in >= 3 of 4 variables, CRPS not worse > 0.5 % -> **0ox PASS: opt-in daci=** |
+| V3-08 | Variogram score (Track 4) in the eval toolkit | test: proper (true model scores lower than shifted-correlation model on simulated data) -> **0oy PASS** |
+| V3-09 | VP-Kriging between columns (Track 3) | test: midpoint variance = 1.000 +- 0.01 on unit-variance fields (linear gives < 1) -> **0oy PASS** |
 | V3-10 | Low-level wind clim blend < 2 km (Pillar 2) + RA28 turning check | DEV: u / v 0-1 km CRPS better with CI > 0, no cell worse |
 | V3-11 | 18 km seam bias (+1.86 K) diagnostic + opt-in correction | DEV T 15-18 km bias halved, cov90 >= 0.80 |
-| V3-12 | Bundle SHA-256 in info (S3-13, Pillar 5) | test: hash stable, flag present; numbers unchanged |
-| V3-13 | iCE-vMFN rare-event sampler (Track 7) as a utility | test: analytical tail prob (Gaussian, 3 sigma) within 10 % at <= 1000 samples |
+| V3-12 | Bundle SHA-256 in info (S3-13, Pillar 5) | test: hash stable, flag present; numbers unchanged -> **0oy PASS** |
+| V3-13 | iCE-vMFN rare-event sampler (Track 7) as a utility | test: analytical tail prob (Gaussian, 3 sigma) within 10 % at <= 1000 samples -> **0oy PASS** |
 | V3-14 | EnGMF day-of-launch update (Track 6) vs Launch.observe | DEV: inversion-case T 0-1 km CRPS better, others not worse |
 
 ## Stage 2 (parked: > 2 GB data or a big retrain / restructure)
 
+- V3-06 follow-up: Dalcher-Kalnay vs GX1 at 264-384 h on GEFS (DEV has only 240 h; needs the 16-day GEFS pull).
 - F1 18-80 km neural core (ERA5 upper levels, tens of GB) and the > 3.2 km MSL grid unification.
 - GEFS 31-member inputs (BN-3) and the 16-day Mode F retrain (D9); HRES2GEFS-LoRA; LowRankMVT / PW-DynRes heads.
 - Global gusts T14 (ISD / ASOS global) and sigma_w via ERA5 sshf (D22).

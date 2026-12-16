@@ -498,3 +498,58 @@ def test_0ot_api_station_opt_in(monkeypatch):
     assert seen["clim"] is None and "station-clim-unavailable:X" in info["quality"] and info["station"] == "X"
     _, info = api.global_atmosphere(35.0, 20.0, "2023-06-01T12:00", "UTC", mode="forecast", n=4)
     assert "station" not in info
+
+
+def test_v3_12_bundle_sha256(bundle, tmp_path, monkeypatch):
+    """V3-12: info carries a stable SHA-256 of the bundle files; a changed file changes it; draws are unchanged."""
+    import shutil
+    monkeypatch.setattr(gfm, "CACHE", tmp_path / "cache")
+    start = int(datetime(2026, 12, 1, 0, tzinfo=timezone.utc).timestamp())
+    fetch = lambda *_: fake_doc(start)
+    now = datetime(2026, 12, 1, 7)
+    h = gfm.bundle_sha256(str(bundle))
+    assert len(h) == 64 and h == gfm.bundle_sha256(str(bundle))
+    cp = tmp_path / "copy"
+    shutil.copytree(bundle, cp)
+    assert gfm.bundle_sha256(str(cp)) == h                                          # path-independent
+    g = gfm.GlobalForecast(str(bundle))
+    x, info = g.sample(35.0, 20.0, "2026-12-03T18:10", n=16, seed=3, now=now, fetch=fetch)
+    assert info["bundle_sha256"] == h
+    m = json.load(open(cp / "manifest.json"))
+    m["note"] = "edited"
+    json.dump(m, open(cp / "manifest.json", "w"))
+    assert gfm.bundle_sha256(str(cp)) != h
+    x2, info2 = gfm.GlobalForecast(str(cp)).sample(35.0, 20.0, "2026-12-03T18:10", n=16, seed=3, now=now, fetch=fetch)
+    assert np.array_equal(x, x2) and info2["bundle_sha256"] != h
+
+
+def test_v3_07_daci_opt_in(bundle, tmp_path, monkeypatch):
+    """V3-07: daci=None is bit-for-bit; an empty state scales by 1 (same draws, a flag); outcomes valid after the run start
+    do not count (delay); a known outcome scales u/v/T spread about the mean, mean and RH untouched."""
+    from tempest.calibrate.daci import DelayedACI, miss_share
+    monkeypatch.setattr(gfm, "CACHE", tmp_path / "cache")
+    start = int(datetime(2026, 12, 1, 0, tzinfo=timezone.utc).timestamp())
+    fetch = lambda *_: fake_doc(start)
+    now, a = datetime(2026, 12, 1, 7), (35.0, 20.0, "2026-12-03T18:10")
+    g = gfm.GlobalForecast(str(bundle))
+    x0, i0 = g.sample(*a, n=32, seed=3, now=now, fetch=fetch)
+    x1, i1 = g.sample(*a, n=32, seed=3, now=now, fetch=fetch, daci=None)
+    assert np.array_equal(x0, x1) and i0 == i1 and "daci_lead_bin" not in i0
+    d = DelayedACI()
+    x2, i2 = g.sample(*a, n=32, seed=3, now=now, fetch=fetch, daci=d)
+    assert np.array_equal(x0, x2) and "modeF-daci-u1.000-v1.000-T1.000" in i2["quality"]
+    b = i2["daci_lead_bin"]
+    d.observe("u", b, "2026-12-01T06:00", 1.0)                                      # valid after the run start: unknown yet
+    assert d.scale("u", b, "2026-12-01T00:00") == 1.0
+    d.observe("u", b, "2026-11-30T00:00", 1.0)
+    d.observe("T", b, "2026-11-30T00:00", 0.0)
+    su, sT = d.scale("u", b, "2026-12-01T00:00"), d.scale("T", b, "2026-12-01T00:00")
+    assert np.isclose(su, np.exp(0.05 * 0.9)) and np.isclose(sT, np.exp(-0.005))
+    x3, _ = g.sample(*a, n=32, seed=3, now=now, fetch=fetch, daci=d)
+    sl = lambda v: slice(PROFILE.index(v) * gfm.NH, (PROFILE.index(v) + 1) * gfm.NH)
+    assert np.allclose(x3[:, sl("u")].mean(0), x0[:, sl("u")].mean(0), atol=1e-3)
+    assert np.allclose(x3[:, sl("u")].std(0), su * x0[:, sl("u")].std(0), rtol=1e-4, atol=1e-5)
+    assert np.allclose(x3[:, sl("T")].std(0), sT * x0[:, sl("T")].std(0), rtol=1e-4, atol=1e-5)
+    assert np.array_equal(x3[:, sl("v")], x0[:, sl("v")]) and np.array_equal(x3[:, sl("RH")], x0[:, sl("RH")])
+    m = np.tile(np.linspace(-1, 1, 21)[:, None], (1, 4))
+    assert miss_share(m, np.array([0.0, 5.0, -5.0, np.nan])) == 2 / 3 and np.isnan(miss_share(m, np.full(4, np.nan)))
