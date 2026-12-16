@@ -20,3 +20,13 @@ def test_eesc_old_range_unchanged_and_2025_extrapolates():
     assert te[-1] - 1 < v[0] <= te[-1] and v[0] > v[1] > v[2] > te[-1] - 3 * (te[-2] - te[-1])   # continuous, falling at the last slope
     with pytest.raises(AssertionError):
         EE.values(np.array([f"{int(ty[-1] + EE.EXTRAP_YEARS + 1)}-01-01"], "datetime64[s]"))
+
+
+def test_0ou_eesc_extrapolation_warns_old_range_silent():
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        EE.values(np.array(["2022-07-01", "2024-12-31T18:00"], "datetime64[s]"))   # inside the old range: no warning
+    with pytest.warns(RuntimeWarning, match="EESC extrapolated"):
+        v = EE.values(np.array(["2025-07-01"], "datetime64[s]"))
+    assert np.isfinite(v).all()

@@ -1,8 +1,8 @@
 # To-do (concise) — updated every check-in; done items are deleted
 
-**Status 2026-12-15:** frozen (a7b9c3b) + CMP (2aaf419). Earth-GRAM 2026 comparison (0op) done: V2 beats GRAM in climate mode (10/12 cells, DEV + 2024 + 2025) and in forecast-mode wind. Layer port 0ot done: api.FORECAST_BUNDLE = models/global/modeF_v2_full (s150 + T10e served; GX1 with station=). Fix 0oq (EESC past 2024) in. Next: V2 cleanup, V3 stage 1, then G0 prep.
+**Status 2026-12-15:** frozen (a7b9c3b) + CMP (2aaf419). Earth-GRAM 2026 comparison (0op) done: V2 beats GRAM in climate mode (10/12 cells, DEV + 2024 + 2025) and in forecast-mode wind. Layer port 0ot done: api.FORECAST_BUNDLE = models/global/modeF_v2_full (s150 + T10e served; GX1 with station=). Fix 0oq (EESC past 2024) in. V2 cleanup 0ou done. V3 stage 1 (docs/plans/V3_WORKPLAN.md): V3-01..05 done (0ov). Next: V3-06..14, then G0 prep; data > 2 GB items in V3 stage 2.
 
-[ ] **V2 cleanup:** fail-closed fixes (S2-04, S2-05, S1-01/02/04/07), EESC expiry warning, stack_modef br10_rev dependency, untracked results triage.
+[ ] **V3 stage 1:** V3-06 Dalcher-Kalnay vs GX1, V3-07 tau-DACI, V3-08 variogram score, V3-09 VP-Kriging, V3-10 low-level wind blend, V3-11 18 km seam, V3-12 bundle SHA-256, V3-13 iCE-vMFN, V3-14 EnGMF (rules in V3_WORKPLAN).
 
 [x] **0l5:** I1 lead decay (GEFS 2019, corrected for the fc swap bug): days 11-16 near-clim in 16/16 cells -> clim-ramp router enough there; ss 1.00-1.17 (no bad cell); lead input needs rescaling for 384 h.
 

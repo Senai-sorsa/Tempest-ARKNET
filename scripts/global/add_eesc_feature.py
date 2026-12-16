@@ -16,6 +16,7 @@ shortcut: fixed seasonal peaks and a linear EESC response, upgrade to a vortex/o
 import csv
 import os
 import sys
+import warnings
 
 import numpy as np
 
@@ -50,6 +51,9 @@ def values(times, path=TABLE):
     late = y > edge
     v = np.interp(y, ty, te)
     v[late] = te[-1] + (y[late] - edge) * (te[-1] - te[-2]) / (ty[-1] - ty[-2])
+    if late.any():   # 0ou: values unchanged, but say that the EESC input is an extrapolation (refetch the ODGI table)
+        warnings.warn(f"EESC extrapolated {float(y.max() - edge):.2f} yr past the ODGI table end "
+                      f"(limit {EXTRAP_YEARS:g} yr); refetch the table", RuntimeWarning, stacklevel=2)
     return v.astype(np.float32)
 
 

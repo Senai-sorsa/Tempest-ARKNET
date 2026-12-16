@@ -12564,3 +12564,21 @@ DEV 2023 check (scripts/global/mf_layer_port_check.py, rule set before the run):
 Tests: 6 new in tests/test_global_forecast.py (math vs the 0if formulas, sample flags and RH untouched, GX1 only past 8 d with clim, shape refusal, mix refusal, station pool rule, bundle vs sources, API opt-in); 241 forecast-related tests pass, 1 skip.
 
 Cleanup note: data/kit/rebuild/stack_modef.py and cmp_modef.py import br10_rev from a scratchpad folder that was cleared; they no longer run as they stand (the check script stubs it). Logged for the V2 cleanup.
+
+## 0ou: V2 cleanup (2026-12-15)
+
+- StackAtmosphere.profiles(aoa="flag" | "raise"): the applicability check result is kept in self.aoa; an "outside" case warns (flag) or raises (raise). Numbers unchanged. tests/test_stack_aoa.py.
+- scripts/global/add_eesc_feature.py warns when a date lies past the ODGI table end (the 0oq extrapolation); values unchanged. New test in tests/test_eesc_extrap.py.
+- .gitignore: untracked result folders and large npz/pt files (docs/results/global_gram*, results/G4_v3 blend npz, results/H9 diffs, results/MF_global pt/npz, results/realism npz, .tmp.driveupload, logs_bufr_parts.log). None were tracked.
+- Decisions: GEFS q copy 100 -> 50 hPa in fetch_d26_gefs.py is a deliberate commented shortcut, kept. stack_modef.py imports br10_rev from a cleared scratch folder (REV events only); check scripts stub it; not restored.
+- Full suite: 700 passed, 4 skipped, 13 failed only in the golden files tests/test_flags_off.py and tests/test_s25.py at the 1e-6 level under OMP_NUM_THREADS=8; in the default thread env 79/79 pass. Golden tests must run in the default thread env.
+
+## 0ov: V3 stage 1, V3-01..05 (2026-12-15)
+
+New opt-in modules, defaults untouched (plan: docs/plans/V3_WORKPLAN.md):
+- V3-01 tempest/profiles/geo.py: geodetic <-> ECEF (iterative inverse), ENU / NED, geopotential <-> geometric height (WGS84 gravity), solar declination / equation of time, local solar time, zenith and azimuth.
+- V3-02/03 tempest/profiles/derived.py: properties(T, p, q) gives tv, rho, theta, theta_e (Bolton), scale height, molar mass, cp, cv, gamma, sound speed, viscosity, kinematic viscosity, conductivity, Re per m per Mach, e, r, dewpoint, LCL T and height, radio and optical refractivity, number density. composition(T, p, q, year): N2 / O2 / Ar plus CO2, CH4, N2O with a linear trend from 2000, plus H2O; densities sum to p / kT.
+- V3-04 tempest/output/upper_msis.py + api extension="msis": NRLMSIS 2.1 (pymsis 0.13, optional) above the 18 km model top via the std76 path to 85 km and a C1 cosine splice from 70 to 85 km (log p, log rho), up to 1000 km; space_weather= preset (min / mean / max) or explicit f107 / f107a / ap. Below 70 km the output equals extension="std76" exactly (test). Quality flags say MSIS climatology and that winds are held above the model top. Smoke: 184 K at 100 km, 884 K at 200 km.
+- V3-05 tempest/profiles/aux_fair.py: an auxiliary profile faired onto the columns with a cosine over fair_m (shift or replace mode, log space for p and rho), and a GRAM-style CSV writer. The F2 aux_override stays as it is.
+
+Tests: test_v3_geo_derived (5), test_v3_msis (4), test_v3_aux_fair (3) pass; with the api and rocketry tests 77 passed, 2 skipped.

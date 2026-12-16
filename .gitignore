@@ -23,3 +23,16 @@ New_Plan.bak*.md
 
 # 100 GB cluster bundle: too big for GitHub
 tempest_g_bundle.tar
+
+# 0ou hygiene: raw Earth-GRAM outputs (absolute GRAM numbers stay out of the repo; ratios only),
+# large blend / diff arrays, Drive-upload temp and a stray BUFR log
+docs/results/global_gram/
+docs/results/global_gram_elev/
+results/G4_v3/blend*/*.npz
+results/H9/*_diffs.npz
+.tmp.driveupload/
+logs_bufr_parts.log
+results/MF_global/*.pt
+results/MF_global/*.npz
+results/realism/*.npz
+results/MF_global/**/*.npz

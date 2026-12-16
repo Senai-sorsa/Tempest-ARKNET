@@ -42,7 +42,9 @@ TOP_AGL_M = float(_core.HEIGHTS[-1])  # 18 km: the model's top
 DEFAULT_TOP_M = 30_000.0              # as earthgram; above TOP_AGL_M the standard-atmosphere extension answers (flagged)
 MAX_TOP_M = 86_000.0                  # end of the 1976 standard atmosphere table below
 LOG_INTERP = ("p", "rho")             # interpolated in log space between model heights
-EXTENSIONS = ("std76", "balloon")     # above the model top: standard atmosphere (default) / balloon-trained, 19-34 km (opt-in)
+EXTENSIONS = ("std76", "balloon", "msis")   # above the model top: standard atmosphere (default) / balloon-trained, 19-34 km (opt-in)
+                                          # / 0ov: std76 to 70 km then NRLMSIS 2.1 (C1 fairing 70-85 km), top up to 1000 km (opt-in)
+MSIS_TOP_M = 1_000_000.0
 STRAT_BUNDLE = "models/global/strat_v1"
 MODES = ("auto", "past", "forecast", "ensemble", "recent", "week", "medium", "ai")
 # 1976 standard atmosphere: base height (m), base temperature (K), lapse (K/m)
@@ -110,12 +112,13 @@ def wind_dir_from(u, v):
     return np.mod(np.degrees(np.arctan2(-u, -v)), 360.0)
 
 
-def _altitudes(site: LaunchSite, top_m: float | None, step_m: float) -> np.ndarray:
+def _altitudes(site: LaunchSite, top_m: float | None, step_m: float, max_top_m: float = MAX_TOP_M) -> np.ndarray:
     top = DEFAULT_TOP_M if top_m is None else top_m
     if top <= site.elev_m:
         raise ValueError("top_m must be above the site elevation")
-    if top > MAX_TOP_M:
-        raise ValueError(f"top_m {top:.0f} m is above {MAX_TOP_M:.0f} m, the end of the standard-atmosphere extension")
+    if top > max_top_m:
+        raise ValueError(f"top_m {top:.0f} m is above {max_top_m:.0f} m, the end of the "
+                         + ("standard-atmosphere extension (extension='msis' reaches 1000 km)" if max_top_m == MAX_TOP_M else "MSIS splice"))
     if step_m <= 0:
         raise ValueError("step_m must be positive")
     nmax = int(np.floor((top - site.elev_m) / step_m + 1e-9)) + 1
@@ -328,11 +331,14 @@ def _global_climate_set(site: LaunchSite, t: pd.Timestamp, n, seed, bundle: str 
 def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
     if n < 1:
         raise ValueError("n must be >= 1")
-    alt_m = _altitudes(site, top_m, step_m)
-    t = _utc(when, tz)
-    check_install()
     kw = dict(kw)
     extension = kw.pop("extension", "std76")
+    space_weather = kw.pop("space_weather", None)   # 0ov: extension="msis" only: "min" / "mean" (default) / "max" / (f107, f107a, ap)
+    if space_weather is not None and extension != "msis":
+        raise ValueError("space_weather= works with extension='msis' only")
+    alt_m = _altitudes(site, top_m, step_m, MSIS_TOP_M if extension == "msis" else MAX_TOP_M)
+    t = _utc(when, tz)
+    check_install()
     subgrid = kw.pop("subgrid", False)   # GX21 opt-in: fine-scale u, v between the model heights (tempest_arknet/subgrid.py)
     subgrid_t = kw.pop("subgrid_t", None)   # 0m9: shear-sheet T' below 10 km (tempest_arknet/subgrid.py add_t); needs subgrid="raw"; None = on with realism="flight" (0o8 flip, 0mk PASS), else off
     realism = kw.pop("realism", "tables")   # FR-7 / R13-S1: "tables" = past output; "flight" = the FR-6 ledger stack (subgrid="raw")
@@ -373,7 +379,10 @@ def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
             if alt_m[-1] > z_ext + 1e-6:
                 flags.append(f"above-{z_ext:.0f}m-msl-standard-atmosphere-extension-not-model-output")
         info = dict(info, model_top_m=z_top, quality=list(info["quality"]) + flags)
-    cols = _columns(atm, site.elev_m, alt_m, strat)
+    if extension == "msis":
+        cols, info = _msis_columns(atm, site, t, alt_m, space_weather, info)
+    else:
+        cols = _columns(atm, site.elev_m, alt_m, strat)
     if subgrid:
         from . import subgrid as sg
         kind = "raw" if subgrid == "raw" else "gx21"   # FR-6 opt-in: subgrid="raw" (raw-sonde refit; pair with Dryden high-passed at 20 m)
@@ -385,6 +394,22 @@ def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
             cols = sg.add_t(cols, alt_m - site.elev_m, seed)
             info = dict(info, quality=list(info["quality"]) + ["subgrid-temp-0m9-shear-sheet-below-10km-statistical-not-model-output"])
     return t, alt_m, cols, info
+
+
+def _msis_columns(atm, site, t, alt_m, space_weather, info):
+    """0ov: the std76 columns up to the MSIS fairing top (85 km), wind / w / rh held above it, then temp, p, rho and sos
+    spliced into NRLMSIS 2.1 (tempest/output/upper_msis.py). Heights at or below 70 km are identical to extension="std76"."""
+    from tempest.output import upper_msis as um
+    lo = alt_m <= um.Z1_M
+    part = _columns(atm, site.elev_m, alt_m[lo])
+    nlo = int(lo.sum())
+    cols = {c: np.concatenate([x, np.repeat(x[:, -1:], len(alt_m) - nlo, axis=1)], axis=1) for c, x in part.items()}
+    cols = um.splice(cols, alt_m, site.lat, site.lon, np.datetime64(t.tz_convert(None).to_datetime64(), "s"), space_weather)
+    if alt_m[-1] > um.Z0_M:
+        f, fa, ap = um.indices(space_weather)
+        info = dict(info, quality=list(info["quality"]) + [um.FLAG, f"msis-indices-f107-{f:g}-f107a-{fa:g}-ap-{ap:g}",
+                                                            "winds-held-above-model-top"])
+    return cols, info
 
 
 def _to_wgs84(atm: dict, site: LaunchSite) -> dict:

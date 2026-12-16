@@ -61,17 +61,29 @@ class StackAtmosphere:
             return EG.clim_bank(c, np.random.default_rng(seed))
         return {v: np.full((len(c), self.M, len(self.col["u"])), np.nan, np.float32) for v in VARS}
 
-    def profiles(self, cases, seeds=None, clim=None):
+    def profiles(self, cases, seeds=None, clim=None, aoa="flag"):
         """cases DataFrame (lat, lon, time_utc, elev [m MSL], optional station) -> (final, raw), each {v: (n, M, 44)} float64,
-        heights above the site. seeds: per-case sampler seeds (default 0..n-1). clim: station banks (default self.clim(cases))."""
+        heights above the site. seeds: per-case sampler seeds (default 0..n-1). clim: station banks (default self.clim(cases)).
+        aoa (CON-02/03, 0ou): the base bundle's area-of-applicability check per case, kept in self.aoa = [{aoa, aoa_r}];
+        "flag" (default; numbers unchanged) warns when a case is "outside", "raise" refuses it (ValueError)."""
+        if aoa not in ("flag", "raise"):
+            raise ValueError('aoa must be "flag" or "raise"')
         import rebuild_bench as RB
         c = cases.reset_index(drop=True)
         seeds = np.arange(len(c)) if seeds is None else np.asarray(seeds)
         _, set_case = RB.pt_raw(self.ga, c, self.pt, False, bool(self.cfg["ix_fill0"]))
         X = {v: np.empty((len(c), self.M, len(self.col[v])), np.float32) for v in VARS}
+        self.aoa = []
         for i, r in enumerate(c.itertuples()):
             set_case(i, r)
-            x, _ = self.ga.sample(r.lat, r.lon, r.time_utc, int(self.cfg["n_draw"]), seed=int(seeds[i]), elevation=float(r.elev))
+            x, inf = self.ga.sample(r.lat, r.lon, r.time_utc, int(self.cfg["n_draw"]), seed=int(seeds[i]), elevation=float(r.elev))
+            self.aoa.append({"aoa": inf.get("aoa"), "aoa_r": inf.get("aoa_r")})
+            if inf.get("aoa") == "outside":
+                msg = f"case {i} ({r.lat}, {r.lon}, {r.time_utc}): outside the training inputs (AOA r {inf.get('aoa_r')})"
+                if aoa == "raise":
+                    raise ValueError(msg)
+                import warnings
+                warnings.warn(msg, RuntimeWarning, stacklevel=2)
             for v in VARS:
                 X[v][i] = x[:self.M, self.col[v]]
         C = self.clim(c) if clim is None else clim
