@@ -1,8 +1,8 @@
 # To-do (concise) — updated every check-in; done items are deleted
 
-**Status 2026-12-15:** frozen (a7b9c3b) + CMP (2aaf419). Earth-GRAM 2026 comparison (0op) done: V2 beats GRAM in climate mode (10/12 cells, DEV + 2024 + 2025) and in forecast-mode wind. Default flip 0os done: api.FORECAST_BUNDLE = models/global/modeF_v2_rep. Fix 0oq (EESC past 2024) in. Next: layer port, then G0 prep.
+**Status 2026-12-15:** frozen (a7b9c3b) + CMP (2aaf419). Earth-GRAM 2026 comparison (0op) done: V2 beats GRAM in climate mode (10/12 cells, DEV + 2024 + 2025) and in forecast-mode wind. Layer port 0ot done: api.FORECAST_BUNDLE = models/global/modeF_v2_full (s150 + T10e served; GX1 with station=). Fix 0oq (EESC past 2024) in. Next: V2 cleanup, V3 stage 1, then G0 prep.
 
-[ ] **Layer port:** serve s150 / T10e / GX1 layers in Mode F (worth 1-2 % overall, ~4 % T at 240 h).
+[ ] **V2 cleanup:** fail-closed fixes (S2-04, S2-05, S1-01/02/04/07), EESC expiry warning, stack_modef br10_rev dependency, untracked results triage.
 
 [x] **0l5:** I1 lead decay (GEFS 2019, corrected for the fc swap bug): days 11-16 near-clim in 16/16 cells -> clim-ramp router enough there; ss 1.00-1.17 (no bad cell); lead input needs rescaling for 384 h.
 

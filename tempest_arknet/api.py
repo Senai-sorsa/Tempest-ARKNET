@@ -226,7 +226,7 @@ def _atmospheres(site: LaunchSite, t: pd.Timestamp, n, seed, mode, obs, kw):
     obs ("auto" / True / False): move the ground wind and temperature toward the latest nearby METAR;
     "auto" = when the launch time is in the ensemble's past or at most 6 h ahead of now.
     R9 (2026-12-01, global gate passed): outside every regional asset area, auto first tries the global corrected
-    forecast (FORECAST_BUNDLE = models/global/modeF_v2_rep since the 0or flip 2026-12-15 (modeF_v2 at the 2026-12-12 freeze), leads 0-10 days), the raw ensemble the flagged fallback. kw global_forecast=
+    forecast (FORECAST_BUNDLE = models/global/modeF_v2_full since the 0ot flip 2026-12-15 (modeF_v2_rep at 0or, modeF_v2 at the 2026-12-12 freeze), leads 0-10 days), the raw ensemble the flagged fallback. kw global_forecast=
     None (default: on only if that bundle's gate status is "pass") / True / False. Inside the regional areas: unchanged.
     """
     gfc = kw.pop("global_forecast", None)
@@ -563,7 +563,7 @@ def _global_forecast(bundle: str):
 
 
 GLOBAL_MODES = ("climate", "forecast", "auto")
-FORECAST_BUNDLE = "models/global/modeF_v2_rep"   # 0or flip 2026-12-15 (user go): modeF_v2 nets + rep_bias / rep_sd as evaluated (CMP V2base); was models/global/modeF_v2 (freeze 2026-12-12, 0nt / 0og), which with modeF_v1 and modeF_v2_mix3L stays loadable by path
+FORECAST_BUNDLE = "models/global/modeF_v2_full"   # 0ot flip 2026-12-15: modeF_v2_rep + the 0if layers s150 / T10e (DEV 2023 rule pass) and GX1 (station= only); was models/global/modeF_v2_rep (0or), before that models/global/modeF_v2 (freeze 2026-12-12); all stay loadable by path
 
 
 def _check_elevation(elevation):
@@ -594,10 +594,22 @@ def _forecast_site_shift(x, info, elevation):
     return x, info
 
 
+def _forecast_station_sample(gf, lat, lon, t, n, seed, now, station):
+    """gf.sample, with the station's launches as clim= when station is given (0ot); station None: the call as before."""
+    if station is None:
+        return gf.sample(lat, lon, t, n=n, seed=seed, now=now)
+    from tempest.output.global_forecast import station_clim
+    c = station_clim(str(station), t, n, seed=seed + 1)
+    x, info = gf.sample(lat, lon, t, n=n, seed=seed, now=now, clim=c)
+    if c is None:
+        info = dict(info, quality=list(info.get("quality", [])) + [f"station-clim-unavailable:{station}"])
+    return x, dict(info, station=str(station))
+
+
 def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n: int = 199, seed: int = 0,
                       bundle: str = "models/global/bundle_v3", elevation: float | None = None, mode: str = "climate",
                       forecast_bundle: str = FORECAST_BUNDLE, now=None, chain: dict | None = None,
-                      aux: dict | None = None, scale: float = 1.0) -> tuple[pd.DataFrame, dict]:
+                      aux: dict | None = None, scale: float = 1.0, station: str | None = None) -> tuple[pd.DataFrame, dict]:
     """Global mode (G5 bundle, anywhere on Earth): n atmospheres at (lat, lon) and `when` (local time with tz=, or aware).
 
     Returns (samples, info): one row per atmosphere, 179 columns named as tempest.scoring.score.physical_names
@@ -618,6 +630,9 @@ def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n:
     tempest.output.global_atmosphere.GlobalAtmosphere.sample (chain: a dict, {} first, for time-correlated members across
     calls at one place; aux: {"u"|"v"|"T": (heights_m, values)} that the ensemble mean is moved onto).
     scale= (GX9, opt-in, mode="climate" only; 1.0 = today's output): members -> mean + scale * (member - mean), RH clipped.
+    station= (0ot, opt-in, mode="forecast"/"auto" only; None = today's output): an IGRA station id (data/igra_heights/<id>.npz)
+    near (lat, lon); a gx1 forecast bundle then routes the members toward that station's 1991-2020 launches after 8 days of
+    lead (tempest.output.global_forecast.station_clim / gx1_router; info["quality"] says when it was on or why not).
     """
     from tempest.scoring.score import physical_names
     if mode not in GLOBAL_MODES:
@@ -627,10 +642,12 @@ def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n:
     extra = {k: v for k, v in (("chain", chain), ("aux", aux), ("scale", None if scale == 1.0 else scale)) if v is not None}   # unset: the runtime call is unchanged
     if extra and mode != "climate":
         raise ValueError(f"{'/'.join(extra)}= work with mode='climate' only")
+    if station is not None and mode == "climate":
+        raise ValueError("station= works with mode='forecast' or 'auto' only")
     if elevation is not None and mode != "climate":
         elevation = _check_elevation(elevation)                         # before any fetch
     if mode == "forecast":
-        x, info = _global_forecast(str(forecast_bundle)).sample(lat, lon, t, n=n, seed=seed, now=now)
+        x, info = _forecast_station_sample(_global_forecast(str(forecast_bundle)), lat, lon, t, n, seed, now, station)
         x, info = _forecast_site_shift(x, info, elevation)
         return pd.DataFrame(x, columns=physical_names()), info
     if mode == "auto":
@@ -638,7 +655,7 @@ def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n:
             gf = _global_forecast(str(forecast_bundle))
             if gf.status != "pass":
                 raise LookupError(f"gate status {gf.status} (opt-in only: mode='forecast')")
-            x, info = gf.sample(lat, lon, t, n=n, seed=seed, now=now)
+            x, info = _forecast_station_sample(gf, lat, lon, t, n, seed, now, station)
             x, info = _forecast_site_shift(x, info, elevation)
             return pd.DataFrame(x, columns=physical_names()), info
         except (LookupError, RuntimeError, ValueError, OSError, SystemExit) as e:   # SystemExit: a failed-gate bundle

@@ -12549,3 +12549,18 @@ Earth-GRAM 2026 (suite 2.2.0) in both modes (MERRA-2, NCEP), in climate mode and
 ## 0os: Mode F default flip to modeF_v2_rep (2026-12-15)
 
 On the user's go, api.FORECAST_BUNDLE and the CLI --forecast-bundle default now point to models/global/modeF_v2_rep. It is the same ONNX nets, manifest and gates as modeF_v2, plus the RK2 rep_bias / rep_sd tables (fit 2016-2021). The served Mode F path is now the evaluated V2base arm instead of the bare net. The bare net had 24 h miss 5-95 of 0.41-0.58; in 2024 it ran +2.7 % T vs Earth-GRAM UseForecast, against -5.6 % for modeF_v2_rep. The test now asserts the default and that its tables carry both rep tables. modeF_v2 stays loadable by path. Open: port the s150 / T10e / GX1 layers to the served path.
+
+## 0ot: Mode F layer port and default flip to modeF_v2_full (2026-12-15)
+
+The 0if Mode F layers now run in the served path, not only in the eval script. GlobalForecast reads three optional bundle tables and one manifest key:
+- s150: u and v mean and sd times the balloon / ERA5 speed ratio at 10-150 m (0.854, 0.776, 0.866, 0.958; 1 above).
+- t10e_c, t10e_d: BR10e form A T-only, T mean + c and T sd times exp(d).
+- gx1 = {a_day 8, b_day 14}: the GX1 router toward the station's own 1991-2020 launches (same month, hour within 2 h). It needs a station, so it is on only with sample(clim=...), from api / CLI station=. Without one, info["quality"] says modeF-gx1-off-no-station-clim.
+
+Bundles without these entries give the same numbers as before. A mix bundle with layers is refused. New bundle models/global/modeF_v2_full = modeF_v2_rep + the tables (same ONNX nets).
+
+DEV 2023 check (scripts/global/mf_layer_port_check.py, rule set before the run): the served functions equal stack_modef.build (max diff 0 for s150 + T10e, 7e-15 with GX1). s150 + T10e vs modeF_v2_rep: no cell worse with CI > 0; v 0-1 km -1.5 %*, T 0-1 km -0.9 %*. RULE PASS, so api.FORECAST_BUNDLE and the CLI default are now modeF_v2_full. With station= at 240 h the full stack gives u 0-1 km -6.6 %*, T 0-1 km -6.6 %*, T all -3.5 %* (2024 earlier: T -8.0* vs -5.6 for V2base).
+
+Tests: 6 new in tests/test_global_forecast.py (math vs the 0if formulas, sample flags and RH untouched, GX1 only past 8 d with clim, shape refusal, mix refusal, station pool rule, bundle vs sources, API opt-in); 241 forecast-related tests pass, 1 skip.
+
+Cleanup note: data/kit/rebuild/stack_modef.py and cmp_modef.py import br10_rev from a scratchpad folder that was cleared; they no longer run as they stand (the check script stubs it). Logged for the V2 cleanup.

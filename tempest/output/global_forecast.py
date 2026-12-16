@@ -97,6 +97,60 @@ def profile_from_doc(doc, i, lat, lon, oro, r_mixed=False):
     return fc, float(f["t2m"]), float(f["sp"]), float(np.asarray(rh2m)[0, 0])
 
 
+def gx1_weight(lead_h, a_day, b_day):
+    """0ot GX1 (as data/kit/rebuild/stack_modef.ramp): cosine ramp 0 -> 1 from a_day to b_day of lead."""
+    t = np.clip((np.asarray(lead_h, float) / 24.0 - a_day) / (b_day - a_day), 0, 1)
+    return 0.5 - 0.5 * np.cos(np.pi * t)
+
+
+def gx1_router(f, c, w):
+    """0ot GX1 (as stack_modef.router): f, c (n, M, L) members and station balloon launches, w scalar or (n,) ->
+    variance-preserving moment mix toward the launches; w = 0 where the launch mean is NaN."""
+    import warnings
+    with warnings.catch_warnings():   # an all-NaN launch column (no balloon at that height) -> mc NaN -> W 0 below
+        warnings.simplefilter("ignore", RuntimeWarning)
+        mf_, mc = f.mean(1, keepdims=True), np.nanmean(c, 1, keepdims=True)
+    W = np.where(np.isfinite(mc), np.asarray(w, float).reshape(-1, 1, 1) if np.ndim(w) else w, 0.0)
+    dc = np.nan_to_num(c - mc); mc = np.nan_to_num(mc)
+    return (1 - W) * mf_ + W * mc + np.sqrt(1 - W) * (f - mf_) + np.sqrt(W) * dc
+
+
+def apply_layers(m, sd, z, s150=None, t10e=None):
+    """0ot (opt-in bundle tables): the 0if Mode F layers on the full mean m = fc + mu (+ rep_bias) and sd, (D,) each, then
+    the draws m + sd z. s150 (NH,): u, v mean and sd x the <= 150 m speed ratio; t10e (c, d) (NH,): T mean + c, T sd x
+    exp(d). Both None: exactly m + sd * z."""
+    if s150 is None and t10e is None:
+        return m + sd * z
+    m, sd = m.copy(), sd.copy()
+    cs = lambda v: slice(PROFILE.index(v) * NH, (PROFILE.index(v) + 1) * NH)
+    if s150 is not None:
+        for v in "uv":
+            m[cs(v)] *= s150; sd[cs(v)] *= s150
+    if t10e is not None:
+        m[cs("T")] += t10e[0]; sd[cs("T")] *= np.exp(t10e[1])
+    return m + sd * z
+
+
+def station_clim(station, when, m, seed=1, root="."):
+    """0ot GX1 source: the station's own 1991-2020 balloons (data/igra_heights/<station>.npz), same month, launch hour
+    within 2 h, m launches drawn (with replacement when fewer), as scripts/global/earthgram_global.clim_bank ->
+    {u|v|T: (m, NH)}, or None with < 10 such launches or no file."""
+    import pandas as pd
+    from tempest.ingest.igra_to_heights import load
+    f = os.path.join(root, "data", "igra_heights", f"{station}.npz")
+    if not os.path.exists(f):
+        return None
+    d = load(f)
+    t = pd.DatetimeIndex(d["time"])
+    tc = pd.Timestamp(_utc(when))
+    dh = np.abs(((t.hour - tc.hour) + 12) % 24 - 12)
+    idx = np.flatnonzero((t.year >= 1991) & (t.year <= 2020) & (t.month == tc.month) & (dh <= 2))
+    if len(idx) < 10:
+        return None
+    pick = np.random.default_rng(seed).choice(idx, m, replace=len(idx) < m)
+    return {v: np.asarray(d[v][pick, :NH], float) for v in ("u", "v", "T")}
+
+
 class GlobalForecast:
     def __init__(self, bundle="models/global/modeF_v1", override=False):
         import onnxruntime as ort
@@ -110,6 +164,8 @@ class GlobalForecast:
             self.xm, self.xs, self.ys, self.C = t["xm"], t["xs"], t["ys"], t["C"]
             self.rep_sd = t["rep_sd"] if "rep_sd" in t.files else None   # RK2c, opt-in: balloon representativeness sd (D,)
             self.rep_bias = t["rep_bias"] if "rep_bias" in t.files else None   # CMP 2026-12-13, opt-in: balloon representativeness mean (D,)
+            self.s150 = t["s150"] if "s150" in t.files else None   # 0ot, opt-in: u, v <= 150 m speed ratio (NH,)
+            self.t10e = (t["t10e_c"], t["t10e_d"]) if "t10e_c" in t.files else None   # 0ot, opt-in: T mean shift, log sd factor (NH,)
         self.chol = np.linalg.cholesky(self.C.astype(np.float64))
         o = ort.SessionOptions()
         o.intra_op_num_threads = 2
@@ -126,6 +182,9 @@ class GlobalForecast:
         self.lead_max_h = float(self.manifest["lead_h"][1])
         self.r_mixed = self.manifest.get("rh") == "fix_rh"   # freeze 2026-12-12: fix_rh bundles (modeF_v2); legacy bundles False as before
         self.served = self.gates.get("served_lead_h", [0, self.lead_max_h])
+        self.gx1 = self.manifest.get("gx1")   # 0ot, opt-in: {"a_day", "b_day"} router to station launches (sample(clim=...))
+        if self.mix and (self.s150 is not None or self.t10e is not None or self.gx1):
+            raise SystemExit(f"{bundle}: the 0ot layers are not defined for mix bundles")
 
     def correct(self, fc, lat, lon, oro, valid, lead_h):
         """fc (D,) -> mu, sd (D,) of the residual (truth - forecast), the training input recipe."""
@@ -161,7 +220,9 @@ class GlobalForecast:
             out.append((m_, sd if self.rep_sd is None else np.sqrt(sd ** 2 + self.rep_sd ** 2)))
         return out
 
-    def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None):
+    def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None, clim=None):
+        """clim (0ot, opt-in): {u|v|T: (n, NH)} station balloon launches (station_clim(..., m=n)) for a gx1 bundle; None, or
+        a bundle without gx1, leaves the output as before."""
         from tempest.geo.statics import statics
         from tempest.forecast.modeF_global_eval import lead_bin_index
         t = _utc(when)
@@ -195,7 +256,22 @@ class GlobalForecast:
                                   z=z[None], coupled=MIX_COUPLED)[0]).astype(np.float32)   # (seed, 1): arm picks on their own stream, not the z stream
             flags += ["modeF-mix-d5"] + (["modeF-mix-d1-coupled"] if MIX_COUPLED else [])
         else:
-            x = (fc + mu + sd * z).astype(np.float32)
+            x = apply_layers(fc + mu, sd, z, self.s150, self.t10e)
+            if self.s150 is not None or self.t10e is not None:
+                flags.append("modeF-layers-" + "+".join(k for k, t_ in (("s150", self.s150), ("t10e", self.t10e)) if t_ is not None))
+            if self.gx1 and clim is not None:
+                w = float(gx1_weight(lead_h, self.gx1["a_day"], self.gx1["b_day"]))
+                for v in ("u", "v", "T"):
+                    c_ = np.asarray(clim[v], float)
+                    if c_.shape != (n, NH):
+                        raise ValueError(f"clim[{v!r}] shape {c_.shape}, needs ({n}, {NH})")
+                    sl = slice(PROFILE.index(v) * NH, (PROFILE.index(v) + 1) * NH)
+                    if w > 0:   # w = 0 (leads <= a_day): the router is the identity up to rounding; skip it
+                        x[:, sl] = gx1_router(x[None, :, sl], c_[None], w)[0]
+                flags.append(f"modeF-gx1-station-clim-w{w:.2f}")
+            elif self.gx1:
+                flags.append("modeF-gx1-off-no-station-clim")
+            x = x.astype(np.float32)
         rh = slice(PROFILE.index("RH") * NH, (PROFILE.index("RH") + 1) * NH)
         x[:, rh] = np.clip(x[:, rh], 0, 100)
         iT, iR = PROFILE.index("T") * NH, PROFILE.index("RH") * NH

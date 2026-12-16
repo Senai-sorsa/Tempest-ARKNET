@@ -114,7 +114,7 @@ def _global_forecast_cli(mode, args) -> int:
     from .api import GLOBAL_MODES, global_atmosphere
     ap = argparse.ArgumentParser(prog="tempest_arknet global --mode forecast|auto")
     ap.add_argument("--bundle", default="models/global/bundle_v3", help="climate bundle (auto falls back to it)")
-    ap.add_argument("--forecast-bundle", default="models/global/modeF_v2_rep")   # 0or flip 2026-12-15, as api.FORECAST_BUNDLE
+    ap.add_argument("--forecast-bundle", default="models/global/modeF_v2_full")   # 0ot flip 2026-12-15, as api.FORECAST_BUNDLE
     ap.add_argument("--lat", type=float, required=True)
     ap.add_argument("--lon", type=float, required=True)
     ap.add_argument("--when", required=True, help="UTC time (naive) or a time with an offset")
@@ -122,6 +122,7 @@ def _global_forecast_cli(mode, args) -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", help="write samples + info to this .npz")
     ap.add_argument("--elevation", type=float, help="site elevation (m above MSL): heights above the site, forecast or climate")
+    ap.add_argument("--station", help="IGRA station id near the place (0ot, opt-in): route toward its launches after 8 days of lead")
     a = ap.parse_args(args)
     if mode not in GLOBAL_MODES:
         print(f"error: --mode must be one of {GLOBAL_MODES}", file=sys.stderr)
@@ -129,7 +130,7 @@ def _global_forecast_cli(mode, args) -> int:
     try:
         tz = None if pd.Timestamp(a.when).tzinfo else "UTC"            # naive --when is UTC (as the climate CLI)
         df, info = global_atmosphere(a.lat, a.lon, a.when, tz, n=a.n, seed=a.seed, bundle=a.bundle, elevation=a.elevation,
-                                     mode=mode, forecast_bundle=a.forecast_bundle)
+                                     mode=mode, forecast_bundle=a.forecast_bundle, station=a.station)
     except (ValueError, FileNotFoundError, RuntimeError, LookupError, SystemExit) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

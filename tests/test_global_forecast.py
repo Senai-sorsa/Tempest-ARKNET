@@ -307,7 +307,8 @@ def test_0nx_mix_bundle_sample_end_to_end(tmp_path, monkeypatch):
 
 def test_freeze_rh_convention_and_forecast_default(tmp_path):
     """freeze 2026-12-12: fix_rh rows -> manifest rh = fix_rh -> the runtime builds d2m from a liquid RH (r_mixed); legacy rows
-    keep the old manifest and r_mixed False; the public forecast default is models/global/modeF_v2_rep since 0or (modeF_v2 fix_rh rec_ens2 nets, no D5 mix: 0og, + rep tables)."""
+    keep the old manifest and r_mixed False; the public forecast default is models/global/modeF_v2_full since 0ot (modeF_v2 fix_rh rec_ens2 nets, no D5 mix: 0og, + rep tables
+    (0or) + the s150 / T10e layer tables and the gx1 manifest key (0ot))."""
     import json
     import os
     from tempest_arknet import api
@@ -320,7 +321,7 @@ def test_freeze_rh_convention_and_forecast_default(tmp_path):
         man, _ = ev.export(ck, str(tmp_path / "copula.npz"), str(rows), str(tmp_path / name))
         assert man.get("rh") == (None if flag is None else "fix_rh")
         assert gfm.GlobalForecast(str(tmp_path / name), override=True).r_mixed is bool(flag)
-    assert api.FORECAST_BUNDLE == "models/global/modeF_v2_rep"
+    assert api.FORECAST_BUNDLE == "models/global/modeF_v2_full"   # 0ot (was modeF_v2_rep, 0or)
     b = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), api.FORECAST_BUNDLE)
     if os.path.isdir(b):   # bundle files are not in git: checked where present
         m = json.load(open(os.path.join(b, "manifest.json")))
@@ -328,3 +329,172 @@ def test_freeze_rh_convention_and_forecast_default(tmp_path):
         assert json.load(open(os.path.join(b, "gates.json")))["status"] == "pass"
         with np.load(os.path.join(b, "tables.npz")) as t:   # 0or: the served default carries the evaluated rep tables
             assert "rep_bias" in t.files and "rep_sd" in t.files
+            assert {"s150", "t10e_c", "t10e_d"} <= set(t.files)   # 0ot layers
+        assert m["gx1"] == {"a_day": 8, "b_day": 14}
+
+
+def _ref_router(f, c, w):
+    """data/kit/rebuild/stack_modef.router (0if), copied: the served gx1_router must equal it."""
+    mf_, mc = f.mean(1, keepdims=True), np.nanmean(c, 1, keepdims=True)
+    W = np.where(np.isfinite(mc), w if np.ndim(w) == 3 else w[:, None, None], 0.0)
+    dc = np.nan_to_num(c - mc); mc = np.nan_to_num(mc)
+    return (1 - W) * mf_ + W * mc + np.sqrt(1 - W) * (f - mf_) + np.sqrt(W) * dc
+
+
+def test_0ot_layers_and_router_math():
+    """0ot: apply_layers with no tables is exactly m + sd z; with tables it moves u, v (s150) and T (t10e) only, as
+    stack_modef.build; gx1_weight is the 8-14 d cosine ramp; gx1_router equals the 0if router (NaN launches -> identity)."""
+    NH = gfm.NH
+    r = np.random.default_rng(0)
+    m, sd = r.normal(size=mf.D), np.abs(r.normal(size=mf.D)) + 0.5
+    z = r.standard_normal((40, mf.D))
+    assert np.array_equal(gfm.apply_layers(m, sd, z), m + sd * z)
+    s150 = np.where(np.arange(NH) < 4, 0.8, 1.0)
+    c, d = np.linspace(-0.5, 0.5, NH), np.linspace(-0.1, 0.1, NH)
+    x = gfm.apply_layers(m, sd, z, s150, (c, d))
+    cs = lambda v: slice(PROFILE.index(v) * NH, (PROFILE.index(v) + 1) * NH)
+    for v in PROFILE:
+        k = cs(v)
+        if v in "uv":
+            ref = m[k] * s150 + sd[k] * s150 * z[:, k]
+        elif v == "T":
+            ref = m[k] + c + sd[k] * np.exp(d) * z[:, k]
+        else:
+            ref = m[k] + sd[k] * z[:, k]
+        assert np.allclose(x[:, k], ref, atol=1e-12), v
+    m_in, sd_in = m.copy(), sd.copy()
+    gfm.apply_layers(m, sd, z, s150, (c, d))
+    assert np.array_equal(m, m_in) and np.array_equal(sd, sd_in)                    # inputs untouched
+    w = gfm.gx1_weight(np.array([0.0, 192.0, 240.0, 264.0, 336.0, 400.0]), 8, 14)
+    assert np.allclose(w, [0, 0, 0.25, 0.5, 1, 1])
+    f, cl = r.normal(size=(3, 50, NH)), r.normal(size=(3, 50, NH)) + 2
+    cl[1, :, 5] = np.nan
+    wv = np.array([0.0, 0.25, 1.0])
+    assert np.allclose(gfm.gx1_router(f, cl, wv), _ref_router(f, cl, wv), atol=1e-12)
+    assert np.allclose(gfm.gx1_router(f, cl, 0.25), _ref_router(f, cl, np.full(3, 0.25)), atol=1e-12)
+    g = gfm.gx1_router(f, cl, wv)
+    assert np.allclose(g[0], f[0]) and np.allclose(g[1][:, 5], f[1][:, 5])          # w 0 / NaN launches: unchanged
+    assert np.allclose(g[2], cl[2])                                                  # w 1: the launches themselves
+
+
+def _layer_bundle(src, dst, gx1=True):
+    import shutil
+    shutil.copytree(src, dst)
+    with np.load(dst / "tables.npz") as t:
+        tab = {k: t[k] for k in t.files}
+    NH = gfm.NH
+    np.savez(dst / "tables.npz", s150=np.where(np.arange(NH) < 4, 0.8, 1.0), t10e_c=np.full(NH, 0.5),
+             t10e_d=np.full(NH, 0.1), **tab)
+    if gx1:
+        m = json.load(open(dst / "manifest.json"))
+        m["gx1"] = {"a_day": 8, "b_day": 14}
+        json.dump(m, open(dst / "manifest.json", "w"))
+    return dst
+
+
+@NEEDS_STATICS
+def test_0ot_layer_bundle_sample(bundle, tmp_path, monkeypatch):
+    """0ot: a layer bundle changes u, v near the ground and T, never RH; flags it; GX1 needs clim= and a lead past 8 d,
+    a wrong clim shape is refused; the plain bundle's draws are unchanged by clim=."""
+    monkeypatch.setattr(gfm, "CACHE", tmp_path / "cache")
+    start = int(datetime(2026, 12, 1, 0, tzinfo=timezone.utc).timestamp())
+    fetch = lambda *_: fake_doc(start)
+    now = datetime(2026, 12, 1, 7)
+    a = (35.0, 20.0, "2026-12-03T18:10")
+    g0 = gfm.GlobalForecast(str(bundle))
+    gl = gfm.GlobalForecast(str(_layer_bundle(bundle, tmp_path / "bl")))
+    x0, i0 = g0.sample(*a, n=32, seed=3, now=now, fetch=fetch)
+    x1, i1 = gl.sample(*a, n=32, seed=3, now=now, fetch=fetch)
+    NH = gfm.NH
+    cs = lambda v: slice(PROFILE.index(v) * NH, (PROFILE.index(v) + 1) * NH)
+    assert not any(q.startswith("modeF-") for q in i0["quality"])
+    assert "modeF-layers-s150+t10e" in i1["quality"] and "modeF-gx1-off-no-station-clim" in i1["quality"]
+    assert np.array_equal(x0[:, cs("RH")], x1[:, cs("RH")]) and np.array_equal(x0[:, cs("u")][:, 4:], x1[:, cs("u")][:, 4:])
+    assert not np.allclose(x0[:, cs("u")][:, :4], x1[:, cs("u")][:, :4]) and not np.allclose(x0[:, cs("T")], x1[:, cs("T")])
+    clim = {v: np.full((32, NH), 7.0) for v in "uvT"}
+    x2, i2 = gl.sample(*a, n=32, seed=3, now=now, fetch=fetch, clim=clim)          # lead 66 h: w = 0
+    assert np.array_equal(x1, x2) and "modeF-gx1-station-clim-w0.00" in i2["quality"]
+    x3, _ = g0.sample(*a, n=32, seed=3, now=now, fetch=fetch, clim=clim)           # no gx1 in the bundle: ignored
+    assert np.array_equal(x0, x3)
+    with pytest.raises(ValueError, match="shape"):
+        gl.sample(*a, n=32, seed=3, now=now, fetch=fetch, clim={v: np.zeros((8, NH)) for v in "uvT"})
+    monkeypatch.setattr(gfm, "gx1_weight", lambda *_: 1.0)                          # as a lead past 14 d
+    x4, i4 = gl.sample(*a, n=32, seed=3, now=now, fetch=fetch, clim=clim)
+    assert "modeF-gx1-station-clim-w1.00" in i4["quality"] and np.allclose(x4[:, cs("u")], 7.0, atol=1e-4)
+    assert np.array_equal(x4[:, cs("RH")], x1[:, cs("RH")])
+
+
+def test_0ot_layers_refused_on_mix_bundle(tmp_path):
+    """0ot: the layers are defined on the Gaussian path only; a mix bundle carrying them does not load."""
+    r = fake_rows(2000)
+    np.savez(tmp_path / "rows.npz", **r)
+    np.savez(tmp_path / "copula.npz", C=np.tile(np.eye(mf.D, dtype=np.float32), (4, 1, 1)))
+    tab = _fake_clim(mf.D + 3)
+    np.savez(tmp_path / "clim.npz", **tab)
+    kw = dict(width=16, depth=1, epochs=1, device="cpu", log=lambda *_: None)
+    p, q = mf.train(r, str(tmp_path / "p.pt"), seed=0, **kw), mf.train(r, str(tmp_path / "q.pt"), clim=tab, seed=2, **kw)
+    ev.export(p, str(tmp_path / "copula.npz"), str(tmp_path / "rows.npz"), str(tmp_path / "bm"),
+              mix=dict(q=q, w=np.full((2, mf.D), 0.5), clim=str(tmp_path / "clim.npz")))
+    gfm.GlobalForecast(str(tmp_path / "bm"), override=True)
+    _layer_bundle(tmp_path / "bm", tmp_path / "bx", gx1=False)
+    with pytest.raises(SystemExit, match="mix"):
+        gfm.GlobalForecast(str(tmp_path / "bx"), override=True)
+
+
+def test_0ot_station_clim_pool():
+    """0ot: station_clim = the station's 1991-2020 launches, same month, hour within 2 h (earthgram_global.clim_bank rule)."""
+    import pandas as pd
+    from tempest.ingest.igra_to_heights import load
+    from tempest.profiles.to_heights import HEIGHTS
+    f = "data/igra_heights/AEM00041217.npz"
+    if not os.path.exists(f):
+        pytest.skip("igra_heights not on this machine")
+    assert gfm.station_clim("NO_SUCH_STATION", "2023-06-01T12", 10) is None
+    d = load(f)
+    assert np.allclose(np.asarray(d["heights"])[:gfm.NH], HEIGHTS)
+    c = gfm.station_clim("AEM00041217", "2023-06-01T12", 50, seed=4)
+    assert set(c) == {"u", "v", "T"} and all(c[v].shape == (50, gfm.NH) for v in c)
+    t = pd.DatetimeIndex(d["time"])
+    ok = (t.year >= 1991) & (t.year <= 2020) & (t.month == 6) & (np.abs(((t.hour - 12) + 12) % 24 - 12) <= 2)
+    pool = np.asarray(d["T"], float)[ok, :gfm.NH]
+    P = np.nan_to_num(pool, nan=-999.0)
+    assert all(np.abs(P - np.nan_to_num(r, nan=-999.0)).max(1).min() == 0 for r in c["T"])   # every draw is a pool launch
+    assert np.array_equal(c["T"], gfm.station_clim("AEM00041217", "2023-06-01T12", 50, seed=4)["T"], equal_nan=True)
+
+
+def test_0ot_modeF_v2_full_bundle_matches_sources():
+    """modeF_v2_full = modeF_v2_rep tables + s150 (1 above 150 m) + br10e A_Tonly c / d; same nets."""
+    import filecmp
+    from tempest.profiles.to_heights import HEIGHTS
+    b, s = "models/global/modeF_v2_full", "models/global/modeF_v2_rep"
+    if not os.path.isdir(b):
+        pytest.skip("modeF_v2_full not built")
+    with np.load(f"{b}/tables.npz") as t, np.load(f"{s}/tables.npz") as t0:
+        assert all(np.array_equal(t[k], t0[k]) for k in t0.files)
+        pz = np.load("data/kit/rebuild/rk2/br10e_params.npz")
+        assert np.allclose(t["t10e_c"], pz["A_Tonly_c"]) and np.allclose(t["t10e_d"], pz["A_Tonly_d"])
+        H = np.asarray(HEIGHTS, float)
+        assert (t["s150"][H > 150] == 1).all() and np.allclose(t["s150"][H <= 150], [0.8535, 0.7759, 0.8664, 0.9576], atol=1e-4)
+    assert filecmp.cmp(f"{b}/corrector.onnx", f"{s}/corrector.onnx", shallow=False)
+
+
+def test_0ot_api_station_opt_in(monkeypatch):
+    """0ot: station= is refused in climate mode; in forecast mode it passes station_clim(...) as clim= and notes a miss."""
+    from tempest_arknet import api
+    with pytest.raises(ValueError, match="station"):
+        api.global_atmosphere(35.0, 20.0, "2023-06-01T12:00", "UTC", station="X")
+    seen = {}
+
+    class G:
+        status = "pass"
+
+        def sample(self, lat, lon, t, n, seed, now, clim=None):
+            seen["clim"] = clim
+            return np.zeros((n, mf.D + 3), np.float32), {"quality": []}
+    monkeypatch.setattr(api, "_global_forecast", lambda b: G())
+    import tempest.output.global_forecast as g_
+    monkeypatch.setattr(g_, "station_clim", lambda st, t, n, seed=1, root=".": None)
+    _, info = api.global_atmosphere(35.0, 20.0, "2023-06-01T12:00", "UTC", mode="forecast", n=4, station="X")
+    assert seen["clim"] is None and "station-clim-unavailable:X" in info["quality"] and info["station"] == "X"
+    _, info = api.global_atmosphere(35.0, 20.0, "2023-06-01T12:00", "UTC", mode="forecast", n=4)
+    assert "station" not in info

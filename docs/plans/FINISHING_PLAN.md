@@ -109,7 +109,7 @@ Scored items that stay in the normal Mode F queue (see MODEF_IDEAS H): R6-S3 (fr
 ## 3. After the freeze (not part of finishing)
 
 - F1 Tempest V3 (18-80 km). F3 the REBUILD_PLAN gap list against GRAM 2026.
-- F3 comparison done 2026-12-13 (0op): docs/results/COMPARISON_RESULTS.md. FORECAST_BUNDLE flipped to modeF_v2_rep 2026-12-15 (0os). Follow-up: Mode F layer port.
+- F3 comparison done 2026-12-13 (0op): docs/results/COMPARISON_RESULTS.md. FORECAST_BUNDLE flipped to modeF_v2_rep 2026-12-15 (0os). Follow-up: Mode F layer port. Layer port done 2026-12-15 (0ot): FORECAST_BUNDLE = modeF_v2_full (s150 + T10e; GX1 with station=).
 
 ## Known limits that stay documented (no fix planned)
 
