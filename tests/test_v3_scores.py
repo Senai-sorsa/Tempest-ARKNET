@@ -56,3 +56,40 @@ def test_v3_13_ice_vmfn_gaussian_tail():
         assert info["converged"] and abs(pf / exact - 1) < 0.10, (d, pf, info["levels"])
     errs = [iv.ice_vmfn(lambda u: 3.0 - u[:, 0], 4, n=1000, seed=s)[0] / exact - 1 for s in range(5)]
     assert abs(np.mean(errs)) < 0.10                                    # no bias across seeds
+
+
+def test_v3_14_engmf_bimodal_and_limits():
+    """V3-14: on a two-cluster prior (observed x, hidden h = 2.5 x) a reading near one cluster gives the EnGMF (small beta)
+    a hidden posterior near that cluster with a tighter spread than the Gaussian EnKF; an infinite obs error leaves the EnKF
+    members unchanged; NaN members stay NaN in the EnKF; output shapes match."""
+    import numpy as np
+    from tempest.calibrate.engmf import enkf_update, engmf_update
+    rng = np.random.default_rng(0)
+    M = 400
+    s = np.where(np.arange(M) < M // 2, -2.0, 2.0)
+    x = s + 0.3 * rng.standard_normal(M)
+    h = 2.5 * s + 0.3 * rng.standard_normal(M)
+    X = np.stack([x, h], 1)
+    y, r = [2.0], [0.3]
+    Ek = enkf_update(X, [0], y, r, np.random.default_rng(1))
+    Eg, ess = engmf_update(X, [0], y, r, 0.01, np.random.default_rng(1), return_ess=True)
+    assert Ek.shape == Eg.shape == X.shape and 1 <= ess <= M
+    assert abs(Eg[:, 1].mean() - 5.0) < 0.3 and abs(Ek[:, 1].mean() - 5.0) < 0.6
+    assert Eg[:, 1].std() < 0.6 * Ek[:, 1].std()               # the mixture keeps the cluster; the Gaussian smears it
+    assert np.allclose(enkf_update(X, [0], y, [1e9], np.random.default_rng(2)), X, atol=1e-6)
+    Xn = X.copy(); Xn[3, 1] = np.nan
+    assert np.isnan(enkf_update(Xn, [0], y, r, np.random.default_rng(3))[3, 1])
+
+
+def test_v3_14_hybrid_equals_enkf_aloft():
+    """0p1 localised EnGMF: where the blend weight is 0 the members equal enkf_update with the same seed exactly; where it is
+    1 they are the EnGMF draw's departures about its mean; shapes kept."""
+    import numpy as np
+    from tempest.calibrate.engmf import enkf_update, hybrid_update
+    rng = np.random.default_rng(4)
+    X = rng.standard_normal((50, 6)) @ rng.standard_normal((6, 6))
+    a = np.array([1, 1, 0.5, 0, 0, 0.0])
+    Hy = hybrid_update(X, [0], [0.3], [0.5], 0.5, np.random.default_rng(9), a)
+    Ek = enkf_update(X, [0], [0.3], [0.5], np.random.default_rng(9))
+    assert Hy.shape == X.shape and np.array_equal(Hy[:, 3:], Ek[:, 3:])
+    assert np.isfinite(Hy).all()

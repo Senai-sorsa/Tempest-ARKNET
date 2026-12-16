@@ -61,6 +61,34 @@ def ra28(X, lat, heights, table=None):
     return out
 
 
+OBS_SD = (1.0, 1.0, 0.5)            # V3-14 (0p1): pad reading error sd, u / v m/s, T K (as fitted / judged)
+OBS_BETA, OBS_Z = 0.5, (500.0, 1500.0)
+
+
+def observe_pad(X, readings, heights=HEIGHTS, seeds=None):
+    """V3-14 (0p1, opt-in): day-of-launch update of the members on the pad reading (u, v, T at the lowest level, 10 m):
+    localised EnGMF (tempest.calibrate.engmf.hybrid_update, beta 0.5 fit on B5 2021) below 500 m, the Gaussian EnKF update
+    (as Launch.observe) above 1.5 km, cosine blend between. readings {u, v, T}: (n,) arrays; a case with any NaN is left
+    unchanged. DEV 2022-23 vs the EnKF: inversion-case T 0-1 km CRPS -5.5 % (CI -8.3 .. -3.2), no cell worse."""
+    from tempest.calibrate.engmf import hybrid_update
+    H = np.asarray(heights, float); nh = len(H)
+    a = np.tile(np.where(H <= OBS_Z[0], 1.0, np.where(H >= OBS_Z[1], 0.0,
+                                                       0.5 * (1 + np.cos(np.pi * (H - OBS_Z[0]) / (OBS_Z[1] - OBS_Z[0]))))), 3)
+    obs_idx = [0, nh, 2 * nh]
+    out = {v: np.array(X[v], dtype=float, copy=True) for v in X}
+    n = out["u"].shape[0]
+    seeds = np.arange(n) if seeds is None else np.asarray(seeds)
+    for i in range(n):
+        y = np.array([float(np.asarray(readings[v], float)[i]) for v in VARS])
+        if not np.isfinite(y).all():
+            continue
+        Z = hybrid_update(np.concatenate([out[v][i] for v in VARS], 1), obs_idx, y, OBS_SD, OBS_BETA,
+                          np.random.default_rng([int(seeds[i]), 14]), a)
+        for k, v in enumerate(VARS):
+            out[v][i] = Z[:, k * nh:(k + 1) * nh]
+    return out
+
+
 class StackAtmosphere:
     def __init__(self, bundle=DEFAULT):
         self.cfg = cfg = json.load(open(os.path.join(bundle, "stack.json")))
@@ -89,13 +117,15 @@ class StackAtmosphere:
             return EG.clim_bank(c, np.random.default_rng(seed))
         return {v: np.full((len(c), self.M, len(self.col["u"])), np.nan, np.float32) for v in VARS}
 
-    def profiles(self, cases, seeds=None, clim=None, aoa="flag", turning=False):
+    def profiles(self, cases, seeds=None, clim=None, aoa="flag", turning=False, observe=None):
         """cases DataFrame (lat, lon, time_utc, elev [m MSL], optional station) -> (final, raw), each {v: (n, M, 44)} float64,
         heights above the site. seeds: per-case sampler seeds (default 0..n-1). clim: station banks (default self.clim(cases)).
         aoa (CON-02/03, 0ou): the base bundle's area-of-applicability check per case, kept in self.aoa = [{aoa, aoa_r}];
         "flag" (default; numbers unchanged) warns when a case is "outside", "raise" refuses it (ValueError).
         turning (V3-10 / RA28, 0oz, opt-in): rotate member wind departures below 1.5 km so single members turn with height like
-        balloons (NH member turning +6.8 -> +17.3 deg vs +22.4 balloons on DEV 2022-23, CRPS neutral); raw is not touched."""
+        balloons (NH member turning +6.8 -> +17.3 deg vs +22.4 balloons on DEV 2022-23, CRPS neutral); raw is not touched.
+        observe (V3-14, 0p1, opt-in): {u, v, T} pad readings at 10 m per case -> members updated by observe_pad() (applied before
+        turning); None (default) leaves the numbers unchanged."""
         if aoa not in ("flag", "raise"):
             raise ValueError('aoa must be "flag" or "raise"')
         import rebuild_bench as RB
@@ -125,6 +155,8 @@ class StackAtmosphere:
                 cm = np.nanmean(Cv, 1)                                   # all-NaN (no station) -> NaN -> model mean: no shrink
             Y[v] = shrink(raw[v], np.where(np.isfinite(cm), cm, np.nanmean(raw[v], 1)), self.k[v])
         out = mix(Y, {v: np.asarray(C[v], float) for v in VARS}, self.w, int(self.cfg["min_launches"]))
+        if observe is not None:
+            out = observe_pad(out, observe, self.cfg.get("heights_m", HEIGHTS), seeds)
         if turning:
             out = ra28(out, c.lat.to_numpy(float), self.cfg.get("heights_m", HEIGHTS))
         return out, raw

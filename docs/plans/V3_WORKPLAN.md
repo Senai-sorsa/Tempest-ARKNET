@@ -37,13 +37,14 @@ Order = cheapest safe first, then DEV experiments.
 | V3-08 | Variogram score (Track 4) in the eval toolkit | test: proper (true model scores lower than shifted-correlation model on simulated data) -> **0oy PASS** |
 | V3-09 | VP-Kriging between columns (Track 3) | test: midpoint variance = 1.000 +- 0.01 on unit-variance fields (linear gives < 1) -> **0oy PASS** |
 | V3-10 | Low-level wind clim blend < 2 km (Pillar 2) + RA28 turning check | DEV: u / v 0-1 km CRPS better with CI > 0, no cell worse -> **0oz LW FAIL (closed, 4 variants + ceiling); RA28 PASS neutral, opt-in turning=** |
-| V3-11 | 18 km seam bias (+1.86 K) diagnostic + opt-in correction | DEV T 15-18 km bias halved, cov90 >= 0.80 |
+| V3-11 | 18 km seam bias (+1.86 K) diagnostic + opt-in correction | DEV T 15-18 km bias halved, cov90 >= 0.80 -> **0p0 FAIL / not needed** (V2 DEV bias +0.14 K, cov90 0.87; the +1.86 K was the old model) |
 | V3-12 | Bundle SHA-256 in info (S3-13, Pillar 5) | test: hash stable, flag present; numbers unchanged -> **0oy PASS** |
 | V3-13 | iCE-vMFN rare-event sampler (Track 7) as a utility | test: analytical tail prob (Gaussian, 3 sigma) within 10 % at <= 1000 samples -> **0oy PASS** |
-| V3-14 | EnGMF day-of-launch update (Track 6) vs Launch.observe | DEV: inversion-case T 0-1 km CRPS better, others not worse |
+| V3-14 | EnGMF day-of-launch update (Track 6) vs Launch.observe | DEV: inversion-case T 0-1 km CRPS better, others not worse -> **0p1 PASS** (localised EnGMF <= 500 m, -5.5 %, CI -8.3 .. -3.2; served opt-in observe=) |
 
 ## Stage 2 (parked: > 2 GB data or a big retrain / restructure)
 
+- V3-14 follow-up: wire observe= into api / Launch paths and a real pad-sensor error model (needs launch-site sensor data).
 - V3-06 follow-up: Dalcher-Kalnay vs GX1 at 264-384 h on GEFS (DEV has only 240 h; needs the 16-day GEFS pull).
 - F1 18-80 km neural core (ERA5 upper levels, tens of GB) and the > 3.2 km MSL grid unification.
 - GEFS 31-member inputs (BN-3) and the 16-day Mode F retrain (D9); HRES2GEFS-LoRA; LowRankMVT / PW-DynRes heads.

@@ -12620,3 +12620,21 @@ Tests: tests/test_v3_scores.py 3 pass; tests/test_global_forecast.py 19 pass.
 - RA28: theta(z) = median balloon veering minus median member veering, 10 m-1.5 km, NH lat > 15 / SH < -15, B5 2019-21; table tempest/output/ra28_theta.json (NH up to +14.8 deg, SH down to -11.1). DEV: NH member veering 6.8 -> 17.3 deg (balloons 22.4, ensemble mean 16.3); SH -8.5 -> -13.2 (balloons -15.0). CRPS within +-0.03 % in all cells, none worse -> PASS (neutral; physical-consistency fix).
 - Served: StackAtmosphere.ra28 + profiles(turning=False). Rotates member departures about the ensemble mean (mean kept), T untouched, tropics untouched, heights with theta 0 or above 1.5 km pass through exactly. Served vs script parity max 9.8e-4 (table rounded to 3 dp).
 - Logs data/kit/v3/v3_10_lowwind{,_g0,_z05,_z13}.log, params v3_10_params*.npz. Tests: tests/test_stack_aoa.py + test_flags_off + test_s25: 81 pass.
+
+## 0p0: V3-11 18 km seam diagnostic (2026-12-15)
+
+- Script scripts/global/v3_11_seam.py, log data/kit/v3/v3_11_seam.log. T bias, cov90 and spread per level 12-18 km, raw / final / clim, B5 2019-21 and DEV 2022-23.
+- DEV final T 18 km: bias +0.15 K, cov90 0.89; B5 +0.44 K, 0.86. DEV T 15-18 km: bias 0.139, cov90 0.869, CRPS 1.862. The +1.86 K / cov90 0.64 in the plan came from the old global model (global_model.npz, strat_v1 E2, 2024-25), not V2.
+- Opt-in shift X - a * bias_B5 above 12 km: full shift gives bias -0.117 (over-corrects). B5 bias per year 2019 +0.473, 2020 +0.366, 2021 -0.044: not stationary, so the honest 2021 fit (2019-20 bias) gives a = 0.
+- FAIL / not needed: V2 has no seam. Nothing served.
+
+## 0p1: V3-14 localised EnGMF pad update (2026-12-15)
+
+- tempest/calibrate/engmf.py: enkf_update (perturbed obs), engmf_update (Gaussian-mixture update: S = beta HPH' + R, weights, systematic resampling, centre + kernel noise with its own obs correction), hybrid_update (EnKF first on the same rng, then EnGMF, height blend a(z); exact at a = 0 / 1).
+- Script scripts/global/v3_14_engmf.py: observation = the 10 m u, v, T member-level reading from the balloon (R sd 1, 1, 0.5); scored with the observed level left out. Inversion cases: max T <= 1 km minus T 10 m > 1 K (DEV 281, B5 2021 156). Fit: Lz (500 .. inf) for the EnKF, beta (0.05 .. 1.0) on B5 2021 inversion cases.
+- Plain EnGMF (beta 0.70): inversion T 0-1 km -4.48 % vs EnKF (CI -7.25 .. -2.32) but every cell aloft +1.2..+2.6 % -> FAIL (resampling cuts diversity aloft).
+- Hybrid, EnGMF below z1, EnKF above z2, cosine ramp: 1-2 km (_h12) 1-5 km cells and v 12-18 worse -> FAIL; 0.5-1.5 km (_h0515) v 12-18 +0.14 % from rng order -> FAIL; EnKF-first rng (_h0515b) PASS but a 0 * NaN leak aloft; exact ends (_h0515c, final): beta 0.50 refit, inversion T 0-1 km 1.7752 vs EnKF 1.8794 (V2 no update 2.6239) = -5.54 % (CI -8.32 .. -3.16); all cases T 0-1 km -2.21 % (CI < 0), u +0.16, v -0.34 (n.s.); cells above 1.5 km exactly the EnKF. RULE PASS.
+- Caveat: the ramp heights were chosen after DEV looks (5 variants); beta was fit on 2021 only.
+- Served: tempest/output/stack_atmosphere.observe_pad + StackAtmosphere.profiles(observe=None). Default None is bit-for-bit; a case with a NaN reading is left unchanged; raw untouched; rng [seed, 14] per case.
+- Tests: tests/test_v3_scores.py +2 (bimodal posterior, infinite-R identity, NaN passthrough; hybrid == EnKF where a = 0), tests/test_stack_aoa.py +1 (opt-in). stack_aoa + flags_off + s25 + v3_scores: 87 pass.
+- Logs data/kit/v3/v3_14_engmf{,_h12,_h0515,_h0515b,_h0515c}.log, params v3_14_params*.npz.

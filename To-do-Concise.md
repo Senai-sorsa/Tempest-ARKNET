@@ -1,8 +1,7 @@
 # To-do (concise) — updated every check-in; done items are deleted
 
-**Status 2026-12-15:** frozen (a7b9c3b) + CMP (2aaf419). Earth-GRAM 2026 comparison (0op) done: V2 beats GRAM in climate mode (10/12 cells, DEV + 2024 + 2025) and in forecast-mode wind. Layer port 0ot done: api.FORECAST_BUNDLE = models/global/modeF_v2_full (s150 + T10e served; GX1 with station=). Fix 0oq (EESC past 2024) in. V2 cleanup 0ou done. V3 stage 1 (docs/plans/V3_WORKPLAN.md): V3-01..05 done (0ov); V3-06 DK FAIL, GX1 stays (0ow); V3-07 tau-DACI PASS, opt-in daci= (0ox); V3-08/09/12/13 utilities (0oy); V3-10 LW FAIL closed, RA28 opt-in turning= (0oz). Next: V3-11, 14, then G0 prep; data > 2 GB items in V3 stage 2.
+**Status 2026-12-15:** frozen (a7b9c3b) + CMP (2aaf419). Earth-GRAM 2026 comparison (0op) done: V2 beats GRAM in climate mode (10/12 cells, DEV + 2024 + 2025) and in forecast-mode wind. Layer port 0ot done: api.FORECAST_BUNDLE = models/global/modeF_v2_full (s150 + T10e served; GX1 with station=). Fix 0oq (EESC past 2024) in. V2 cleanup 0ou done. V3 stage 1 (docs/plans/V3_WORKPLAN.md): V3-01..05 done (0ov); V3-06 DK FAIL, GX1 stays (0ow); V3-07 tau-DACI PASS, opt-in daci= (0ox); V3-08/09/12/13 utilities (0oy); V3-10 LW FAIL closed, RA28 opt-in turning= (0oz). V3-11 seam FAIL / not needed (0p0), V3-14 EnGMF PASS opt-in observe= (0p1). V3 stage 1 done. Next: PR to main, then G0 prep; data > 2 GB items in V3 stage 2.
 
-[ ] **V3 stage 1:** V3-11 18 km seam, V3-14 EnGMF (rules in V3_WORKPLAN).
 
 [x] **0l5:** I1 lead decay (GEFS 2019, corrected for the fc swap bug): days 11-16 near-clim in 16/16 cells -> clim-ramp router enough there; ss 1.00-1.17 (no bad cell); lead input needs rescaling for 384 h.
 

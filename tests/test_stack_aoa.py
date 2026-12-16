@@ -67,3 +67,27 @@ def test_v3_10_ra28_turning_opt_in(monkeypatch):
     assert all(np.array_equal(out0[v], out1[v]) and np.array_equal(raw0[v], raw2[v]) for v in SA.VARS)
     assert np.array_equal(out2["T"], out0["T"]) and not np.allclose(out2["u"], out0["u"])
     assert np.allclose(out2["u"].mean(1), out0["u"].mean(1))
+
+
+def test_v3_14_observe_pad_opt_in(monkeypatch):
+    """V3-14 (0p1): observe=None (default) is bit-for-bit; observe= pulls the 10 m members toward the reading, gives the
+    EnKF update exactly at heights >= 1.5 km, leaves a case with a NaN reading unchanged and leaves raw alone."""
+    from tempest.calibrate.engmf import enkf_update
+    H = [10.0, 500.0, 1500.0, 3000.0]
+    cases = pd.DataFrame(dict(lat=[45.0, -45.0], lon=[3.0, 4.0], time_utc=["2023-06-01T12"] * 2, elev=[0.0, 0.0]))
+    sa, C = _stub(monkeypatch, ["inside", "inside"])
+    sa.cfg["heights_m"] = H
+    out0, raw0 = sa.profiles(cases, clim=C)
+    outn, _ = sa.profiles(cases, clim=C, observe=None)
+    y0 = {v: float(out0[v][0, :, 0].mean()) + dv for v, dv in zip(SA.VARS, (1.0, -1.0, 0.5))}   # near the prior, as a pad reading is
+    rd = {"u": np.array([y0["u"], np.nan]), "v": np.array([y0["v"], 1.0]), "T": np.array([y0["T"], 0.0])}
+    out1, raw1 = sa.profiles(cases, clim=C, observe=rd)
+    assert all(np.array_equal(out0[v], outn[v], equal_nan=True) for v in SA.VARS)
+    assert all(np.array_equal(raw0[v], raw1[v], equal_nan=True) for v in SA.VARS)
+    assert all(np.array_equal(out1[v][1], out0[v][1], equal_nan=True) for v in SA.VARS)
+    mis = lambda o: sum(((o[v][0, :, 0].mean() - y0[v]) / s) ** 2 for v, s in zip(SA.VARS, SA.OBS_SD))
+    assert mis(out1) < mis(out0)                      # joint 10 m misfit drops (5 stub members: one variable may not)
+    X = np.concatenate([out0[v][0] for v in SA.VARS], 1)
+    Ek = enkf_update(X, [0, 4, 8], np.array([y0[v] for v in SA.VARS]), SA.OBS_SD, np.random.default_rng([0, 14]))
+    for k, v in enumerate(SA.VARS):
+        assert np.array_equal(out1[v][0][:, 2:], Ek[:, k * 4 + 2:k * 4 + 4])
