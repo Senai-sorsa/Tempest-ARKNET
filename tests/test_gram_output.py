@@ -114,7 +114,7 @@ def test_solar():
     assert s["SolarElevation_deg"] == pytest.approx(90 - s["SolarZenithAngle_deg"])
 
 
-def test_boundary_layer(frame):
+def test_boundary_layer(frame, monkeypatch):
     f = frame
     assert 1 <= f.Stability.iloc[0] <= 7 and f.NetRadiationIndex.iloc[0] == 3   # 15 UTC at the Cape: ~09:40 LST, sun 35-60 deg
     h = f.BoundaryLayerDepth_m.iloc[0]
@@ -122,6 +122,7 @@ def test_boundary_layer(frame):
     assert (f.MetersAboveSurface_m <= h + 1e-9).all() and (f.SigmaW_ms >= 0).all()
     assert f.SigmaW_ms.iloc[0] == pytest.approx(1.25 * f.FrictionVelocity_ms.iloc[0], rel=0.5)
     assert (f.SigmaW_ms[f.Height_km * 1e3 >= h] == 0).all()
+    monkeypatch.setattr(go, "BL_SEA_NEUTRAL", False)   # the Cape grid cell is sea in the mask (0r6 default: neutral)
     night = go.gram_output(_mc(calm=True, when="2023-06-15 06:00"))
     assert night.NetRadiationIndex.iloc[0] == -2 and night.Stability.iloc[0] == 7 and night.InverseLength_m.iloc[0] > 0
     assert go.gram_output(_mc(), zi=800.0).BoundaryLayerDepth_m.iloc[0] == 800.0

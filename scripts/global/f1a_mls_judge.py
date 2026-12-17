@@ -151,6 +151,7 @@ def main():
     ap.add_argument("--clim", default="data/kit/v3/e12/e12e_mls_v3_clim.npz")
     ap.add_argument("--per-day", type=int, default=150)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--sd-scale", default=None, help="opt-in: f1a_calib.py JSON; net T sd *= k (adds net_raw + CI net - net_raw)")
     ap.add_argument("--test", action="store_true")
     a = ap.parse_args()
     selftest()
@@ -169,6 +170,10 @@ def main():
         sys.exit("too few collocations")
     rx, mu, sd = T.predict(a.pt, c)
     rx, mu, sd = rx[:, 0], mu[:, 0], sd[:, 0]                               # T only
+    sd_raw = None
+    if a.sd_scale:
+        with open(a.sd_scale) as f:
+            sd_raw, sd = sd, sd * np.asarray(json.load(f)["k"], float)[0]
     import torch
     ck = torch.load(a.pt, weights_only=False)
     y = c["y"]
@@ -182,12 +187,16 @@ def main():
             "relax": (np.abs(rx - y), T.crps_gauss(rx, sd_rx, yy)),
             "net": (np.abs(mu - y), T.crps_gauss(mu, sd, yy)),
             "m2": (np.abs(m2 - y), np.abs(m2 - y))}
+    if sd_raw is not None:
+        cand["net_raw"] = (np.abs(mu - y), T.crps_gauss(mu, sd_raw, yy))
     res = {"pt": a.pt, "years": a.years, "n": n, "scores": {}, "ci_36_70_crps": {}}
+    if a.sd_scale:
+        res["sd_scale"] = a.sd_scale
     for nm, (e, cr) in cand.items():
         res["scores"][nm] = band_scores(np.nan_to_num(e), np.nan_to_num(cr), ok)
         print(f"{nm:8s} " + "  ".join(f"{b} {v[0]:.2f}/{v[1]:.2f}" for b, v in res["scores"][nm].items()), flush=True)
     pn = per_profile(cand["net"][1], ok)
-    for ref in ("shipped", "relax"):
+    for ref in ("shipped", "relax") + (("net_raw",) if sd_raw is not None else ()):
         res["ci_36_70_crps"][f"net-{ref}"] = boot(pn - per_profile(cand[ref][1], ok))
         print(f"net - {ref} 36-70 km CRPS: {res['ci_36_70_crps'][f'net-{ref}']}", flush=True)
     sp = np.nanmean(np.where(ok, sd, np.nan)); rm = np.sqrt(np.nanmean(np.where(ok, (mu - y) ** 2, np.nan)))

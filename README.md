@@ -3,10 +3,19 @@
 Tempest-ARKNET generates weather for Monte Carlo flight simulation, with amateur and research rocketry first. Give it a place anywhere on Earth and a time. It returns an ensemble of vertically coherent profiles: wind u and v, temperature and humidity at 44 heights from 10 m to 18 km above ground. It does the job NASA's Earth-GRAM does, but its spread follows the weather and is calibrated against real balloon soundings.
 
 This branch is the external-review copy: the current code plus the full research record. On it you can find:
-- the current code, in sync with the working tree on 2026-12-16;
+- the current code, in sync with the working tree on 2026-12-17;
 - the full research record, so reviewers can check every decision.
 
-## Where things stand (2026-12-16)
+## Where things stand (2026-12-17)
+
+- **Stopping point before a replan and restructure.** Full pytest 1060 passed.
+- **F1a (18-80 km):** MLS-era training confirmed on 2 seeds (T 66-76 km -22.6 % vs no era split), spread calibrated, judged on lidar and MLS; served through an opt-in API extension with F1a winds (u half-weight blend).
+- **Earth-GRAM output mirror:** boundary-layer depth now has an opt-in ERA5 FIT climatology table plus heat-flux anomaly (passes end to end); blueprint physics fixes (hydrostatic re-integration, exact Dryden Nyquist, height-tapered observation update) are defaults, extra derived outputs opt-in.
+- **Next:** replan, then stage 2 (big data pulls finishing, F1a retrain on full MLS-era data, independent BL and upper-wind truth).
+
+See [docs/TESTING_AND_RESULTS_2026-12-17.md](docs/TESTING_AND_RESULTS_2026-12-17.md) for rows 0qg-0sab.
+
+### As of 2026-12-16
 
 - **V2 is frozen** (2026-12-12) and the Mode F layer port is served; V2 cleanup is done with numbers bit-for-bit.
 - **V3 stage 1** (data under 2 GB) is mostly done: spread calibration, variogram score, gust law, the Earth-GRAM 180-column output mirror, the 19-80 km upper extension refit against lidar, MLS, TIDI and COSMIC-2, and generator experiments on a small net (E3 smooth low-rank noise + fair variogram loss PASS).
@@ -53,7 +62,8 @@ See [docs/TESTING_AND_RESULTS_2026-12-10.md](docs/TESTING_AND_RESULTS_2026-12-10
 | [docs/WHY_THIS_STRUCTURE.md](docs/WHY_THIS_STRUCTURE.md) | **Start here.** Each part of the system, why it was chosen, the experiments that decided it, and the alternatives rejected |
 | [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) | The measured scoreboard against Earth-GRAM, the weaknesses ranked, and the constraints |
 | [TRIED.md](TRIED.md) | Every idea already tried, condensed, so reviewers do not propose it again |
-| [docs/TESTING_AND_RESULTS_2026-12-16.md](docs/TESTING_AND_RESULTS_2026-12-16.md) | **Latest.** V2 freeze and layer port, V3 stage 1 experiments, stage 2 data, the F1a upper network and the MLS regime break, 2026-12-13 to 12-16 |
+| [docs/TESTING_AND_RESULTS_2026-12-17.md](docs/TESTING_AND_RESULTS_2026-12-17.md) | **Latest.** F1a MLS-era confirm and API extension, boundary-layer climatology table, blueprint physics fixes, rows 0qg-0sab, 2026-12-16 to 12-17 |
+| [docs/TESTING_AND_RESULTS_2026-12-16.md](docs/TESTING_AND_RESULTS_2026-12-16.md) | V2 freeze and layer port, V3 stage 1 experiments, stage 2 data, the F1a upper network and the MLS regime break, 2026-12-13 to 12-16 |
 | [docs/V3_WORKPLAN.md](docs/V3_WORKPLAN.md) | V3 operating plan: stage 1 items, stage 2 (big data / retrain) items, and the run log |
 | [docs/V3_FINAL_PLAN.md](docs/V3_FINAL_PLAN.md) | V3 design: the final model structure up to 80 km and the stage 2 plan |
 | [docs/TESTING_AND_RESULTS_2026-12-12.md](docs/TESTING_AND_RESULTS_2026-12-12.md) | Mode F retrain, final combination blocks, flight realism, audits and the transfer-test plan, 2026-12-10 to 12-12 |

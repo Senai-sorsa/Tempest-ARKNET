@@ -111,7 +111,7 @@ def test_spread_scale():
     same = rk.spread_scale(mc, 1.0)
     for c in ("u", "v", "temp", "rho", "sos", "rh", "p"):
         assert np.allclose(same.values(c), mc.values(c)), c
-    k2 = rk.spread_scale(mc, 2.0)
+    k2 = rk.spread_scale(mc, 2.0, hydrostatic=False)                                     # the old fixed-p shortcut
     assert np.allclose(k2.mean["u_sd"], 2 * mc.mean["u_sd"]) and np.allclose(k2.mean["u"], mc.mean["u"])
     assert np.allclose(k2.values("rho") * k2.values("temp"), mc.values("rho") * mc.values("temp"))   # same p, ideal gas
     zz = mc.mean["alt_m"] - SITE.elev_m
@@ -119,6 +119,32 @@ def test_spread_scale():
     low = (zz < 1000).to_numpy()
     assert np.allclose(kb.mean["temp_sd"][low], 3 * mc.mean["temp_sd"][low]) and np.allclose(kb.mean["temp_sd"][~low], mc.mean["temp_sd"][~low])
     assert raises(ValueError, rk.spread_scale, mc, -1.0) and any("spread-scaled" in q for q in k2.info["quality"])
+
+
+def _hyd_residual(m):
+    """Per run, max |d ln p / dz + g / (Rd Tv)| * H0 (dimensionless; Tv = p / (Rd rho)) on the trapezoid grid."""
+    z = m.mean["alt_m"].to_numpy(float)
+    p, rho = m.values("p"), m.values("rho")
+    a = rk.thermo.gravity(z)[None, :] * rho / p                                   # g / (Rd Tv)
+    r = np.diff(np.log(p), axis=1) / np.diff(z)[None, :] + 0.5 * (a[:, 1:] + a[:, :-1])
+    return np.abs(r).max(1) * 8000.0
+
+
+def test_spread_scale_hydrostatic():
+    """Blueprint P0-2 (V3 0s0): default re-integrates p; scaled runs stay as hydrostatic as the input; k=1 unchanged."""
+    mc = mc_fake(n=5)
+    assert rk.SPREAD_HYDROSTATIC is True
+    same = rk.spread_scale(mc, 1.0)
+    for c in ("temp", "rho", "p", "sos"):
+        assert np.allclose(same.values(c), mc.values(c), rtol=1e-12), c
+    k2, old = rk.spread_scale(mc, 2.0), rk.spread_scale(mc, 2.0, hydrostatic=False)
+    assert np.allclose(k2.values("p")[:, 0], mc.values("p")[:, 0], rtol=1e-12)            # surface p kept
+    r_in, r_new, r_old = _hyd_residual(mc), _hyd_residual(k2), _hyd_residual(old)
+    print("residual in/new/old", r_in.max(), r_new.max(), r_old.max())
+    assert (r_new <= r_in + 1e-9).all() and (r_old > r_in + 1e-6).any()                 # shortcut breaks balance
+    tv = k2.values("p") / (rk.RD * k2.values("rho"))
+    assert np.all(np.isfinite(tv)) and np.all(tv > 0)
+    assert np.allclose(k2.values("temp"), old.values("temp")) and np.allclose(k2.values("sos"), old.values("sos"))
 
 
 def test_sigma_w():

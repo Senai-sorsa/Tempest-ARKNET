@@ -164,9 +164,14 @@ def tprime(u, v, Tl, rng):
     return out
 
 
-def add_t(cols, zq, seed):
-    """0m9 opt-in: cols after add(..., "raw") plus the un-perturbed wind base -> temp with T' below 10 km; rho rescaled at fixed p
-    (ideal gas), sos ~ sqrt(T). cols needs "u", "v", "temp" (K) on zq (m above ground).
+T_HYDROSTATIC = True   # blueprint P0-2 (V3 0s4): after T' re-integrate p upward (rocketry._reintegrate_p, as spread_scale 0s0);
+                       # False = the old fixed-p shortcut (rho * T / T1). Only reached with subgrid_t / realism="flight" (opt-in).
+
+
+def add_t(cols, zq, seed, hydrostatic=None):
+    """0m9 opt-in: cols after add(..., "raw") plus the un-perturbed wind base -> temp with T' below 10 km; with "p" and "rho" in cols
+    p is re-integrated hydrostatically and rho = p / (Rd Tv) (hydrostatic=None -> T_HYDROSTATIC, 0s4); otherwise / with
+    hydrostatic=False rho is rescaled at fixed p (ideal gas). sos ~ sqrt(T). cols needs "u", "v", "temp" (K) on zq (m above ground).
     shortcut: the straight-line base is re-sampled from zq, so zq coarser than the model heights loses node detail; use step_m <= 50."""
     rng = np.random.default_rng([int(seed), 109]); inside = (zq >= FINE[0]) & (zq < T_TOP)
     f = lambda x: np.stack([np.interp(FINE, zq, r) for r in x])
@@ -175,7 +180,12 @@ def add_t(cols, zq, seed):
     d = np.where(inside, np.stack([np.interp(np.clip(zq, FINE[0], FINE[-1]), FINE, r) for r in tp]), 0.0)
     out = dict(cols); T1 = cols["temp"] + d
     out["temp"] = T1
-    if "rho" in cols:
+    hyd = T_HYDROSTATIC if hydrostatic is None else bool(hydrostatic)
+    if hyd and "rho" in cols and "p" in cols:   # zq above ground: g(z) is off by < 0.1 % at high sites, on a ~1e-4 correction
+        from .rocketry import _reintegrate_p
+        rh = cols.get("rh", np.zeros_like(T1))
+        out["p"], out["rho"] = _reintegrate_p(np.asarray(zq, float), cols["p"], cols["rho"], cols["temp"], rh, T1, rh)
+    elif "rho" in cols:
         out["rho"] = cols["rho"] * cols["temp"] / T1
     if "sos" in cols:
         out["sos"] = cols["sos"] * np.sqrt(T1 / cols["temp"])

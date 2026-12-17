@@ -70,6 +70,17 @@ def build_clim(d):
     return C
 
 
+def t_from_mask(C, tr, t_from):
+    """Opt-in era split (0qg): T clim and T targets from training years >= t_from only (MERRA-2 upper T breaks at the
+    2004-08 MLS switch); U, V keep every year. Returns (C with T rebuilt, keep mask of rows whose T targets are used)."""
+    keep = tr["year"] >= t_from
+    if not keep.any():
+        sys.exit(f"--t-from {t_from}: no training years >= {t_from}")
+    C = C.copy()
+    C[:, :, 0] = build_clim({k: v[keep] for k, v in tr.items()})[:, :, 0]
+    return C, keep
+
+
 def clim_cols(C, d):
     lc = 0.5 * (LAT_E[1:] + LAT_E[:-1])
     j = np.clip(np.searchsorted(lc, d["lat"]) - 1, 0, len(lc) - 2)
@@ -88,6 +99,7 @@ def relax(C, d):
 
 
 YEAR_FEATS = ("none", "lin", "lin_mls")
+TIME_FEATS = ("utc", "lst")                                       # lst: local solar time in place of the UTC hour
 
 
 def year_cols(d, mode):
@@ -102,8 +114,9 @@ def year_cols(d, mode):
     return np.stack(cols, 1)
 
 
-def features(C, d, year_feat="none"):
+def features(C, d, year_feat="none", time_feat="utc"):
     assert year_feat in YEAR_FEATS, year_feat
+    assert time_feat in TIME_FEATS, time_feat
     c = clim_cols(C, d)
     X = d["X"]
     t_an = X[:, :3, IN_K] - c[:, :, IN_K]                                  # T, U, V anomaly 18-34 km (27)
@@ -111,9 +124,10 @@ def features(C, d, year_feat="none"):
     o3 = X[:, 3, IN_K]                                                     # 9
     lnp = X[:, 4, int(np.flatnonzero(Z == 34_000.0)[0])][:, None]          # 1
     rad = np.deg2rad
+    hr = d["hour"] if time_feat == "utc" else (d["hour"] + d["lon"] / 15.0) % 24.0   # D6 has 00 / 12 UTC only: lst covers 24 h
     geo = np.stack([d["lat"] / 90.0, np.sin(rad(d["lon"])), np.cos(rad(d["lon"])),
                     np.sin(2 * np.pi * d["doy"] / 365.25), np.cos(2 * np.pi * d["doy"] / 365.25),
-                    np.sin(2 * np.pi * d["hour"] / 24.0), np.cos(2 * np.pi * d["hour"] / 24.0)], 1)
+                    np.sin(2 * np.pi * hr / 24.0), np.cos(2 * np.pi * hr / 24.0)], 1)
     return np.concatenate([t_an.reshape(len(X), -1), raw, o3, lnp, geo, year_cols(d, year_feat)], 1).astype(np.float32)
 
 
@@ -212,7 +226,7 @@ def predict(pt, d, threads=4):
     torch.set_num_threads(threads)
     ck = torch.load(pt, weights_only=False)
     C, rs = ck["clim"], ck["rs"]
-    F = ((features(C, d, ck.get("year_feat", "none")) - ck["fm"]) / ck["fs"]).astype(np.float32)
+    F = ((features(C, d, ck.get("year_feat", "none"), ck.get("time_feat", "utc")) - ck["fm"]) / ck["fs"]).astype(np.float32)
     w = ck["state"]
     q = rs.size
     layers, n_lin = [], len([k for k in w if k.endswith("weight")])
@@ -258,7 +272,21 @@ def selftest():
     assert np.array_equal(features(C, d), F)                                 # year inputs off = old features exactly
     F2 = features(C, d, "lin_mls")
     assert F2.shape == (n, 73) and np.array_equal(F2[:, :71], F)
+    Fl = features(C, d, time_feat="lst")                                    # lst: only the 2 hour columns change
+    assert np.array_equal(Fl[:, :69], F[:, :69]) and np.allclose(Fl[:, 69], np.sin(2 * np.pi * ((d["lon"] / 15.0) % 24) / 24), atol=1e-5)
+    d1 = {k: v[:2].copy() for k, v in d.items() if k != "year"}
+    d1["lon"][:] = (-90.0, 0.0); d1["hour"][:] = (0, 18)                    # 00 UTC at 90 W = 18 UTC at 0 E = 18 h local
+    f1 = features(C, d1, time_feat="lst")
+    assert np.allclose(f1[0, 69:], f1[1, 69:], atol=1e-5)
     assert set(np.unique(F2[:, 72])) <= {0.0, 1.0} and (F2[d["year"] >= 2005, 72] == 1).all() and (F2[d["year"] < 2004, 72] == 0).all()
+    # --t-from: T clim from the later years only, U / V clim unchanged, pre-split T targets masked
+    d["year"] = np.where(np.arange(n) < n // 2, 1995, 2010).astype(np.int16)
+    d["X"] = X.copy(); d["X"][d["year"] < 2005, 0] += 10.0                # an era step in T only
+    C0 = build_clim(d)
+    Ct, keep = t_from_mask(C0, d, 2005)
+    assert np.array_equal(Ct[:, :, 1:], C0[:, :, 1:]) and keep.sum() == n - n // 2
+    assert np.nanmax(np.abs(Ct[:, :, 0] - build_clim({k: v[keep] for k, v in d.items()})[:, :, 0])) == 0
+    d["X"] = X
     W = ridge((F - F.mean(0)) / (F.std(0) + 1e-6), (X[:, :3, OUT_K] - r).reshape(n, -1))
     assert np.isfinite(W).all()
     # predict() rebuilds a saved net (with and without dropout) and gives the train_net outputs
@@ -293,11 +321,18 @@ def main():
     ap.add_argument("--wd", type=float, default=1e-4)
     ap.add_argument("--year-feat", default="none", choices=YEAR_FEATS, help="time inputs (none = the old 71 features)")
     ap.add_argument("--dropout", type=float, default=0.0, help="hidden-layer dropout (0 = none, the old layout)")
+    ap.add_argument("--t-from", type=int, default=None, help="opt-in: T clim / targets from train years >= this only (winds use all)")
+    ap.add_argument("--t-from-uv-above", type=float, default=None,
+                    help="with --t-from: also mask U / V targets above this height (m) before --t-from (default: winds use all years)")
+    ap.add_argument("--time-feat", default="utc", choices=TIME_FEATS,
+                    help="opt-in lst: local solar time sin / cos in place of the UTC hour (the net then runs at any hour)")
     ap.add_argument("--test", action="store_true")
     a = ap.parse_args()
     selftest()
     if a.test:
         return
+    if a.t_from_uv_above is not None and a.t_from is None:
+        sys.exit("--t-from-uv-above needs --t-from")
     if max(a.train[1], a.check[1]) > 2021:
         sys.exit("F1a train / check years must be <= 2021 (DEV 2022-23 is a separate scoring step)")
     out_json = f"data/kit/v3/f1a/{a.tag}.json"
@@ -309,12 +344,22 @@ def main():
     ck, yck = load(a.cache, a.check)
     print(f"train years {ytr} ({len(tr['lat'])} cols), check years {yck} ({len(ck['lat'])} cols)", flush=True)
     C = build_clim(tr)
+    keep_t = None
+    if a.t_from is not None:
+        C, keep_t = t_from_mask(C, tr, a.t_from)
     res = {"train_years": ytr, "check_years": yck, "n_train": len(tr["lat"]), "n_check": len(ck["lat"])}
     Rtr = tr["X"][:, :3, OUT_K] - relax(C, tr)
+    if keep_t is not None:
+        Rtr[~keep_t, 0] = np.nan
+        res["t_from"] = a.t_from
+        if a.t_from_uv_above is not None:
+            hi = Z[OUT_K] > a.t_from_uv_above
+            Rtr[np.ix_(~keep_t, [1, 2], hi)] = np.nan
+            res["t_from_uv_above"] = a.t_from_uv_above
     Rck = ck["X"][:, :3, OUT_K] - relax(C, ck)
     rx_ck = relax(C, ck)
     sd_r = np.sqrt(np.nanmean(Rtr ** 2, 0))                                # (3, 21)
-    Ftr, Fck = features(C, tr, a.year_feat), features(C, ck, a.year_feat)
+    Ftr, Fck = features(C, tr, a.year_feat, a.time_feat), features(C, ck, a.year_feat, a.time_feat)
     fm, fs = Ftr.mean(0), Ftr.std(0) + 1e-6
     Ftr, Fck = (Ftr - fm) / fs, (Fck - fm) / fs
     yck_t = ck["X"][:, :3, OUT_K]
@@ -338,7 +383,7 @@ def main():
                                     for v, r in res[nm].items()), flush=True)
     os.makedirs(os.path.dirname(out_json), exist_ok=True); os.makedirs(os.path.dirname(out_pt), exist_ok=True)
     import torch
-    torch.save({"state": net.state_dict(), "fm": fm, "fs": fs, "rs": rs, "clim": C, "width": a.width, "depth": a.depth, "dropout": a.dropout, "year_feat": a.year_feat, "args": vars(a),
+    torch.save({"state": net.state_dict(), "fm": fm, "fs": fs, "rs": rs, "clim": C, "width": a.width, "depth": a.depth, "dropout": a.dropout, "year_feat": a.year_feat, "time_feat": a.time_feat, "args": vars(a),
                 "train_years": ytr, "note": "F1a upper net, residual from relax (api method); smoke unless train covers 1991-2019"}, out_pt)
     with open(out_json, "w") as f:
         json.dump(res, f, indent=1)

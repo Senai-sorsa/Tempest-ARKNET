@@ -63,13 +63,25 @@ def ra28(X, lat, heights, table=None):
 
 OBS_SD = (1.0, 1.0, 0.5)            # V3-14 (0p1): pad reading error sd, u / v m/s, T K (as fitted / judged)
 OBS_BETA, OBS_Z = 0.5, (500.0, 1500.0)
+OBS_LOC_Z = (10000.0, 14000.0)      # V3 0sa-b (blueprint P1-4): update weight 1 below 10 km, cosine to 0 at 14 km
 
 
-def observe_pad(X, readings, heights=HEIGHTS, seeds=None):
+def _height_taper(H, z):
+    """(3 nh, 3) localisation on Sigma H' for observe_pad: 1 below z[0], cosine to 0 at z[1]; None when all H <= z[0]."""
+    if z is None or not np.any(H > z[0]):
+        return None
+    t = np.where(H <= z[0], 1.0, np.where(H >= z[1], 0.0, 0.5 * (1 + np.cos(np.pi * (H - z[0]) / (z[1] - z[0])))))
+    return np.tile(t, 3)[:, None] * np.ones((1, 3))
+
+
+def observe_pad(X, readings, heights=HEIGHTS, seeds=None, loc_z=None):
     """V3-14 (0p1, opt-in): day-of-launch update of the members on the pad reading (u, v, T at the lowest level, 10 m):
     localised EnGMF (tempest.calibrate.engmf.hybrid_update, beta 0.5 fit on B5 2021) below 500 m, the Gaussian EnKF update
     (as Launch.observe) above 1.5 km, cosine blend between. readings {u, v, T}: (n,) arrays; a case with any NaN is left
-    unchanged. DEV 2022-23 vs the EnKF: inversion-case T 0-1 km CRPS -5.5 % (CI -8.3 .. -3.2), no cell worse."""
+    unchanged. DEV 2022-23 vs the EnKF: inversion-case T 0-1 km CRPS -5.5 % (CI -8.3 .. -3.2), no cell worse.
+    loc_z (None = OBS_LOC_Z; False = no localisation, the 0p1 form): the 10 m reading's update fades out between 10 and
+    14 km. V3 0sa-b: FIT 2021 picked it over Gaspari-Cohn half-widths 1.5-6 km (those hurt 1-5 km by 0.4-12 %); DEV
+    2022-23 vs no localisation: v / T 5-12 km -0.08 / -0.16 %, T 12-18 km -1.11 % (CI < 0), no cell worse."""
     from tempest.calibrate.engmf import hybrid_update
     H = np.asarray(heights, float); nh = len(H)
     a = np.tile(np.where(H <= OBS_Z[0], 1.0, np.where(H >= OBS_Z[1], 0.0,
@@ -78,12 +90,13 @@ def observe_pad(X, readings, heights=HEIGHTS, seeds=None):
     out = {v: np.array(X[v], dtype=float, copy=True) for v in X}
     n = out["u"].shape[0]
     seeds = np.arange(n) if seeds is None else np.asarray(seeds)
+    lc = None if loc_z is False else _height_taper(H, OBS_LOC_Z if loc_z is None else loc_z)
     for i in range(n):
         y = np.array([float(np.asarray(readings[v], float)[i]) for v in VARS])
         if not np.isfinite(y).all():
             continue
         Z = hybrid_update(np.concatenate([out[v][i] for v in VARS], 1), obs_idx, y, OBS_SD, OBS_BETA,
-                          np.random.default_rng([int(seeds[i]), 14]), a)
+                          np.random.default_rng([int(seeds[i]), 14]), a, loc=lc)
         for k, v in enumerate(VARS):
             out[v][i] = Z[:, k * nh:(k + 1) * nh]
     return out

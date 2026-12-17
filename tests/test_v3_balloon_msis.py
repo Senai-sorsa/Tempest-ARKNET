@@ -64,13 +64,16 @@ def test_api_balloon_msis_opt_in():
 
 @pytest.mark.skipif(not api.is_installed(), reason="Tempest assets not installed")
 def test_default_extension_is_balloon_msis_and_falls_back_without_bundle(monkeypatch):
-    """0p9 flip: no extension= gives the balloon_msis answer; a missing strat bundle gives the standard shape, flagged."""
-    assert api.DEFAULT_EXTENSION == "balloon_msis"
+    """0p9 flip, then 0qs: no extension= gives the balloon_msis_f1a answer; a missing strat bundle gives the standard shape, flagged."""
+    assert api.DEFAULT_EXTENSION == "balloon_msis_f1a"
     s, kw = api.LaunchSite("t", 28.5, -80.6, 3.0), dict(tz="UTC", n=4, seed=3, step_m=1000)
     a = api.profile(s, "2023-06-01 12:00", top_m=40000, **kw)
-    b = api.profile(s, "2023-06-01 12:00", top_m=40000, extension="balloon_msis", **kw)
+    b = api.profile(s, "2023-06-01 12:00", top_m=40000, extension="balloon_msis_f1a", **kw)
     api.pd.testing.assert_frame_equal(a.mean, b.mean)
     assert any("balloon-trained-extension" in q for q in a.info["quality"])
+    import os
+    if os.path.exists("models/global/f1a_api_v1/f1a_api.npz"):
+        assert any(q.startswith("above-34km-f1a") for q in a.info["quality"])   # 0qs: F1a T above 34 km by default
 
     def gone(*_a, **_k):
         raise FileNotFoundError("strat bundle")
@@ -215,6 +218,7 @@ def test_upper_T_default_end_to_end_0q5(monkeypatch):
     if not os.path.exists(os.path.join(api.UPPER_T_BUNDLE, "upper_T.npz")):
         pytest.skip("upper T bundle not built")
     from tempest.output.strat_ext import EXT_M
+    monkeypatch.setattr(api, "F1A_WINDS", False)   # 0qy: F1a u depends on the 34 km ln p, which the blend nudges (1e-5 m/s)
     s, kw = api.LaunchSite("t", 28.5, -80.6, 3.0), dict(tz="UTC", n=4, seed=3, step_m=1000)
     a = api.profile(s, "2023-06-01 12:00", top_m=120000, **kw)
     monkeypatch.setattr(api, "MSIS_CLIM_BLEND_W", None)

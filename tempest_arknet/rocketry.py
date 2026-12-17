@@ -66,11 +66,23 @@ def global_monte_carlo(lat, lon, when, tz=None, *, n=199, seed=0, elevation=None
 
 
 # ------------------------------------------------------------------------------------------------ 1: derived outputs (I20-I23)
-def derived(frame: pd.DataFrame, lat: float) -> pd.DataFrame:
+DERIVED_EXTRA = False   # blueprint P0-4 (V3 0s2): opt-in mean free path / Knudsen, Stull wet bulb, saturated-layer flag
+KN_L_CHAR_M = 1.0       # V3 0s8: body length (m) for the knudsen_slip flag (Kn = lambda / L >= 0.01)
+CP_D, CP_V = 1004.7, 1846.0   # V3 0s8: J/(kg K), dry air / water vapour (ideal-mixture moist speed of sound)
+
+
+def derived(frame: pd.DataFrame, lat: float, extra=None) -> pd.DataFrame:
     """Adds per altitude: mu (Pa s, Sutherland), nu (m2/s), re_per_m_per_ms (Reynolds number per metre of body length per
     m/s of airspeed: Re = re_per_m_per_ms * V * L), p / rho scale heights (m, local: -1 / dln x/dz), temp_lapse (K/m),
     gravity (m/s2, WGS84 normal gravity), geocentric latitude (deg) and geocentric radius (m) of the point.
-    shortcut: altitude above MSL is used as height above the ellipsoid (geoid ignored, <= ~100 m), fine for g to 3e-5."""
+    shortcut: altitude above MSL is used as height above the ellipsoid (geoid ignored, <= ~100 m), fine for g to 3e-5.
+    extra (None = DERIVED_EXTRA, default False) also adds: mean_free_path_m (lambda = mu / p sqrt(pi Rd T / 2); the
+    Knudsen number of a body of length L is lambda / L, > 0.01 = slip flow), and when rh is present wet_bulb_k (Stull
+    2011, NaN outside its fit range RH 5-99 %, T -20..50 C; sea-level pressure fit) and saturated (rh >= 98 %).
+    V3 0s8 (blueprint P0-4) adds to extra: k_therm (W/(m K), US76 eq. 53), knudsen (lambda / KN_L_CHAR_M),
+    knudsen_slip (knudsen >= 0.01), freezing_level_m (lowest 0 C crossing of the column, NaN when none; same on every
+    row) and, when rh is present, a_moist (m/s): ideal mixture of dry air and vapour, a = sqrt(cp/cv Rm T),
+    q = thermo.mixing_q (no liquid water). shortcut: not Cramer 1993's CO2 / non-ideal terms (<= ~0.1 %)."""
     out = frame.copy()
     z, T, p, rho = (frame[c].to_numpy(float) for c in ("alt_m", "temp", "p", "rho"))
     mu = thermo.viscosity(T)
@@ -84,7 +96,29 @@ def derived(frame: pd.DataFrame, lat: float) -> pd.DataFrame:
     out["gravity"] = thermo.gravity_wgs84(lat, z)
     glat, r0 = thermo.geocentric(lat)
     out["geocentric_lat_deg"], out["radius_m"] = glat, r0 + z
+    if DERIVED_EXTRA if extra is None else extra:
+        out["mean_free_path_m"] = mu / p * np.sqrt(np.pi * RD * T / 2.0)
+        out["k_therm"] = thermo.conductivity(T)
+        out["knudsen"] = out["mean_free_path_m"] / KN_L_CHAR_M
+        out["knudsen_slip"] = out["knudsen"].to_numpy() >= 0.01
+        out["freezing_level_m"] = float(thermo.freezing_levels(z, T)[0])
+        if "rh" in frame:
+            q = thermo.mixing_q(T, frame["rh"].to_numpy(float), p)
+            rm, cp = RD * (1 - q) + thermo.RV * q, CP_D * (1 - q) + CP_V * q
+            out["a_moist"] = np.sqrt(cp / (cp - rm) * rm * T)
+            out["wet_bulb_k"] = wet_bulb_stull(T, frame["rh"].to_numpy(float))
+            out["saturated"] = frame["rh"].to_numpy(float) >= 98.0
     return out
+
+
+def wet_bulb_stull(t_k, rh):
+    """Wet-bulb temperature (K), Stull 2011 (J. Appl. Meteor. Climatol. 50, 2267): NaN outside RH 5-99 %, T -20..50 C."""
+    t, rh = np.asarray(t_k, float) - 273.15, np.asarray(rh, float)
+    with np.errstate(invalid="ignore"):
+        tw = (t * np.arctan(0.151977 * np.sqrt(rh + 8.313659)) + np.arctan(t + rh) - np.arctan(rh - 1.676331)
+              + 0.00391838 * rh ** 1.5 * np.arctan(0.023101 * rh) - 4.686035)
+    ok = (rh >= 5) & (rh <= 99) & (t >= -20) & (t <= 50)
+    return np.where(ok, tw + 273.15, np.nan)
 
 
 # ------------------------------------------------------------------------------------------------ 2: one realisation per flight
@@ -187,13 +221,18 @@ def gram_table(frame: pd.DataFrame, lat: float, lon: float) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------------------------------------ 5: spread knob
-def spread_scale(mc: "api.MonteCarlo", k=1.0, bands=None) -> "api.MonteCarlo":
+SPREAD_HYDROSTATIC = True   # blueprint P0-2 (V3 0s0): re-integrate p after scaling T; False = the old fixed-p shortcut
+
+
+def spread_scale(mc: "api.MonteCarlo", k=1.0, bands=None, hydrostatic=None) -> "api.MonteCarlo":
     """Conservative-design spread (GRAM RandomPerturbationScale parity): each run -> mean + k * (run - mean) for u, v, w,
     temp and rh, per height (k = 1.0 gives the same runs back). bands: [(lo_agl_m, hi_agl_m, k), ...] instead of one k
     (outside every band k = 1). rh is clipped to 0-100; rho = p / (Rd T_v) is kept at the run's pressure (rho * T_old /
     T_new) and the speed of sound scales with sqrt(T).
-    shortcut: pressure is not re-integrated after scaling T (a hydrostatic inconsistency of ~0.1 % per 1 K x 10 km);
-    re-integrate with thermo.column if a design needs exact p at 1.5 sigma."""
+    hydrostatic (None = SPREAD_HYDROSTATIC, default True): p is re-integrated upward from the unchanged lowest level,
+    ln p_new = ln p_old - int g/Rd (1/Tv_new - 1/Tv_old) dz, so each scaled run stays as hydrostatic as the input run
+    (Tv_old = p / (Rd rho) from the run itself, the moisture factor from thermo.mixing_q at the old p); rho = p_new /
+    (Rd Tv_new). hydrostatic=False is the old shortcut (fixed p, rho * T_old / T_new: ~0.1 % p error per 1 K x 10 km)."""
     alt = mc.mean["alt_m"].to_numpy(float)
     zz = alt - mc.site.elev_m
     kz = np.full(len(alt), float(k))
@@ -204,7 +243,7 @@ def spread_scale(mc: "api.MonteCarlo", k=1.0, bands=None) -> "api.MonteCarlo":
     if np.any(kz < 0):
         raise ValueError("scale factors must be >= 0")
     cols = {c: mc.values(c).astype(float) for c in ("temp", "p", "rho", "rh", "sos", "u", "v", "w")}
-    t_old = cols["temp"].copy()
+    t_old, rh_old = cols["temp"].copy(), cols["rh"].copy()
     for c in ("u", "v", "w", "temp", "rh"):
         x = cols[c]
         if np.isfinite(x).any():
@@ -213,10 +252,32 @@ def spread_scale(mc: "api.MonteCarlo", k=1.0, bands=None) -> "api.MonteCarlo":
     cols["rh"] = np.clip(cols["rh"], 0.0, 100.0)
     if np.any(cols["temp"] <= 0):
         raise ValueError("scaled temperature <= 0 K: k is too large")
-    cols["rho"] = cols["rho"] * t_old / cols["temp"]
+    hyd = SPREAD_HYDROSTATIC if hydrostatic is None else bool(hydrostatic)
+    if hyd:
+        cols["p"], cols["rho"] = _reintegrate_p(alt, cols["p"], cols["rho"], t_old, rh_old, cols["temp"], cols["rh"])
+    else:
+        cols["rho"] = cols["rho"] * t_old / cols["temp"]
     cols["sos"] = cols["sos"] * np.sqrt(cols["temp"] / t_old)
     info = dict(mc.info, quality=list(mc.info.get("quality", [])) + [f"spread-scaled-k{k if bands is None else 'bands'}-not-calibrated"])
     return api.MonteCarlo(mc.site, mc.time_utc, api._mean_table(alt, cols), info, api._runs_table(alt, cols))
+
+
+def _reintegrate_p(alt, p, rho, t_old, rh_old, t_new, rh_new):
+    """(p_new, rho_new) for runs x heights: the hydrostatic change of ln p from Tv_old -> Tv_new, integrated upward
+    (trapezoid) from the lowest level, where p is kept. Non-finite cells keep the shortcut (rho * T_old / T_new)."""
+    tv_old = p / (RD * rho)
+    vf = lambda t, rh: 1.0 + (thermo.RV / RD - 1.0) * thermo.mixing_q(t, np.nan_to_num(rh, nan=0.0), p)
+    tv_new = tv_old * (t_new / t_old) * vf(t_new, rh_new) / vf(t_old, rh_old)
+    integrand = thermo.gravity(alt)[None, :] / RD * (1.0 / tv_new - 1.0 / tv_old)
+    dz = np.diff(alt)[None, :]
+    corr = np.concatenate([np.zeros((p.shape[0], 1)), np.cumsum(0.5 * (integrand[:, 1:] + integrand[:, :-1]) * dz, 1)], 1)
+    p_new = p * np.exp(-corr)
+    rho_new = p_new / (RD * tv_new)
+    bad = ~np.isfinite(p_new) | ~np.isfinite(rho_new)
+    if bad.any():                       # a NaN level poisons the cumsum above it: fall back to fixed p there
+        p_new = np.where(bad, p, p_new)
+        rho_new = np.where(bad, rho * t_old / t_new, rho_new)
+    return p_new, rho_new
 
 
 # ------------------------------------------------------------------------------------------------ 6: boundary-layer sigma_w

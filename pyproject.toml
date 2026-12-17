@@ -13,16 +13,33 @@ dependencies = [
     "matplotlib>=3.11.2",
     "numcodecs[pcodec]>=0.17.1",
     "numpy>=2.0",
+    "onnxruntime>=1.20",                   # audit S3-03: Mode F / bundle inference (tempest/output/global_forecast.py)
     "pandas>=3.1.0",
     "scipy>=1.18.1",
     "torch==2.11.0",
+    "tzdata; sys_platform == 'win32'",     # audit S3-03: zoneinfo on Windows
     "xarray>=2026.9.0",
     "zarr>=3",
 ]
 
+[project.scripts]
+tempest = "tempest_weather_v2.cli:main"   # audit S3-11: the documented `tempest` command
+
 [project.optional-dependencies]
 # radar winds (tempest_weather_v2.radar, Launch.observe_radar): decodes NEXRAD Level III files. Install with the 'radar' extra.
 radar = ["metpy>=1.7.1"]
+# ONNX export (tempest/export_onnx.py) and HDF5 ingest (GRUAN, terrain features). audit S3-03
+export = ["onnx>=1.17", "onnxconverter-common>=1.14"]
+ingest = ["h5py>=3.10"]
+
+# audit S3-01: an explicit build backend and package list (the flat layout has several top-level folders)
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tempest*", "tempest_arknet*", "tempest_weather*"]
+exclude = ["configs*", "scripts*", "tests*", "*.tests", "*.tests.*"]
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -37,4 +54,4 @@ url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "tempest_arknet/tests", "tempest_weather_v2/tests"]   # audit S3-07: the package tests were never collected by default

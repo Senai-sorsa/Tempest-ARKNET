@@ -58,6 +58,15 @@ This file gives a researcher the measured state of the system: what works, what 
 - Rate on the laptop: one generator arm trains in about 1 h and is benched in about 40 min.
 - Larger runs go on a university A100 cluster with a limited service-unit budget: short capped trials first, full runs only after a local win.
 
+## Update 2026-12-17
+
+- Work paused at a clean stopping point for a replan and restructure; everything below is committed and tested (1060 passed).
+- F1a: training T on 2005+ (and winds above 60 km on 2005+) is confirmed on 2 seeds; spread calibration passes; judged on NDACC lidar and MLS DEV 2022-23. Opt-in API extension `balloon_msis_f1a` with F1a winds.
+- A tropical MERRA-2 upper-wind layer failed an outside check against WIRA-C radiometer winds and stays opt-in.
+- Boundary-layer depth: the physics scheme loses to an ERA5 climatology; climatology plus a surface heat-flux anomaly passes, but the gain is small.
+- Blueprint fixes: hydrostatic pressure re-integration, exact Dryden Nyquist and a 10-14 km height taper on the observation update are defaults; Gaspari-Cohn localisation failed.
+- Review questions: should the 11.8 MB BL table ship by default? Is a heat-flux anomaly worth its runtime input when the gain is this small? What independent BL truth is best for stage 2?
+
 ## Update 2026-12-16
 
 - V2 was frozen on 2026-12-12. Its Mode F layer port (s150 + T10e tables) passed and is served.

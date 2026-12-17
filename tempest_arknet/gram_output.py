@@ -21,9 +21,11 @@ Sources per column group (each a Tempest quantity, never a GRAM number):
   humidity              each run's rh -> q -> vapour pressure, dewpoint, vapour density; SD over the runs
   boundary layer        Turner net-radiation index (clear sky) and Pasquill class from the solar elevation and the
                         surface wind, Golder (1972) 1/L from the class and roughness z0, u* from the stability-corrected
-                        log law (Businger-Dyer), neutral depth 0.3 u*/|f|, stable depth 0.4 sqrt(u* L/|f|), unstable
+                        log law (Businger-Dyer), neutral depth C_NEUTRAL u*/|f|, stable depth 0.4 sqrt(u* L/|f|), unstable
                         depth by the parcel method on the mean theta (+0.5 K excess), sigma_w = neutral 1.25 u* term
                         plus the Lenschow convective term (w* = u* (h / (k |L|))^(1/3)). zi= overrides the depth.
+                        0r6 (vs ERA5 blh): over sea (land-sea mask < 0.5) the class is neutral, the estimated depth is
+                        capped at BL_H_MAX_M 2000 m and C_NEUTRAL is 0.20 (old scheme: BL_SEA_NEUTRAL False, cap None, 0.25).
   constants             ProfileWeight 0, RRAWeight 0 (no auxiliary profile / RRA), RelativeStepSize 0,
                         OneWayLightTime 0, SecondsPerSol 86400, UnstableBLFactor 1, SeverityLevel 0 (no patchy
                         turbulence model), LandCode NaN unless land_code= is given.
@@ -94,7 +96,16 @@ TURNER = np.array([[1, 1, 2, 3, 4, 6, 7], [1, 2, 2, 3, 4, 6, 7], [1, 2, 3, 4, 4,
 # Golder (1972) 1 / L = a + b log10(z0) per class A..F (Seinfeld & Pandis); G: F x 1.5 (extrapolated, Golder stops at F)
 GOLDER = {1: (-0.096, 0.029), 2: (-0.037, 0.029), 3: (-0.002, 0.018), 4: (0.0, 0.0), 5: (0.004, -0.018),
           6: (0.035, -0.036), 7: (0.0525, -0.054)}
-C_NEUTRAL = 0.25                                                         # h_n = c u* / |f| (Garratt 1992: c 0.2-0.3)
+C_NEUTRAL = 0.15         # h_n = c u* / |f| (Garratt 1992: c 0.2-0.3); 0r6 PASS vs ERA5 blh: 0.25 -> 0.20; 0r7 PASS: -> 0.15
+C_STABLE = 0.8                                                           # 0r7 PASS: 0.4 -> 0.8; stable depth c sqrt(u* L / |f|) (Zilitinkevich)
+BL_SEA_NEUTRAL = True    # 0r6 PASS (default): over sea (land-sea mask < 0.5) the class is neutral (Turner's solar classes are a land scheme)
+BL_H_MAX_M = 1500.0      # 0r7 PASS: 2000 -> 1500; 0r6 PASS (default): cap on the estimated BL depth (m; zi= is not capped); None = old behaviour
+BL_H_MIN_M = 50.0        # floor on the BL depth (m); 0r7 PASS: 10 -> 50
+BL_CLIM_TABLE = None     # 0r8 opt-in: path of a scripts/global/build_d22_clim.py table -> BL depth = ERA5 FIT median blh
+                         # (nearest store point, month, UTC hour) instead of the scheme (0r7: clim log err 0.18 vs 0.37)
+BL_HEATFLUX_W = 0.3      # 0r8 PASS (oracle ERA5 flux): with gram_output(bl_heat_j_m2=S) the clim depth x (S / S_clim)^(w/2)
+BL_S_MIN = 36e3          # J/m2: below this accumulated heat (actual or clim) no flux anomaly is applied
+_CLIM_CACHE = {}
 
 
 def us76(z_m):
@@ -202,27 +213,35 @@ def _psi_m(zeta):
     return -5.0 * min(zeta, 1.0)
 
 
-def boundary_layer(u10, elev_deg, lat, z_agl, theta, z0=0.1, zi=None):
-    """Scalar BL columns and the per-height sigma_w (m/s); see the module doc."""
+def boundary_layer(u10, elev_deg, lat, z_agl, theta, z0=0.1, zi=None, sea=False, c_neutral=None, c_stable=None,
+                   h_max=None, h_min=None):
+    """Scalar BL columns and the per-height sigma_w (m/s); see the module doc. sea=True -> neutral class (0r6 opt-in);
+    c_neutral / c_stable / h_max / h_min default to the module values C_NEUTRAL, C_STABLE, BL_H_MAX_M, BL_H_MIN_M."""
+    c_neutral = C_NEUTRAL if c_neutral is None else c_neutral
+    c_stable = C_STABLE if c_stable is None else c_stable
+    h_max = BL_H_MAX_M if h_max is None else h_max
+    h_min = BL_H_MIN_M if h_min is None else h_min
     nri = -2 if elev_deg <= 0 else (4 if elev_deg > 60 else 3 if elev_deg > 35 else 2 if elev_deg > 15 else 1)
     kt = int(round(max(float(u10), 0.0) / 0.514444))
-    cls = int(TURNER[np.searchsorted(TURNER_KT, kt, side="right"), 4 - nri])
+    cls = 4 if sea else int(TURNER[np.searchsorted(TURNER_KT, kt, side="right"), 4 - nri])
     a, b = GOLDER[cls]
     inv_l = a + b * np.log10(z0)
     ustar = max(K_VK * max(float(u10), 0.1) / (np.log(10.0 / z0) - _psi_m(10.0 * inv_l)), 0.01)
     f = max(abs(2 * OMEGA * np.sin(np.radians(lat))), 2 * OMEGA * np.sin(np.radians(5.0)))
-    h_n = C_NEUTRAL * ustar / f
+    h_n = c_neutral * ustar / f
     if zi is not None:
         h = float(zi)
     elif inv_l > 0:
-        h = min(0.4 * np.sqrt(ustar / (inv_l * f)), h_n)
+        h = min(c_stable * np.sqrt(ustar / (inv_l * f)), h_n)
     elif inv_l < 0:
         above = np.nonzero(theta > theta[0] + 0.5)[0]
         h_p = np.interp(theta[0] + 0.5, theta[above[0] - 1:above[0] + 1], z_agl[above[0] - 1:above[0] + 1]) if len(above) and above[0] > 0 else h_n
         h = min(max(h_p, h_n), 5000.0)
     else:
         h = h_n
-    h = max(h, 10.0)
+    if h_max is not None and zi is None:
+        h = min(h, float(h_max))
+    h = max(h, h_min)
     ze = np.minimum(np.maximum(z_agl, 0.0), h)
     r = ze / h
     sw = 1.25 * ustar * np.clip(1 - r, 0, 1) ** 0.75
@@ -234,12 +253,50 @@ def boundary_layer(u10, elev_deg, lat, z_agl, theta, z0=0.1, zi=None):
             "UnstableBLFactor": 1.0}, ze, sw
 
 
+def bl_clim_depth(lat, lon, t, heat_j_m2=None, table=None, w=None):
+    """(BL depth m, distance km to the table point) from a build_d22_clim.py table (0r8, opt-in): the FIT 2012-2021
+    median ERA5 blh at the nearest store point, the calendar month and the nearest UTC hour of t. heat_j_m2: the
+    accumulated upward sensible heat (J/m2) since the last hour with H <= 0 on the day (e.g. from a flux forecast);
+    then depth x clip(S / S_clim, 0.1, 10)^(w/2) (encroachment h ~ sqrt(S); w default BL_HEATFLUX_W), S_clim the same
+    sum on the table's mean-H day. NaN depth if the table cell is empty."""
+    path = BL_CLIM_TABLE if table is None else table
+    if path is None:
+        raise ValueError("no BL climatology table: set gram_output.BL_CLIM_TABLE or pass table=")
+    if path not in _CLIM_CACHE:
+        with np.load(path) as d:
+            la, lo = np.radians(d["lat"].astype(float)), np.radians(d["lon"].astype(float))
+            _CLIM_CACHE[path] = {"xyz": np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], 1),
+                                 "blh": d["blh_med"].astype(float), "h": d["h_up_mean"].astype(float)}
+    c = _CLIM_CACHE[path]
+    la, lo = np.radians(float(lat)), np.radians(float(lon))
+    dot = c["xyz"] @ np.array([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
+    i = int(np.argmax(dot))
+    km = float(np.degrees(np.arccos(np.clip(dot[i], -1.0, 1.0))) * 111.195)
+    t64 = (_utc64(t)[0] + np.timedelta64(1800, "s")).astype("datetime64[h]")
+    mo = int(t64.astype("datetime64[M]").astype(int) % 12)
+    hr = int((t64 - t64.astype("datetime64[D]")).astype(int))
+    h = float(c["blh"][i, mo, hr])
+    if heat_j_m2 is not None and np.isfinite(h):
+        s_clim = 0.0
+        for j in range(24):
+            v = c["h"][i, mo, (hr - j) % 24]
+            if not v > 0:
+                break
+            s_clim += float(v) * 3600.0
+        if float(heat_j_m2) >= BL_S_MIN and s_clim >= BL_S_MIN:
+            h *= float(np.clip(float(heat_j_m2) / s_clim, 0.1, 10.0)) ** ((BL_HEATFLUX_W if w is None else w) / 2.0)
+    return h, km
+
+
 def gram_output(mc: "api.MonteCarlo", *, run=0, elapsed_s=0.0, large_scale_m=1000.0, z0=0.1, zi=None, land_code=None,
-                space_weather=None, year=None) -> pd.DataFrame:
+                space_weather=None, year=None, bl_heat_j_m2=None) -> pd.DataFrame:
     """MonteCarlo -> one row per altitude with every Earth-GRAM OUTPUT.csv column (GRAM_COLUMNS, GRAM's order).
     run: which run is the "perturbed" atmosphere; z0: surface roughness (m, 0.1 = grass / crops); zi: BL depth (m)
     instead of the estimate; space_weather: NRLMSIS indices (upper_msis.indices); year: trace-gas year (default the
-    profile's). attrs["flags"] lists every shortcut taken."""
+    profile's). bl_heat_j_m2: the day's accumulated surface heat (J/m2, needs BL_CLIM_TABLE; see bl_clim_depth).
+    attrs["flags"] lists every shortcut taken."""
+    if bl_heat_j_m2 is not None and BL_CLIM_TABLE is None:
+        raise ValueError("bl_heat_j_m2 needs gram_output.BL_CLIM_TABLE (a build_d22_clim.py table)")
     if mc.n < 2:
         raise ValueError("gram_output needs a MonteCarlo with >= 2 runs (standard deviations)")
     if not 0 <= run < mc.n:
@@ -343,7 +400,18 @@ def gram_output(mc: "api.MonteCarlo", *, run=0, elapsed_s=0.0, large_scale_m=100
                GeodeticLatitude_deg=lat, RRAWeight=0.0)
     theta = mean["temp"] * (1e5 / mean["p"]) ** (thermo.RD / 1004.68)
     z_agl = z - elev
-    bl, ze, sw = boundary_layer(np.hypot(mean["u"][0], mean["v"][0]), sol["SolarElevation_deg"], lat, z_agl, theta, z0, zi)
+    sea = False
+    if BL_SEA_NEUTRAL:
+        from tempest.geo.statics import statics
+        sea = float(statics([lat], [lon])["lsm"][0]) < 0.5
+    bl_flags = []
+    if zi is None and BL_CLIM_TABLE is not None:
+        h_c, km = bl_clim_depth(lat, lon, mc.time_utc, bl_heat_j_m2)
+        if np.isfinite(h_c):
+            zi = max(h_c, BL_H_MIN_M)
+            bl_flags = [f"bl-depth-era5-fit-clim-table-{km:.0f}km" + ("-heatflux" if bl_heat_j_m2 is not None else "")]
+    bl, ze, sw = boundary_layer(np.hypot(mean["u"][0], mean["v"][0]), sol["SolarElevation_deg"], lat, z_agl, theta, z0, zi,
+                                sea=sea)
     out.update(bl)
     out.update(BVFrequencySquare_s2=G0 / theta * np.gradient(theta, z), MetersAboveSurface_m=ze,
                SigmaRatio=sw / bl["FrictionVelocity_ms"], SigmaW_ms=sw,
@@ -357,7 +425,7 @@ def gram_output(mc: "api.MonteCarlo", *, run=0, elapsed_s=0.0, large_scale_m=100
     df = pd.DataFrame({c: np.broadcast_to(np.asarray(out[c], float), (k,)) for c in GRAM_COLUMNS})
     if not np.isfinite(mean["w"]).any():
         flags.append("no-vertical-wind-in-source")
-    df.attrs["flags"] = flags + [f"h2o-held-at-cold-point-above-{z[icp]:.0f}m", "small-large-split-is-a-height-filter", "O3-CO-nan-no-climatology",
+    df.attrs["flags"] = flags + bl_flags + [f"h2o-held-at-cold-point-above-{z[icp]:.0f}m", "small-large-split-is-a-height-filter", "O3-CO-nan-no-climatology",
                                  "boundary-layer-turner-golder-clear-sky", "reference-is-us76"]
     return df
 

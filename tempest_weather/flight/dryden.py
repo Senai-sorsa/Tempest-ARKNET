@@ -15,7 +15,7 @@ numpy only. Reproducible: the same seed gives the same field.
 import numpy as np
 
 KAPPA, G, CP = 0.40, 9.80665, 1004.7
-NYQUIST_EXACT = False   # audit D3-007 (opt-in): the real Nyquist bin of irfft carries phi, not 2 phi, in the variance; False = old normaliser (small effect unless nz is tiny)
+NYQUIST_EXACT = True    # audit D3-007; V3 0s5 flip (blueprint P0-4): the real Nyquist bin of irfft carries phi, not 2 phi, in the variance (nz 8 var 0.992 vs 0.982); False = old normaliser; only the opt-in von Karman spectrum uses it
 
 
 def pbl_height(z, T, ri_crit_dtheta=1.0, default=1200.0):

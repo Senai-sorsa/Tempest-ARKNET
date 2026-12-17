@@ -92,7 +92,7 @@ class Corridor:
             raise ValueError(f"extension must be one of {api.EXTENSIONS}")
         z_lo = min(0.0, float(np.floor(alt.min() / step_m) * step_m))
         top = float(alt.max()) if top_m is None else float(top_m)
-        cap = api.MSIS_TOP_M if self.extension in ("msis", "balloon_msis") else api.MAX_TOP_M
+        cap = api.MSIS_TOP_M if self.extension in api.MSIS_EXTENSIONS else api.MAX_TOP_M
         if not (z_lo < top <= cap):
             raise ValueError(f"top_m must be above the lowest track point and at most {cap:.0f} m")
         self.Z = z_lo + step_m * np.arange(int(np.ceil((top - z_lo) / step_m - 1e-9)) + 1)   # MSL grid, reaches top

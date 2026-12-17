@@ -34,9 +34,10 @@ def encode(sshf, blh):
     b = np.round(np.asarray(blh, np.float64))
     if not (np.all(np.isfinite(s)) and np.all(np.isfinite(b))):
         raise ValueError("NaN in sshf / blh")
-    if np.abs(s).max() > 32767 or b.min() < 0 or b.max() > 32767:
-        raise ValueError(f"out of int16 range: sshf {np.abs(s).max()}, blh {b.min()}..{b.max()}")
-    return s.astype(np.int16), b.astype(np.int16)
+    if b.min() < 0 or b.max() > 32767 or np.abs(s).max() > 2**31 - 1:
+        raise ValueError(f"out of range: sshf {np.abs(s).max()}, blh {b.min()}..{b.max()}")
+    # V3 0s7: a few hot points pass +-3.28e6 J/m2 in one hour -> same step, int32 code (readers use astype(float))
+    return s.astype(np.int16 if np.abs(s).max() <= 32767 else np.int32), b.astype(np.int16)
 
 
 def parse(blob):
@@ -64,7 +65,8 @@ def fetch_point(client, idx, lat, lon, out):
         raise ValueError(f"point {idx}: time axis {t.size} {t[0]}..{t[-1]}")
     if t.max() > np.datetime64("2023-12-31T23", "h"):
         raise ValueError("2024+ in the answer")
-    if abs(glat - lat) > 0.13 or abs(((glon - lon + 180) % 360) - 180) > 0.13:
+    tol_lon = 0.26 if abs(abs(lon) - 180.0) < 1e-6 else 0.13      # 0s7: CDS snaps the dateline cell to 179.75
+    if abs(glat - lat) > 0.13 or abs(((glon - lon + 180) % 360) - 180) > tol_lon:
         raise ValueError(f"point {idx}: grid point {glat},{glon} is not the store cell {lat},{lon}")
     s, b = encode(sshf, blh)
     tp = os.path.join(out, "times.npz")
@@ -81,7 +83,10 @@ def fetch_point(client, idx, lat, lon, out):
 def _selftest():
     s, b = encode([-1.8e6, 0.0, 7.65e5], [9.5, 4852.2, 100.4])
     assert s.tolist() == [-18000, 0, 7650] and b.tolist() == [10, 4852, 100]
-    for bad in (([4e6], [1.0]), ([0.0], [-5.0]), ([np.nan], [1.0])):
+    s, _ = encode([3.7e6, -1.0e5], [1.0, 2.0])
+    assert s.dtype == np.int32 and s.tolist() == [37000, -1000]
+    assert encode([1.0], [1.0])[0].dtype == np.int16
+    for bad in (([4e12], [1.0]), ([0.0], [-5.0]), ([np.nan], [1.0])):
         try:
             encode(*bad)
             raise AssertionError(bad)
