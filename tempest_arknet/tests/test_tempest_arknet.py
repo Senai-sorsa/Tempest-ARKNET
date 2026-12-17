@@ -77,7 +77,7 @@ def test_altitude_grid_and_limits():
 
 
 def test_top_above_model_is_flagged_standard_atmosphere():
-    p, _ = with_fake(lambda: ta.profile(SITE, "2026-06-15 18:00", "UTC", top_m=30_000, step_m=1000, n=3))
+    p, _ = with_fake(lambda: ta.profile(SITE, "2026-06-15 18:00", "UTC", top_m=30_000, step_m=1000, n=3, extension="std76"))
     m, z_top = p.mean, SITE.elev_m + 18_000
     assert p.info["model_top_m"] == z_top and any("standard-atmosphere-extension" in q for q in p.info["quality"])
     assert (np.diff(m["p"]) < 0).all() and (np.diff(m["rho"]) < 0).all() and (m["p"] > 0).all()
@@ -90,11 +90,11 @@ def test_top_above_model_is_flagged_standard_atmosphere():
     assert "model_top_m" not in flat.info
 
 
-def test_balloon_extension_is_opt_in():
+def test_balloon_extension():
     """extension="balloon": 19-34 km from models/global/strat_v1 (flagged, gate status carried); the model heights and the
-    default are untouched; above 34 km the standard shape again."""
+    std76 answer are untouched; above 34 km the standard shape again."""
     prof = lambda **k: with_fake(lambda: ta.profile(SITE, "2026-06-15 18:00", "UTC", top_m=40_000, step_m=1000, n=3, **k))[0]
-    std, bal, again = prof(), prof(extension="balloon"), prof(extension="balloon")
+    std, bal, again = prof(extension="std76"), prof(extension="balloon"), prof(extension="balloon")
     z_top, z_ext = SITE.elev_m + 18_000, SITE.elev_m + 34_000
     lo = std.mean["alt_m"] <= z_top
     assert std.mean[lo].equals(bal.mean[lo]) and bal.mean.equals(again.mean)          # same numbers below; same seed, same draw
@@ -121,7 +121,9 @@ def test_subgrid_is_opt_in():
     assert np.array_equal(sub.runs["u"][node], std.runs["u"][node]) and (sub.runs["v"][~node] != std.runs["v"][~node]).all()
     assert sub.runs["temp"].equals(std.runs["temp"]) and "subgrid-wind-gx21-statistical-not-model-output" in sub.info["quality"]
     assert not any("subgrid" in s for s in std.info["quality"])
-    raw, fl = mc(subgrid="raw"), mc(realism="flight")                              # FR-6/FR-7 opt-ins: same node rule, own flag
+    raw, fl = mc(subgrid="raw"), mc(realism="flight", subgrid_t=False, subgrid_amp="stationary")   # FR-6/FR-7 opt-ins: same node rule, own flag
+    flt, rawt = mc(realism="flight"), mc(subgrid="raw", subgrid_t=True, subgrid_amp="cond")   # 0o8 / 0of: flight carries subgrid_t and FR-4 cond by default
+    assert flt.runs.equals(rawt.runs) and not flt.runs["temp"].equals(fl.runs["temp"]) and raw.runs["temp"].equals(std.runs["temp"])
     assert raw.runs.equals(fl.runs) and np.array_equal(raw.runs["u"][node], std.runs["u"][node]) and (raw.runs["u"][~node] != sub.runs["u"][~node]).all()
     assert "subgrid-wind-gx21raw-statistical-not-model-output" in fl.info["quality"] and mc(realism="tables").runs.equals(std.runs)
     assert raises(ValueError, lambda: mc(realism="physics")) and raises(ValueError, lambda: mc(realism="flight", subgrid=True))
@@ -184,6 +186,7 @@ def test_profile_mean_and_sigma():
     assert abs(mid["temp"] - (m["temp"][0] + m["temp"][1]) / 2) < 1e-9
     assert raises(ValueError, p.at, 5000)
     assert p.info["mode"] == "ai"
+    assert p.info["model_version"] == "1.001"                    # audit S3-13
 
 
 def test_monte_carlo_views():

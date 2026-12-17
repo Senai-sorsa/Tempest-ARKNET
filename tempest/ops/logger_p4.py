@@ -41,7 +41,9 @@ def validate(doc):
         keys = [k for k in d if k == var or (k.startswith(var + "_member") and k[len(var) + 7:].isdigit())]
         if len(keys) != MEMBERS:
             return False, f"{var}: {len(keys)} members, expected {MEMBERS}"
-        bad = sum(1 for k in keys if sum(x is not None for x in d[k][:DAYS - 5]) < DAYS - 8)
+        lo, hi = next(((a, b) for p, a, b in L.RANGES + [("precipitation", 0, 1000)] if var.startswith(p)), (-1e9, 1e9))   # audit S2-09: present values must be physical
+        oob = lambda col: any(not (lo <= x <= hi) for x in col if x is not None)          # NaN fails lo <= x <= hi too
+        bad = sum(1 for k in keys if sum(x is not None for x in d[k][:DAYS - 5]) < DAYS - 8 or oob(d[k]))
         if bad / len(keys) > L.MAX_BAD_MEMBER_FRAC:
             return False, f"{var}: {bad}/{len(keys)} members mostly empty"
     return True, f"{n} days, {MEMBERS} members, {len(DAILY)} variables"

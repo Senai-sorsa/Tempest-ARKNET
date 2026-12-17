@@ -36,7 +36,11 @@ class Pool:
             for f in self.files:
                 with np.load(f) as z:
                     ll.append((float(np.median(z["lat"])), float(np.median(z["lon"]))))
-            self._ll = np.array(ll)
+            self._ll = np.array(ll).reshape(-1, 2)
+            if len(self._ll) and os.environ.get("TEMPEST_FINAL_GLOBAL") != "1":   # audit S2-01: never template on a locked holdout station
+                from tempest.geo.holdout import locked_mask
+                keep = ~locked_mask(self._ll[:, 0], self._ll[:, 1])
+                self.files, self._ll = [f for f, k in zip(self.files, keep) if k], self._ll[keep]
         return self._ll
 
     def station(self, i):
@@ -51,6 +55,8 @@ class Pool:
 
     def near(self, lat, lon, max_km, n_stations):
         ll = self._locs()
+        if not len(ll):                                                  # audit S2-01: an empty folder crashed on ll[:, 0]
+            return []
         d = np.degrees(np.arccos(np.clip(_xyz(ll[:, 0], ll[:, 1]) @ _xyz(lat, lon), -1, 1))) * 111.2
         o = np.argsort(d)
         return [int(i) for i in o[:n_stations] if d[i] <= max_km]

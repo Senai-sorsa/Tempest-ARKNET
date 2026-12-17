@@ -12,6 +12,7 @@ joint shape across heights (ensemble copula coupling). Writes <model>.calib.npz,
 Test on other years than the fit year (score/sonde --first-test-year), or coverage is flattered.
 """
 import argparse
+import os
 
 import numpy as np
 import torch
@@ -125,6 +126,8 @@ def main():
     d = load_npz(a.data)
     year = d["year"]
     fy = a.year or int(year.max()) - ckpt.get("members", [ckpt])[0]["cfg"]["val_years"] + 1
+    if fy >= 2026 or (fy >= 2024 and os.environ.get("TEMPEST_FINAL_GLOBAL") != "1"):          # audit S2-03: never calibrate on test years
+        raise SystemExit(f"calibration fit year {fy} is a test year (fit on <= 2023; 2024-25 only with TEMPEST_FINAL_GLOBAL=1, 2026 never)")
     pool = (year >= (a.from_year or fy)) & (year <= fy)
     if a.exclude_group:
         pool &= ~np.isin(np.asarray(d["row_group"]), a.exclude_group)

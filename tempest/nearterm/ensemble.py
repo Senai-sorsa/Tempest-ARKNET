@@ -54,7 +54,8 @@ def to_profiles(doc, elevation=None, liquid_phase=True):
     M, T = t2m.shape
     t2m = t2m + 273.15
     sp = sp * 100.0
-    lev = lambda base: np.stack([get(f"{base}_{p}hPa") for p in LEVELS], -1)          # (M, T, L)
+    nan_if_none = lambda a: np.full((M, T), np.nan) if a is None else a                # audit S2-11: an all-null level (underground 1000 hPa) crashed np.stack
+    lev = lambda base: np.stack([nan_if_none(get(f"{base}_{p}hPa")) for p in LEVELS], -1)          # (M, T, L)
     temp, rh, ws, wd, gh = (lev(b) for b in ("temperature", "relative_humidity", "wind_speed", "wind_direction", "geopotential_height"))
     temp = temp + 273.15
     if liquid_phase:

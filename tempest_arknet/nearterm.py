@@ -54,10 +54,10 @@ def _download(lat, lon, elev_m, model, now):
         doc = json.loads(_log.fetch(url, tries=2, timeout=120))
         if "hourly" not in doc:
             raise RuntimeError(f"no hourly block: {str(doc)[:200]}")
-        tmp = path.with_suffix(".tmp")
-        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")   # audit S1-14: a unique temp file, so two workers refreshing one cache cannot collide
+        with open(fd, "wb") as raw, gzip.open(raw, "wt", encoding="utf-8") as f:
             json.dump(doc, f)
-        tmp.replace(path)
+        Path(tmp).replace(path)
         return doc, None
     except Exception as e:  # noqa: BLE001  (network or bad response: use the most recent forecast we have)
         old = sorted(CACHE.glob(f"{key}_*.json.gz"))

@@ -136,10 +136,10 @@ def _bilinear(tab, g, lat, lon):
     i0 = np.clip(np.floor(fi).astype(int), 0, len(glat) - 2)
     j0 = np.floor(fj).astype(int) % len(glon)
     j1 = (j0 + 1) % len(glon)                                                       # wraps at the date line
-    g = g.astype(np.float32)
+    c = lambda i, j: g[i, j].astype(np.float32)                                     # noqa: E731  cast the 4 corners only (V3-20 speedup: the whole-grid cast was ~60 % of a sample call); same values
     tail = (1,) * (g.ndim - 2)                                                       # (B, E) loadings or (K,) mean profile
     a, b = (fi - i0).reshape(-1, *tail), (fj - np.floor(fj)).reshape(-1, *tail)
-    return (1 - a) * ((1 - b) * g[i0, j0] + b * g[i0, j1]) + a * ((1 - b) * g[i0 + 1, j0] + b * g[i0 + 1, j1])
+    return (1 - a) * ((1 - b) * c(i0, j0) + b * c(i0, j1)) + a * ((1 - b) * c(i0 + 1, j0) + b * c(i0 + 1, j1))
 
 
 def predict(tab, lat, lon, times):

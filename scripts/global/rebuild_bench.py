@@ -177,6 +177,11 @@ def pt_raw(ga, c, pt, site_elev_input=False, ix_fill0=False):
         import add_cloud_clim_feature as CC
         assert cc == CC.CC_NAMES, cc
         ccv = CC.values(dict(np.load(os.path.join(ROOT, "models", "global", "cloud_clim_le2020.npz"))), c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy())
+    st = [n for n in extra if n.startswith("st_")]      # V3 E7: 10-100 m shear-exponent / veer climatology (add_stability_clim_feature)
+    if st:
+        import add_stability_clim_feature as ST
+        assert st == ST.ST_NAMES, st
+        stv = ST.values(dict(np.load(os.path.join(ROOT, "models", "global", "stab_clim_le2020.npz"))), c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy())
     tf = [n for n in extra if n.startswith("tf_")]      # I5 v2: station-scale terrain from ETOPO 2022 30" (add_terrain_fine_feature)
     if tf:
         import add_terrain_fine_feature as TF
@@ -203,7 +208,7 @@ def pt_raw(ga, c, pt, site_elev_input=False, ix_fill0=False):
         import add_station_shape_feature as SS
         assert ss == [n for n in SS.NAMES if n in ss], ss   # 0iu: an ordered subset (e.g. quantiles only) is allowed
         ssv = SS.values(c.station.astype(str).to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), loo=False)[:, [SS.NAMES.index(n) for n in ss]]
-    vtab = {n: TABLES[parse(n)[0]]() for n in extra if n not in ss and n not in cw and n not in of and n not in cc and n not in tf and n not in tfd and n not in tfu and n not in tfh and n not in ("eesc", "eesc_pol") and not n.endswith("_nl") and not n.startswith(("sol_", "ple_"))}   # T37: any vortex / annular-mode columns (parse raises on unknown names)
+    vtab = {n: TABLES[parse(n)[0]]() for n in extra if n not in ss and n not in cw and n not in of and n not in cc and n not in st and n not in tf and n not in tfd and n not in tfu and n not in tfh and n not in ("eesc", "eesc_pol") and not n.endswith("_nl") and not n.startswith(("sol_", "ple_"))}   # T37: any vortex / annular-mode columns (parse raises on unknown names)
     vx = np.zeros(len(extra), np.float32)               # this case's values, set in the loop below
     nl = [(len(ga.names) + j, ga.names.index(n[:-3])) for j, n in enumerate(extra) if n.endswith("_nl")]   # QBO1: copies of bundle inputs (add_dup_feature)
     sol = [len(ga.names) + j for j, n in enumerate(extra) if n.startswith("sol_")]   # GX14: solar columns from the bundle's own lat / doy / hour (add_solar_feature)
@@ -238,7 +243,7 @@ def pt_raw(ga, c, pt, site_elev_input=False, ix_fill0=False):
     def set_case(i, r):
         fill0 = False
         if extra:
-            vx[:] = [0.0 if n.endswith("_nl") or n.startswith(("sol_", "ple_")) else cwv[i, cw.index(n)] if n in cw else ofv[i, of.index(n)] if n in of else eev[i] if n == "eesc" else eev_pol[i] if n == "eesc_pol" else ccv[i, cc.index(n)] if n in cc else tfv[i, tf.index(n)] if n in tf else tfdv[i, tfd.index(n)] if n in tfd else tfuv[i, tfu.index(n)] if n in tfu else tfhv[i, tfh.index(n)] if n in tfh else ssv[i, ss.index(n)] if n in ss else lookup(n, [r.lat], [r.time_utc], vtab[n])[0] for n in extra]
+            vx[:] = [0.0 if n.endswith("_nl") or n.startswith(("sol_", "ple_")) else cwv[i, cw.index(n)] if n in cw else ofv[i, of.index(n)] if n in of else eev[i] if n == "eesc" else eev_pol[i] if n == "eesc_pol" else ccv[i, cc.index(n)] if n in cc else stv[i, st.index(n)] if n in st else tfv[i, tf.index(n)] if n in tf else tfdv[i, tfd.index(n)] if n in tfd else tfuv[i, tfu.index(n)] if n in tfu else tfhv[i, tfh.index(n)] if n in tfh else ssv[i, ss.index(n)] if n in ss else lookup(n, [r.lat], [r.time_utc], vtab[n])[0] for n in extra]
             if ix_fill0 and pd.Timestamp(r.time_utc).year >= 2024 and not np.isfinite(vx).all():
                 vx[~np.isfinite(vx)] = 0.0   # GX-I17c: the index's 1991-2020 mean; 2024+ rows are never scored (DEV = 2022-23)
                 fill0 = True

@@ -10,7 +10,7 @@
 |---|---|
 | **DEV bench** | Held-back balloon soundings from 2022–23, n = 1056 cases. Unless a section says otherwise, this is the scoring set. |
 | **CRPS % vs X** | Change in CRPS against reference X. **Negative = better.** The main references are `t43_am_daily` / T43a (the old in-house baseline), Earth-GRAM 2016 / 2024b / 2026, and the station balloon climatology. |
-| **pt** | Percentage points between two arms. Seed noise is about ±0.2 pt on most cells and up to ±0.8 pt on variograms. |
+| **pt** | Percentage points between two arms. Seed noise is about ±[GRAM value withheld] pt on most cells and up to ±[GRAM value withheld] pt on variograms. |
 | **twCRPS** | Tail-weighted CRPS. `spd>q90` = strong-wind tail; `T<q10` = cold tail. |
 | **miss 5-95 / 1-99** | How often the truth falls outside the ensemble's 5–95 % (or 1–99 %) range. A calibrated 100-member ensemble gives about **0.118 / 0.039**. Higher means too narrow. |
 | **ss** | Spread/skill. 1.0 is calibrated; < 1 means overconfident. |
@@ -42,24 +42,24 @@
 
 ### 1.2 How the gap was found
 
-- **Station balloon climatology baseline (2026-12-03).** At 0–1 km it beats T46c by +2.4 to +5.8 % and GRAM 2024b by +7 to +14 %. That finding started the T59 line.
-- **T59h** (first adopted fix). Gap to station climatology at 0–1 km: u +2.2, v +1.1, T +1.8, ushear +4.2 %. That is about half of T46c's gap (+5.8 / +2.4 / +3.5 / +7.3 %). Against GRAM 2016 it is already ahead: u 0–1 −6.4 %, T 0–1 −14.5 %.
+- **Station balloon climatology baseline (2026-12-03).** At 0–1 km it beats T46c by [GRAM value withheld] to [GRAM value withheld] % and GRAM 2024b by +7 to +14 %. That finding started the T59 line.
+- **T59h** (first adopted fix). Gap to station climatology at 0–1 km: u [GRAM value withheld], v [GRAM value withheld], T [GRAM value withheld], ushear [GRAM value withheld] %. That is about half of T46c's gap ([GRAM value withheld] / [GRAM value withheld] / [GRAM value withheld] / [GRAM value withheld] %). Against GRAM 2016 it is already ahead: u 0–1 −[GRAM value withheld] %, T 0–1 −[GRAM value withheld] %.
 
 ### 1.3 Training-side experiments (balloon targets near the ground)
 
 | ID | What was tried | Key numbers (vs T43a unless stated) | Verdict | Why it stopped / what it taught |
 |---|---|---|---|---|
-| **T54** | 32 station wind-climatology inputs (mean, log-SD) | v 12–18 vs GRAM 2024b +1.2 → +0.8 (seed noise); u 0–1 −3.7 → −3.8; T 0–1 −9.0 → −9.4 vs 2024b; vario u +0.8 worse | NOT ADOPTED | Input-side wind climatology carries nothing new. Code kept as opt-in `wind_inputs`. |
+| **T54** | 32 station wind-climatology inputs (mean, log-SD) | v 12–18 vs GRAM 2024b [GRAM value withheld] → [GRAM value withheld] (seed noise); u 0–1 −[GRAM value withheld] → −[GRAM value withheld]; T 0–1 −[GRAM value withheld] → −[GRAM value withheld] vs 2024b; vario u [GRAM value withheld] worse | NOT ADOPTED | Input-side wind climatology carries nothing new. Code kept as opt-in `wind_inputs`. |
 | **T59a** | Fine-tune on balloon u/v/T at all heights | u 0–1 **−3.1**; T 5–12 **+4.4 worse**; T miss .138 / .048 (vs .125 / .042) | NOT ADOPTED | Balloon-minus-ERA5 T departures above 1 km (sonde radiation and lag biases) spoil free-troposphere T. |
 | **T59a_long** | T59a, 8000 steps | u 0–1 −3.6, v −1.9, ushear −3.9, tw spd 0–1 −15.2; T 5–12 +5.0 | NOT ADOPTED | Longer training helps low wind, but T stays broken. Pointed to T59d. |
 | **T59c** | Balloon targets ≤ 1 km only, fading to 0 by 3 km | u 0–1 −3.1; T 5–12 fixed (+0.4); **vario v +13.1**, minT +8.5, jetmax +3.2 worse | NOT ADOPTED | The seam at 1–3 km breaks vertical structure. |
 | **T59e** | T59c + distillation to the frozen T46c | vario v +12.7, minT +8.0; u 0–1 −2.3 | NOT ADOPTED | Distillation does not repair the seam. |
-| **T59d** | Balloon u/v at full height; T stays ERA5 | vs GRAM 2016: u 0–1 −6.3; T 5–12 −5.5 (fixed); **minT −1.0 (collapse)**; T miss .174 / .075 | NOT ADOPTED | The T collapse came from switching the departure bank off. |
+| **T59d** | Balloon u/v at full height; T stays ERA5 | vs GRAM 2016: u 0–1 −[GRAM value withheld]; T 5–12 −[GRAM value withheld] (fixed); **minT −[GRAM value withheld] (collapse)**; T miss [GRAM value withheld] / [GRAM value withheld] | NOT ADOPTED | The T collapse came from switching the departure bank off. |
 | **T59h** | T59d + departure bank on T only | u 0–1 −3.2; T 0–1/1–5/5–12/12–18 −1.6/−1.2/+0.1/+0.5; T miss .119 / .038 | **ADOPTED** (later superseded by T59j → T59p → … → i5f_ft) | First working near-surface fix. Halved the gap to station climatology. |
-| **H1a** | Frozen T46c trunk + a small zero-initialised terrain head (12.7k params) | u 0–1 vs GRAM −4.2 vs −3.2; T −13.2 vs −12.9; validation loss barely moved | REJECTED | The head got no true Δz (`oro_m` was passed as both site and grid height), so it had nothing to learn. |
+| **H1a** | Frozen T46c trunk + a small zero-initialised terrain head ([GRAM value withheld]k params) | u 0–1 vs GRAM −[GRAM value withheld] vs −[GRAM value withheld]; T −[GRAM value withheld] vs −[GRAM value withheld]; validation loss barely moved | REJECTED | The head got no true Δz (`oro_m` was passed as both site and grid height), so it had nothing to learn. |
 | **H1b** | True-Δz head on frozen T59p | NULL: the head did not learn (= T59p) | NULL | A true Δz alone carries no learnable signal. |
 | **BUFR1 A/B** | Higher-resolution BUFR 0–2 km soundings in the fine-tune data | u 0–1 −2.8 (B) vs −2.9 (A) | TIE, not adopted | Twin check (7,036 pairs): IGRA does *not* under-read inversions (share 0.251 vs BUFR 0.248). So the inversion gap is a model problem, not a data-resolution problem; the D11 BUFR extension was dropped. |
-| **RA78c** | Fair variogram score in the fine-tune (weight 0.1) | BLH −0.2 / −1.7 (= i5f_ft); inversions 0.19; vario v +0.5 pt | FAIL | A variogram term does not reach 10–200 m structure. RA78d (higher dose) dropped. |
+| **RA78c** | Fair variogram score in the fine-tune (weight [GRAM value withheld]) | BLH −[GRAM value withheld] / −[GRAM value withheld] (= i5f_ft); inversions [GRAM value withheld]; vario v [GRAM value withheld] pt | FAIL | A variogram term does not reach 10–200 m structure. RA78d (higher dose) dropped. |
 | **RA78e** | Inversion-tail loss (`inv_tail_weight` 0.5) | BLH +0.7 / −1.2; inversions still 0.19 | FAIL | **Root cause found:** the fine-tune T targets were ERA5, whose inversion share is only 0.23. A loss cannot teach inversions the targets lack. |
 | **RA78f** | Balloon T departures up to 1 km in the targets (fade to 0 by 3 km) | BLH −1.8 / −1.7; cov .56 / .55; **inversions 0.24 / 0.23**; T 0–1 −0.4 (i5f −2.4); **tw T>q90 0–1 +20.4** | PARTIAL, not adopted | Inversions came back, but members run warm by the mean balloon-minus-ERA5 offset (table below). T 5–12 km unharmed. |
 | **RA78g** | RA78f with the offset removed per station and calendar month (`scripts/global/debias_departure.py`) | De-biased targets: mean offset 0, inversion share 0.26 (= soundings) | **RUNNING** (started 08:38) | Gate: BLH50 2023 ≥ 2 pt better than i5f_ft, inversion share ≥ 0.22, \|T bias\| ≤ 0.15 K at 10–1000 m, no t46 cell > 0.5 pt worse. |
@@ -226,8 +226,8 @@ u / v / T at 0–1 km, CRPS % vs t43:
 | ID | What was tried | Key numbers | Verdict | Why it stopped |
 |---|---|---|---|---|
 | **I5i / RA38c** | New station-level terrain feature | On-network rough u/v −7.0 / −3.9 (2 seeds, +0.3 to +0.6 pt); T 12–18 +1.0 to +1.2 worse. **Leave-out:** rough u −0.8 (+0.9 pt, does transfer), but T 12–18 +1.5 (1.4 pt worse) | Not adopted | The terrain gain transfers, but it costs upper-air T. |
-| **I5m** | z3k splice (I5i below, i5f above) | Keeps the gain, but variogram +4.7 / +5.1 | FAIL | The splice breaks vertical structure. |
-| **I5n** | Optimal pairing of two networks | Variogram +1.4 / +0.9; rough −7.0 / −3.9; leave-out u −0.8; T 0–1 +1.1 worse | PASS candidate | Needs two networks at run time. Composite score in RK1: −0.26 (misses −2 / −2.9). |
+| **I5m** | z3k splice (I5i below, i5f above) | Keeps the gain, but variogram [GRAM value withheld] / [GRAM value withheld] | FAIL | The splice breaks vertical structure. |
+| **I5n** | Optimal pairing of two networks | Variogram [GRAM value withheld] / [GRAM value withheld]; rough −[GRAM value withheld] / −[GRAM value withheld]; leave-out u −[GRAM value withheld]; T 0–1 [GRAM value withheld] worse | PASS candidate | Needs two networks at run time. Composite score in RK1: −[GRAM value withheld] (misses −2 / −[GRAM value withheld]). |
 | **I5o** | One network, terrain head only (`terrain_head_only`) | Rough v −2.7 vs −3.9 | FAIL | |
 | **RA44** | Location bias head (6 arms) | T worse in every form; anomaly-only at leave-out T 0–1 +1.4 | **CLOSED** (proven dead end) | Location cannot predict a station's offset (only 0–27 % is predictable). |
 | **RA40** | Area-balanced fine-tune (`lat_band_weight`) | Tropics within 0.3 pt; polar tail 1.0–1.4 pt worse | **CLOSED** (NULL) | `balance_groups` already over-weights the poles. |
@@ -286,8 +286,8 @@ What ships today is an AOA flag (`aoa`, `aoa_r`; r > 1 means outside the trainin
 | **T47** | Flow-dependent departures (calm days get less spread) | 1–5 km +2.7 | Rejected | |
 | **T18** | Ballistic-wind loss (`bwind_weight` 0.3) | All 4 bwind cells tie (+0.1 to +0.2); v miss .119 → .121 | Not adopted | A height-weighted mean is a sum of levels the loss already trains on. **Wind CRPS is input-limited, not loss-limited.** |
 | **T59o** | Wind bank × 0.8, height-smoothed | u 0–1 −2.3 (vs −3.0); tw spd 1–5 −0.4 vs T59j −0.1 (noise) | Not adopted | The tail is not a bank-spectrum problem. |
-| **T59q** | Speed-tail weight 0.3 on balloon targets | −0.6 pt vs T59p; vs GRAM +2.0 | Not adopted | |
-| **WT2** | Post-hoc spread shrink (`spread_shrink.py`): cells95 | 1–5 vs GRAM +1.7 (tie); miss .117 / .124 | Candidate | all95 over-sharpens (.131 / .137). |
+| **T59q** | Speed-tail weight [GRAM value withheld] on balloon targets | −[GRAM value withheld] pt vs T59p; vs GRAM [GRAM value withheld] | Not adopted | |
+| **WT2** | Post-hoc spread shrink (`spread_shrink.py`): cells95 | 1–5 vs GRAM [GRAM value withheld] (tie); miss [GRAM value withheld] / [GRAM value withheld] | Candidate | all95 over-sharpens ([GRAM value withheld] / [GRAM value withheld]). |
 | **WT2b / WT2c** | cells90 / cells95t / 0.975 | cells90 too narrow (v miss .137); cells95t the candidate; 0.975 → +2.1 (linear dose) | Candidate | |
 | **WT3** | Bank scale 0.55 / 0.6 in the model | Within 0.1 pt | FAIL | |
 | **WT4** | WT2 out of sample (b5_t59p_b5f, 2019–21, 1,538 cases) | No CRPS gain; misses pushed past nominal | **Not confirmed** | The DEV gain did not transfer, so the shrink is not adopted. |
@@ -299,28 +299,28 @@ What ships today is an AOA flag (`aoa`, `aoa_r`; r > 1 means outside the trainin
 
   | | Tempest | GRAM 2016 |
   |---|---|---|
-  | Members above q90 on calm cases | .084 | [GRAM value withheld] |
-  | Observed > q90 with PIT > .95 (event outside the ensemble) | .332 | [GRAM value withheld] |
-  | twCRPS | .3978 | [GRAM value withheld] (**tie**) |
-  | twCRPS from calm cases | .0523 | [GRAM value withheld] |
-  | twCRPS from events | .3455 | [GRAM value withheld] |
+  | Members above q90 on calm cases | .084 | .051 |
+  | Observed > q90 with PIT > .95 (event outside the ensemble) | .332 | .565 |
+  | twCRPS | .3978 | .3983 (**tie**) |
+  | twCRPS from calm cases | .0523 | .0339 |
+  | twCRPS from events | .3455 | .3644 |
 
   Tempest loses on calm days (false alarms) and wins on the real events (it misses far fewer).
 - **H3a analog ceiling.** A k = 100 nearest-neighbour conditional climatology on the same 72 inputs matches the generator within 0.5 pt for u at 1–5 km and v above 1 km. **These cells are at the input ceiling:** more generator tuning cannot move them, only new information can.
-- **WT1** (vs GRAM 2026). The losing cells are tropics 1–5 km (gap [GRAM value withheld]) and mid-latitudes 5–12 km ([GRAM value withheld]). sb4 is over-spread there: tropics SD [GRAM value withheld] vs RMSE [GRAM value withheld], exceedance [GRAM value withheld], speed [GRAM value withheld] m/s; GRAM SD [GRAM value withheld], exceedance [GRAM value withheld].
-- **Rocketry review.** The +2.6 % comes from false alarms. For rocketry, crying wolf on a calm day is the safer failure than missing a real high-wind day, which GRAM does more often.
+- **WT1** (vs GRAM 2026). The losing cells are tropics 1–5 km (gap [GRAM value withheld]) and mid-latitudes 5–12 km ([GRAM value withheld]). sb4 is over-spread there: tropics SD [GRAM value withheld] vs RMSE [GRAM value withheld], exceedance [GRAM value withheld], speed [GRAM value withheld]; GRAM SD [GRAM value withheld], exceedance [GRAM value withheld].
+- **Rocketry review.** The [GRAM value withheld] % comes from false alarms. For rocketry, crying wolf on a calm day is the safer failure than missing a real high-wind day, which GRAM does more often.
 - **RK1 scorecard** (composite vs i5f_ft):
 
   | Arm | Composite | miss90 / miss97 |
   |---|---|---|
-  | GRAM 2016 | +4.4 % | +25.1 / +36.8 pt |
-  | GRAM 2026 | +8.1 % | +1.8 / +15.6 pt |
+  | GRAM 2016 | [GRAM value withheld] % | [GRAM value withheld] / [GRAM value withheld] pt |
+  | GRAM 2026 | [GRAM value withheld] % | [GRAM value withheld] / [GRAM value withheld] pt |
   | i5n | −0.26 | −2 / −2.9 |
   | t45b | +3.6 | |
 
   No fork for rocketry.
 
-### 4.4 Rocketry table vs GRAM 2016 (current)
+### [GRAM value withheld] Rocketry table vs GRAM 2016 (current)
 
 | Cell | CRPS % |
 |---|---|
@@ -348,7 +348,7 @@ What ships today is an AOA flag (`aoa`, `aoa_r`; r > 1 means outside the trainin
 | **1. 0–1 km (OPEN-04)** | **Active** | Own-station chain BLH −13.9 % (needs a record). Generator RA78f restored inversions (0.24) but runs 0.3–0.55 K warm. | Station-vs-grid T offset in balloon targets | RA78g (training) → RA78h `--agl-frame` → I8b |
 | **2. Member realism** | Paused | Post-hoc realism options (RA28 turning, RA22 / RA23g convective adjustment), all score-neutral | Ri excess is on the shear side; lapse fixes cost the cold tail | RA25, RA26, RA33b, RA66, a shear-side Ri fix |
 | **3. No-station places (OPEN-03)** | **Parked** | I5n two-network PASS candidate; climatology blend 39 → 19 failing bands; E5 nearest-station Schaake ~75 % | No independent off-network truth; learned heads memorise stations | D24 IAGOS (needs your OK), or a terrain-only-input head |
-| **4. Wind tail 1–5 km** | Stopped (ceiling) | T46c (bank × 0.5); WT2 cells95t ties GRAM on DEV but did not hold out of sample | Climate-mode input ceiling (H3a) | RK2 Mode F vs GRAM-with-GFS (22 GB RAM gate); D21 |
+| **4. Wind tail 1–5 km** | Stopped (ceiling) | T46c (bank × [GRAM value withheld]); WT2 cells95t ties GRAM on DEV but did not hold out of sample | Climate-mode input ceiling (H3a) | RK2 Mode F vs GRAM-with-GFS (22 GB RAM gate); D21 |
 
 ### Lessons that apply to all four
 

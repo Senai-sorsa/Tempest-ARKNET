@@ -10,7 +10,9 @@ The hooks ``opener``, ``sleep`` and ``clock`` are injectable so everything is te
 """
 import json
 import os
+import contextlib
 import random
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -25,6 +27,7 @@ RATE_LIMITS = {"opentopodata": (1.0, 1000), "aviationweather": (1.0, None), "iem
 USER_AGENT = "tempest-weather/2 (+https://github.com/Senai-sorsa/Tempest-ARKNET)"
 
 _offline = None          # None = look at the environment
+_tls = threading.local() # audit S1-13: a per-thread offline override (offline_here), checked before _offline
 _last_call = {}          # service -> monotonic time of the last call (this process)
 
 
@@ -41,7 +44,20 @@ def set_offline(flag):
     _offline = None if flag is None else bool(flag)
 
 
+@contextlib.contextmanager
+def offline_here():
+    """Offline for this thread only, inside the with-block (other threads keep their setting)."""
+    prev = getattr(_tls, "offline", None)
+    _tls.offline = True
+    try:
+        yield
+    finally:
+        _tls.offline = prev
+
+
 def is_offline():
+    if getattr(_tls, "offline", None):
+        return True
     if _offline is not None:
         return _offline
     return os.environ.get("TEMPEST_OFFLINE", "").strip().lower() in ("1", "true", "yes", "on")
@@ -68,9 +84,12 @@ def _rate_limit(service, sleep, clock):
     _last_call[service] = clock()
 
 
+MAX_RETRY_AFTER_S = 60.0
+
+
 def _backoff(attempt, retry_after, rng):
     if retry_after is not None:
-        return retry_after
+        return min(float(retry_after), MAX_RETRY_AFTER_S)   # audit S1-13: a server's 'Retry-After: 86400' blocked for a day
     base = BACKOFF[min(attempt, len(BACKOFF) - 1)]
     return base * (1.0 + 0.25 * (2.0 * rng.random() - 1.0))
 

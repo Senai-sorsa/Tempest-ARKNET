@@ -35,7 +35,7 @@ def utc_hour(t):
 
 def design(ws, doy, hour, fg=None, station=None, stab=None):
     """Input matrix: 1, ws, ws^2, season and hour harmonics (hour = UTC hour), optional station flag and ERA5 gust (fg, fg - ws)."""
-    ws, doy, hour = np.broadcast_arrays(np.asarray(ws, float), np.asarray(doy, float), np.asarray(hour, float))   # audit AUD-056: scalar doy / hour
+    ws, doy, hour = np.broadcast_arrays(np.atleast_1d(np.asarray(ws, float)), np.asarray(doy, float), np.asarray(hour, float))   # audit AUD-056: scalar doy / hour; S2-10: scalar ws
     a, h = 2 * np.pi * doy / 365.25, 2 * np.pi * hour / 24.0
     cols = [np.ones_like(ws), ws, ws ** 2 / 10.0, np.sin(a), np.cos(a), np.sin(h), np.cos(h)]
     if station is not None:

@@ -42,9 +42,12 @@ def get(api, params, max_age_hours=None, cache_dir=None):
     path = os.path.join(d, hashlib.sha256(url.encode()).hexdigest()[:32] + ".json")
     cached = None
     if os.path.exists(path):
-        with open(path, encoding="utf-8") as f:
-            cached = json.load(f)
-        if max_age_hours is None or (time.time() - os.path.getmtime(path)) < max_age_hours * 3600:
+        try:
+            with open(path, encoding="utf-8") as f:
+                cached = json.load(f)
+        except (OSError, ValueError):                                      # audit S2-15: a corrupt cache entry means refetch
+            cached = None
+        if cached is not None and (max_age_hours is None or (time.time() - os.path.getmtime(path)) < max_age_hours * 3600):
             return cached
     try:
         doc = json.loads(fetcher(url))

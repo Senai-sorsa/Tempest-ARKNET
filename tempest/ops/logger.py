@@ -104,7 +104,8 @@ def validate(doc, model):
             if len(col) != n_t:
                 return False, f"{m}: length {len(col)} != {n_t}"
             vals = [x for x in col[:72] if x is not None]  # the first 3 days must be present and in range
-            if len(vals) < 72 or min(vals) < lo or max(vals) > hi:
+            rest = [x for x in col[72:] if x is not None]  # audit S2-09: later hours may be missing, but what is there must be in range too
+            if len(vals) < 72 or min(vals) < lo or max(vals) > hi or (rest and (min(rest) < lo or max(rest) > hi)):
                 bad += 1
         worst = max(worst, bad)
         if members and bad / len(members) > MAX_BAD_MEMBER_FRAC:

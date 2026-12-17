@@ -34,7 +34,8 @@ def main(argv=None):
     moved = [names[i] for i in np.flatnonzero(ch > 1e-6)]
     print(f"{n:,} rows match; target columns changed: {len(moved)} ({', '.join(moved[:6])}{' ...' if len(moved) > 6 else ''})", flush=True)
     with open(dst, "wb") as fh:
-        np.savez(fh, base_npz=np.array(os.path.abspath(new_base)), cond=ov["cond"], cond_names=ov["cond_names"])
+        extra = {k: ov[k] for k in ov.files if k not in ("base_npz", "cond", "cond_names")}   # 0oi fix: keep the overlay's metadata (e.g. GX19 ple_edges), dropped before
+        np.savez(fh, base_npz=np.array(os.path.abspath(new_base)), cond=ov["cond"], cond_names=ov["cond_names"], **extra)
     print(f"wrote {dst}", flush=True)
 
 

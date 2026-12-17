@@ -34,9 +34,10 @@ def energy_score_beta(samples, y, beta):
     return (fit - spread / len(pr) / 2).mean()
 
 
-def variogram_score(s, y, n_v, n_h, p=0.5, fair=False, z_km=None, floor_km=0.0):
+def variogram_score(s, y, n_v, n_h, p=0.5, fair=False, z_km=None, floor_km=0.0, var_w=None):
     """Variogram score of order p (Scheuerer and Hamill 2015) along height, per variable, pair weight 1 / separation (normalised
-    to sum 1). s (B, m, D), y (B, D): standardised profiles whose first n_v * n_h columns are the profiles. Mean over batch and variables."""
+    to sum 1). s (B, m, D), y (B, D): standardised profiles whose first n_v * n_h columns are the profiles. Mean over batch and variables.
+    var_w (V3 E3b, opt-in): (n_v,) variable weights, weighted mean over variables; None = plain mean (shipped)."""
     B, m = s.shape[:2]
     sp = s[..., :n_v * n_h].reshape(B, m, n_v, n_h)
     yp = y[..., :n_v * n_h].reshape(B, n_v, n_h)
@@ -53,7 +54,10 @@ def variogram_score(s, y, n_v, n_h, p=0.5, fair=False, z_km=None, floor_km=0.0):
     loss = (dy - ds).pow(2)
     if fair:   # blueprint A-17: the m-member mean ds adds Var(ds) = var_members / m to E[loss], which rewards narrow spread; remove it
         loss = loss - pw(sp[..., i] - sp[..., j]).var(1) / m
-    return (loss * w).sum(-1).mean()
+    if var_w is None:
+        return (loss * w).sum(-1).mean()
+    vw = torch.as_tensor(var_w, dtype=loss.dtype, device=loss.device)
+    return ((loss * w).sum(-1) * vw).sum(-1).mean() / vw.sum()
 
 
 CROSS_BANDS = {"u": (5000.0, 12000.0), "v": (5000.0, 12000.0), "T": (1000.0, 5000.0)}   # GX22 source bands (PX4)
@@ -165,12 +169,18 @@ def make_terms(cfg, tref, norm, device, ps=None, data_ref=None):
     if cfg.get("vario_weight"):
         w, p, fair = float(cfg["vario_weight"]), float(cfg.get("vario_p", 0.5)), bool(cfg.get("vario_fair", False))
         fl = float(cfg.get("vario_floor_km", 0.0)); zk = np.asarray(HEIGHTS, float) / 1000.0
+        vvw = cfg.get("vario_var_weight")   # V3 E3b, opt-in: {var: weight}, unnamed variables 1; None = equal (shipped)
+        if vvw is not None:
+            bad = set(vvw) - set(PROFILE)
+            if bad:
+                raise ValueError(f"vario_var_weight: unknown variables {sorted(bad)}")
+            vvw = [float(vvw.get(k, 1.0)) for k in PROFILE]
         if cfg.get("vario_phys"):   # GX5 v3, opt-in: pair differences in physical units / the variable's mean level sd (as the t46 score sees them)
             g = torch.as_tensor(ps, dtype=torch.float32, device=device)[:n_prof].reshape(n_v, n_h)
             sc = (g / g.mean(-1, keepdim=True)).reshape(-1)
-            out.append(lambda samples, t, s, y: w * variogram_score(s[..., :n_prof] * sc, y[..., :n_prof] * sc, n_v, n_h, p, fair, zk, fl))
+            out.append(lambda samples, t, s, y: w * variogram_score(s[..., :n_prof] * sc, y[..., :n_prof] * sc, n_v, n_h, p, fair, zk, fl, vvw))
         else:
-            out.append(lambda samples, t, s, y: w * variogram_score(s, y, n_v, n_h, p, fair, zk, fl))
+            out.append(lambda samples, t, s, y: w * variogram_score(s, y, n_v, n_h, p, fair, zk, fl, vvw))
     if cfg.get("cross_vario_weight"):   # GX22, opt-in
         wc, pc, fc = float(cfg["cross_vario_weight"]), float(cfg.get("vario_p", 0.5)), bool(cfg.get("vario_fair", False))
         ci, cj = (torch.as_tensor(a, device=device) for a in cross_pairs(n_h))

@@ -201,6 +201,8 @@ class TempestFlightSimEngine:
             y = mu[None, :]
         else:
             u = np.clip(np.asarray(u_matrix, float), 1e-9, 1 - 1e-9)
+            if u.ndim != 2 or len(u) == 0 or u.shape[1] == 0:   # audit S1-16: a 1-D or empty matrix crashed deep inside _nearest
+                raise ValueError(f"u_matrix must be (N >= 1, k >= 1) uniforms, got shape {u.shape}")
             N, k = u.shape
             k = min(k, D)
             load = vecs * np.sqrt(vals)[None, :]
@@ -267,15 +269,15 @@ class TempestFlightSimEngine:
 
     @staticmethod
     def check_outputs(batch, max_wind=150.0):
-        """C3: -> list of problems (empty = ok): NaN/inf, RH outside 0-100, T outside 150-340 K, p <= 0 or not decreasing with height, rho or a <= 0, wind above max_wind."""
+        """C3: -> list of problems (empty = ok): NaN/inf, RH outside 0-100, T outside 150-350 K, p <= 0 or not decreasing with height, rho or a <= 0, wind above max_wind."""
         bad = []
         for k, v in batch.items():
             if isinstance(v, np.ndarray) and v.dtype.kind == "f" and not np.isfinite(v).all():
                 bad.append(f"{k}: NaN or inf")
         if not ((batch["RH"] >= 0).all() and (batch["RH"] <= 100).all()):
             bad.append("RH outside 0-100")
-        if not ((batch["T"] >= T_MIN_K).all() and (batch["T"] < 340).all()):   # audit S3-013: _finish clips to T_MIN_K, so the floor itself is valid
-            bad.append(f"T outside {T_MIN_K:g}-340 K")
+        if not ((batch["T"] >= T_MIN_K).all() and (batch["T"] <= 350.0).all()):   # audit S3-013: _finish clips to T_MIN_K, so the floor itself is valid; S1-16: and the cap to 350 K
+            bad.append(f"T outside {T_MIN_K:g}-350 K")
         if not (batch["p"] > 0).all():
             bad.append("p <= 0")
         if not (np.diff(batch["p"], axis=1) <= 0).all():

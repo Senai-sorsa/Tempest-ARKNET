@@ -50,7 +50,8 @@ def fine_retie(X, heights, offsets_h, rng):
     R = [x[:, sel] @ D.T for x in X]
     M = [r.mean(0, keepdims=True) for r in R]
     Ri = [(r - m)[rng.permutation(n)] for r, m in zip(R, M)]
-    T = [np.repeat(m, n, 0) for m in M]
+    lawed = Hs < RETIE_LAW[-1][0]                                     # audit S1-01: levels no law covers (3000 m) keep their own residual
+    T = [np.where(lawed, np.repeat(m, n, 0), r) for r, m in zip(R, M)]
     t = 60.0 * np.asarray(offsets_h, float)
     lag = np.abs(t[:, None] - t[None, :])
     lo = 0.0

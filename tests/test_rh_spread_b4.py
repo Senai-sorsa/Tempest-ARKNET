@@ -17,3 +17,11 @@ def test_rh_spread_members():
     assert np.allclose(y[:, low].mean(0), x[:, low].mean(0), atol=8)    # mean kept up to the 0..100 clip
     z = rh_spread_members(np.full((4, 179), 50, np.float32), 1.35)
     assert np.array_equal(z, np.full((4, 179), 50, np.float32))          # no spread: unchanged
+
+
+def test_rh_spread_default_is_fitted_value():
+    """0oa: the shipped default is the <= 2021 fit (1.30); rh_spread=1.0 gives the old output."""
+    import inspect
+    from tempest.output import global_atmosphere as ga
+    assert ga.RH_SPREAD == 1.30 and inspect.signature(ga.GlobalAtmosphere.sample).parameters["rh_spread"].default is None
+

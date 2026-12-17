@@ -145,7 +145,8 @@ FLAGS = np.array(["inside", "near", "outside"])
 def aoa_flag(di, thr, near=1.5):
     """'inside' (DI <= thr), 'near' (<= near * thr), 'outside'."""
     di = np.asarray(di, float)
-    return FLAGS[(di > thr).astype(int) + (di > near * thr).astype(int)]
+    bad = ~np.isfinite(di) | (di > near * thr)                        # audit S2-05: a NaN DI fails closed ('outside')
+    return FLAGS[np.where(bad, 2, (di > thr).astype(int))]
 
 
 def di_error_fit(di, err, n_bins=10):
@@ -166,7 +167,8 @@ def di_error(fit, di):
 
 def shrink_weight(di, thr):
     """Weight on a learned boundary-layer bias: 1 inside the AOA, falling linearly to 0 at twice the threshold."""
-    return np.clip(2.0 - np.asarray(di, float) / thr, 0.0, 1.0)
+    w = np.clip(2.0 - np.asarray(di, float) / thr, 0.0, 1.0)
+    return np.where(np.isfinite(w), w, 0.0)                            # audit S2-05: NaN DI -> no learned bias (climate fallback)
 
 
 # ---------------------------------------------------------------- checks

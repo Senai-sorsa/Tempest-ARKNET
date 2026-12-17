@@ -91,6 +91,8 @@ def parse(text):
             f["var_from_deg"], f["var_to_deg"] = float(m.group(1)), float(m.group(2))
             continue
         m = _TEMP.match(tok)
+        if m and i + 1 < len(tokens) and tokens[i + 1] == "SM":    # audit S1-04: '1/2 SM' is a visibility fraction, not T/Td
+            m = None
         if m and "temp_c" not in f:
             f["temp_c"] = _t(m.group(1))
             if m.group(2):

@@ -15,7 +15,7 @@ from tempest_weather import _core
 
 BANDS = ((0.0, 2000.0), (2000.0, 10000.0), (10000.0, 18000.0))
 PARAMS = ((1.04, 0.279, 0.6), (0.89, 0.408, 0.4), (1.18, 0.211, 0.4))   # (beta, amp, s) per band, GX21 P fit
-PARAMS_RAW = ((3.1, 1.5, 1500.0, 0.134, 0.6), (2.8, 1.5, 400.0, 0.047, 0.6), (3.1, 1.2, 800.0, 0.248, 0.3))   # (slope < break, slope > break, break wavelength m, amp, s); FR-6 dev
+PARAMS_RAW = ((3.4, 1.5, 1000.0, 0.11, 0.6), (2.8, 1.5, 400.0, 0.049, 0.6), (3.1, 1.7, 800.0, 0.045, 0.3))   # (slope < break, slope > break, break wavelength m, amp, s); FR-3 final seed-0 fit, band-3 s 0.3 (FR-6 2019 judge PASS s0+s1, row 0ob)
 FLAG = {"gx21": "subgrid-wind-gx21-statistical-not-model-output", "raw": "subgrid-wind-gx21raw-statistical-not-model-output"}
 H = _core.HEIGHTS.astype(np.float64)
 FINE = np.arange(10.0, 18000.1, 10.0)
@@ -37,26 +37,33 @@ def _spectral(beta, n, rng, bl=None, lb=None):
     return np.fft.irfft(z, n=N)[:, :len(FINE)]
 
 
-def draw(n, rng, params=PARAMS):
-    """n sub-grid draws (n, len(FINE)) in m/s on FINE (m above ground), zero at every model height."""
+def draw(n, rng, params=PARAMS, mult=None):
+    """n sub-grid draws (n, len(FINE)) in m/s on FINE (m above ground), zero at every model height.
+    mult (n, len(H) - 1): FR-4 opt-in per-segment amplitude (cond_mult) in place of the stationary lognormal patchiness."""
     d = np.zeros((n, len(FINE)))
     for b, p in enumerate(params):
         beta, amp, s = (p[0], p[3], p[4]) if len(p) == 5 else p
         w = _spectral(beta, n, rng, *(p[1:3] if len(p) == 5 else ())); w = (w - _node_interp(w)) * amp
-        if s > 0:
+        if mult is not None:
+            w = w * mult[:, SEG]
+        elif s > 0:
             w = w * np.exp(s * rng.standard_normal((n, len(H) - 1)) - s * s)[:, SEG]
         sel = BAND_OF_FINE == b; d[:, sel] = w[:, sel]
     return d
 
 
-def add(cols, zq, seed, kind="gx21"):
-    """cols {"u", "v": (n, len(zq))} on zq (m above ground) -> same dict with sub-grid u, v added (new arrays). kind "gx21" or "raw"."""
+def add(cols, zq, seed, kind="gx21", state=None):
+    """cols {"u", "v": (n, len(zq))} on zq (m above ground) -> same dict with sub-grid u, v added (new arrays). kind "gx21" or "raw".
+    state (FR-4 opt-in, kind "raw" only): dict(u, v, T (n, len(H)) model-height values, lat, month) -> state-conditional amplitude."""
     params = {"gx21": PARAMS, "raw": PARAMS_RAW}[kind]
     rng = np.random.default_rng([int(seed), 21]); n = cols["u"].shape[0]
     zc = np.clip(zq, FINE[0], FINE[-1]); inside = (zq >= FINE[0]) & (zq <= FINE[-1])
     out = dict(cols)
+    if state is not None and kind != "raw":
+        raise ValueError("the FR-4 conditional amplitude is fitted on the raw-sonde residual: use kind='raw'")
+    mult = None if state is None else cond_mult(state["u"], state["v"], state["T"], state["lat"], state["month"], np.random.default_rng([int(seed), 4]))
     for c in ("u", "v"):
-        d = draw(n, rng, params)
+        d = draw(n, rng, params, mult)
         out[c] = cols[c] + np.where(inside, np.stack([np.interp(zc, FINE, r) for r in d]), 0.0)
     return out
 
@@ -66,6 +73,62 @@ T_A = (0.375, 0.268)        # 0m9 / FR-10 R1-S5 shear-sheet T' (K rms) for 0-2 a
 T_W = (0.95, 0.85)          # sheet weight per band; the rest is an incoherent draw
 T_BETA = (None, 2.3)        # own small-scale slope of the incoherent part (None = Hilbert of an independent raw wind draw)
 T_TOP = 10000.0             # 10-18 km failed its judge: straight-line T kept above
+
+
+# FR-4 (0oe) opt-in state-conditional amplitude: log segment rms of the raw-sonde residual ~ the resolved node state (OLS on
+# GRUAN/BUFR raw flights 2017-18; data/kit/rebuild/fr4_cond_amp.py export, tag ship_s0). Features: log N2, log shear, log Ri,
+# z - z_trop (km, clipped +-6), its Gaussian bump, above-trop flag, speed / profile max, |lat| / 90, cos / sin season (SH folded).
+FR4_COEF = (0.10752, 0.07835, -0.04918, -0.01651, 0.13336, 0.30473, 0.05139, 0.12515, 0.02827, 0.01697)
+FR4_KSEG = (-1.06527, -1.10226, -1.15392, -1.17338, -1.18627, -1.21036, -1.22403, -1.22925, -1.22657, -1.22246, -1.26453, -1.27554,
+            -1.28981, -1.29974, -1.30946, -1.31174, -1.31877, -1.32719, -1.34029, -1.34545, -1.34804, -1.34446, -1.33804, -1.32002,
+            -1.2831, -1.24993, -1.21035, -1.16562, -1.11662, -1.03125, -1.00618, -1.0074, -1.02113, -1.02901, -1.03739, -1.03565,
+            -1.03423, -1.03556, -1.01877, -1.0107, -1.01046, -1.01502, -1.01424)   # fit mean of F.coef per segment
+FR4_C = (0.03791, 0.03418, 0.03278)      # per band 0.5 log mean exp(2 anomaly) on the fit set: keeps mean m^2 = 1
+FR4_VAR = (0.0401, 0.03241, 0.03397)     # per band variance of the predictable anomaly; the rest of s^2 stays random
+CP = 1004.0
+MID = 0.5 * (H[:-1] + H[1:])
+BAND_OF_SEG = np.searchsorted([b for _, b in BANDS[:-1]], MID, side="right")
+
+
+def _tropopause(Tf):
+    """WMO lapse-rate tropopause (m) per row of T on FINE: lowest z > 5 km with lapse < 2 K/km there and over the next 2 km; NaN if none.
+    Port of data/kit/rebuild/fr4_cond_amp.py tropopause."""
+    lapse = -np.diff(Tf, axis=1) / 10.0 * 1000.0
+    k2 = 200
+    c = np.nancumsum(np.nan_to_num(lapse), axis=1)
+    avg = np.full_like(lapse, np.nan)
+    avg[:, :-k2] = (c[:, k2:] - c[:, :-k2]) / k2
+    ok = (lapse < 2.0) & (avg < 2.0) & (FINE[None, :-1] > 5000.0)
+    return np.where(ok.any(1), FINE[np.argmax(ok, 1)], np.nan)
+
+
+def cond_mult(u, v, T, lat, month, rng, params=PARAMS_RAW):
+    """FR-4 opt-in: (n, len(H) - 1) amplitude factor per model segment from each draw's own resolved state (u, v, T (n, len(H))
+    at the model heights, K for T; lat deg, month 1-12, scalars or (n,)). exp(F.coef - K_SEG - c_band + s_left xi - s_left^2),
+    s_left = sqrt(max(s^2 - var_band, 0)) with s from params, so the band's mean m^2 is 1 on the fit set as the stationary draw."""
+    u, v, T = (np.asarray(x, np.float64) for x in (u, v, T))
+    n = len(u)
+    lat = np.broadcast_to(np.asarray(lat, np.float64), (n,)); month = np.broadcast_to(np.asarray(month), (n,))
+    dz = np.diff(H)
+    du, dv, dT = (np.diff(x, axis=1) / dz for x in (u, v, T))
+    Tm = 0.5 * (T[:, 1:] + T[:, :-1])
+    N2 = np.clip(G0 / Tm * (dT + G0 / CP), 1e-6, None)
+    S = np.clip(np.hypot(du, dv), 1e-4, None)
+    spd = np.hypot(u, v)
+    spm = 0.5 * (spd[:, 1:] + spd[:, :-1]) / np.maximum(spd.max(1, keepdims=True), 1.0)
+    Tf = np.stack([np.interp(FINE, H, r) for r in T])
+    zt = np.nan_to_num(_tropopause(Tf), nan=11000.0)
+    dzt = np.clip((MID[None] - zt[:, None]) / 1000.0, -6, 6)
+    mon = np.where(lat < 0, (month + 6 - 1) % 12 + 1, month)
+    ph = 2 * np.pi * (mon - 1) / 12.0
+    one = np.ones((1, len(MID)))
+    F = np.stack([np.log(N2), np.log(S), np.log(N2 / S ** 2), dzt, np.exp(-dzt ** 2), (dzt > 0).astype(float), spm,
+                  (np.abs(lat) / 90.0)[:, None] * one, np.cos(ph)[:, None] * one, np.sin(ph)[:, None] * one], -1)
+    an = F @ np.asarray(FR4_COEF) - np.asarray(FR4_KSEG)[None]
+    s = np.array([p[-1] for p in params])[BAND_OF_SEG]
+    sl = np.sqrt(np.maximum(s ** 2 - np.asarray(FR4_VAR)[BAND_OF_SEG], 0.0))
+    m = np.exp(an - np.asarray(FR4_C)[BAND_OF_SEG] + sl * rng.standard_normal(an.shape) - sl ** 2)
+    return np.nan_to_num(m, nan=1.0)
 
 
 def _nz(x):
@@ -86,7 +149,9 @@ def tprime(u, v, Tl, rng):
     sc = Tl * np.sqrt(np.maximum(G0 / Tl * (np.gradient(Tl, FINE, axis=-1) + GAMMA_D), 1e-5)) / G0   # T N / g
     s2 = np.gradient(u, FINE, axis=-1) ** 2 + np.gradient(v, FINE, axis=-1) ** 2
     sh = _nz(np.cumsum(_nz(s2), -1) * 10.0 * Tl / G0)
-    unit = lambda x, sel: x / np.sqrt(np.mean(x[:, sel] ** 2))
+    def unit(x, sel):   # audit S1-02: an all-zero part (calm synthetic wind) stays zero instead of 0/0
+        rms = np.sqrt(np.mean(x[:, sel] ** 2))
+        return x / rms if rms > 1e-12 else np.zeros_like(x)
     out = np.zeros_like(u)
     for b in range(2):
         sel = BAND_OF_FINE == b

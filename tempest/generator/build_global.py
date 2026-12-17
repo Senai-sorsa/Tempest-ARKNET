@@ -77,6 +77,26 @@ def sfc_inputs(ctab, lat, lon, times, oro_m, sp0=None):
     return mu.astype(np.float32)
 
 
+def pair_rows(t, p, n_time, share, rng):
+    """C5 partner rows (opt-in --pair-share): for a share of the kept rows (time index t, point p) that have a next store
+    time in the month, add the same point at t + 1. Returns (t, p, pair) with the partners appended; pair[i] is the
+    month-local index of row i's partner, -1 if none (partners point back to their source rows)."""
+    sel = np.nonzero((rng.random(len(t)) < share) & (t + 1 < n_time))[0]
+    n = len(t)
+    pair = np.full(n + len(sel), -1, np.int64)
+    pair[sel] = n + np.arange(len(sel))
+    pair[n:] = sel
+    return np.concatenate([t, t[sel] + 1]), np.concatenate([p, p[sel]]), pair
+
+
+def remap_pairs(pair, ok):
+    """Global partner indices -> indices after the missing-value filter `ok`; a pair with either side dropped -> -1."""
+    new = np.cumsum(ok) - 1
+    out = np.where(pair >= 0, new[np.clip(pair, 0, None)], -1)
+    out[(pair >= 0) & ~ok[np.clip(pair, 0, None)]] = -1
+    return out[ok]
+
+
 def choose_points(pts, box=None, nside=0, hold_igra=0.0, seed=0):
     idx = gp.select(pts, box)
     if nside:
@@ -108,6 +128,8 @@ def main(argv=None):
     ap.add_argument("--koppen", help="Koppen table from tempest.geo.koppen (needed for --group koppen)")
     ap.add_argument("--points-from", help="eval file on the stations of another build_global file (replaces --box / --nside / --hold-igra)")
     ap.add_argument("--which", choices=["held", "seen"], default="held", help="with --points-from: its held_igra sites, or the IGRA sites it trained on")
+    ap.add_argument("--pair-share", type=float, default=0.0, help="V3 C5 (opt-in): share of kept rows that also get a partner row (same point, next "
+                    "store time); writes row_pair (partner index, -1 none) and pair_dt_h sidecars for a paired-time loss")
     a = ap.parse_args(argv)
     if a.last_year > 2025:
         raise SystemExit("G stages never read 2026 (docs/global/README.md holdout rules)")
@@ -153,11 +175,15 @@ def main(argv=None):
     rng = np.random.default_rng(a.seed)
     print(f"{len(idx):,} points ({len(held)} IGRA sites held out), {len(months)} months, keep share {frac:.4f}", flush=True)
     parts = []
+    prng = np.random.default_rng(a.seed + 7919) if a.pair_share > 0 else None   # own stream: --pair-share 0 keeps the build bit-for-bit
+    base = 0
     for name in months:
         m = gs.month(name, a.store, clip_rh=not a.keep_ice_rh)
         t, p = np.nonzero(rng.random((len(m["valid_time"]), len(idx))) < frac)
         if not len(t):
             continue
+        if prng is not None:
+            t, p, pair = pair_rows(t, p, len(m["valid_time"]), a.pair_share, prng)
         pr, rh2m = gs.profiles(m, pts, idx, oro_m=st["oro_m"])
         tgt, tops = targets({k: v[t, p] for k, v in pr.items()}, rh2m[t, p], m["t2m"][t, idx[p]], m["sp"][t, idx[p]], a.rh_target)
         tt = pd.DatetimeIndex(m["valid_time"][t])
@@ -176,12 +202,23 @@ def main(argv=None):
                         oni, wwv, qbo30, qbo50, **indices.feature_extras(FEATURES, tbl, gm, tt), **extra)
         parts.append(dict(cond=cond, target=tgt, year=tt.year.to_numpy().astype(np.int16), fill_top_idx=tops,
                           row_point=idx[p].astype(np.int32), row_time=tt.to_numpy().astype("datetime64[h]"), row_group=grp[p]))
+        if prng is not None:
+            vt = tt.to_numpy().astype("datetime64[h]").astype(np.int64)
+            parts[-1]["row_pair"] = np.where(pair >= 0, pair + base, -1)
+            parts[-1]["pair_dt_h"] = np.where(pair >= 0, vt[np.clip(pair, 0, None)] - vt, 0).astype(np.int16)
+            base += len(t)
         print(f"{name}: {sum(len(q['year']) for q in parts):,} rows", flush=True)
     if not parts:
         raise SystemExit(f"no rows: no store month in {a.first_year}-{a.last_year} gave a sample (check the store, the years and --rows)")
     out = {k: np.concatenate([q[k] for q in parts]) for k in parts[0]}
     ok = np.isfinite(out["target"]).all(1) & np.isfinite(out["cond"]).all(1)
     print(f"dropping {(~ok).sum():,} rows with missing values", flush=True)
+    if "row_pair" in out:
+        out["row_pair"] = remap_pairs(out["row_pair"], ok)
+        ok_all = ok
+        ok = np.ones(int(ok.sum()), bool)
+        out = {k: (v if k == "row_pair" else v[ok_all]) for k, v in out.items()}
+        print(f"pairs: {(out['row_pair'] >= 0).sum() // 2:,} (dt_h {np.unique(out['pair_dt_h'][out['row_pair'] >= 0])[:6]})", flush=True)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "wb") as fh:
         np.savez(fh, **{k: v[ok] for k, v in out.items()}, cond_names=np.array(names), target_names=np.array(target_names()),

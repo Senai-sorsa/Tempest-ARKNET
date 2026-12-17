@@ -4,6 +4,14 @@ This is the configuration recommended for the freeze. It is a draft: nothing is 
 
 All scores come from DEV 2022-23, with fitting on data ≤ 2021 only. Earth-GRAM is compared by ratio only.
 
+## Update 2026-12-12 (supersedes the rows below where they differ)
+
+- **Generator: GX22le seed 100** replaces GX22k (row 0o6 PASS). It is gx22k_tfade3 retrained with ztrop_clim from the <= 2021 tropopause table (AUD-105 leak removal), so its runtime bundle is models/global/bundle_v3_gx22le/stack.json with the opt-in `"ztrop"` key (0oh). The bundle_v3_gx22k rows below stay valid as history.
+- **C8** (latitude-aware IGRA store retrain, GX22c8p / GX22c8b): **TIE, not FAIL** (0ok corrected by the device re-audit 0on). The 0ok read compared CPU-benched arms against a GPU-benched base, so the paired members shared no noise; device-matched against gx22le_s{100,200}_cpu (0ol), C8b ties on every cell (better only s100 tw spd>q90 5-18 km -0.1 %) and C8p is a wash (-0.1 % CRPS gains vs +0.2 / +0.3 % T-tail costs at s200). GX22le stays the generator, no C8 bundle; the IGRA height frame is a documented limit for this freeze.
+- **FR-4** state-conditional sub-grid amplitude: default with realism="flight" (0of).
+- **rh_spread** factor 1.30, fit on <= 2021 (0oa).
+- **Mode F:** mf2r_rec_ens2 kept. MFO2 random halves PASS; MFO3 blocked splits (0og) LEAN overall (station / month PASS, lat LEAN), with rec_ens2 improving in every block. The mf2q mix variants are not adopted (selection optimism across lat bands). MFO1 fresh seeds 2-5 (0oi): **PASS** (rec pairs 9/36 and 6/36 better vs shipped, none worse, >= the plain controls 6 and 3), so the pick replicates.
+
 ## 1. Sonde / global profile path
 
 | Layer | What it is | How to switch it on today | Evidence | Status |
@@ -32,7 +40,7 @@ Mode F global (modeF_global.pt) is a separate net. It does not use the generator
 - **Seed 0 of GX22k:** low-level T-tail cost (0ko, 0kq), so it is not recommended.
 - **A5:** 12-18 km speed-tail lean. GX22k is no worse than GX22h here (0ko).
 - **A4 / D2:** v 0-1 km stays short of the 1-pt bar (coupling 0.58 vs observed 0.66).
-- **A6:** the wind tie with GRAM at 1-12 km. B2: seed noise of about 0.4 % on tail cells.
+- **A6:** the wind tie with GRAM at 1-12 km. B2: seed noise of about [GRAM value withheld] % on tail cells.
 
 ## 4. Decisions that change this sheet
 
@@ -56,16 +64,16 @@ Recommendation per add-on or variant: what should be **on by default** at the fr
 | GX22k seed 100 generator | profile | 0kk-0kv | **on** | D1 decided; seed 0 not used (T-tail cost) |
 | RV1 V3 | profile | 0k5, 0kr | **on** | kept in leave-one-out on both seeds |
 | CM1c | profile | 0k5, 0kr | **on** | kept in leave-one-out (-CM1c +1.44 % T 0-1) |
-| StackAtmosphere runtime (bundle_v3_gx22k) | profile | 0ky | **on** | the only path that runs the three rows above; equals the bench exactly |
+| StackAtmosphere runtime (bundle_v3_gx22le; default since the freeze, 0on) | profile | 0ky, 0oh | **on** | the only path that runs the three rows above; equals the bench exactly |
 | rh_spread (B4) | profile | T59p, H5d (-2 % RH CRPS), 0l2 | **on**, factor fit on ≤ 2021 | needs the factor fit at the freeze; it applies to the GlobalAtmosphere path, and the StackAtmosphere path has no RH |
-| lat-aware IGRA heights (C8) | data | 0l0 | **on** for the freeze base rebuild | T change < 0.5 K, right signs |
+| lat-aware IGRA heights (C8) | data | 0l0, 0ok | **off** (0ok FAIL was a CPU-vs-GPU artefact; device-matched TIE, 0ol / 0on) | T change < 0.5 K, right signs; documented limit for this freeze |
 | ONNX `--last-year 2021` | export | 0kj | flag only | the default stays 2025; the freeze export passes the flag |
-| Mode F net = 2-seed recipe ensemble `mf2r_rec_ens2` (rec_s0 + rec_s1, conv 64, p300 fix_rh) | forecast | 0nt (swap 7/36 better, 0 worse), 0nv | **on at the freeze** (needs OK) | replaces the shipped single net; ship via the 0nw bundle path (`export(members=...)`); the plain-net ensemble control fails, so the gain is the recipe |
+| Mode F net = 2-seed recipe ensemble `mf2r_rec_ens2` (rec_s0 + rec_s1, conv 64, p300 fix_rh) | forecast | 0nt (swap 7/36 better, 0 worse), 0nv | **on** (freeze 2026-12-12: models/global/modeF_v2 = api.FORECAST_BUNDLE) | replaces the shipped single net; shipped via the 0nw bundle path (`export(members=...)`); the plain-net ensemble control fails, so the gain is the recipe |
 | Mode F base + rep_bias + rep_sd | forecast | 0if | **on** (already the default) | - | 0nv: both kept on the new net (-rep_sd 25 cells worse, -rep_bias 8) |
 | s150 spread scale | forecast | 0if LOO | **on** | -s150 costs v0-1 24 h +2.8 % |
 | T10e (BR10e T refit) | forecast | 0if LOO | **on** | -T10e costs T0-1 24 h +1.2 % |
 | GX1 router r8-14 | forecast | 0if, 0ig | **on** | D6: REV reported as is; strict rule misses one prob-bias cell |
-| 3-arm mix with clim arm (D5) | forecast | DP10m, 0l1, 0nu, 0nx | **on** (retrain done: 0nu PASS 16/16 on rec_s0 / rec_s1 / mf2q_clim_s0) | HRES/IFS weights fit on 2021 (`final_combo/mf2q_mix3_rec_b_w.npz`); a GEFS source still needs its own fit; ships via the 0nx bundle path (+153 MB clim table); the gain is mostly the clim arm, 0-1 km. In the full stack (0ny) the lead-shared weights fail at 24 h u12-18; ship the v3 lead-banded weights (`final_combo/mf2q_mix3L_noQ02_w.npz`, clim arm off at 0-2 d, `lead_hi`): 0 worse; seed 1 clim arm agrees (0o0) |
+| 3-arm mix with clim arm (D5) | forecast | DP10m, 0l1, 0nu, 0nx, 0og | **off** (freeze re-audit 2026-12-12: 0og keeps rec_ens2 over the mix picks, their edge is partly selection optimism across lat bands; exported for the record as models/global/modeF_v2_mix3L, not served; earlier verdict: on, 0nu PASS 16/16) | HRES/IFS weights fit on 2021 (`final_combo/mf2q_mix3_rec_b_w.npz`); a GEFS source still needs its own fit; ships via the 0nx bundle path (+153 MB clim table); the gain is mostly the clim arm, 0-1 km. In the full stack (0ny) the lead-shared weights fail at 24 h u12-18; ship the v3 lead-banded weights (`final_combo/mf2q_mix3L_noQ02_w.npz`, clim arm off at 0-2 d, `lead_hi`): 0 worse; seed 1 clim arm agrees (0o0) |
 | learned lead gate (DP10c) | forecast | 0hb | off | FAIL (RH 12-18 0-2 d +1.0 %) |
 | clim-drop (DP10d/e) | forecast | 0hd, 0hh | off | FAIL |
 | engression sampler (FC5a) | forecast | FC5a-c-300 | off | RH gain only; needs the API / ONNX sampler |

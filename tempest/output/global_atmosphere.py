@@ -26,6 +26,7 @@ import os
 import numpy as np
 import pandas as pd
 
+RH_SPREAD = 1.30   # 0oa (2026-12-12): default rh_spread, fit on b5 2019-21 (f* 1.30), DEV 2022-23 0-5 km RH CRPS -1.57 % [-1.90, -1.25]; 1.0 = old output
 M_CAL = 199          # the spread calibration and the blend fit both use blocks of 199 samples per query
 ELEV_RANGE = (-450.0, 9000.0)   # m above MSL accepted for elevation= (Dead Sea shore .. above Everest)
 DZ_NOTE = 1000.0     # m: |site - grid| above this is an extrapolation of the shift; flagged in info, not refused
@@ -35,7 +36,18 @@ CHAIN_STEP_SEED = False   # audit S2-001, opt-in: chain step k >= 1 draws its fr
 CHAIN_CHI_TAU_H = None   # I6 v5, opt-in (with CHAIN_CHI): chi chain rho = exp(-|dt| / this) h; I6 v3-v5 chi decorrelates ~8 h (fewer big-change misses, twCRPS +0.3..2.5 % at 6 h); None = the eps rho, as before
 CHAIN_CHI = False   # I6 (MASTER_PLAN §4.5), opt-in: chain= also carries chi by chi_step (Gaussian copula, same rho); False = chi shared, as before
 CHAIN_MIX = None   # GX16, opt-in: (w, tau_h, ell_h) -> chain= eps follows w OU(tau) + (1 - w) Matern-3/2(ell) (Markov, 3 states per element; D29 fit ~ (0.4, 30, 31)); None = the OU below, as before
+CHAIN_TAU_DIM = None   # V3-21b-d (0pg), opt-in: (tau_slow_h, tau_fast_h, fast_dims) -> chain= eps rho per code dimension; (200, 24, (0, 2, 3)) for u v T users (V3-21c validation: launch-window memory err 0.112 -> 0.044), but with RH scored no spec passes (V3-21d: best 100/57 drop 0.008 < 0.02; RH memory is short and overshoots), so it stays off; None = the scalar CHAIN_TAU_H, as before
 CHAIN_TAU_H = 57.0   # h: chain= noise correlation rho = exp(-|dt| / tau); H9a fit on 400+400 IGRA pairs (6 h, 12 h lags, <= 2021)
+
+
+def dim_rho(dt_h, dims, spec):
+    """V3-21b: per-dimension chain correlation (dims,) for CHAIN_TAU_DIM = (tau_slow_h, tau_fast_h, fast_dims)."""
+    ts, tf, fast = spec
+    if ts <= 0 or tf <= 0 or any(not 0 <= int(i) < dims for i in fast):
+        raise ValueError("CHAIN_TAU_DIM: taus must be > 0 and fast_dims inside the code")
+    tau = np.full(dims, float(ts))
+    tau[list(map(int, fast))] = float(tf)
+    return np.exp(-abs(float(dt_h)) / tau).astype(np.float32)
 
 
 def band_columns(labels):
@@ -94,12 +106,40 @@ def chain_mix_step(chain, dt_h, fresh, rng, mix):
     return (np.sqrt(w) * a + np.sqrt(1 - w) * x).astype(np.float32)
 
 
+SCALE_KEYS = ("u", "v", "wind", "T", "RH", "t2m", "sp", "rh2m")
+
+
+def scale_factors(scale):
+    """T-1 (A9): scale= as given (a float, or a dict over SCALE_KEYS; "wind" sets u and v, a named u / v overrides it,
+    unnamed variables 1.0) -> a float, or a (179,) per-column factor array. Raises on unknown keys or factors outside 0 .. 10."""
+    from tempest.output.site_shift import NH
+    if not isinstance(scale, dict):
+        f = float(scale)
+        if not (np.isfinite(f) and 0.0 <= f <= 10.0):
+            raise ValueError(f"scale must be in 0 .. 10, got {scale}")
+        return f
+    bad = set(scale) - set(SCALE_KEYS)
+    if bad:
+        raise ValueError(f"scale keys must be in {SCALE_KEYS}, got {sorted(bad)}")
+    for k, f in scale.items():
+        if not (np.isfinite(f) and 0.0 <= f <= 10.0):
+            raise ValueError(f"scale[{k!r}] must be in 0 .. 10, got {f}")
+    g = {k: float(scale.get(k, scale.get("wind", 1.0))) for k in ("u", "v")}
+    out = np.ones(4 * NH + 3)
+    for j, k in enumerate(("u", "v", "T", "RH")):
+        out[j * NH:(j + 1) * NH] = g[k] if k in g else float(scale.get(k, 1.0))
+    for j, k in enumerate(("t2m", "sp", "rh2m")):
+        out[4 * NH + j] = float(scale.get(k, 1.0))
+    return out
+
+
 def scale_members(x, scale):
-    """GX9: (rows, 179) physical members -> mean + scale * (member - mean), RH columns (profile and 2 m) clipped to 0..100 %."""
+    """GX9: (rows, 179) physical members -> mean + scale * (member - mean), RH columns (profile and 2 m) clipped to 0..100 %.
+    scale: a float, or (T-1) a (179,) per-column factor array from scale_factors."""
     from tempest.output.site_shift import NH
     x = np.asarray(x, np.float64)
     m = x.mean(0, keepdims=True)
-    y = m + scale * (x - m)
+    y = m + np.asarray(scale, np.float64) * (x - m)
     y[:, 3 * NH:4 * NH] = np.clip(y[:, 3 * NH:4 * NH], 0.0, 100.0)
     y[:, 4 * NH + 2] = np.clip(y[:, 4 * NH + 2], 0.0, 100.0)
     return y.astype(np.float32)
@@ -124,6 +164,10 @@ def blend_block(x, q, r, floor, end, col_band):
     return cb.blend(x[None], q[None], w[col_band][None])[0], w
 
 
+class BundleError(RuntimeError, SystemExit):
+    """audit S6-03: an unusable bundle. A RuntimeError, so `except Exception` callers can handle it; still a SystemExit for the existing CLI paths."""
+
+
 class GlobalAtmosphere:
     def __init__(self, bundle="models/global/bundle_v3", indices_root="data/raw/indices", threads=4):
         from tempest.export_onnx import session
@@ -133,23 +177,24 @@ class GlobalAtmosphere:
         if not os.path.isdir(bundle):
             raise FileNotFoundError(f"no global bundle at {bundle}: copy models/global/bundle_v3 (and data/raw/era5_static) from the cluster")
         j = lambda n: os.path.join(bundle, n)  # noqa: E731
-        g = json.load(open(j("gates.json")))
+        with open(j("gates.json"), encoding="utf-8") as fh:
+            g = json.load(fh)
         if not g.get("pass_all"):
-            raise SystemExit(f"{bundle}: export gates did not pass ({g.get('pass')}); not a usable bundle")
+            raise BundleError(f"{bundle}: export gates did not pass ({g.get('pass')}); not a usable bundle")
         self.names, self.K = [str(x) for x in g["cond_names"]], int(g["members"])
         self.noise_dim, self.nu, self.chi_dims, self.sp_offset = int(g["noise_dim"]), float(g["nu"]), int(g["chi_dims"]), g["sp_offset"]
         cal = glob.glob(j("*.calib*.npz"))
         if len(cal) != 1:
-            raise SystemExit(f"{bundle}: expected one spread calibration file, found {cal}")
+            raise BundleError(f"{bundle}: expected one spread calibration file, found {cal}")
         self.cal = dict(np.load(cal[0]))
         if "m" in self.cal and int(self.cal["m"]) != M_CAL:
-            raise SystemExit(f"{cal[0]}: fitted with m = {int(self.cal['m'])}, the blend with m = {M_CAL}")
+            raise BundleError(f"{cal[0]}: fitted with m = {int(self.cal['m'])}, the blend with m = {M_CAL}")
         self.aoa = dict(np.load(j("aoa_v3.npz")))
         if [str(x) for x in self.aoa["cond_names"]] != self.names:
-            raise SystemExit("aoa_v3.npz input columns differ from the model's")
+            raise BundleError("aoa_v3.npz input columns differ from the model's")
         self.ctab, self.ztab = dict(np.load(j("clim_2deg.npz"))), dict(np.load(j("tropo_clim.npz")))
         if [str(x) for x in self.ctab["names"][-3:]] != ["t2m", "sp", "rh2m"]:
-            raise SystemExit("clim_2deg.npz: last columns are not t2m, sp, rh2m")
+            raise BundleError("clim_2deg.npz: last columns are not t2m, sp, rh2m")
         cv = np.load(j("curve.npz"))
         self.floor, self.end = cv["floor"].astype(float), cv["end"].astype(float)
         self.col_band, self.bands = band_columns([str(x) for x in cv["bands"]]), [str(x) for x in cv["bands"]]
@@ -213,6 +258,11 @@ class GlobalAtmosphere:
         return out
 
     @staticmethod
+    def noise_rows(n):
+        """V3-20: rows of generator noise a sample(n=n) call uses (whole blocks of M_CAL)."""
+        return -(-int(n) // M_CAL) * M_CAL
+
+    @staticmethod
     def chi_step(chi, rho, nu, rng):
         """I6: next chi of a chain with the exact chi2(nu) marginal: z = Phi^-1(F(chi)), z' = rho z + sqrt(1 - rho^2) N(0, 1),
         chi' = F^-1(Phi(z')). rho = 1 keeps chi; nu = 0 (no Student-t block, chi = 1) passes through."""
@@ -223,7 +273,8 @@ class GlobalAtmosphere:
         z = rho * z + np.sqrt(1 - rho * rho) * rng.standard_normal(np.shape(chi))
         return chi2.ppf(np.clip(norm.cdf(z), 1e-12, 1 - 1e-12), nu).astype(np.float32)   # audit AUD-037: cdf 1.0 gave +inf
 
-    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None, scale=1.0, rh_spread=1.0):
+    def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None, scale=1.0, rh_spread=None,
+               noise=None):
         """-> (n, 179) physical samples and info (AOA r / flag, blend weight per band, drivers, ground height).
         elevation (m above MSL, default None = heights above the grid ground, unchanged output): heights above this site
         instead, by tempest.output.site_shift method site_shift (default site_shift.DEFAULT) after the blend.
@@ -235,7 +286,12 @@ class GlobalAtmosphere:
         same ground as the output, that the ensemble mean is moved onto (members keep their spread); see aux_override.
         scale (GX9, opt-in, default 1.0 = unchanged output; Earth-GRAM rpscale analogue): members = mean + scale * (member - mean)
         in physical space after the blend, mean over all drawn rows, RH clipped to 0..100 %; 0 = every member the ensemble mean.
-        rh_spread (B4, opt-in, default 1.0 = unchanged output): RH profile spread factor below 5 km, see rh_spread_members."""
+        T-1 (A9, Earth-GRAM ruscale / rpscale analogue): a dict over SCALE_KEYS scales per variable ({"wind": 1.5, "T": 1.2});
+        unnamed variables keep 1.0. Scaled output is stressed dispersion, not calibrated.
+        rh_spread (B4): RH profile spread factor below 5 km, see rh_spread_members; default None = RH_SPREAD (1.30 since 0oa), 1.0 = the old output.
+        noise (V3-20, opt-in, default None = drawn from seed as before): (eps (N, noise_dim), chi (N, chi_dims)) generator noise for
+        the N = noise_rows(n) rows, e.g. spatially correlated codes for corridor columns (tempest_arknet.corridor). Not with chain=."""
+        noise_in = noise
         from tempest.calibrate import spread
         from tempest.generator.sample import to_physical
         from tempest.scoring import clim_blend as cb
@@ -245,8 +301,10 @@ class GlobalAtmosphere:
         lon = (float(lon) + 180.0) % 360.0 - 180.0        # audit S2-004: 0..360 input is accepted, the model was trained on -180..180
         if n < 1:
             raise ValueError("n must be >= 1")
-        if not (np.isfinite(scale) and 0.0 <= scale <= 10.0):
-            raise ValueError(f"scale must be in 0 .. 10, got {scale}")
+        scale = scale_factors(scale)
+        if not isinstance(scale, float):
+            scale = 1.0 if np.all(scale == 1.0) else scale    # an all-1 dict is today's output
+        rh_spread = RH_SPREAD if rh_spread is None else rh_spread
         if not (np.isfinite(rh_spread) and 0.0 <= rh_spread <= 10.0):
             raise ValueError(f"rh_spread must be in 0 .. 10, got {rh_spread}")
         from tempest.output import site_shift as ss
@@ -267,6 +325,16 @@ class GlobalAtmosphere:
         drv, note = self.drivers(t, blocks * M_CAL, rng)
         cond, z0 = self.cond(lat, lon, t, drv)
         noise, rho = None, None
+        if noise_in is not None:
+            if chain is not None:
+                raise ValueError("noise= and chain= cannot be combined")
+            e, c = (np.asarray(a_, np.float32) for a_ in noise_in)
+            cd = self.chi_dims if self.nu else 1
+            if e.shape != (len(cond), self.noise_dim) or c.shape != (len(cond), cd):
+                raise ValueError(f"noise must be (eps {(len(cond), self.noise_dim)}, chi {(len(cond), cd)})")
+            if not (np.isfinite(e).all() and np.isfinite(c).all() and (c > 0).all()):
+                raise ValueError("noise: eps must be finite and chi finite and > 0")
+            noise = (e, c)
         if chain is not None:
             key = (float(lat), float(lon), len(cond))
             step = chain.get("step", 0) + 1 if chain.get("key") == key else 0
@@ -283,7 +351,8 @@ class GlobalAtmosphere:
                     k2 = chain.get("k2", 0) + 1; chain["k2"] = k2
                     noise = (chain_mix_step(chain, dt_h, noise[0], np.random.default_rng([seed, 16, k2]), CHAIN_MIX), chi)
                 else:
-                    noise = ((rho * chain["eps"] + np.sqrt(1 - rho * rho) * noise[0]).astype(np.float32), chi)
+                    rv = rho if CHAIN_TAU_DIM is None else dim_rho(dt_h, self.noise_dim, CHAIN_TAU_DIM)
+                    noise = ((rv * chain["eps"] + np.sqrt(1 - rv * rv) * noise[0]).astype(np.float32), chi)
             else:
                 chain.pop("mix", None); chain.pop("k2", None)
             chain.update(key=key, time=t, eps=noise[0], chi=noise[1])
@@ -299,7 +368,7 @@ class GlobalAtmosphere:
             y, w = blend_block(x[b], q, rb[b], self.floor, self.end, self.col_band)
             out.append(y), ws.append(w)
         full = np.concatenate(out)
-        if scale != 1.0:
+        if not (isinstance(scale, float) and scale == 1.0):
             full = scale_members(full, scale)
         if rh_spread != 1.0:
             full = rh_spread_members(full, rh_spread)
@@ -311,7 +380,7 @@ class GlobalAtmosphere:
             ref = ss.apply(full.astype(np.float64), dz, method) if dz else full
             out = aux_override(out, ref.astype(np.float64).mean(0), aux)
         r_all = float(np.median(rb))
-        flag = str(FLAGS[int(r_all > 1) + int(r_all > 1.5)])
+        flag = str(FLAGS[int(r_all > 1) + int(r_all > 1.5)] if np.isfinite(r_all) else FLAGS[-1])   # audit S6-03: a NaN distance is not 'inside'
         info = dict(lat=lat, lon=lon, time_utc=str(t), ground_m=z0, n=n, drivers=note, aoa_r=r_all, aoa=flag,
                     blend_w=dict(zip(self.bands, np.mean(ws, 0).round(3).tolist())),
                     elevation_m=elevation, grid_elevation_m=z0, dz_m=dz, heights_above="grid" if elevation is None else "site",

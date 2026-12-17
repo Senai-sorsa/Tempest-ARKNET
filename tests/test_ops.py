@@ -69,9 +69,10 @@ def test_ec46_validator_accepts_complete_and_rejects_short_or_missing_members():
     from tempest.ops import logger_p4 as P4
     d = {"time": [f"d{i}" for i in range(46)]}
     for var in P4.DAILY:
-        d[var] = [1.0] * 46
+        x = 900.0 if var.startswith("surface_pressure") else 1.0   # audit S2-09: values are range-checked now (hPa)
+        d[var] = [x] * 46
         for k in range(1, P4.MEMBERS):
-            d[f"{var}_member{k:02d}"] = [1.0] * 46
+            d[f"{var}_member{k:02d}"] = [x] * 46
     assert P4.validate({"daily": d})[0]
     short = {k: (v[:20] if isinstance(v, list) else v) for k, v in d.items()}
     assert not P4.validate({"daily": short})[0]

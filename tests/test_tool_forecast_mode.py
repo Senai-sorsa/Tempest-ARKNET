@@ -118,3 +118,11 @@ def test_surface_values_from_another_height_are_moved_to_the_grid_once(monkeypat
 def test_default_request_asks_for_the_grid_height():   # AU-3
     from tempest_weather.sources import openmeteo
     assert "elevation=1495.5" in openmeteo.url(32.99, -106.97, "2026-11-08", elevation=1495.46) and "elevation" not in openmeteo.url(32.99, -106.97, "2026-11-08")
+
+
+def test_explicit_forecast_mode_fails_closed_on_fetch_failure():
+    """Audit S1-06: mode='forecast' given explicitly raises when the fetch fails; auto mode still falls back (test above)."""
+    def boom(lat, lon, day):
+        raise OSError("no network")
+    with pytest.raises(RuntimeError, match="forecast failed"):
+        tw.values(32.9, -106.9, WHEN, ["T@2000"], mode="forecast", n=199, now=NOW, fetch=boom)

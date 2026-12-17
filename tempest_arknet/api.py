@@ -42,8 +42,24 @@ TOP_AGL_M = float(_core.HEIGHTS[-1])  # 18 km: the model's top
 DEFAULT_TOP_M = 30_000.0              # as earthgram; above TOP_AGL_M the standard-atmosphere extension answers (flagged)
 MAX_TOP_M = 86_000.0                  # end of the 1976 standard atmosphere table below
 LOG_INTERP = ("p", "rho")             # interpolated in log space between model heights
-EXTENSIONS = ("std76", "balloon")     # above the model top: standard atmosphere (default) / balloon-trained, 19-34 km (opt-in)
+EXTENSIONS = ("std76", "balloon", "msis", "balloon_msis")   # above the model top: standard atmosphere / balloon-trained, 19-34 km
+                                          # / 0ov: std76 to 70 km then NRLMSIS 2.1 (C1 fairing 70-85 km), top up to 1000 km (opt-in)
+                                          # / 0p5 (V3-17 E5): balloon-trained 19-34 km, then the NRLMSIS 2.1 temperature SHAPE (offset kept), then the msis splice
+MSIS_OFFSET_DECAY_M = 10_000.0          # 0q1 flip 2026-12-16 (was None = constant offset): balloon_msis knot offset e-folds above 34 km
+                                        # (E12a NDACC lidar, H picked on fit 2016-21; DEV 2022-23 36-70 km T MAE -17 to -20 %)
+DEFAULT_EXTENSION = "balloon_msis"    # 0p9 flip 2026-12-16 (was "std76"): beats std76 in every var / band vs sondes (GLOBAL_STRAT_EXT) and ERA5 L137 (0p5)
+MSIS_TOP_M = 1_000_000.0
 STRAT_BUNDLE = "models/global/strat_v1"
+UPPER_WIND_BUNDLE = "models/global/upper_wind_v2"   # 0q7: v2 = all 619 fit MLS days (v1 0q4: 286); fit <= 2021 MLS v5 balance winds 34-80 km + TIDI 82.5-90 km
+UPPER_WIND_EFOLD_M = 30_000.0   # 0q4 flip 2026-12-16 (was None = held): balloon_msis u, v above the last knot relax from the
+                                # knot to that climatology, the knot offset e-folding over this many m (0 = climatology at once);
+                                # E12d H picked on fit 2004-21, DEV 2022-23 36-80 km wind MAE 13.6 -> 7.1 m/s (-48 %)
+UPPER_T_BUNDLE = "models/global/upper_T_v1"   # 0q5: fit <= 2021 Aura MLS v5 T climatology 34-80 km (month x 5 deg x 2 km)
+MSIS_CLIM_BLEND_W = 0.4   # 0q5 flip 2026-12-16 (was None = MSIS shape only): balloon_msis T shape above 34 km =
+                          # (1 - w) MSIS + w MLS climatology, w tapering to 0 at 80-90 km. MLS is cold vs lidar, MSIS warm vs both:
+                          # w = largest within 0.5 % of the NDACC lidar fit optimum (E12f); DEV 2022-23 36-70 km T MAE vs lidar
+                          # 5.06 -> 4.75 K (-6 %, bias +1.6 -> 0.0 K), 36-80 km vs MLS 5.83 -> 5.05 K (-13 %)
+BLEND_TAPER_M = (80_000.0, 90_000.0)
 MODES = ("auto", "past", "forecast", "ensemble", "recent", "week", "medium", "ai")
 # 1976 standard atmosphere: base height (m), base temperature (K), lapse (K/m)
 STD76 = [(0, 288.15, -6.5e-3), (11_000, 216.65, 0.0), (20_000, 216.65, 1.0e-3), (32_000, 228.65, 2.8e-3),
@@ -110,24 +126,28 @@ def wind_dir_from(u, v):
     return np.mod(np.degrees(np.arctan2(-u, -v)), 360.0)
 
 
-def _altitudes(site: LaunchSite, top_m: float | None, step_m: float) -> np.ndarray:
+def _altitudes(site: LaunchSite, top_m: float | None, step_m: float, max_top_m: float = MAX_TOP_M) -> np.ndarray:
     top = DEFAULT_TOP_M if top_m is None else top_m
     if top <= site.elev_m:
         raise ValueError("top_m must be above the site elevation")
-    if top > MAX_TOP_M:
-        raise ValueError(f"top_m {top:.0f} m is above {MAX_TOP_M:.0f} m, the end of the standard-atmosphere extension")
+    if top > max_top_m:
+        raise ValueError(f"top_m {top:.0f} m is above {max_top_m:.0f} m, the end of the "
+                         + ("standard-atmosphere extension (extension='msis' reaches 1000 km)" if max_top_m == MAX_TOP_M else "MSIS splice"))
     if step_m <= 0:
         raise ValueError("step_m must be positive")
     nmax = int(np.floor((top - site.elev_m) / step_m + 1e-9)) + 1
     return site.elev_m + step_m * np.arange(nmax)
 
 
-def _columns(atm: dict, elev_m: float, alt_m: np.ndarray, strat: dict | None = None) -> dict[str, np.ndarray]:
+def _columns(atm: dict, elev_m: float, alt_m: np.ndarray, strat: dict | None = None, shape=None,
+             decay_m=None) -> dict[str, np.ndarray]:
     """Tempest samples -> {column: (n runs, n altitudes)} on `alt_m` (m MSL).
 
     The ground (0 m above the site) takes the 2 m temperature/humidity and the surface
     pressure; the wind and w below the lowest model height (10 m) are held at their 10 m value.
     strat: the balloon-trained extension's draws above the model top (_balloon_extension), None = the standard one.
+    shape: temperature profile function z (m MSL) -> T (K) followed above the last strat knot (None = std_temperature).
+    decay_m (with strat): the last knot's offset from the shape e-folds over decay_m above it (None = offset kept).
     """
     t2m, sp, rh2m = (np.asarray(atm[k], np.float64) for k in ("t2m", "sp", "rh2m"))
     q0 = _core.mixing_q(t2m, rh2m, sp)
@@ -150,16 +170,17 @@ def _columns(atm: dict, elev_m: float, alt_m: np.ndarray, strat: dict | None = N
         out[c] = np.exp(col) if c in LOG_INTERP else col
     hi = zq > TOP_AGL_M
     if hi.any():
-        _extend_top(out, atm, elev_m, alt_m[hi], hi, strat)
+        _extend_top(out, atm, elev_m, alt_m[hi], hi, strat, shape, decay_m)
     return out
 
 
-def _extend_top(out, atm, elev_m, alt_hi, hi, strat=None):
+def _extend_top(out, atm, elev_m, alt_hi, hi, strat=None, shape=None, decay_m=None):
     """Above the model top (18 km above ground): each run's top temperature follows the 1976 standard atmosphere's
     shape (its offset kept), pressure by hydrostatic integration of that dry column, density and sound speed from it;
     wind, w and rh stay at their top value (np.interp holds the end). Not model output: flagged wherever it is used.
     strat ({"u", "v", "T": (n, k)} at elev_m + strat["ext_m"]): each run's u, v, T follow its own balloon-trained draw,
-    linear between those heights, then the standard shape (temperature) and held wind above the last one."""
+    linear between those heights, then the standard shape (temperature) and held wind above the last one.
+    shape (with strat; 0p5, extension="balloon_msis"): z (m MSL) -> T (K) replacing the standard shape above the last knot."""
     z_top = elev_m + TOP_AGL_M
     t_top, p_top = np.asarray(atm["T"], np.float64)[:, -1:], np.asarray(atm["p"], np.float64)[:, -1:]
     zs = np.concatenate([[z_top], alt_hi])
@@ -168,8 +189,12 @@ def _extend_top(out, atm, elev_m, alt_hi, hi, strat=None):
     else:
         zk = elev_m + np.concatenate([[TOP_AGL_M], strat["ext_m"]])
         knot = {c: np.column_stack([np.asarray(atm[c], np.float64)[:, -1], strat[c]]) for c in ("T", "u", "v")}
-        shape = np.where(zs > zk[-1], std_temperature(zs) - std_temperature(zk[-1]), 0.0)
+        f = std_temperature if shape is None else shape
+        shape = np.where(zs > zk[-1], f(zs) - f(np.array([zk[-1]]))[0], 0.0)
         temp = np.stack([np.interp(zs, zk, r) for r in knot["T"]]) + shape[None, :]
+        if decay_m is not None:     # 0q1: the knot offset from the shape fades (e-fold decay_m) above the last knot
+            off = knot["T"][:, -1] - f(np.array([zk[-1]]))[0]
+            temp = temp - off[:, None] * (1.0 - np.exp(-np.maximum(zs - zk[-1], 0.0) / decay_m))[None, :]
         for c in ("u", "v"):
             out[c][:, hi] = np.stack([np.interp(alt_hi, zk, r) for r in knot[c]])
     g = _core.G0 * (_core.R_EARTH / (_core.R_EARTH + 0.5 * (zs[1:] + zs[:-1]))) ** 2
@@ -226,7 +251,7 @@ def _atmospheres(site: LaunchSite, t: pd.Timestamp, n, seed, mode, obs, kw):
     obs ("auto" / True / False): move the ground wind and temperature toward the latest nearby METAR;
     "auto" = when the launch time is in the ensemble's past or at most 6 h ahead of now.
     R9 (2026-12-01, global gate passed): outside every regional asset area, auto first tries the global corrected
-    forecast (models/global/modeF_v1, leads 0-10 days), the raw ensemble the flagged fallback. kw global_forecast=
+    forecast (FORECAST_BUNDLE = models/global/modeF_v2_full since the 0ot flip 2026-12-15 (modeF_v2_rep at 0or, modeF_v2 at the 2026-12-12 freeze), leads 0-10 days), the raw ensemble the flagged fallback. kw global_forecast=
     None (default: on only if that bundle's gate status is "pass") / True / False. Inside the regional areas: unchanged.
     """
     gfc = kw.pop("global_forecast", None)
@@ -279,6 +304,62 @@ def _atmospheres(site: LaunchSite, t: pd.Timestamp, n, seed, mode, obs, kw):
     return atm, info
 
 
+# V3-16f (row 0p7b, 2026-12-16): the global gust law, served by default outside the regional areas (forecast and climate
+# sets; they had no gust law, so the flight engine drew a uniform 3-15 m/s 1-cos peak). Censored Gumbel of the total
+# gust G = max(METAR gust, wind) on the model 10 m wind (ERA5 0.25 deg cell), fitted 2016-2021 at 126 world sites
+# (scripts/global/v3_16d_gust_modelwind.py, B1 design: 1, ws, ws^2/10, season harmonics of the hemisphere-shifted day,
+# LOCAL solar hour harmonics, no station flag), its location intercept recalibrated on FIT (+0.511 m/s,
+# scripts/global/v3_16f_gust_recal.py). DEV 2022-23 vs the US law on the same wind: NLL -0.183/row (site CI
+# -0.244 .. -0.134), Brier -46 %, calib -0.005 (US law +0.119); unseen half of the sites NLL -0.180 (CI < 0).
+# It is the METAR-report gust convention (the regional runtime's default is the physical gust, W8d): flagged.
+# V3-16i (row 0pc, 2026-12-16): M1H = M1c + latitude knots (hat weights on |lat| at GLOBAL_GUST_LAT_KNOTS, flat
+# outside) on the location (last 3 theta) and log-scale (last 3 phi): spread knots by MLE on FIT 2016-2021, location
+# knots then root-solved so each band's FIT calibration is 0 (scripts/global/v3_16i_gust_hybrid.py). DEV 2022-23 vs
+# M1c: NLL -0.0113/row (site CI -0.0234 .. +0.0012), band calib +0.053/-0.002/-0.047 -> -0.006/-0.007/-0.000; unseen
+# half band calib max 0.058 -> 0.019. The first 7 entries are M1c unchanged (GLOBAL_GUST_LATBAND = False -> M1c).
+GLOBAL_GUST = dict(theta=np.array((-14.081372, 2.525325, -0.391348, 0.265953, -0.581264, -0.693938, -2.172129,
+                                   -2.342445, 0.59205, 2.719779)),
+                   phi=np.array((1.275686, 0.006944, -0.001607, 0.007668, 0.017373, -0.002244, 0.028399,
+                                 -0.310785, -0.138271, 0.174489)))
+GLOBAL_GUST_LAT_KNOTS = np.array((11.75, 34.25, 67.5))   # deg |lat|: band centres 0-23.5 / 23.5-45 / 45-90
+GLOBAL_GUST_LATBAND = True         # False: M1c, the law served 0p7b..0pc (no latitude knots)
+GLOBAL_GUST_WS_CAP = 20.0          # m/s; above it the gust FACTOR (mu / ws, beta / ws) is held (the ws^2 term turns over ~30 m/s)
+GLOBAL_GUST_ON = True              # False: the global sets carry no gust law (behaviour before 0p7b)
+
+
+def _gust_lat_w(lat):
+    """(3,) hat weights of |lat| on GLOBAL_GUST_LAT_KNOTS (linear between knots, flat outside; sum 1)."""
+    kn = GLOBAL_GUST_LAT_KNOTS
+    a = float(np.clip(abs(float(lat)), kn[0], kn[-1]))
+    j = int(np.clip(np.searchsorted(kn, a, side="right") - 1, 0, len(kn) - 2))
+    f = (a - kn[j]) / (kn[j + 1] - kn[j])
+    w = np.zeros(len(kn)); w[j], w[j + 1] = 1.0 - f, f
+    return w
+
+
+def _global_gust(lat, lon, t: pd.Timestamp, u10, v10):
+    """(gust_mu, gust_beta) arrays (n,) of the global gust law for the sets' 10 m wind; None when GLOBAL_GUST_ON is off."""
+    if not GLOBAL_GUST_ON:
+        return None, None
+    from tempest.gust import model as gm
+    tu = t.tz_convert("UTC") if t.tzinfo is not None else t
+    ws0 = np.hypot(np.asarray(u10, float), np.asarray(v10, float))
+    ws = np.minimum(ws0, GLOBAL_GUST_WS_CAP)
+    doy = float(tu.dayofyear) + (182.6 if lat < 0 else 0.0)
+    doy = doy % 365.25
+    hl = (tu.hour + tu.minute / 60.0 + lon / 15.0) % 24.0
+    X = gm.design(ws, np.full_like(ws, doy), np.full_like(ws, hl))
+    k = np.where(ws > 0, ws0 / np.maximum(ws, 1e-9), 1.0)
+    if GLOBAL_GUST_LATBAND:
+        X = np.hstack([X, np.tile(_gust_lat_w(lat), (len(X), 1))])
+        law = GLOBAL_GUST
+    else:
+        nb = X.shape[1]
+        law = dict(theta=GLOBAL_GUST["theta"][:nb], phi=GLOBAL_GUST["phi"][:nb])
+    mu, beta = gm.params(law, X)
+    return np.asarray(mu) * k, np.asarray(beta) * k
+
+
 GLOBAL_LEAD_D = (-0.5, 10.5)      # cheap pre-check before a fetch; the bundle's served_lead_h decides
 _GLOBAL_ERRORS = (LookupError, RuntimeError, ValueError, OSError, SystemExit)
 
@@ -297,8 +378,10 @@ def _global_forecast_set(site: LaunchSite, t: pd.Timestamp, n, seed, now, gfc):
     atm = dict(u=x[:, :nh], v=x[:, nh:2 * nh], T=x[:, 2 * nh:3 * nh], RH=x[:, 3 * nh:4 * nh],
                t2m=x[:, 4 * nh], sp=x[:, 4 * nh + 1], rh2m=x[:, 4 * nh + 2])
     th = _core.thermo_column(_core.HEIGHTS, atm["T"], atm["RH"], atm["sp"], t_sfc=atm["t2m"], rh_sfc=atm["rh2m"], z_sfc=site.elev_m)
-    atm.update(p=th["p"], rho=th["rho"], a=th["a"], w=None, gust_mu=None, gust_beta=None)
-    info = dict(info, quality=list(info["quality"]) + ["global-corrector-outside-regional-area", f"site-shift-dz:{dz:.0f}m"])
+    gmu, gbeta = _global_gust(site.lat, site.lon, t, atm["u"][:, 0], atm["v"][:, 0])
+    atm.update(p=th["p"], rho=th["rho"], a=th["a"], w=None, gust_mu=gmu, gust_beta=gbeta)
+    info = dict(info, quality=list(info["quality"]) + ["global-corrector-outside-regional-area", f"site-shift-dz:{dz:.0f}m"]
+                + (["global-gust-law:metar-convention"] if gmu is not None else []))
     return atm, info
 
 
@@ -318,8 +401,11 @@ def _global_climate_set(site: LaunchSite, t: pd.Timestamp, n, seed, bundle: str 
     atm = dict(u=x[:, :nh], v=x[:, nh:2 * nh], T=x[:, 2 * nh:3 * nh], RH=x[:, 3 * nh:4 * nh],
                t2m=x[:, 4 * nh], sp=x[:, 4 * nh + 1], rh2m=x[:, 4 * nh + 2])
     th = _core.thermo_column(_core.HEIGHTS, atm["T"], atm["RH"], atm["sp"], t_sfc=atm["t2m"], rh_sfc=atm["rh2m"], z_sfc=site.elev_m)
-    atm.update(p=th["p"], rho=th["rho"], a=th["a"], w=None, gust_mu=None, gust_beta=None)
+    gmu, gbeta = _global_gust(site.lat, site.lon, t, atm["u"][:, 0], atm["v"][:, 0])
+    atm.update(p=th["p"], rho=th["rho"], a=th["a"], w=None, gust_mu=gmu, gust_beta=gbeta)
     q = ["global-climate-outside-regional-area", f"aoa:{info.get('aoa')}", "global-g4-unseen-place-gate:fail"]
+    if gmu is not None:
+        q.append("global-gust-law:metar-convention")
     if info.get("site_shift_note"):
         q.append(info["site_shift_note"])
     return atm, dict(info, mode="climate", source=f"global climate generator ({Path(bundle).name})", quality=q)
@@ -328,50 +414,179 @@ def _global_climate_set(site: LaunchSite, t: pd.Timestamp, n, seed, bundle: str 
 def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):
     if n < 1:
         raise ValueError("n must be >= 1")
-    alt_m = _altitudes(site, top_m, step_m)
+    kw = dict(kw)
+    extension = kw.pop("extension", DEFAULT_EXTENSION)
+    space_weather = kw.pop("space_weather", None)   # 0ov: extension="msis" only: "min" / "mean" (default) / "max" / (f107, f107a, ap)
+    if space_weather is not None and extension not in ("msis", "balloon_msis"):
+        raise ValueError("space_weather= works with extension='msis' or 'balloon_msis' only")
+    alt_m = _altitudes(site, top_m, step_m, MSIS_TOP_M if extension in ("msis", "balloon_msis") else MAX_TOP_M)
     t = _utc(when, tz)
     check_install()
-    kw = dict(kw)
-    extension = kw.pop("extension", "std76")
     subgrid = kw.pop("subgrid", False)   # GX21 opt-in: fine-scale u, v between the model heights (tempest_arknet/subgrid.py)
-    subgrid_t = kw.pop("subgrid_t", False)   # 0m9 opt-in: shear-sheet T' below 10 km (tempest_arknet/subgrid.py add_t); needs subgrid="raw"
+    subgrid_t = kw.pop("subgrid_t", None)   # 0m9: shear-sheet T' below 10 km (tempest_arknet/subgrid.py add_t); needs subgrid="raw"; None = on with realism="flight" (0o8 flip, 0mk PASS), else off
     realism = kw.pop("realism", "tables")   # FR-7 / R13-S1: "tables" = past output; "flight" = the FR-6 ledger stack (subgrid="raw")
     if realism not in ("tables", "flight"):
         raise ValueError('realism must be "tables" or "flight"')
+    if subgrid_t is None:
+        subgrid_t = realism == "flight"
     if realism == "flight":
         if subgrid not in (False, "raw"):
             raise ValueError('realism="flight" sets subgrid="raw"; do not combine it with subgrid=True')
         subgrid = "raw"
     if subgrid_t and subgrid != "raw":
         raise ValueError('subgrid_t=True needs subgrid="raw" (or realism="flight"): T\' is fitted on the raw-sonde wind')
+    subgrid_amp = kw.pop("subgrid_amp", None)   # FR-4 (0oe): "cond" = sub-grid amplitude from each draw's own resolved state
+    if subgrid_amp is None:   # 0of: on by default with realism="flight" (FR-4 ship judge PASS s0+s1, tropo window 1.056 vs 0.894)
+        subgrid_amp = "cond" if subgrid == "raw" and realism == "flight" else "stationary"
+    if subgrid_amp not in ("stationary", "cond"):
+        raise ValueError('subgrid_amp must be "stationary" or "cond"')
+    if subgrid_amp == "cond" and subgrid != "raw":
+        raise ValueError('subgrid_amp="cond" needs subgrid="raw" (or realism="flight"): it is fitted on the raw-sonde residual')
     height_frame = kw.pop("height_frame", "g0")   # GX24d opt-in: "wgs84" moves model levels to true (lat-aware) heights
     if height_frame not in ("g0", "wgs84"):
         raise ValueError(f"height_frame must be 'g0' or 'wgs84', not {height_frame!r}")
     if extension not in EXTENSIONS:
         raise ValueError(f"extension must be one of {EXTENSIONS}")
     atm, info = _atmospheres(site, t, n, seed, kw.pop("mode", None), kw.pop("obs", "auto"), kw)
+    from . import MODEL_VERSION                                          # audit S3-13: provenance in Profile.info
+    info = dict(info, model_version=MODEL_VERSION)
     if height_frame == "wgs84":
         atm, info = _to_wgs84(atm, site), dict(info, quality=list(info["quality"]) + ["height-frame-wgs84-gx24d"])
-    z_top = site.elev_m + TOP_AGL_M
-    strat = None
-    if alt_m[-1] > z_top + 1e-6:
-        flags = [f"above-{z_top:.0f}m-msl-standard-atmosphere-extension-not-model-output"]
-        if extension == "balloon":
-            strat, flags = _balloon_extension(site, t, atm, seed)
-            z_ext = site.elev_m + strat["ext_m"][-1]
-            if alt_m[-1] > z_ext + 1e-6:
-                flags.append(f"above-{z_ext:.0f}m-msl-standard-atmosphere-extension-not-model-output")
-        info = dict(info, model_top_m=z_top, quality=list(info["quality"]) + flags)
-    cols = _columns(atm, site.elev_m, alt_m, strat)
+    cols, info = _site_columns(atm, site, t, alt_m, seed, extension, space_weather, info)
     if subgrid:
         from . import subgrid as sg
         kind = "raw" if subgrid == "raw" else "gx21"   # FR-6 opt-in: subgrid="raw" (raw-sonde refit; pair with Dryden high-passed at 20 m)
-        cols = sg.add(cols, alt_m - site.elev_m, seed, kind)
-        info = dict(info, quality=list(info["quality"]) + [sg.FLAG[kind]] + (["realism-flight-pair-with-dryden-highpass-20m"] if kind == "raw" else []))
+        state = dict(u=atm["u"], v=atm["v"], T=atm["T"], lat=site.lat, month=t.month) if subgrid_amp == "cond" else None
+        cols = sg.add(cols, alt_m - site.elev_m, seed, kind, state)
+        info = dict(info, quality=list(info["quality"]) + [sg.FLAG[kind]] + (["realism-flight-pair-with-dryden-highpass-20m"] if kind == "raw" else [])
+                    + (["subgrid-amp-fr4-state-conditional"] if state is not None else []))
         if subgrid_t:
             cols = sg.add_t(cols, alt_m - site.elev_m, seed)
             info = dict(info, quality=list(info["quality"]) + ["subgrid-temp-0m9-shear-sheet-below-10km-statistical-not-model-output"])
     return t, alt_m, cols, info
+
+
+def _site_columns(atm, site: LaunchSite, t: pd.Timestamp, alt_m, seed, extension, space_weather, info):
+    """atm (model heights above site.elev_m) -> ({column: (n, k)} on alt_m (m MSL), info): the model columns, then
+    above the model top the chosen extension (std76 / balloon / msis / balloon_msis). Shared by _sample and the V3-20
+    corridor (tempest_arknet/corridor.py); factored out of _sample unchanged."""
+    z_top = site.elev_m + TOP_AGL_M
+    strat, shape = None, None
+    if alt_m[-1] > z_top + 1e-6:
+        flags = [f"above-{z_top:.0f}m-msl-standard-atmosphere-extension-not-model-output"]
+        if extension in ("balloon", "balloon_msis"):
+            try:
+                strat, flags = _balloon_extension(site, t, atm, seed)
+            except FileNotFoundError:   # 0p9: bundle / QBO table not reachable from here -> the standard shape, flagged
+                flags.append("balloon-extension-unavailable-standard-shape-used")
+        if strat is not None:
+            z_ext = site.elev_m + strat["ext_m"][-1]
+            if alt_m[-1] > z_ext + 1e-6:
+                if extension == "balloon":
+                    flags.append(f"above-{z_ext:.0f}m-msl-standard-atmosphere-extension-not-model-output")
+                else:
+                    shape = _msis_shape(site, t, space_weather)
+                    if MSIS_CLIM_BLEND_W is not None:
+                        try:
+                            shape = _blend_shape(shape, _upper_T_clim(site, t), MSIS_CLIM_BLEND_W)
+                            flags.append(f"msis-shape-blend-{MSIS_CLIM_BLEND_W:g}-mls-fit-T-climatology-34-80km")
+                        except FileNotFoundError:
+                            flags.append("upper-T-climatology-unavailable-msis-shape-only")
+                    flags.append(f"above-{z_ext:.0f}m-msl-msis21-temperature-shape-v3-17-e5-climatology-not-model-output")
+                    if MSIS_OFFSET_DECAY_M is not None:
+                        flags.append(f"msis-shape-knot-offset-efold-{MSIS_OFFSET_DECAY_M / 1000:g}km")
+        info = dict(info, model_top_m=z_top, quality=list(info["quality"]) + flags)
+    if extension in ("msis", "balloon_msis"):
+        cols, info = _msis_columns(atm, site, t, alt_m, space_weather, info, strat, shape,
+                                   MSIS_OFFSET_DECAY_M if shape is not None else None)
+    else:
+        cols = _columns(atm, site.elev_m, alt_m, strat)
+    if UPPER_WIND_EFOLD_M is not None and extension == "balloon_msis" and strat is not None:
+        cols, info = _upper_winds(cols, info, site, t, alt_m, strat, UPPER_WIND_EFOLD_M)
+    return cols, info
+
+
+@functools.lru_cache(maxsize=1)
+def _upper_wind_bundle(bundle: str) -> dict:
+    with np.load(Path(bundle) / "upper_wind.npz", allow_pickle=False) as z:
+        return {k: z[k] for k in z.files}
+
+
+def _upper_wind_clim(site: LaunchSite, t: pd.Timestamp, bundle: str = UPPER_WIND_BUNDLE):
+    """0q4: z (m MSL) -> (u, v) fit-year climatology over the site at t's month: MLS balance-wind band coefficients linear in
+    latitude, Fourier in longitude (34-80 km), then TIDI's month x lat x local-time mean (82.5-90 km), linear between and
+    held beyond the ends. -> (f, equatorial_fill). FileNotFoundError if the bundle is missing."""
+    B = _upper_wind_bundle(str(bundle))
+    m = t.month - 1
+    lat_c = B["mls_lat"].astype(np.float64)
+    j = int(np.clip(np.searchsorted(lat_c, site.lat) - 1, 0, len(lat_c) - 2))
+    w = float(np.clip((site.lat - lat_c[j]) / (lat_c[j + 1] - lat_c[j]), 0.0, 1.0))
+    lon = np.deg2rad(site.lon)
+    basis = np.array([1.0, np.cos(lon), np.sin(lon), np.cos(2 * lon), np.sin(2 * lon)])
+    edges = B["tidi_lat_edges"].astype(np.float64)
+    jt = int(np.clip(np.searchsorted(edges, site.lat, side="right") - 1, 0, len(edges) - 2))
+    nlst = int(B["tidi_nlst"])
+    lst = (t.hour + t.minute / 60.0 + site.lon / 15.0) % 24.0
+    kt = min(int(lst // (24.0 / nlst)), nlst - 1)
+    prof = {}
+    for c in ("u", "v"):
+        cm = B[f"mls_{c}"][m].astype(np.float64)                  # (nlat, nz, 5)
+        mls = ((1 - w) * cm[j] + w * cm[j + 1]) @ basis
+        top = B[f"tidi_{c}"][m, jt, kt].astype(np.float64)
+        top = np.where(np.isfinite(top), top, mls[-1])
+        prof[c] = np.concatenate([mls, top])
+    zg = 1000.0 * np.concatenate([B["mls_z_km"], B["tidi_z_km"]]).astype(np.float64)
+    filled = bool(B["mls_filled_lat"][j] or B["mls_filled_lat"][j + 1])
+
+    def f(z):
+        z = np.asarray(z, np.float64)
+        return np.interp(z, zg, prof["u"]), np.interp(z, zg, prof["v"])
+    return f, filled
+
+
+def _upper_winds(cols, info, site, t, alt_m, strat, efold_m):
+    """0q4: above the balloon extension's last knot (34 km above ground) each run's u, v = clim(z) + (knot - clim(z_k)) *
+    exp(-(z - z_k) / efold_m) instead of the held knot value. Below the knot nothing changes."""
+    z_k = site.elev_m + strat["ext_m"][-1]
+    hi = alt_m > z_k + 1e-6
+    if not hi.any():
+        return cols, info
+    try:
+        f, filled = _upper_wind_clim(site, t)
+    except FileNotFoundError:
+        return cols, dict(info, quality=list(info["quality"]) + ["upper-wind-climatology-unavailable-winds-held"])
+    dz = alt_m[hi] - z_k
+    keep = np.exp(-dz / efold_m) if efold_m > 0 else np.zeros(len(dz))
+    ck, ch = f(np.array([z_k])), f(alt_m[hi])
+    cols = dict(cols)
+    for i, c in enumerate(("u", "v")):
+        x = cols[c].copy()
+        x[:, hi] = ch[i][None, :] + (np.asarray(strat[c], np.float64)[:, -1:] - ck[i][0]) * keep[None, :]
+        cols[c] = x
+    q = [g for g in info["quality"] if g != "winds-held-above-model-top"]
+    q.append(f"winds-above-{z_k:.0f}m-msl-relax-efold-{efold_m / 1000:g}km-to-mls-tidi-fit-climatology-not-model-output")
+    if filled:
+        q.append("upper-wind-climatology-equatorial-band-filled-in-latitude")
+    if alt_m[-1] > 90_000.0:
+        q.append("winds-held-above-90000m-msl")
+    return cols, dict(info, quality=q)
+
+
+def _msis_columns(atm, site, t, alt_m, space_weather, info, strat=None, shape=None, decay_m=None):
+    """0ov: the std76 columns up to the MSIS fairing top (85 km), wind / w / rh held above it, then temp, p, rho and sos
+    spliced into NRLMSIS 2.1 (tempest/output/upper_msis.py). Heights at or below 70 km are identical to extension="std76".
+    strat / shape (extension="balloon_msis"): the balloon-trained 19-34 km and the MSIS temperature shape below the splice."""
+    from tempest.output import upper_msis as um
+    lo = alt_m <= um.Z1_M
+    part = _columns(atm, site.elev_m, alt_m[lo], strat, shape, decay_m)
+    nlo = int(lo.sum())
+    cols = {c: np.concatenate([x, np.repeat(x[:, -1:], len(alt_m) - nlo, axis=1)], axis=1) for c, x in part.items()}
+    cols = um.splice(cols, alt_m, site.lat, site.lon, np.datetime64(t.tz_convert(None).to_datetime64(), "s"), space_weather)
+    if alt_m[-1] > um.Z0_M:
+        f, fa, ap = um.indices(space_weather)
+        info = dict(info, quality=list(info["quality"]) + [um.FLAG, f"msis-indices-f107-{f:g}-f107a-{fa:g}-ap-{ap:g}",
+                                                            "winds-held-above-model-top"])
+    return cols, info
 
 
 def _to_wgs84(atm: dict, site: LaunchSite) -> dict:
@@ -386,6 +601,42 @@ def _to_wgs84(atm: dict, site: LaunchSite) -> dict:
             r = wgs84_regrid(lx, np.full(len(x), site.lat), np.full(len(x), site.elev_m), _core.HEIGHTS).astype(np.float64)
             out[k] = np.exp(r) if k in ("p", "rho") else r
     return out
+
+
+def _msis_shape(site: LaunchSite, t: pd.Timestamp, space_weather=None):
+    """0p5 (V3-17 E5): z (m MSL) -> NRLMSIS 2.1 temperature (K) over the site at t; the balloon extension's last knot keeps
+    its own value and follows this shape above it (ERA5 L137 2023 Jul-Dec, oracle 16-18 km: 36-70 km T MAE -35 % vs std76,
+    -32 % vs balloon + std76; data/kit/v3/v3_17d_upper_truth.log)."""
+    from tempest.output import upper_msis as um
+    tt = np.datetime64(t.tz_convert(None).to_datetime64(), "s")
+    return lambda z: um.column(np.atleast_1d(np.asarray(z, float)), site.lat, site.lon, tt, space_weather)["T"]
+
+
+@functools.lru_cache(maxsize=2)
+def _upper_T_bundle(bundle: str) -> dict:
+    with np.load(Path(bundle) / "upper_T.npz", allow_pickle=False) as z:
+        return {k: z[k] for k in z.files}
+
+
+def _upper_T_clim(site: LaunchSite, t: pd.Timestamp, bundle: str = UPPER_T_BUNDLE):
+    """0q5: z (m MSL) -> fit-year MLS T climatology (K) at t's month, linear in latitude between 5 deg band centres,
+    linear in height, held beyond 34 / 80 km. FileNotFoundError if the bundle is missing."""
+    b = _upper_T_bundle(bundle)
+    lat_c = b["lat_c"]
+    j = int(np.clip(np.searchsorted(lat_c, site.lat) - 1, 0, len(lat_c) - 2))
+    w = float(np.clip((site.lat - lat_c[j]) / (lat_c[j + 1] - lat_c[j]), 0.0, 1.0))
+    prof = (1 - w) * b["T"][t.month - 1, j].astype(float) + w * b["T"][t.month - 1, j + 1].astype(float)
+    zg = b["z_m"]
+    return lambda z: np.interp(np.atleast_1d(np.asarray(z, float)), zg, prof)
+
+
+def _blend_shape(msis, clim, w, taper=BLEND_TAPER_M):
+    """0q5: (1 - w') msis + w' clim, w' = w up to taper[0], linear to 0 at taper[1] (pure MSIS above)."""
+    def f(z):
+        z = np.atleast_1d(np.asarray(z, float))
+        ww = w * np.clip((taper[1] - z) / (taper[1] - taper[0]), 0.0, 1.0)
+        return (1 - ww) * msis(z) + ww * clim(z)
+    return f
 
 
 @functools.lru_cache(maxsize=1)
@@ -452,11 +703,14 @@ class Profile:
         return out
 
     def at(self, alt_m: float) -> pd.Series:
-        """Mean profile linearly interpolated to one altitude (m above MSL)."""
+        """Mean profile interpolated to one altitude (m above MSL): linear, p and rho in log space (as realisation); dir_from from the interpolated u, v."""
         m = self.mean
         if not m["alt_m"].min() <= alt_m <= m["alt_m"].max():
             raise ValueError(f"{alt_m} m is outside the profile")
-        return pd.Series({c: np.interp(alt_m, m["alt_m"], m[c]) for c in m.columns if c != "dir_from"})
+        out = {c: (np.exp(np.interp(alt_m, m["alt_m"], np.log(m[c]))) if c in LOG_INTERP else np.interp(alt_m, m["alt_m"], m[c]))   # audit S1-17
+               for c in m.columns if c != "dir_from"}
+        out["dir_from"] = float(wind_dir_from(out["u"], out["v"]))
+        return pd.Series(out)
 
 
 @dataclass
@@ -495,11 +749,14 @@ def profile(site: LaunchSite, when, tz: str | None = None, *, top_m: float | Non
     """Mean and standard deviation profile above `site` at `when` (local time with tz=, or aware).
 
     Statistics of `n` atmospheres. `top_m` defaults to 30 km MSL (as earthgram); above 18 km over the site the
-    values come from the standard-atmosphere extension (flagged in info["quality"]). extension="balloon" (opt-in)
-    uses the balloon-trained 19-34 km extension instead; its release gate failed (docs/results/GLOBAL_STRAT_EXT.md).
+    values come from the extension (flagged in info["quality"]). Default extension="balloon_msis" (0p9 flip): the
+    balloon-trained 19-34 km, then the NRLMSIS 2.1 temperature shape, then the msis splice (to 1000 km); it beats the
+    standard atmosphere in every variable and band (docs/results/GLOBAL_STRAT_EXT.md, 0p5) though it misses GRAM's T at
+    19-22 km by 0.2 K. extension="std76" is the old standard-atmosphere answer; "balloon" stops the balloon part at 34 km.
     subgrid=True (opt-in) adds statistical fine-scale u, v between the model heights (GX21; tempest_arknet/subgrid.py); subgrid="raw" the raw-sonde refit (FR-6).
-    subgrid_t=True (opt-in, needs subgrid="raw") adds shear-sheet sub-grid T' below 10 km (0m9); rho, sos follow at fixed p.
-    realism="flight" (opt-in, default "tables") = subgrid="raw"; fly it with the engine's dryden_highpass_m=20 so turbulence is not counted twice.
+    subgrid_t=True (needs subgrid="raw") adds shear-sheet sub-grid T' below 10 km (0m9); rho, sos follow at fixed p. On by default with realism="flight" (subgrid_t=False turns it off).
+    subgrid_amp="cond" (needs subgrid="raw"; default "cond" with realism="flight", else "stationary") scales the sub-grid wind per model layer from each draw's own N2, shear, Ri, tropopause distance, latitude and season (FR-4).
+    realism="flight" (opt-in, default "tables") = subgrid="raw" + subgrid_t; fly it with the engine's dryden_highpass_m=20 so turbulence is not counted twice.
     height_frame="wgs84" (opt-in) puts the model levels at true lat-aware heights (GX24d); default "g0" (past behaviour).
     mode= "auto" (default) / "ensemble" / "forecast" / "past" / "ai"; obs= "auto" / True / False (latest METAR).
     Other keywords go to tempest_weather.api.atmosphere_set (era5_store=, assets=, now=, ...).
@@ -522,9 +779,12 @@ def launch_window(site: LaunchSite, date, tz: str, hours=range(9, 18), *, top_m:
     if day.tzinfo is not None:                                          # audit AUD-082: tz_localize on an aware day raised TypeError
         day = day.tz_convert(tz).tz_localize(None)
     day = day.normalize()
+    hours = list(hours)
+    if not hours:
+        raise ValueError("launch_window needs at least one hour")
     frames = []
-    for h in hours:
-        local = (day + pd.Timedelta(hours=h)).tz_localize(tz)
+    for h in hours:   # audit S1-07: DST days: a skipped hour moves forward, a repeated hour is the first (daylight) one
+        local = (day + pd.Timedelta(hours=h)).tz_localize(tz, nonexistent="shift_forward", ambiguous=True)
         frames.append(profile(site, local, top_m=top_m, step_m=step_m, **kw).mean.assign(local_time=local))
     out = pd.concat(frames, ignore_index=True)
     return out[["local_time", *out.columns[:-1]]]
@@ -543,7 +803,7 @@ def _global_forecast(bundle: str):
 
 
 GLOBAL_MODES = ("climate", "forecast", "auto")
-FORECAST_BUNDLE = "models/global/modeF_v1"
+FORECAST_BUNDLE = "models/global/modeF_v2_full"   # 0ot flip 2026-12-15: modeF_v2_rep + the 0if layers s150 / T10e (DEV 2023 rule pass) and GX1 (station= only); was models/global/modeF_v2_rep (0or), before that models/global/modeF_v2 (freeze 2026-12-12); all stay loadable by path
 
 
 def _check_elevation(elevation):
@@ -574,10 +834,22 @@ def _forecast_site_shift(x, info, elevation):
     return x, info
 
 
+def _forecast_station_sample(gf, lat, lon, t, n, seed, now, station):
+    """gf.sample, with the station's launches as clim= when station is given (0ot); station None: the call as before."""
+    if station is None:
+        return gf.sample(lat, lon, t, n=n, seed=seed, now=now)
+    from tempest.output.global_forecast import station_clim
+    c = station_clim(str(station), t, n, seed=seed + 1)
+    x, info = gf.sample(lat, lon, t, n=n, seed=seed, now=now, clim=c)
+    if c is None:
+        info = dict(info, quality=list(info.get("quality", [])) + [f"station-clim-unavailable:{station}"])
+    return x, dict(info, station=str(station))
+
+
 def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n: int = 199, seed: int = 0,
                       bundle: str = "models/global/bundle_v3", elevation: float | None = None, mode: str = "climate",
                       forecast_bundle: str = FORECAST_BUNDLE, now=None, chain: dict | None = None,
-                      aux: dict | None = None, scale: float = 1.0) -> tuple[pd.DataFrame, dict]:
+                      aux: dict | None = None, scale: float | dict = 1.0, station: str | None = None) -> tuple[pd.DataFrame, dict]:
     """Global mode (G5 bundle, anywhere on Earth): n atmospheres at (lat, lon) and `when` (local time with tz=, or aware).
 
     Returns (samples, info): one row per atmosphere, 179 columns named as tempest.scoring.score.physical_names
@@ -598,6 +870,10 @@ def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n:
     tempest.output.global_atmosphere.GlobalAtmosphere.sample (chain: a dict, {} first, for time-correlated members across
     calls at one place; aux: {"u"|"v"|"T": (heights_m, values)} that the ensemble mean is moved onto).
     scale= (GX9, opt-in, mode="climate" only; 1.0 = today's output): members -> mean + scale * (member - mean), RH clipped.
+    A dict scales per variable (T-1, A9; keys u v wind T RH t2m sp rh2m, others 1.0), e.g. {"wind": 1.5}: stressed, not calibrated.
+    station= (0ot, opt-in, mode="forecast"/"auto" only; None = today's output): an IGRA station id (data/igra_heights/<id>.npz)
+    near (lat, lon); a gx1 forecast bundle then routes the members toward that station's 1991-2020 launches after 8 days of
+    lead (tempest.output.global_forecast.station_clim / gx1_router; info["quality"] says when it was on or why not).
     """
     from tempest.scoring.score import physical_names
     if mode not in GLOBAL_MODES:
@@ -607,10 +883,12 @@ def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n:
     extra = {k: v for k, v in (("chain", chain), ("aux", aux), ("scale", None if scale == 1.0 else scale)) if v is not None}   # unset: the runtime call is unchanged
     if extra and mode != "climate":
         raise ValueError(f"{'/'.join(extra)}= work with mode='climate' only")
+    if station is not None and mode == "climate":
+        raise ValueError("station= works with mode='forecast' or 'auto' only")
     if elevation is not None and mode != "climate":
         elevation = _check_elevation(elevation)                         # before any fetch
     if mode == "forecast":
-        x, info = _global_forecast(str(forecast_bundle)).sample(lat, lon, t, n=n, seed=seed, now=now)
+        x, info = _forecast_station_sample(_global_forecast(str(forecast_bundle)), lat, lon, t, n, seed, now, station)
         x, info = _forecast_site_shift(x, info, elevation)
         return pd.DataFrame(x, columns=physical_names()), info
     if mode == "auto":
@@ -618,7 +896,7 @@ def global_atmosphere(lat: float, lon: float, when, tz: str | None = None, *, n:
             gf = _global_forecast(str(forecast_bundle))
             if gf.status != "pass":
                 raise LookupError(f"gate status {gf.status} (opt-in only: mode='forecast')")
-            x, info = gf.sample(lat, lon, t, n=n, seed=seed, now=now)
+            x, info = _forecast_station_sample(gf, lat, lon, t, n, seed, now, station)
             x, info = _forecast_site_shift(x, info, elevation)
             return pd.DataFrame(x, columns=physical_names()), info
         except (LookupError, RuntimeError, ValueError, OSError, SystemExit) as e:   # SystemExit: a failed-gate bundle

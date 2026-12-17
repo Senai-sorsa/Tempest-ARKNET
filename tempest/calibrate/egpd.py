@@ -43,7 +43,8 @@ def nll(y, sigma, xi, kappa):
 
 def _unpack(th, X):
     k = X.shape[1]
-    return np.exp(X @ th[:k]), np.exp(th[k]), np.exp(th[k + 1])         # sigma, xi > 0 (heavy tail), kappa > 0
+    e = lambda a: np.exp(np.clip(a, -700.0, 700.0))                     # audit S2-13: no overflow to inf during the search; identical inside the float range
+    return e(X @ th[:k]), e(th[k]), e(th[k + 1])                         # sigma, xi > 0 (heavy tail), kappa > 0
 
 
 def fit_band(y, X):

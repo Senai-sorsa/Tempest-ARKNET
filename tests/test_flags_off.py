@@ -235,3 +235,13 @@ def test_br16b_lr_mult_unit_factor_is_bit_identical_and_other_factor_changes():
     assert run({"lr_mult": {"": 1.0}}) == want
     got = run({"lr_mult": {"head": 0.0}})                        # frozen head (lr 0) must change the result
     assert got["member0"]["sha"] != want["member0"]["sha"]
+
+
+def test_trop_z_flag_runs_changes_results_and_off_is_golden():       # V3 E5 / C4
+    got = run(dict(trop_z_weight=0.3))
+    assert np.isfinite(got["member0"]["val"]).all() and got != run()
+    assert run(dict(trop_z_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+
+
+def test_pair_flag_off_is_golden():                                     # V3 C5: pair_weight 0 draws nothing extra
+    assert run(dict(pair_weight=0.0, pair_batch=64, pair_tau0=30.0)) == json.load(open(GOLDEN, encoding="utf-8"))

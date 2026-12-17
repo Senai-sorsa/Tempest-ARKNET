@@ -126,6 +126,23 @@ def crps_ens(x, y, fair=False):
     return a - (w * x).sum(1) / (M * (M - 1) if fair else M ** 2)
 
 
+def variogram_ens(x, y, p=0.5, w=None, chunk=64):
+    """V3-08: variogram score of order p (Scheuerer and Hamill 2015) per row, numpy, for evaluation (the s25 term is the torch
+    loss). x (n, M, D) members, y (n, D) -> (n,). w (D, D) pair weights (upper triangle used), default 1 / |i - j|.
+    Lower is better; it scores the dependence between columns that CRPS cannot see."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    D = y.shape[1]
+    i, j = np.triu_indices(D, 1)
+    wp = 1.0 / (j - i) if w is None else np.asarray(w, float)[i, j]
+    out = np.empty(len(y))
+    for a in range(0, len(y), chunk):
+        xs, ys = x[a:a + chunk], y[a:a + chunk]
+        ds = (np.abs(xs[..., i] - xs[..., j]) ** p).mean(1)
+        dy = np.abs(ys[:, i] - ys[:, j]) ** p
+        out[a:a + chunk] = ((dy - ds) ** 2 * wp).sum(1)
+    return out
+
+
 def boot_diff(d, cells, rng, nb=2000):
     """mean of d (n,) and a cell-block bootstrap 95 % interval."""
     u, inv = np.unique(cells, return_inverse=True)
@@ -313,7 +330,7 @@ def main():
         raise SystemExit(f"{g.out} already holds results: use a new --out")
     import torch
     r = dict(np.load(g.rows))
-    ck = torch.load(g.model, map_location="cpu", weights_only=False)
+    ck = mf.load_ck(g.model)                      # audit S2-14: weights_only=True
     if ck.get("lag"):
         raise SystemExit("a BR13 lag checkpoint needs the previous run as a second member; this eval / bundle path feeds one member")
     clim = None
@@ -410,6 +427,8 @@ def export(ck, copula, rows_path, out, gates=None, version="modeF_v1", n_check=1
                copula=os.path.relpath(copula), onnx_vs_torch_maxabs=diff)
     if ck.get("conv"):
         man["net"]["conv"] = int(ck["conv"])
+    if bool(r.get("fix_rh", False)):   # freeze 2026-12-12: rows on the fix_rh RH convention -> the runtime builds d2m the same way
+        man["rh"] = "fix_rh"
     if members:
         man["members"] = names[1:]
         man["ensemble"] = "moment-matched Gaussian over corrector.onnx + members: mu = mean mu_i, sd^2 = mean sd_i^2 + var mu_i (0nt)"
@@ -417,13 +436,15 @@ def export(ck, copula, rows_path, out, gates=None, version="modeF_v1", n_check=1
         man["mix"] = dict(arms=names + ["corrector_q.onnx"], q="corrector_q.onnx", q_tables="tables_q.npz", clim="clim.npz",
                           clim_last=int(clim_tab["last"]), weights="mix_w.npy", **({} if lead_hi is None else dict(lead_hi=lead_hi.tolist())),
                           draw="D5 mixture per column (modeF_global.mix_draw) of the arms' Gaussians (+ rep_sd), copula normals (0nu / 0nx)")
-    json.dump(man, open(os.path.join(out, "manifest.json"), "w"), indent=1)
+    with open(os.path.join(out, "manifest.json"), "w") as fh:   # audit S2-14: closed handle
+        json.dump(man, fh, indent=1)
     g = dict(status="pending", note="gate not decided yet") if gates is None else json.load(open(gates))
     g["onnx_vs_torch_maxabs"] = diff
     g["onnx_parity_ok"] = diff <= 1e-4
     if diff > 1e-4:
         g["status"] = "fail"
-    json.dump(g, open(os.path.join(out, "gates.json"), "w"), indent=1)
+    with open(os.path.join(out, "gates.json"), "w") as fh:
+        json.dump(g, fh, indent=1)
     return man, g
 
 
@@ -438,7 +459,7 @@ def _export_main(argv=None):
     ap.add_argument("--gates", help="gates.json with the gate decision (default: status pending)")
     ap.add_argument("--version", default="modeF_v1")
     g = ap.parse_args(argv)
-    ck = torch.load(g.model, map_location="cpu", weights_only=False)
+    ck = mf.load_ck(g.model)
     man, gt = export(ck, g.copula, g.rows, g.out, g.gates, g.version)
     print(f"wrote {g.out}: onnx vs torch max |diff| {man['onnx_vs_torch_maxabs']:.2e}, gate status {gt['status']}")
 

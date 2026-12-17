@@ -35,9 +35,9 @@ def _list(prefix, fetch):
     return re.findall(r"<Key>([^<]+)</Key>", body.decode() if isinstance(body, bytes) else body)
 
 
-def _get(url, timeout=60):
-    with urllib.request.urlopen(url, timeout=timeout) as r:
-        return r.read()
+def _get(url, timeout=30):
+    from tempest_weather_v2 import _net   # audit S1-12: honour offline mode, retries and the User-Agent like every other fetch
+    return _net.fetch(url, service="nexrad", timeout=timeout)
 
 
 def parse_nvw(data):

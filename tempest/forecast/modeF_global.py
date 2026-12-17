@@ -33,6 +33,14 @@ R100_EDGES = np.array([-1.0, 0.0, 1.0, 3.0])
 R100_BINNED = np.array([1.14, 1.41, 1.49, 1.53, 1.48])
 
 
+def load_ck(path):
+    """audit S2-14: torch.load with weights_only=True; the checkpoints hold tensors, primitives and numpy arrays, so only those numpy globals are allowed."""
+    import torch
+    from numpy._core.multiarray import _reconstruct
+    with torch.serialization.safe_globals([_reconstruct, np.ndarray, np.dtype] + [type(np.dtype(c)) for c in "?bhilqBHILQefdgFDGUSOMm"]):
+        return torch.load(path, map_location="cpu", weights_only=True)
+
+
 def ratio100(m, oro):
     """BR12: stability-binned 100 m / 10 m wind ratio (time, point) from the store-like dict's levels and t2m."""
     from tempest.profiles.to_heights import geometric_height, interp_columns
@@ -239,8 +247,8 @@ def crps_cgauss(mu, sd, y, lo, hi):
         if isinstance(t, np.ndarray):
             with np.errstate(invalid="ignore"):   # t = +-inf: t Phi^2 -> 0 (limit), inf * 0 is masked
                 tcc = np.where(np.isfinite(t), t * c * c, 0.0)
-        else:
-            tcc = t * c * c
+        else:                                     # audit S2-07: same +-inf guard on the torch path
+            tcc = torch.where(torch.isfinite(t), t * c * c, torch.zeros_like(c))
         return tcc + 2 * pdf(t) * c - cdf(t * np.sqrt(2)) / np.sqrt(np.pi)
     a, b = (lo - mu) / sd, (hi - mu) / sd
     z = mn(mx((y - mu) / sd, a), b)
@@ -743,14 +751,13 @@ def main():
     if g.cmd == "train":
         ck = train(r, g.out, clim, width=g.width, depth=g.depth, epochs=g.epochs, seed=g.seed, cosine=g.cosine,
                    dropout=g.dropout, wd=g.wd, nll_weight=g.nll_weight, lead_gate=g.lead_gate, engression=g.engression,
-                   engression_base=None if not g.engression_base else __import__("torch").load(g.engression_base, map_location="cpu", weights_only=False),
+                   engression_base=None if not g.engression_base else load_ck(g.engression_base),
                    lag="delta" if g.lag_delta else g.lag_members, conv=g.conv, lr=g.lr,
-                   init=None if not g.init else __import__("torch").load(g.init, map_location="cpu", weights_only=False),
+                   init=None if not g.init else load_ck(g.init),
                    col_weight=None if not g.col_weight else col_weight_spec(g.col_weight), rh_bounded=g.rh_bounded, swa=g.swa)
         print(f"wrote {g.out}: best validation CRPS (standardised) {ck['val_crps']:.4f}", flush=True)
     else:
-        import torch
-        ck = torch.load(g.model, map_location="cpu", weights_only=False)
+        ck = load_ck(g.model)
         df = score(r, ck, clim, g.box)
         os.makedirs(os.path.dirname(g.out) or ".", exist_ok=True)
         df.to_csv(g.out, index=False)

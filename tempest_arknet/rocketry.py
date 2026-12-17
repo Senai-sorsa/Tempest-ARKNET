@@ -55,7 +55,7 @@ def global_monte_carlo(lat, lon, when, tz=None, *, n=199, seed=0, elevation=None
     elev = float(info.get("elevation_m", info.get("ground_m", 0.0)) if elevation is None else elevation)
     if not np.allclose(HEIGHTS, api._core.HEIGHTS):
         raise RuntimeError("global and regional model heights differ: api._columns cannot be reused")
-    th = thermo.column(HEIGHTS, blk["T"], blk["RH"], sp, t_sfc=t2m, rh_sfc=rh2m, z_sfc=elev)
+    th = api._core.thermo_column(HEIGHTS, blk["T"], blk["RH"], sp, t_sfc=t2m, rh_sfc=rh2m, z_sfc=elev)   # audit S6-01: honours set_speed_of_sound (bit-equal to thermo.column when fixed)
     atm = dict(u=blk["u"], v=blk["v"], T=blk["T"], RH=blk["RH"], t2m=t2m, sp=sp, rh2m=rh2m, p=th["p"], rho=th["rho"], a=th["a"])
     site = api.LaunchSite(name, float(lat), float(lon), elev)
     alt_m = api._altitudes(site, top_m, step_m)
@@ -76,8 +76,10 @@ def derived(frame: pd.DataFrame, lat: float) -> pd.DataFrame:
     mu = thermo.viscosity(T)
     out["mu"], out["nu"] = mu, mu / rho
     out["re_per_m_per_ms"] = rho / mu
-    out["p_scale_height_m"] = -1.0 / np.gradient(np.log(p), z)
-    out["rho_scale_height_m"] = -1.0 / np.gradient(np.log(rho), z)
+    with np.errstate(divide="ignore"):   # audit S1-10: a flat layer (zero gradient) has no scale height -> NaN, not -inf
+        for k, x in (("p_scale_height_m", p), ("rho_scale_height_m", rho)):
+            d = np.gradient(np.log(x), z)
+            out[k] = np.where(np.abs(d) > 1e-12, -1.0 / np.where(d == 0, 1.0, d), np.nan)
     out["temp_lapse"] = np.gradient(T, z)
     out["gravity"] = thermo.gravity_wgs84(lat, z)
     glat, r0 = thermo.geocentric(lat)

@@ -99,9 +99,12 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 es_beta=1.0,                # GF1b: energy-score exponent; 1 = the shipped energy_score
                 vario_weight=0.0, vario_p=0.5, vario_fair=False,   # GF1c: vertical variogram score, pair weight 1 / separation
                 vario_phys=False,           # GX5 v3, opt-in: variogram on physical-unit differences (per-variable mean level sd = 1); False = standardised (shipped)
+                vario_var_weight=None,      # V3 E3b, opt-in: {var: weight} per profile variable in the variogram term (unnamed = 1); None = equal (shipped)
                 vario_floor_km=0.0,         # GX5: > 0 = pair weight 1 / max(physical separation km, floor); 0 = 1 / index separation (shipped)
                 bwind_weight=0.0,           # REBUILD T18: CRPS of the ballistic (exp(-z/1.5 km) and exp(-z/6 km) height-weighted mean) u and v, each over its training-row sd; 0 = off
                 spd_tail_weight=0.0, spd_tail_q=0.9, spd_tail_top_m=5000.0,   # REBUILD T45: twCRPS of wind speed above its per-height training q (heights <= top), excess over the training sd; 0 = off
+                pair_weight=0.0, pair_batch=1024, pair_tau0=57.0, pair_tau_lr=1e-2,   # V3 C5, opt-in: energy score of the joint (t, t + dt) pair with codes eps1 = rho eps0 + sqrt(1 - rho^2) fresh, rho = exp(-|dt| / tau_d), tau_d learned per code dimension (needs train(pairs=...)); 0 = off
+                trop_z_weight=0.0, trop_z_tau=1.0,   # V3 E5 / C4, opt-in: CRPS of the cold-point height (soft arg-min of T over 5-18 km, temperature tau K) over its training-row sd; 0 = off
                 derived_weight=0.0,         # REBUILD_PLAN T1: CRPS of the cold-point T (min T 5-18 km) and the jet maximum (max speed 5-16 km), each over its training-row sd
                 mean_mse_weight=0.0,        # RV1m: squared error of the ensemble mean (standardised); pulls the mean anomaly to the conditional mean (B5 slope < 1); 0 = off
                 mean_slope_weight=0.0,      # RV1m-b: (in-batch regression slope of obs on ensemble mean - 1)^2 per column, mean over columns; 0 = off
@@ -294,6 +297,13 @@ def mean_slope_penalty(s, y, fair=False, rel_floor=0.0, groups=None, min_share=0
     return ((slope - 1) ** 2).mean()
 
 
+def soft_coldpoint_z(T, z, tau=1.0):
+    """V3 E5 / C4: differentiable cold-point height. T (..., L) physical temperature on heights z (L,), softmax(-T / tau)
+    weights over the levels; tau -> 0 gives the arg-min height. Returns (..., 1) in the units of z."""
+    w = torch.softmax(-(T - T.amin(-1, keepdim=True)) / tau, -1)
+    return (w * z).sum(-1, keepdim=True)
+
+
 def mean_mse(s, y, fair=False):
     """RV1m: squared error of the M-member mean. E = (mu - y)^2 + var / M, so the plain form pays for a smaller spread;
     fair (RV1m-c) subtracts the unbiased var / M, leaving an estimate of (mu - y)^2 only."""
@@ -482,7 +492,36 @@ def lat_band_probs(lat, groups, w):
     return p / p.sum()
 
 
-def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=None, members=1, fill_top_idx=None, groups=None, obs_era5=None, val_only=None):
+def pair_index(tr_idx, pairs, pair_dt):
+    """V3 C5: partner links over all rows (pairs[i] = partner row, -1 none; pair_dt hours) -> (a, b, dt) as positions in
+    tr_idx, each pair once (a < b), both rows training rows."""
+    pos = np.full(len(pairs), -1, np.int64)
+    pos[tr_idx] = np.arange(len(tr_idx))
+    pr = np.asarray(pairs, np.int64)[tr_idx]
+    j = np.where(pr >= 0, pos[np.clip(pr, 0, None)], -1)
+    i = np.arange(len(tr_idx))
+    ok = (j >= 0) & (j > i)
+    return i[ok], j[ok], np.abs(np.asarray(pair_dt, np.float64)[tr_idx][ok])
+
+
+def pair_codes(e0, fresh, dt, log_tau):
+    """eps1 = rho eps0 + sqrt(1 - rho^2) fresh, rho = exp(-dt / tau) per code dimension; e0 / fresh (B, m, d), dt (B,)."""
+    rho = torch.exp(-dt[:, None, None] / torch.exp(log_tau)[None, None, :])
+    return rho * e0 + torch.sqrt((1 - rho * rho).clamp_min(1e-8)) * fresh
+
+
+def kept_pairs(d, m):
+    """V3 C5: the data file's row_pair / pair_dt_h (build_global --pair-share) restricted to the kept rows m (bool, all rows),
+    partner indices renumbered to the kept order; a partner outside m -> -1."""
+    assert "row_pair" in d and "pair_dt_h" in d, "pair_weight needs a data file built with build_global --pair-share"
+    rp = np.asarray(d["row_pair"], np.int64)
+    new = np.cumsum(m) - 1
+    ok = (rp >= 0) & m[np.clip(rp, 0, None)]
+    return np.where(ok, new[np.clip(rp, 0, None)], -1)[m], np.asarray(d["pair_dt_h"])[m]
+
+
+def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=None, members=1, fill_top_idx=None, groups=None, obs_era5=None, val_only=None,
+          pairs=None, pair_dt=None):
     """-> one checkpoint, or dict(members=[...]) when members > 1 (member k uses seed + k).
     groups (N,) int: row group ids for cfg balance_groups (dataset array row_group).
     fill_top_idx (N, 4) int8: with cfg fill_mask, the highest real height per row and variable (dataset array of the same name).
@@ -717,6 +756,18 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                 return p[..., trop_i].amin(-1, keepdim=True) / der_sd[0], torch.hypot(p[..., ju_i], p[..., jv_i]).amax(-1, keepdim=True) / der_sd[1]
             return sum(afcrps(a_, b_, cfg["crps_alpha"]) for a_, b_ in zip(ext(samples), ext(t))) / 2
 
+    if cfg["trop_z_weight"] and n_prof:   # V3 E5 / C4: the cold-point height as a target (A3)
+        _H = np.asarray(HEIGHTS, float)
+        tz_np = PROFILE.index("T") * len(HEIGHTS) + np.flatnonzero((_H >= 5000) & (_H <= 18000))
+        tz_h = torch.tensor(_H[(_H >= 5000) & (_H <= 18000)] / 1000.0, dtype=torch.float32, device=device)
+        tz_i = torch.tensor(tz_np, device=device)
+        tz_sd = float(safe(np.atleast_1d(soft_coldpoint_z(torch.tensor(ph[:, tz_np], dtype=torch.float32), tz_h.cpu(), cfg["trop_z_tau"]).std().numpy()))[0])
+
+        def trop_z_loss(samples, t):
+            def cz(x):
+                return soft_coldpoint_z(physical(x * ts_d + tm_d)[..., tz_i], tz_h, cfg["trop_z_tau"]) / tz_sd
+            return afcrps(cz(samples), cz(t), cfg["crps_alpha"])
+
     if cfg["bwind_weight"] and n_prof:   # T18: the bench's bwind cells (rebuild_exp.BW) as a training target
         _H = np.asarray(HEIGHTS, float)
         bw_np = np.stack([np.exp(-_H / sc) * np.gradient(_H) for sc in (1500.0, 6000.0)], 1)
@@ -885,6 +936,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             loss = loss + cfg["ri_weight"] * ri_loss(samples, t)
         if cfg["derived_weight"] and n_prof:
             loss = loss + cfg["derived_weight"] * derived_loss(samples, t)
+        if cfg["trop_z_weight"] and n_prof:
+            loss = loss + cfg["trop_z_weight"] * trop_z_loss(samples, t)
         if cfg["bwind_weight"] and n_prof:
             loss = loss + cfg["bwind_weight"] * bwind_loss(samples, t)
         if cfg["spd_tail_weight"] and n_prof:
@@ -1056,6 +1109,16 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             if k == 0:
                 log(f"deep_sup: {nb_ - 1} train-only heads ({sum(q.numel() for q in aux.parameters()):,} parameters), weight {cfg['deep_sup_weight']}")
 
+    pair_ab = None
+    if cfg["pair_weight"]:                           # V3 C5 (opt-in): paired-time energy score with learned per-dimension code memory
+        assert pairs is not None and pair_dt is not None, "pair_weight needs train(pairs=, pair_dt=) (build_global --pair-share)"
+        pa_, pb_, pd_ = pair_index(tr_idx, pairs, pair_dt)
+        assert len(pa_), "pair_weight: no pair with both rows in the training set"
+        pair_ab = (torch.from_numpy(pa_).to(store_dev), torch.from_numpy(pb_).to(store_dev), torch.from_numpy(pd_.astype(np.float32)).to(device))
+        for M in mem:
+            M["log_tau"] = torch.nn.Parameter(torch.full((M["model"].noise_dim,), math.log(cfg["pair_tau0"]), device=device))
+            M["tau_opt"] = torch.optim.Adam([M["log_tau"]], lr=cfg["pair_tau_lr"])
+        log(f"pair_weight {cfg['pair_weight']}: {len(pa_):,} training pairs, dt h {np.unique(pd_)[:6]}, tau0 {cfg['pair_tau0']} h")
     teacher = None
     if cfg["distill_teacher"]:                       # MF1: the student matches the teacher's samples; both must share one normalisation
         from tempest.generator import s25_models
@@ -1210,12 +1273,27 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                     set_pair_mask(None)              # validation and everything else keep all pairs
             if getattr(model, "aux_loss", None) is not None:   # H3: the gate's load-balancing penalty (already weighted by the model)
                 loss = loss + model.aux_loss
+            if pair_ab is not None:                  # V3 C5: own RNG draws only when on, so the default keeps its stream
+                pk = torch.randint(0, len(pair_ab[0]), (cfg["pair_batch"],), device=store_dev, generator=M["g"])
+                ia, ib, pdt = pair_ab[0][pk], pair_ab[1][pk], pair_ab[2][pk.to(device)]
+                ca, cb = Xc[ia].to(device).float(), Xc[ib].to(device).float()
+                ta_, tb_ = Xt[ia].to(device).float(), Xt[ib].to(device).float()
+                e0 = torch.randn(len(ca), cfg["m"], model.noise_dim, device=device)
+                e1 = pair_codes(e0, torch.randn_like(e0), pdt, M["log_tau"])
+                with torch.autocast("cuda" if gpu else "cpu", torch.bfloat16, enabled=gpu):
+                    sa_, sb_ = model(ca, cfg["m"], eps=e0), model(cb, cfg["m"], eps=e1)
+                S_ = torch.cat([phys_std(sa_.float()), phys_std(sb_.float())], -1)
+                Y_ = torch.cat([phys_std(ta_), phys_std(tb_)], -1)
+                loss = loss + cfg["pair_weight"] * energy_score(S_, Y_) / math.sqrt(Y_.shape[-1])
+                M["tau_opt"].zero_grad(set_to_none=True)
             x_data["y"] = None                       # GX22c: validation and other calls score against their own targets
             M["opt"].zero_grad(set_to_none=True)
             loss.backward()
             gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), float("inf"))  # measure only, no clipping
             pre_ = [p_[:, sl_].detach().clone() for p_, sl_ in M["widen_amp"]]
             M["opt"].step()
+            if pair_ab is not None:
+                M["tau_opt"].step()
             if pre_:
                 with torch.no_grad():
                     for (p_, sl_), q_ in zip(M["widen_amp"], pre_):
@@ -1269,6 +1347,7 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                       n_out=target.shape[1], linear_cols=linear_cols, product_pairs=pp, sp_offset=sp_offset, val_loss=M["best"],
                       **({"model_kw": model_kw} if model_kw else {}),
                       **({"obs_op_sigma_m": {v: float(torch.exp(x.detach())) for v, x in zip(cfg["obs_op_vars"], M["logsig"])}} if M["logsig"] is not None else {}),
+                      **({"pair_tau_h": torch.exp(M["log_tau"].detach()).cpu().tolist()} if "log_tau" in M else {}),
                       history=M["history"], train_years=[int(year[tr_idx].min()), int(year[tr_idx].max())], val_years_range=[int(year[va_idx].min()), int(year[va_idx].max())],
                       **(meta or {})) for M in mem]
         return ckpts[0] if members == 1 else dict(members=ckpts)
@@ -1339,7 +1418,8 @@ def main():
           fill_top_idx=d["fill_top_idx"][keep] if cfg.get("fill_mask") and "fill_top_idx" in d else None,
           groups=np.asarray(d["row_group"][keep]) if cfg.get("balance_groups") else None,
           obs_era5=np.asarray(d["obs_era5"][keep]) if cfg.get("obs_op") and "obs_era5" in d else None,
-          val_only=np.isin(np.asarray(d["row_point"][keep]), np.loadtxt(a.val_points, dtype=np.int64, ndmin=1)) if a.val_points else None)
+          val_only=np.isin(np.asarray(d["row_point"][keep]), np.loadtxt(a.val_points, dtype=np.int64, ndmin=1)) if a.val_points else None,
+          **(dict(zip(("pairs", "pair_dt"), kept_pairs(d, m))) if cfg.get("pair_weight") else {}))
     print(f"trained in {(time.time() - t0) / 60:.1f} min", flush=True)
 
 

@@ -3,10 +3,19 @@
 Tempest-ARKNET generates weather for Monte Carlo flight simulation, with amateur and research rocketry first. Give it a place anywhere on Earth and a time. It returns an ensemble of vertically coherent profiles: wind u and v, temperature and humidity at 44 heights from 10 m to 18 km above ground. It does the job NASA's Earth-GRAM does, but its spread follows the weather and is calibrated against real balloon soundings.
 
 This branch is the external-review copy: the current code plus the full research record. On it you can find:
-- the current code, in sync with the working tree on 2026-12-12;
+- the current code, in sync with the working tree on 2026-12-16;
 - the full research record, so reviewers can check every decision.
 
-## Where things stand (2026-12-12)
+## Where things stand (2026-12-16)
+
+- **V2 is frozen** (2026-12-12) and the Mode F layer port is served; V2 cleanup is done with numbers bit-for-bit.
+- **V3 stage 1** (data under 2 GB) is mostly done: spread calibration, variogram score, gust law, the Earth-GRAM 180-column output mirror, the 19-80 km upper extension refit against lidar, MLS, TIDI and COSMIC-2, and generator experiments on a small net (E3 smooth low-rank noise + fair variogram loss PASS).
+- **Main finding:** MERRA-2 upper T has a regime break at 2004-08 (MLS assimilation), so the 18-80 km network (F1a) must train in the MLS era (2005-2019).
+- **Next (stage 2):** finish the big data pulls, train F1a in the MLS era, judge it on independent truth, calibrate its spread and score 36-80 km against Earth-GRAM by ratio.
+
+See [docs/TESTING_AND_RESULTS_2026-12-16.md](docs/TESTING_AND_RESULTS_2026-12-16.md) for rows 0o1-0qf, and [docs/V3_WORKPLAN.md](docs/V3_WORKPLAN.md) / [docs/V3_FINAL_PLAN.md](docs/V3_FINAL_PLAN.md) for the V3 plans.
+
+### As of 2026-12-12
 
 - **Mode F retrain done:** a two-seed ensemble of the new recipe (`mf2r_rec_ens2`) passes; the D5 mix stays with lead-banded weights (0nt, 0ny, 0o0).
 - **Final combination blocks** A/B, D, F/G and I pass; the block H card pair is closed.
@@ -44,7 +53,10 @@ See [docs/TESTING_AND_RESULTS_2026-12-10.md](docs/TESTING_AND_RESULTS_2026-12-10
 | [docs/WHY_THIS_STRUCTURE.md](docs/WHY_THIS_STRUCTURE.md) | **Start here.** Each part of the system, why it was chosen, the experiments that decided it, and the alternatives rejected |
 | [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) | The measured scoreboard against Earth-GRAM, the weaknesses ranked, and the constraints |
 | [TRIED.md](TRIED.md) | Every idea already tried, condensed, so reviewers do not propose it again |
-| [docs/TESTING_AND_RESULTS_2026-12-12.md](docs/TESTING_AND_RESULTS_2026-12-12.md) | **Latest.** Mode F retrain, final combination blocks, flight realism, audits and the transfer-test plan, 2026-12-10 to 12-12 |
+| [docs/TESTING_AND_RESULTS_2026-12-16.md](docs/TESTING_AND_RESULTS_2026-12-16.md) | **Latest.** V2 freeze and layer port, V3 stage 1 experiments, stage 2 data, the F1a upper network and the MLS regime break, 2026-12-13 to 12-16 |
+| [docs/V3_WORKPLAN.md](docs/V3_WORKPLAN.md) | V3 operating plan: stage 1 items, stage 2 (big data / retrain) items, and the run log |
+| [docs/V3_FINAL_PLAN.md](docs/V3_FINAL_PLAN.md) | V3 design: the final model structure up to 80 km and the stage 2 plan |
+| [docs/TESTING_AND_RESULTS_2026-12-12.md](docs/TESTING_AND_RESULTS_2026-12-12.md) | Mode F retrain, final combination blocks, flight realism, audits and the transfer-test plan, 2026-12-10 to 12-12 |
 | [docs/TESTING_AND_RESULTS_2026-12-10.md](docs/TESTING_AND_RESULTS_2026-12-10.md) | Trials, independent-truth checks, software tests and engineering checks from 2026-12-07 to 12-10 |
 | [docs/FINAL_COMBINATION.md](docs/FINAL_COMBINATION.md) | The draft freeze configuration, layer by layer, with evidence rows and known limits |
 | [docs/FINISHING_PLAN.md](docs/FINISHING_PLAN.md) / [docs/FREEZE_CHECKLIST_DRAFT.md](docs/FREEZE_CHECKLIST_DRAFT.md) | What was finished before the freeze, and what the freeze itself must do |

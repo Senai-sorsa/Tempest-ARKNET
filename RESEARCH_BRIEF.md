@@ -58,6 +58,13 @@ This file gives a researcher the measured state of the system: what works, what 
 - Rate on the laptop: one generator arm trains in about 1 h and is benched in about 40 min.
 - Larger runs go on a university A100 cluster with a limited service-unit budget: short capped trials first, full runs only after a local win.
 
+## Update 2026-12-16
+
+- V2 was frozen on 2026-12-12. Its Mode F layer port (s150 + T10e tables) passed and is served.
+- V3 aims at one model to 80 km with all of V2's accuracy and the full Earth-GRAM output set. Stage 1 (data under 2 GB) is mostly done; see docs/TESTING_AND_RESULTS_2026-12-16.md.
+- The 18-80 km network (F1a) works, but MERRA-2 upper T has a regime break at 2004-08 (MLS assimilation), so it will train on 2005-2019 only.
+- Review questions: is MLS-era-only training enough data for 70-80 km winds? Is a per-band fallback to the shipped climatology layer the right guard? How should the overconfident upper spread be calibrated?
+
 ## Update 2026-12-12
 
 - **Mode F retrain done (block C).** Recipe confirmed on two seeds: conv 64, init from the plain net, lr 2e-4, T 12-18 km loss weight x3, bounded RH head (0nl). A single full-size net splits across seeds; a two-seed ensemble (`mf2r_rec_ens2`) passes every rule (0nt). The D5 mix stays, with lead-banded weights and the clim arm off at 0-2 days (0ny v3, confirmed on a second clim seed in 0o0).

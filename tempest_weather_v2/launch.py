@@ -200,20 +200,16 @@ class Launch:
             elif self._site is not None and self._site.elevation_m is not None:
                 self._elev = (float(self._site.elevation_m), "site-registry", [])
             else:
+                import contextlib
                 from tempest_weather_v2 import _net
-                prev_offline = _net._offline   # audit #41: restore the caller's setting, not the environment default
                 try:
-                    if self.offline:
-                        _net.set_offline(True)
-                    e = E.lookup(self.lat, self.lon)
+                    with (_net.offline_here() if self.offline else contextlib.nullcontext()):   # audit S1-13: this thread only, no global flip
+                        e = E.lookup(self.lat, self.lon)
                     self._elev = (float(e.m), e.source, ["elevation-source-" + e.source] if e.note else [])
                 except Exception as ex:   # noqa: BLE001  (all services failed, or offline)
                     self._elev = (None, "model-grid", ["elevation-from-model-grid"])
                     if self.verbose:
                         print(f"elevation lookup failed: {ex}")
-                finally:
-                    if self.offline:
-                        _net.set_offline(prev_offline)
         return self._elev
 
     # ---- time
@@ -567,7 +563,8 @@ class Launch:
         p = NC.predict(station, t_utc, history, int(lead))
         lat_s, lon_s, el_s = O.STATIONS[station]
         dist = O.haversine_km(self.lat, self.lon, lat_s, lon_s)
-        elev = float(self._ensure_pool()["samples"]["elevation_m"]) if self._pool is not None else (self.elevation_info()[0] or 0.0)
+        elev = float(self._ensure_pool()["samples"]["elevation_m"]) if self._pool is not None else self.elevation_info()[0]
+        elev = float(self._ensure_pool()["samples"]["elevation_m"] if elev is None else elev)     # audit S1-09: a raw (lat, lon) site offline gave 0 m
         if dist < O.OWN_STATION_KM:
             g = p["gain"]
             u, v = (p["clim"][i] + p["clim_sd"][i] * p["anomaly"][i] / g for i in (0, 1))
@@ -692,7 +689,8 @@ class Launch:
         t0 = r.cells_utc[len(r.cells_utc) // 2].astype("datetime64[s]").astype(datetime).replace(tzinfo=_tz.utc)
         from tempest_weather_v2.timeutil import as_utc
         stop = min(t0, as_utc(now)) if now is not None else t0              # a report cannot be newer than the real clock (audit S3-006: `now` may be naive UTC or an ISO string)
-        elev = float(self._ensure_pool()["samples"]["elevation_m"]) if self._pool is not None else (self.elevation_info()[0] or 0.0)
+        elev = float(self._ensure_pool()["samples"]["elevation_m"]) if self._pool is not None else self.elevation_info()[0]
+        elev = float(self._ensure_pool()["samples"]["elevation_m"] if elev is None else elev)     # audit S1-09: a raw (lat, lon) site offline gave 0 m
         tried, rejected = [], []
         for sid, dist, el in O.nearest(self.lat, self.lon, k=k, max_km=max_km):
             t, m = O.latest_report(sid, stop, hours=hours, fetch=fetch)
@@ -946,7 +944,9 @@ class Launch:
             vals["wind_10m_std"] = max(vals["gust"] - vals["wind_10m"], 0.0) / 3.0
         else:
             flags.append("gust-model-not-available")
-        site_decl = self._site.declination() if self._site else W.declination_deg(self.lat, self.lon, 2026.9)
+        mid = np.asarray(pool["launch_times"]).astype("datetime64[s]").astype("int64")
+        year = float(np.clip(1970.0 + np.median(mid) / (365.2425 * 86400.0), 2020.0, 2030.0))   # audit S1-18: the launch date, not a fixed 2026.9 (IGRF-13 SV, clipped to 2020-30)
+        site_decl = self._site.declination(year) if self._site else W.declination_deg(self.lat, self.lon, year)
         return Weather(vals, units=self.units, all_fields=all, label=label, flags=flags, provenance=self.provenance, trust=self.trust, declination=site_decl, notes=notes)
 
     def ground_wind_profile(self, percentiles=(10, 50, 90)):
@@ -1133,7 +1133,8 @@ class Launch:
         s = pool["samples"]
         meta = dict(format_version=FORMAT_VERSION, package_version=__version__, lat=self.lat, lon=self.lon, tz=self.tz_name, units=self.units, seed=self.seed, n=self.n,
                     site=self._site.name if self._site else None, window=pool["window"], modes=pool["modes"], elevation_source=pool["elevation_source"], flags=pool["flags"],
-                    provenance=self.provenance, day_share=pool["day_share"], obs={k: str(v) for k, v in self._obs.items()}, hrrr_note=self._hrrr["note"] if self._hrrr else None)
+                    provenance=self.provenance, day_share=pool["day_share"], obs={k: str(v) for k, v in self._obs.items()}, hrrr_note=self._hrrr["note"] if self._hrrr else None,
+                    created_utc=self.created.isoformat())   # audit S1-05: load() restores it, so stale() still sees the real age
         arrays = {f"s_{k}": np.asarray(v) for k, v in s.items()}
         arrays["launch_times"] = pool["launch_times"].astype("datetime64[s]").astype("int64")
         meta["sha256"] = _arrays_sha(arrays)                  # 5.2.20: the archive is hash-stamped; load refuses a file whose numbers changed
@@ -1159,6 +1160,8 @@ class Launch:
         if meta.get("site"):
             object.__setattr__(L, "_site", get_site(meta["site"]))
         object.__setattr__(L, "_loaded", True)
+        if meta.get("created_utc"):
+            object.__setattr__(L, "created", timeutil.as_utc(meta["created_utc"]))
         # the saved samples already carry the observations / HRRR anchor, but load does not restore them; keep the label so a reloaded file says what its numbers are
         notes, o = [], meta.get("obs") or {}
         n_obs = sum(not k.startswith("_") for k in o)
@@ -1171,9 +1174,7 @@ class Launch:
 
     def stale(self, now=None):
         """C1: True when the real clock has moved into a mode that differs from the one used (e.g. a climate estimate for a time that has since become a forecast)."""
-        now = now or datetime.now(timezone.utc)
-        if now.tzinfo is None:                                         # AU-17: a naive time is UTC, as everywhere else in the tool
-            now = now.replace(tzinfo=timezone.utc)
+        now = timeutil.as_utc(now or datetime.now(timezone.utc))      # AU-17: a naive time is UTC; audit S1-05: ISO strings too
         return (now - self.created).total_seconds() > 6 * 3600
 
     def __repr__(self):

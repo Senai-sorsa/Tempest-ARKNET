@@ -47,14 +47,15 @@ def test_fine_retie_keeps_mean_and_outer_levels():
     assert r(1) > r(4) > -0.1                                           # 15 min stays tied more than 120 min
 
 
-def test_fine_retie_api_off_by_default_and_exclusive():
+def test_fine_retie_api_on_by_default_and_exclusive():
     from tempest_weather import api
-    assert api.OPTIONS["coherence_fine_retie"] is False
+    assert api.OPTIONS["coherence_fine_retie"] is True                  # ON by default since 2026-12-12 (0o8)
     kw = dict(offsets=(0, 0.25, 1), n=200, seed=3)
     t = "2013-04-15T18:00:00+00:00"
-    a0, _ = api.atmosphere_sequence(32.0, -106.0, t, **kw)
-    a1, _ = api.atmosphere_sequence(32.0, -106.0, t, **kw)
     try:
+        api.OPTIONS["coherence_fine_retie"] = False
+        a0, _ = api.atmosphere_sequence(32.0, -106.0, t, **kw)
+        a1, _ = api.atmosphere_sequence(32.0, -106.0, t, **kw)
         api.OPTIONS["coherence_fine_retie"] = True
         b, ib = api.atmosphere_sequence(32.0, -106.0, t, **kw)
         api.OPTIONS["coherence_fine_law"] = True
@@ -64,7 +65,7 @@ def test_fine_retie_api_off_by_default_and_exclusive():
         except ValueError:
             pass
     finally:
-        api.OPTIONS["coherence_fine_retie"], api.OPTIONS["coherence_fine_law"] = False, False
+        api.OPTIONS["coherence_fine_retie"], api.OPTIONS["coherence_fine_law"] = True, False
     assert all(np.array_equal(x["u"], y["u"]) for x, y in zip(a0, a1))
     assert "sequence-fine-retie:afternoon-law-sgp-16-18utc" in ib[0]["quality"]
     from tempest_weather import _core

@@ -180,15 +180,16 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--rows", type=int, default=2000)
     ap.add_argument("--m", type=int, default=100)
-    ap.add_argument("--first-year", type=int, default=2024)
-    ap.add_argument("--last-year", type=int, default=2025, help="opt-in (C1): last gate-row year, <= 2025; default as before")
+    ap.add_argument("--first-year", type=int, default=2021)   # audit S3-02: default gate rows 2021 (as 0kj ran it), was 2024-25 (locked test years)
+    ap.add_argument("--last-year", type=int, default=2021, help="last gate-row year; 2024-25 only with TEMPEST_FINAL_GLOBAL=1, 2026 never")
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     from tempest.generator.train import load_npz
     d = load_npz(a.data)
     yr = np.asarray(d["year"])
-    assert a.last_year <= 2025, "never read 2026 rows"
+    if a.last_year >= 2026 or (a.last_year >= 2024 and os.environ.get("TEMPEST_FINAL_GLOBAL") != "1"):   # audit S3-02: fail closed on test years
+        raise SystemExit(f"export_onnx: gate rows through {a.last_year} would read locked test years (2024-25 need TEMPEST_FINAL_GLOBAL=1; 2026 never)")
     idx = np.flatnonzero((yr >= a.first_year) & (yr <= a.last_year))              # G stages never read 2026 rows
     if not len(idx):
         raise SystemExit(f"export_onnx: no gate rows in {a.first_year}-{a.last_year} in {a.data}")

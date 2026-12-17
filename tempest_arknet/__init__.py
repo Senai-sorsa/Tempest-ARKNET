@@ -4,6 +4,7 @@ Same interface as dynamics/tools/weather/earthgram. See api.py for usage and REA
 """
 from .api import (LaunchSite, MonteCarlo, Profile, TempestNotFound, check_install, global_atmosphere, is_installed,
                   launch_window, monte_carlo, profile, set_speed_of_sound)
+from .corridor import Corridor
 from .export import openrocket_wind_csv, summary_table
 
 # Model release label (not the pip version, which PEP 440 would normalise "1.001" -> "1.1"). 1.001 = the regional models + the
@@ -14,5 +15,5 @@ MODEL_NAME = "Initial Tempest"
 __all__ = [
     "LaunchSite", "Profile", "MonteCarlo", "profile", "monte_carlo", "launch_window", "global_atmosphere",
     "TempestNotFound", "check_install", "is_installed", "set_speed_of_sound",
-    "openrocket_wind_csv", "summary_table",
+    "openrocket_wind_csv", "summary_table", "Corridor",
 ]

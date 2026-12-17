@@ -25,7 +25,7 @@ from tempest_weather.sources.indices import Indices
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOX = dict(lat=(31.0, 34.0), lon=(-108.0, -101.0))      # default only; the assets carry their own grid and the check in atmosphere_set uses it
 M_CAL = 199
-OPTIONS = {"permute_blocks": True, "forecast_single_shift": True, "forecast_grid_elevation": True, "forecast_fill_top": True, "unbiased_blend": True, "ur5_sequence": True, "gust_speed_switch": True, "coherence_fine_law": False, "coherence_fine_retie": False}   # forecast_fill_top / unbiased_blend: audit 2026-11-14 plain bugs, ON by default, False = old behaviour (see _fill_forecast_top, _blend_rows)
+OPTIONS = {"permute_blocks": True, "forecast_single_shift": True, "forecast_grid_elevation": True, "forecast_fill_top": True, "unbiased_blend": True, "ur5_sequence": True, "gust_speed_switch": True, "coherence_fine_law": False, "coherence_fine_retie": True}   # forecast_fill_top / unbiased_blend: audit 2026-11-14 plain bugs, ON by default, False = old behaviour (see _fill_forecast_top, _blend_rows)
 #   # ur5_sequence (WD1, New_Plan 28.11 item 12, ON by default; False = old sequences): climate-mode sequences get the 10 m speed map + spread scale + regime chain of tempest_weather/ur5.py when the assets carry post/ur5
 #   # IL-139 (plain bug, ON by default since 2026-11-08; False = old slicing): shuffle the members inside every M_CAL block before the first n rows are kept, so a partial last block is a random subset, not its first rows; forecast_single_shift (AU-2, plain bug, ON by default; False = old line): forecast and past rows all move by elev - grid elevation; forecast_grid_elevation (AU-3, plain bug, ON by default; False = old request): Open-Meteo surface values asked for at the grid height, and moved there with a flag when the response is at another height
 
@@ -579,6 +579,8 @@ def atmosphere_set(lat, lon, when, n=1024, predicted=False, seed=0, elevation=No
                                         gmst=A["indices"].gmst_at(t_utc) if "gmst" in names else None,
                                 oni_lag3=A["indices"].oni_lag(t_utc) if "oni_lag3" in names else None)   # audit S6-001
         except Exception as e:  # noqa: BLE001  (network, unexpected response: the climate generator answers, and says so)
+            if mode == "forecast":                                          # audit S1-06: an explicit forecast request fails closed, never a silent climatology
+                raise RuntimeError(f"mode='forecast' was requested but the forecast failed: {type(e).__name__}: {e}") from e
             used, quality = "ai", ["fallback-mode", f"forecast-fetch-failed:{type(e).__name__}"]
             phys = None
     else:
@@ -689,7 +691,7 @@ def atmosphere_sequence(lat, lon, when, offsets=(-3, -2, -1, 0, 1, 2, 3, 4, 5, 6
             x[:, nh:2 * nh] += (b - x[:, nh])[:, None] * taper[None, :]
         for _, i in sets:
             i["quality"] = list(i["quality"]) + ["sequence-10m-wind:ur5-wd1"]
-    if OPTIONS["coherence_fine_retie"]:                                           # FR-13 0mf variant 2 (opt-in): afternoon re-tie of the fine u, v residual 100-3000 m (validated with coherence_fine_law off)
+    if OPTIONS["coherence_fine_retie"]:                                           # FR-13 0mf variant 2 (ON by default since 2026-12-12, 0o8; False = old behaviour): afternoon re-tie of the fine u, v residual 100-3000 m (validated with coherence_fine_law off)
         if OPTIONS["coherence_fine_law"]:
             raise ValueError("coherence_fine_retie was validated with coherence_fine_law off; switch one of them off")
         rr = np.random.default_rng(seed + 13)
