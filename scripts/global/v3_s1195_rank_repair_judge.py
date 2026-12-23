@@ -86,7 +86,7 @@ def build():
         print("built", r, "stages", list(st), flush=True)
 
 
-def run_j2(r, tag=TAG):
+def run_j2(r, tag=TAG, variant="low_rc6t"):
     """j2 unchanged, NOSS=1, variant low_rc6t, on the tag's cases: RB.load -> the tag's cases and truth, dev member files -> tag files."""
     import rebuild_bench as RB, earthgram_global as EG
     c = pd.read_csv(B + f"{tag}_cases.csv"); t = dict(np.load(B + f"{tag}_truth.npz")); assert list(t["case"]) == c.case.tolist()
@@ -100,7 +100,7 @@ def run_j2(r, tag=TAG):
             p = os.path.join(d, f"{tag}_{f}"); seen.append(f)
         return old_np(p, *a, **k)
     RB.load = lambda: (c, y, None, None); np.load = np_load; os.environ["NOSS"] = "1"
-    sys.argv = [J2, tag, FULL.format(r=r), SNAP, "low_rc6t"]
+    sys.argv = [J2, tag, FULL.format(r=r), SNAP, variant]
     try:
         g = runpy.run_path(J2, run_name="__main__")
     finally:
@@ -109,7 +109,7 @@ def run_j2(r, tag=TAG):
             os.environ.pop("NOSS", None)
         else:
             os.environ["NOSS"] = old_env
-    assert g["v"] == "low_rc6t" and len(g["c"]) == len(g["Z"]), "j2 did not end on low_rc6t"
+    assert g["v"] == variant and len(g["c"]) == len(g["Z"]), f"j2 did not end on {variant}"
     print("j2 read (mapped to t40):", sorted(set(seen)), flush=True)
     return g
 

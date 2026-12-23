@@ -1,0 +1,22 @@
+# Steps the keeper (scripts/queue/keep.sh) keeps alive. NAME|ENV|AFTER|TAG|OUT|COMMAND. Add a line for every step you queue; $OUT is set by enqueue.sh.
+laneE_t22||script|s1199|data/kit/v3/upper/laneE/s1199_judge_v1|data/kit/v3/gxs/laneE_t22.sh
+laneE_t23|WAIT_H=168|laneE_t22|s1200|data/kit/v3/upper/laneE/s1200_judge_v1|test -e data/kit/v3/s1200/storm_coef.npz || .venv/Scripts/python.exe -W ignore scripts/global/v3_s1200_fit_storm.py > data/kit/v3/upper/laneE/s1200_fit_v1.log 2>&1; .venv/Scripts/python.exe -W ignore scripts/global/v3_s1200_launch_day_judge.py $OUT
+laneE_t24|WAIT_H=168|laneE_t23|s1201|data/kit/v3/upper/laneE/s1201_judge_v1|.venv/Scripts/python.exe -W ignore scripts/global/v3_s1201_peak_judge.py $OUT
+laneE_t25|WAIT_H=168|laneE_t24|s1206|data/kit/v3/upper/laneE/s1206_judge_v1|CUDA_VISIBLE_DEVICES=-1 PYTHONPATH=. .venv/Scripts/python.exe scripts/global/v3_s1206_lim_judge.py "$OUT"
+nm_t41bench|PYTEST=0 WAIT_H=168 CUDA_VISIBLE_DEVICES=0|laneE_t25|nm_t41bench|data/kit/v3/upper/laneE/t41bench_v1|bash data/kit/v3/gxs/nm_t41bench.sh
+nm_1214|PYTEST=0 WAIT_H=168|nm_t41bench|nm_1214|data/kit/v3/upper/laneE/s1214_judge_v1|.venv/Scripts/python -W ignore scripts/global/v3_s1212_near_miss_rejudge.py s1214 $OUT
+nm_1213|PYTEST=0 WAIT_H=168|nm_1214|nm_1213|data/kit/v3/upper/laneE/s1213_judge_v1|.venv/Scripts/python -W ignore scripts/global/v3_s1212_near_miss_rejudge.py s1213 $OUT
+nm_1212|PYTEST=0 WAIT_H=168|nm_1213|nm_1212|data/kit/v3/upper/laneE/s1212_judge_v1|.venv/Scripts/python -W ignore scripts/global/v3_s1212_near_miss_rejudge.py s1212 $OUT
+nm_1215|PYTEST=0 WAIT_H=168|nm_1212|nm_1215|data/kit/v3/upper/laneE/s1215_judge_v1|.venv/Scripts/python -W ignore scripts/global/v3_s1212_near_miss_rejudge.py s1215 $OUT
+nm_1216|PYTEST=0 WAIT_H=168|nm_1215|nm_1216|data/kit/v3/upper/laneE/s1216_judge_v1|.venv/Scripts/python -W ignore scripts/global/v3_s1212_near_miss_rejudge.py s1216 $OUT
+bold_sl03|PYTEST=0 WAIT_H=168 CUDA_VISIBLE_DEVICES=0|nm_1216|sl03|data/kit/v3/upper/laneE/sl03_check_v1|.venv/Scripts/python -W ignore scripts/global/v3_sl_step0_checks.py sl03 $OUT
+bold_sl04|PYTEST=0 WAIT_H=168 CUDA_VISIBLE_DEVICES=-1|bold_sl03|sl04|data/kit/v3/upper/laneE/sl04_check_v1|.venv/Scripts/python -W ignore scripts/global/v3_sl_step0_checks.py sl04 $OUT
+bold_sl07|PYTEST=0 WAIT_H=168 CUDA_VISIBLE_DEVICES=0|bold_sl04|sl07|data/kit/v3/upper/laneE/sl07_check_v1|.venv/Scripts/python -W ignore scripts/global/v3_sl_step0_checks.py sl07 $OUT
+bold_sl02|PYTEST=0 WAIT_H=168 CUDA_VISIBLE_DEVICES=0|bold_sl07|sl02|data/kit/v3/upper/laneE/sl02_check_v1|.venv/Scripts/python -W ignore scripts/global/v3_sl_step0_checks.py sl02 $OUT
+bold_sl01|PYTEST=0 WAIT_H=168 CUDA_VISIBLE_DEVICES=0|bold_sl02|sl01|data/kit/v3/upper/laneE/sl01_check_v1|.venv/Scripts/python -W ignore scripts/global/v3_sl_step0_checks.py sl01 $OUT
+bold_sl05|PYTEST=0 WAIT_H=168 CUDA_VISIBLE_DEVICES=-1|bold_sl01|sl05|data/kit/v3/upper/laneE/sl05_check_v1|.venv/Scripts/python -W ignore scripts/global/v3_sl_step0_checks.py sl05 $OUT
+bold_sl06|PYTEST=0 WAIT_H=168 CUDA_VISIBLE_DEVICES=-1|bold_sl05|sl06|data/kit/v3/upper/laneE/sl06_check_v1|.venv/Scripts/python -W ignore scripts/global/v3_sl_step0_checks.py sl06 $OUT
+laneE_t26|WAIT_H=168|laneE_t25|s1207|data/kit/v3/upper/laneE/s1207_judge_v1|CUDA_VISIBLE_DEVICES=-1 PYTHONPATH=. .venv/Scripts/python.exe scripts/global/v3_s1207_pair_judge.py "$OUT"
+laneE_f27|PYTEST=0 THREADS=4 GREP="s1.208 fit"|-|s1208fit|data/kit/v3/s1208/stretch_coef|test -e data/kit/v3/s1208/stretch_coef.json || CUDA_VISIBLE_DEVICES=-1 PYTHONPATH=. .venv/Scripts/python.exe -W ignore scripts/global/v3_s1208_fit_stretch.py data/kit/v3/s1208/stretch_coef.json
+laneE_t27|WAIT_H=168|laneE_t26|s1208|data/kit/v3/upper/laneE/s1208_judge_v1|test -e data/kit/v3/s1208/stretch_coef.json || CUDA_VISIBLE_DEVICES=-1 PYTHONPATH=. .venv/Scripts/python.exe -W ignore scripts/global/v3_s1208_fit_stretch.py data/kit/v3/s1208/stretch_coef.json; CUDA_VISIBLE_DEVICES=-1 PYTHONPATH=. .venv/Scripts/python.exe -W ignore scripts/global/v3_s1208_inv_judge.py "$OUT"
+laneE_t28|WAIT_H=168|laneE_t27|s1209|data/kit/v3/upper/laneE/s1209_judge_v1|CUDA_VISIBLE_DEVICES=-1 PYTHONPATH=. .venv/Scripts/python.exe -W ignore scripts/global/v3_s1209_blend_judge.py "$OUT"

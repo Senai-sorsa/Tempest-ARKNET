@@ -1,0 +1,48 @@
+
+all: sites 23 site-months 91
+  wind  vs airports: ERA5 0.19 [0.08,0.28] | base raw 0.16 [0.07,0.26] | served 0.02 [-0.04,0.10] | recipe raw 0.25 [0.20,0.33]
+  wind  vs ERA5:     base raw 0.45 [0.30,0.59] | served 0.25 [0.13,0.36] | recipe raw 0.39 [0.25,0.50]
+  T     vs airports: ERA5 0.70 [0.53,0.83] | base raw 0.72 [0.59,0.82] | served 0.64 [0.52,0.74] | recipe raw 0.67 [0.54,0.79]
+  T     vs ERA5:     base raw 0.94 [0.87,1.00] | served 0.85 [0.80,0.91] | recipe raw 0.87 [0.77,0.96]
+
+nearest ERA5 point land: sites 10 site-months 40
+  wind  vs airports: ERA5 0.27 [0.17,0.40] | base raw 0.25 [0.16,0.38] | served 0.09 [0.02,0.17] | recipe raw 0.25 [0.17,0.37]
+  wind  vs ERA5:     base raw 0.67 [0.50,0.82] | served 0.28 [0.05,0.45] | recipe raw 0.55 [0.42,0.63]
+  T     vs airports: ERA5 0.85 [0.76,0.94] | base raw 0.85 [0.78,0.91] | served 0.76 [0.70,0.82] | recipe raw 0.78 [0.67,0.89]
+  T     vs ERA5:     base raw 0.96 [0.90,1.02] | served 0.86 [0.82,0.91] | recipe raw 0.88 [0.78,0.96]
+
+nearest ERA5 point sea: sites 13 site-months 51
+  wind  vs airports: ERA5 0.09 [-0.07,0.23] | base raw 0.05 [-0.04,0.18] | served -0.06 [-0.10,0.01] | recipe raw 0.25 [0.20,0.33]
+  wind  vs ERA5:     base raw 0.26 [0.06,0.43] | served 0.23 [0.09,0.35] | recipe raw 0.27 [0.07,0.43]
+  T     vs airports: ERA5 0.30 [0.08,0.48] | base raw 0.37 [0.24,0.45] | served 0.32 [0.24,0.42] | recipe raw 0.37 [0.34,0.43]
+  T     vs ERA5:     base raw 0.78 [0.47,1.34] | served 0.75 [0.57,1.30] | recipe raw 0.74 [0.58,1.21]
+
+tropics: sites 10 site-months 40
+  wind  vs airports: ERA5 0.09 [-0.05,0.21] | base raw 0.07 [-0.03,0.18] | served -0.05 [-0.10,0.01] | recipe raw 0.20 [0.15,0.27]
+  wind  vs ERA5:     base raw 0.38 [0.16,0.57] | served 0.32 [0.19,0.44] | recipe raw 0.34 [0.09,0.49]
+  T     vs airports: ERA5 0.40 [0.12,0.65] | base raw 0.42 [0.27,0.55] | served 0.35 [0.25,0.49] | recipe raw 0.40 [0.33,0.50]
+  T     vs ERA5:     base raw 0.76 [0.48,0.93] | served 0.69 [0.56,0.79] | recipe raw 0.67 [0.56,0.96]
+
+land tropics: sites 2 site-months 8
+  wind  vs airports: ERA5 0.13 [0.12,0.15] | base raw 0.16 [0.15,0.18] | served 0.02 [0.01,0.07] | recipe raw 0.11 [0.01,0.15]
+  wind  vs ERA5:     base raw 0.87 [0.76,0.94] | served 0.41 [0.37,0.44] | recipe raw 0.52 [0.13,0.79]
+  T     vs airports: ERA5 0.83 [0.63,0.96] | base raw 0.75 [0.63,0.84] | served 0.64 [0.47,0.75] | recipe raw 0.62 [0.61,0.63]
+  T     vs ERA5:     base raw 0.87 [0.84,0.94] | served 0.74 [0.72,0.74] | recipe raw 0.68 [0.61,0.92]
+
+23-50: sites 11 site-months 43
+  wind  vs airports: ERA5 0.31 [0.19,0.42] | base raw 0.27 [0.17,0.40] | served 0.12 [0.02,0.20] | recipe raw 0.31 [0.22,0.42]
+  wind  vs ERA5:     base raw 0.59 [0.38,0.74] | served 0.25 [0.04,0.40] | recipe raw 0.48 [0.31,0.59]
+  T     vs airports: ERA5 0.83 [0.71,0.91] | base raw 0.83 [0.75,0.90] | served 0.76 [0.70,0.81] | recipe raw 0.78 [0.65,0.89]
+  T     vs ERA5:     base raw 0.97 [0.91,1.04] | served 0.88 [0.83,0.94] | recipe raw 0.90 [0.80,0.99]
+
+land sites, mean by solar hour
+    ws_o  ws_e  ws_a  ws_m  ws_b     T_o     T_e    t2_a     T_m    t2_b   T10_b  calm_o  calm_e  calm_a  calm_m  calm_b
+h                                                                                                                       
+0   2.77  2.72  2.69  3.20  3.44  289.08  286.84  289.44  289.45  289.52  290.35    0.18    0.15    0.17    0.15    0.11
+3   2.58  2.63  2.61  3.08  3.10  287.88  285.71  288.19  288.16  288.19  288.81    0.21    0.15    0.18    0.16    0.14
+6   2.40  2.62  2.53  2.93  3.12  287.45  285.63  288.09  288.08  287.94  288.01    0.21    0.14    0.18    0.17    0.13
+9   3.26  2.98  2.76  2.94  3.48  292.01  289.35  291.29  290.87  290.56  290.29    0.16    0.15    0.16    0.17    0.11
+12  4.14  3.34  3.28  3.14  3.86  295.87  292.79  295.36  294.52  294.23  293.45    0.07    0.11    0.11    0.12    0.10
+15  4.71  3.39  3.30  3.24  4.01  296.55  293.23  295.68  295.03  295.21  294.84    0.06    0.09    0.11    0.12    0.08
+18  4.01  2.88  3.06  3.26  3.85  293.68  290.81  293.12  292.77  293.24  294.12    0.10    0.15    0.13    0.13    0.09
+21  3.07  2.71  2.81  3.22  3.49  290.78  288.13  290.76  290.66  290.83  291.96    0.14    0.14    0.16    0.15    0.11

@@ -62,8 +62,9 @@ def _hand_back(x, t):
     return np.take_along_axis(np.sort(x, 0), r, 0)
 
 
-def apply(T, lat, h, B, lim=2021, seed=11, keep=15, final=True, Pb=None):
-    """Members T (n, M, L) of cases at lat (n,) -> new T (float). Rows with a non-finite member are returned unchanged."""
+def apply(T, lat, h, B, lim=2021, seed=11, keep=15, final=True, Pb=None, extra=None):
+    """Members T (n, M, L) of cases at lat (n,) -> new T (float). Rows with a non-finite member are returned unchanged.
+    extra (n, M, L-1), optional: further upper lapse limits per member and layer (s1.207 Ri limit); the smaller is used. None = as before."""
     from scipy.optimize import isotonic_regression
     T0 = np.array(T, dtype=float, copy=True); h = np.asarray(h, float); out = T0.copy()
     ok = np.isfinite(T0).all((1, 2))
@@ -71,6 +72,8 @@ def apply(T, lat, h, B, lim=2021, seed=11, keep=15, final=True, Pb=None):
         return out
     Pb = balloon_tails(B, h, lim) if Pb is None else Pb
     X = T0[ok]; L = limits(X, np.asarray(lat)[ok], h, Pb, seed)
+    if extra is not None:
+        L = np.minimum(L, np.asarray(extra, float)[ok])
     j = h >= 300; zz = h[j]; ww = np.gradient(zz); lo = h[:-1]
     cl = np.concatenate([np.zeros((*X.shape[:2], 1)), np.cumsum(L[..., lo >= 300] * 1e-3 * np.diff(zz), -1)], -1)
     T2 = X.copy()

@@ -1,0 +1,16 @@
+USM00072469 40 cases; regional mode: ai | tempest generator (calibrated) | ['nominal']
+u 0-100 m  regional/station  +6.3 [-3.7,+15.4] | global/station  +8.3 [-1.7,+21.0] | regional/global  -1.8 [-14.8,+11.3] | bias reg +0.13 glo +0.84 | mean gap glo-reg +0.71, rms 1.20
+u 0.1-1 km regional/station  +2.3 [-4.3,+8.9] | global/station  +8.0 [-3.1,+22.2] | regional/global  -5.2 [-18.9,+8.0] | bias reg -0.08 glo +1.34 | mean gap glo-reg +1.42, rms 2.03
+u 1-5      regional/station  -2.0 [-6.1,+2.2] | global/station  -2.8 [-7.2,+3.0] | regional/global  +0.8 [-4.8,+5.8] | bias reg -0.91 glo -0.19 | mean gap glo-reg +0.72, rms 1.94
+u 5-12     regional/station  -2.8 [-7.8,+1.8] | global/station  -4.7 [-8.8,-0.3] | regional/global  +2.1 [-2.7,+7.2] | bias reg -1.39 glo -0.89 | mean gap glo-reg +0.50, rms 2.86
+u 12-18    regional/station  -0.1 [-4.5,+4.4] | global/station  -1.1 [-5.6,+3.6] | regional/global  +1.0 [-3.9,+5.4] | bias reg -1.89 glo -1.84 | mean gap glo-reg +0.05, rms 1.63
+v 0-100 m  regional/station  -2.6 [-8.1,+4.3] | global/station  +7.4 [-3.8,+20.4] | regional/global  -9.3 [-19.2,-0.5] | bias reg +0.08 glo +0.50 | mean gap glo-reg +0.42, rms 0.97
+v 0.1-1 km regional/station  +0.8 [-4.2,+6.1] | global/station  +3.9 [-2.2,+9.7] | regional/global  -3.1 [-8.5,+2.6] | bias reg +0.26 glo +0.76 | mean gap glo-reg +0.49, rms 1.03
+v 1-5      regional/station  -2.2 [-9.0,+3.4] | global/station  -5.3 [-10.8,-0.9] | regional/global  +3.2 [-2.4,+9.2] | bias reg +0.50 glo +0.29 | mean gap glo-reg -0.20, rms 2.10
+v 5-12     regional/station  -0.9 [-5.9,+4.5] | global/station  -5.1 [-10.1,-0.1] | regional/global  +4.4 [-0.9,+10.5] | bias reg -1.06 glo -0.48 | mean gap glo-reg +0.58, rms 3.12
+v 12-18    regional/station  -1.3 [-5.2,+3.0] | global/station  -1.8 [-5.5,+2.4] | regional/global  +0.6 [-3.8,+5.7] | bias reg +0.36 glo +0.19 | mean gap glo-reg -0.17, rms 1.61
+T 0-100 m  regional/station  -0.4 [-9.6,+8.5] | global/station  +4.1 [-11.4,+19.2] | regional/global  -4.3 [-17.6,+12.1] | bias reg +0.82 glo -1.58 | mean gap glo-reg -2.41, rms 3.00
+T 0.1-1 km regional/station  +4.8 [-4.7,+15.5] | global/station  +6.7 [-8.1,+20.6] | regional/global  -1.8 [-15.1,+17.9] | bias reg +0.97 glo -1.47 | mean gap glo-reg -2.44, rms 2.92
+T 1-5      regional/station  +3.3 [-6.0,+14.2] | global/station  -0.8 [-6.4,+5.3] | regional/global  +4.1 [-7.4,+14.7] | bias reg +0.62 glo -0.22 | mean gap glo-reg -0.84, rms 1.73
+T 5-12     regional/station  +2.3 [-3.6,+8.9] | global/station  +1.5 [-3.9,+7.4] | regional/global  +0.7 [-5.0,+7.4] | bias reg -0.19 glo -0.03 | mean gap glo-reg +0.16, rms 1.07
+T 12-18    regional/station  +2.7 [-2.2,+7.1] | global/station  +2.5 [-3.8,+9.4] | regional/global  +0.2 [-6.7,+7.3] | bias reg +0.28 glo +0.41 | mean gap glo-reg +0.13, rms 1.16

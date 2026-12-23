@@ -28,9 +28,11 @@ Read from `data/condensed/*_scores_by_height.csv` (CRPS relative to the station 
 |---|---|
 | `data/kit/rebuild/{dev,b5,t40,sel,cn,arm,armfit}_truth*.npz`, `*_cases.csv` | balloon truth (case, height) and station details. dev = 44 stations, 2022-23, 1056 cases; b5 = same stations, 2019-21, 1538; t40 = 40 more stations, 2022-23, 596 |
 | `docs/results/evidence/ledger.jsonl` | one line per compared pair: config difference and per-cell relative change with its interval |
-| `docs/results/evidence/plan_rows.jsonl` | every plan row with rule, result and verdict |
+| `docs/results/evidence/plan_rows.jsonl` | plan rows with rule, result and verdict. Exported before the newest rows; for those, read `docs/plans/V3_SPRINT_PLAN.md` |
 | `data/kit/runs.jsonl` | every run |
-| `docs/ideas/ideas.jsonl`, `docs/ideas/issues.jsonl` | ideas and open issues |
+| `docs/ideas/ideas.jsonl`, `docs/ideas/issues.jsonl` | ideas and open issues (`iss.21` lowest 30 m and `iss.22` parts that do not act as one draw are the newest) |
+| `docs/results/report-2026-12-23.md`, `docs/results/scripts_report_2026-12-23/` | the issue report, with the script and log behind each number |
+| `docs/gemini/` | how this branch is built and used, prompts, and a one-page state file |
 | `data/kit/rebuild/aud105/tropo_clim_v2.npz` | monthly tropopause height, 7483 points |
 | `docs/ideas/*/scripts_*/*.npz`, `data/kit/v3/{s11*,s1200,e0}/` | inputs and fitted parameters of single studies; see the script beside them or the plan row of the same id |
 

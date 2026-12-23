@@ -108,7 +108,7 @@ def part_b(seed, smoke):
     rp = REF.format(seed)
     if os.path.exists(rp) and not smoke:
         for ln in open(rp, encoding="utf-8"):
-            m = re.match(r"\s{2}(.{22}) .*?l2:\s+(-?\d+) % \|\s+(\S+ \[\S+\])", ln)
+            m = re.match(r"\s{2}(.+?)\s+l1:.*?l2:\s+(-?\d+) % \|\s+(\S+ \[\S+\])", ln)
             if m:
                 ref[m.group(1).strip()] = f"{int(m.group(2))} | {m.group(3)}"
         mine = {k: f"{share[k]:.0f} | {fmt(bal[k]).strip()}" for k in K}

@@ -1,12 +1,134 @@
 # Ideas already tried (condensed)
 
-This is a short list of ideas already tried on the local bench, so reviewers do not propose them again. Outcomes here are qualitative. The numbers for every experiment are in `docs/REBUILD_LOCAL_EXPERIMENTS.md` (from 2026-12-01), `docs/ALL_EXPERIMENTS.md` (earlier) and `docs/EXPERIMENT_INDEX_2026-12-04_to_06.md`. Earth-GRAM results appear only as relative differences. `docs/WHY_THIS_STRUCTURE.md` explains the adopted design.
+This is a short list of ideas already tried on the local bench, so reviewers do not propose them again. Outcomes here are qualitative. The numbers for every experiment are in `docs/results/REBUILD_LOCAL_EXPERIMENTS.md` (from 2026-12-01), `docs/results/ALL_EXPERIMENTS.md` (earlier) and `docs/EXPERIMENT_INDEX_2026-12-04_to_06.md`. Earth-GRAM results appear only as relative differences. `docs/WHY_THIS_STRUCTURE.md` explains the adopted design.
 
 - **Scoring:** "Better" or "worse" means CRPS and tail scores on the development years against the previous best arm and the reference atmosphere model.
 - **Status words:**
-  - **adopted:** in the current recipe.
+  - **adopted:** in the recipe at the time of that section.
   - **tie:** no gain worth the cost.
   - **rejected:** worse in at least one gated cell.
+- **Order:** the newest decisions come first. The sections after them are older (2026-12-01 to 12-12) and keep the wording of their date.
+
+## Decided after 2026-12-12
+
+Sources: [MASTER_PLAN](docs/plans/MASTER_PLAN.md) section 7 (ids like 0wp) and [the V3 plan](docs/plans/V3_SPRINT_PLAN.md) (ids like s1.135). Older closed lines with reasons: [V3_CLOSED_IDEAS](docs/plans/V3_CLOSED_IDEAS.md). All scores are from 2022-23 or earlier. "Recipe" is the tested 0-18 km stack that users do not get yet (see [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) section 3). "Opt-in" means a switch that is off by default.
+
+### Passed
+
+| Idea | Outcome | Row |
+|---|---|---|
+| Fine-tune: 6000 steps, step weight 1.0, larger T departure (GX23) | **adopted** in the recipe. Batch 8192 also passed, weakly | s1.70, s1.74, s1.75, s1.77, s1.85; 0tg |
+| Learning rate 4e-4 with the T anchor not faded aloft, 4000 steps | **adopted** in the recipe (6000 steps is worse there) | s1.82b, s1.92b, s1.95b; 0tn, 0u6 |
+| Ensemble mean taken over 3 seeds | **adopted**. 5 seeds give almost nothing more | s1.93b, s1.93e; 0ve |
+| Lapse-rate map at 10-200 m | **adopted**: more ground inversions, better boundary-layer depth | s1.40, s1.87c; 0sm |
+| Re-ordering of members after real balloons at 10-18 km (SimSchaake), u and v only | **adopted**. It has a side effect in the tropics, see s1.195 below | s1.94e, GX25b; 0wa |
+| 50/50 quantile blend with the base net above 11 km | **adopted**: T 12-18 km -0.9 to -1.0 % | s1.135, dr.01; 0wp |
+| 16k-batch base, aloft only | **adopted**: u 12-18 km -0.6 to -0.9 % | s1.136, dr.26; 0wq |
+| T member re-ordering | **adopted**: pressure ratio 18 km / 1 km about -7 % | s1.137, dr.02; 0wr |
+| Stable T target from 500 m | PASS: steep layers at 500-750 m 9.7 -> 3.9 % | s1.140, dr.25; 0wn |
+| Recipe steps as runtime code | done, bit for bit equal to the bench; **not wired into the api** | s1.106; 0wg |
+| 18-34 km chain refitted on years up to 2021 | done, but it did not beat the shipped chain, so that one stays (0wk) | s1.110, s1.112; 0wi, 0wj |
+| Three noise matrices at 24-34 km | PASS on one arm, tie on two | s1.138, dr.28; 0wt |
+| Member spread of u and v above 34 km from a table, then five numbers per member | opt-in, u passes; v ties | s1.158 (a), s1.159; 0wv, 0ww |
+| One joint wind draw per member at 36-77 km (v3) | opt-in PASS: 1 km steps -9.3 % | s1.182; 0x7 |
+| Right rate of rare winds at 19-34 km | opt-in PASS | s1.185; 0x10 |
+| Re-ordering of the default model's members | opt-in PASS: shears -32 to -54 % | s1.189; 0x9 |
+| Repair of that re-ordering | opt-in PASS: a further -16.6 / -12.5 % in shear, T steps -3.2 % | s1.196; 0x14 |
+| 20 flights that stand in for 100 | opt-in PASS for **0-18 km only**. The 0-80 km part was missed: largest shears +1.5 to +2.0 % | s1.197; 0x15 |
+| Launch-window memory per wind pattern | opt-in PASS: change over time -5.8 to -8.0 % | s1.198; 0x16 |
+| Pad-only launch-day mode | PASS after a retuned spread: 0-3 km CRPS -22 to -25 % | s2.14; 0sy |
+| Pad update tapered at 10-14 km | default | 0sab |
+| Turbulence scales tied to the profile | PASS | s2.15; 0sx |
+| Runtime without PyTorch, shipping check, OpenRocket and RASAero II export, hydrostatic re-integration, Max-Q bound | PASS | s2.02, s2.05-s2.07, s2.10, s2.11; 0sq, 0ss, 0st, 0su, 0sw |
+| Forecast fix at the start of a run | opt-in PASS | fc.09 |
+| Corridor flights and launch windows, first version | PASS | 0pd, 0pe, 0pf |
+| T and wind layers above 34 km from lidar, MLS and balance winds; F1a T with calibrated spread; half weight on F1a u | default | 0q1, 0q4, 0q5, 0qk, 0qr, 0qs, 0qy |
+| Boundary-layer depth constants; hydrostatic and Dryden fixes | default | 0r6, 0r7, 0s0, 0s4, 0s5 |
+| Boundary-layer depth from a climatology table | opt-in PASS | 0s6 |
+| Low-rank smooth noise plus variogram loss | PASS **on the small test net only**; not part of the recipe | 0qf, 0qo |
+
+### Ties (no gain worth the cost)
+
+| Idea | Row |
+|---|---|
+| Energy-score weight, stability target on the old recipe, cross-correlation and spread-skill losses | s1.76, s1.78, s1.79; 0t7, 0t8, 0t9, 0ta |
+| EMA with warm-up, antithetic noise pairs, more samples in the last steps, higher learning rate in head or tail | s1.90a, b, b2, g |
+| Richardson-number loss, inversion-tail loss | s1.90f, s1.90i |
+| Extra loss terms on GX23 (cspec02, cder05); GX24a stack | s1.84, s1.92 |
+| Noise tail thickness (Student-t nu 3 or 8) | s1.100b; 0w4, 0w5 |
+| Lapse-rate map split by latitude; lapse-rate cap as last step | s1.94a, dr.11; 0vt, 0ws |
+| Spectral and patch energy losses: passed on one seed, tied on the 4000-step recipe | s1.102c; 0vl, 0vp |
+| Learning-rate warm-up: small passes on two seeds, closed on the third | s1.95d; 0vr |
+
+### Tested and failed
+
+| Idea | Why | Row |
+|---|---|---|
+| 12,000 steps; 12,000 or 8,000 steps on later recipes | worse or no gain | s1.70b, s1.84d; 0tc, 0u4 |
+| Learning rates 5e-5, 3e-4, 5e-4, 6e-4 | 4e-4 stays | s1.71, s1.95a; 0t3 |
+| 8 loss samples; EMA without warm-up; departure probability .85; T departure 2.0 | worse in a gated cell | s1.72, s1.73, s1.80, s1.77; 0t2, 0t4, 0tb, 0tf |
+| Width 768 in place of 512 | T gets worse; more capacity is not the limit at this data size | s1.91; 0ug |
+| Weight averages of seeds or of checkpoints in one run | worse than the ensemble-mean swap | s1.90d, s1.92b, s1.93c; 0ub, 0vu |
+| Member pools of 3 seeds, also with recalibrated spread; seed mixture | mean and tails get worse, not the spread | s1.92c, s1.93a, s1.51; 0uc, 0uh, 0sh |
+| Vertical convolution head, frozen-base adapter, flow-matching refiner (6 arms) | no gain | s1.96a-c, s1.102a, s1.102b; 0vx, 0vw |
+| Multi-scale shear loss; strong weight on low levels | worse | s1.89a, s1.90c |
+| Last polish on 2010-21 only; harder weight on hard cases; jitter on the inputs | worse or closed | s1.97c, d, e; 0vv, 0w1, 0w3 |
+| 16k or 12k base everywhere; balloon rows in the base | better aloft, worse near the ground | s1.101; 0w9, 0wc, 0wf |
+| Sonde type as input; lagged ozone hole as input; QBO and solar flux above 18 km | no gain, or no headroom | s1.104a, s1.105, s1.53; 0wd, 0we, 0se |
+| Quasi-random noise at inference | closed | s1.100a |
+| Tropopause warp; quantile map for the cold point and the jet; cold-point loss | dead end | s1.43, s1.90e, 0qb; 0sn, 0ud |
+| Low-level spread inflation (DI-Cal v2); T departure ramp; stability targets on the small net | T gets worse, or no gain | s1.52, s1.42, s1.44; 0so, 0sg, 0sl |
+| Cleaned base targets and layer score; low-mode gain; splice gain; tie of variables in the loss | seeds disagree or a cell gets worse | s1.141, 142, 144, 145; 0wu, 0wx, 0wy, 0x2, 0x6 |
+| One base per seed; band map for u and v; spread per height; ridge fix of the mean; Student-t scale per height; bias fix at 19-34 km with trend or QBO lags; dry-static cap variants | closed by a check on the CPU, no training needed | dr.06, dr.09, dr.13, dr.15, dr.16, dr.19, dr.39 |
+| Daily tide in v; waves above 34 km; learned T noise shape | one or more rules missed | s1.158 (b), s1.175, s1.179; 0wz, 0x1, 0x4 |
+| v mean mixed with F1a above 34 km | better on every truth, but the 90 % range is too narrow | s1.158 (c), (d); 0x0 |
+| T height curve above 44 km | large gain on SABER and lidar, side rules missed. Two judgings | s1.177, s1.181; 0x3, 0x5 |
+| No jump at month ends, 19-90 km | the full set failed. **Parts (a) QBO and (b) wind table pass** and are an opt-in; the ozone part is closed | s1.188, s1.193; 0x8, 0xc |
+| Learned height links 19-34 km | near miss, one of four rules. Judged again as s1.213 | s1.183; 0xe |
+| Random numbers that change along a flight above 18 km | sizes wrong when served | s1.184, s1.203; 0xf |
+| Real detail between heights at 18-34 km | step size at 500 m too small | s1.186; 0x11 |
+| Wider, linked T above 34 km | T improves, steep layers remain. Judged again as s1.212 | s1.187; 0x12 |
+| Fine T structure for the recipe | two seeds pass, one port rule failed | s1.191; 0xa |
+| Daily tide under the joint draw; belts blended later | rule on belts missed | s1.192, s1.194; 0xb, 0xd |
+| Repair of the recipe's re-ordering in the tropics | high part good (1 km shear -14.4 %), low part failed. High part alone is s1.214 | s1.195; 0x13 |
+| Corridor likeness per wind pattern | 100-300 km -12.7 %, but landing +1.5 / +1.2 % and u-v link 1.19 (limit 1.1). Near miss | s1.199; 0x17 |
+| Fine detail made of pieces of real soundings | failed its strict rule offline | s1.202 |
+| Pad winds from recent balloons, also from other stations | gain -6.0 / -9.0 %, but other stations' balloons cost +4.5 / +1.4 %. Own balloons only is s1.216 | s1.205 |
+| Straight-line winds in old training balloons, preset form | failed as written offline. A form that masks these values is planned | s1.204 |
+| Localised pad update with one length (Gaspari-Cohn) | worse at 1-5 km | 0sa |
+| Mode F spread variants and station effects | no gain out of sample | 0pl, 0pm, 0pn |
+| Gust law with latitude terms | the hybrid form won | 0pa, 0pb |
+| Variogram loss alone; fewer independent members | worse | 0q6, 0qn, 0pq |
+| F1a: other shapes, year inputs, full wind weight | no gain | 0qc, 0qe, 0qx |
+
+### Never got a real test
+
+These are not failures. A new argument for or against them is welcome.
+
+- **Skipped or dropped before a run:** discrete regime gate (s1.41), snapshots from learning-rate restarts (s1.93d), a second overlay refit (s1.94f), 2500 steps (s1.95e), weight averaging over training (s1.90h), one set of fine-tunes (s1.143).
+- **Closed only by a pre-check:** cold-point and jet-core overlays (s1.94b, c), moisture-inversion overlay (s1.94d, not applicable).
+- **No verdict:** terrain head for places without a station (s1.45, s1.45a), split 36-76 km model (s1.47), surface-layer theory as a prior (s1.54), physical-invariant inputs (s1.99), moist lapse coupling (s2.16).
+- **Open checks above 18 km:** s1.113, s1.114, s1.116, s1.117 and most of s1.119 to s1.131.
+- **Known-station options:** pull toward the station's own past (dr.21, dr.34, s1.139). s1.209 is a related, separate row.
+- **Training ideas not run:** dr.07, dr.14, dr.17, dr.24, dr.27, dr.29, dr.30 (rows s1.146 to s1.150). dr.10 and dr.38 are parked. dr.04, dr.05 and dr.08 were replaced by others.
+- **Launch-day ideas not run:** a partial sounding fills in the rest (dr.32), lagged flow patterns (dr.33).
+- **Forecast fixes:** fc.01 to fc.08.
+- **Upper-air rows with a plan only:** s1.160 to s1.168, s1.172, s1.176, s1.178. Passed offline but not built: s1.173, s1.174, s1.180. Waits for the owner: s1.190.
+- **Need a download:** sl.08, sl.10. Not started: sl.09, sl.11 to sl.16.
+- **Rules set, not run:** wind curve below 50 m (s1.210), one 0-80 km call (s1.211). Proposed on 2026-12-23: daily cycle of the 10 m wind (s1.217), step at the box edge (s1.218), landing descent rule (s1.219).
+
+### Running or queued on 2026-12-23 (not tried yet)
+
+| Idea | Row |
+|---|---|
+| Launch-day update from one earlier balloon | s1.200, dr.31 |
+| Sharpest 100-200 m wind changes in the fine detail | s1.201 |
+| Softer limit on steep T layers | s1.206 |
+| Strong shear placed where the air is stable | s1.207 |
+| Ground inversions | s1.208 |
+| Site's own past blended in at 10 m to 1 km | s1.209 |
+| Near misses judged again; the rules were set after the first verdict | s1.212 to s1.216 |
+| Cheap screens of bold ideas | sl.01 to sl.07 |
 
 ## Generator (0-18 km column)
 
@@ -37,7 +159,7 @@ Adding sampled balloon departures to the training targets.
 | Extra wind spread, height-capped at 16 km | **adopted**, at a moderate factor |
 | Tropical temperature spread kept at 1× below 4 km | **adopted** |
 | Near-surface wind departures switched off | **adopted**: fixes the 0-1 km false-alarm tail |
-| Flow-dependent wind departures | queued |
+| Flow-dependent wind departures | **rejected** 2026-12-03 (T47): the 1-5 km wind tail moved the wrong way |
 
 ### Inputs
 
@@ -69,7 +191,7 @@ Adding sampled balloon departures to the training targets.
 |---|---|
 | Zero-initialised, altitude-decayed terrain head on a frozen trunk, grid elevation only | **rejected**: inert, nothing to learn |
 | The same head fed the true station elevation (trunk still sees the grid elevation) | **null**: the head did not move from zero in training; output equals the base model. Not evidence against true elevation; the head needs a start it can learn from |
-| k-nearest analog ensemble in the model's input space | diagnostic only: no sharper than the generator, so climate-mode inputs are near their ceiling for 1-5 km wind
+| k-nearest analog ensemble in the model's input space | diagnostic only: no sharper than the generator, so climate-mode inputs are near their ceiling for 1-5 km wind |
 
 ## Mode F (0-10 day forecast head)
 
@@ -78,7 +200,7 @@ Adding sampled balloon departures to the training targets.
 | Log-score weight in the loss | small weights **adopted**; larger weights plateau |
 | Climatology prior as an input | **adopted** |
 | Wider network, dropout, cosine schedule, memory-lean inputs | **adopted** |
-| Lead-dependent gate toward the climatology prior | small gain; being ported |
+| Lead-dependent gate toward the climatology prior | small gain; being ported at that time |
 | Fine-tune on IGRA balloon residuals | **adopted** as a separate site head; first positive skill for low-level strong winds at short leads |
 
 ## Other checks
@@ -101,11 +223,11 @@ Adding sampled balloon departures to the training targets.
 | T bank x1.7 capped at 10 km, plus the EESC input (SB2, SB4) | **adopted** (base sb4_ee) |
 | Balloon fine-tune on top of the sb4 base (T59 line) | **adopted**. The gain is real out of sample (B5f: trained to 2018, scored on 2019-21) |
 | Stratosphere anchor to the pre-fine-tune base from 11 km, 4.5 km taper (SB11b to SB11n, 13 lettered rungs b..n plus seed checks) | **adopted** as SB11n. It fixed the QBO-easterly and polar upper tails |
-| Upper RH via the anchor (SB11o, SB11r) | open: gains on GRUAN, loses on IGRA. SB11s next |
+| Upper RH via the anchor (SB11o, SB11r) | gains on GRUAN, loses on IGRA. The milder form SB11s (mix .25) was **adopted** on 2026-12-06 |
 | Terrain statistics, then directional slope at about 8 and 25 km (I5c, I5d, I5e, I5f) | **adopted** as I5f. Rough-terrain u / v 0-1 km improved, all-domain neutral |
 | Slope-tensor diagonal plus a 25 km TPI (I5h); upslope wind (I5g) | rejected |
-| Terrain second moments with upslope wind (I5i), split by height across two networks (I5n) or by a faded head (I5o) | open. I5i gains on rough terrain but costs upper T; I5o is running |
-| Shear energy-score term (RA24 at 0.1 / 0.3; RA24c at 1.0 / 3.0) | null at the low doses; RA24c running |
+| Terrain second moments with upslope wind (I5i), split by height across two networks (I5n) or by a faded head (I5o) | rejected. I5i gains on rough terrain but costs upper T; I5o failed its gate |
+| Shear energy-score term (RA24 at 0.1 / 0.3; RA24c at 1.0 / 3.0) | null at all doses (RA24c: turbulent layers stay at 8.0 %) |
 | Area-balanced fine-tune weights (RA40); location-only bias head (RA44) | null; rejected |
 | Transfer of the station-specific gain to unseen stations (RA38) | does not transfer; the terrain inputs (RA38c) partly do |
 | 1-5 km strong-wind tail: tail loss (T45, T45b, T59q), ballistic loss (T18), spread shrink or bank scale (T59o, WT2 to WT4) | all rejected or not confirmed out of time. The loss to Earth-GRAM 2016 comes from false alarms and sits at the climate-mode input ceiling (H3a) |
@@ -119,7 +241,7 @@ Adding sampled balloon departures to the training targets.
 | Post-hoc spread x1.1 for the layer-mean wind above 2 km (RA63b) and density at 5 km (DN1b) | **adopted**; per-season density factors (DN1c) rejected |
 | Learned terrain head (RA75a-e: flow state on/off, physics-only inputs, weight decay 1e-2 / 1e-1, held-out-station early stop) | rejected, line parked: on-network gain only, leave-out never better than no head |
 | Fair variogram term (RA78c), inversion-tail loss (RA78e) for near-surface inversions | rejected: ERA5 targets lack the inversions |
-| Balloon T departures up to 1 km in the fine-tune targets (RA78f) | partial: inversions return, members 0.3-0.55 K warm; de-biased version (RA78g) running |
+| Balloon T departures up to 1 km in the fine-tune targets (RA78f) | partial: inversions return, members 0.3-0.55 K warm; the de-biased versions followed: RA78h was the best near-surface arm but only partial |
 | Lapse-rate hinge penalties (RA23a-f), dry convective adjustment (RA23g) | rejected as training terms; post-hoc adjustment kept as a score-neutral realism option |
 | Launch-day observation head on real obs (RA77b, g, h, i, j); EnKF increment as input (RA77c) | candidates (opt-in): RA77i for real obs, RA77b for exact obs; RA77c deferred |
 | BUFR high-resolution 0-2 km soundings in the fine-tune (BUFR1 A/B) | tie, not adopted |

@@ -8,9 +8,10 @@ wrong output or a crash. Restating the general concern is not enough.
 ## Global mode (G stages, `scripts/global`, `tempest/geo`, `tempest/scoring/spatial.py`)
 1. **Holdout lock.** `tempest.geo.holdout.check` refuses locked places and valid times >= 2026-07-01. It is
    switched off only when `TEMPEST_FINAL_GLOBAL=1`, which is for stage G6 alone. That switch is the design,
-   not a bypass. Every G-stage reader runs `check` (`global_store.points/month/extra/hres`, `balloon_cov.pairs`).
-2. **Training years end in 2023; 2024-25 are the test years.** `tropo_clim.fit` refuses `last > 2023` on purpose.
-   `score.py --first-test-year` overrides `val_years` on purpose (walk-forward windows).
+   not a bypass. An opt-in `max_year` makes the year limit stricter. Every G-stage reader runs `check` (`global_store.points/month/extra/hres`, `balloon_cov.pairs`).
+2. **2024 and later are locked for the final test.** V3 work fits on years up to 2021 and judges on 2022-23. Older code
+   still allows fits up to 2023: `tropo_clim.fit` refuses only `last > 2023`, on purpose.
+   `tempest/scoring/score.py --first-test-year` overrides `val_years` on purpose (walk-forward windows).
 3. **The global store is daily (one UTC hour per day).** This was measured. It is a broad prior and a RAM limit;
    the regional boxes stay hourly. It is not a sampling bug.
 4. **`train.py` `store_dtype = "cpu" / "cpu_fp16"` does not pin memory.** Pinning a whole multi-GB host store
@@ -40,16 +41,18 @@ wrong output or a crash. Restating the general concern is not enough.
     `couple(method='gaussian_copula')` is opt-in and documents that it loses tail dependence. The low
     co-extreme rate is a known limit (plan item G3b), not a code bug.
 17. **Zero surface-pressure spread is a known modelling limit.** It is not a code bug.
-18. **Off-by-default flags are rejected experiments kept as opt-ins.** Do not recommend turning them on:
+18. **Off-by-default flags are of two kinds.** V3 repairs that passed their test wait for adoption (see `TRIED.md`).
+    The following are rejected experiments kept as opt-ins. Do not recommend turning them on:
     trust blend, PIT recal alone, shear patches / shear losses, seasonal widths beyond RH and surface, median
     shifts, 8-seed ensembles, token generator, driver interactions, Chronos-2 indices, Student-t noise, ctx_sep,
     SIREN w0 = 15, w768, terrain overlay, fill_mask, Sobol noise.
 
 ## Package layout and runtime
-19. **Three packages on purpose:** `tempest` (training), `tempest_weather` (numpy-only runtime) and
-    `tempest_weather_v2` (user API). The copied numerics are parity-tested (`tests/test_tool_parity.py`), and the
+19. **Four packages on purpose:** `tempest` (training and output), `tempest_weather` (V1, numpy-only runtime),
+    `tempest_weather_v2` (V2 site tool and the CLI) and `tempest_arknet` (the public API now). The copied numerics are parity-tested (`tests/test_tool_parity.py`), and the
     shared sites are guarded by `tests/test_sites_agree.py`.
-20. **`tempest/output/atmosphere.py` is a scripts-only dev copy.** The shipped path is `api._cut`.
+20. **`tempest/output/atmosphere.py` is a scripts-only dev copy.** The V1 runtime path is `_cut` in
+    `tempest_weather/api.py`.
 21. **Python >= 3.12 is required** (`pyproject.toml`), so newer f-string syntax is valid.
 
 ## Geometry and flight
@@ -70,7 +73,8 @@ wrong output or a crash. Restating the general concern is not enough.
     normalise "1.001" to "1.1", so `pyproject.toml` keeps its own version.
 28. **`train.py` `derived_weight` defaults to 0.** It is an opt-in loss term under test, so the default
     training is unchanged.
-29. **`ROADMAP.md` is the plan this code is built towards.** Results and experiment logs are private on purpose.
+29. **`ROADMAP.md` is the plan this code is built towards.** Results and logs are in
+    `docs/results/` and `bundles/`. Only locked years, held-out places, Earth-GRAM values, MERRA-2 data and large files are left out.
 
 ## From the 2026-12-01 blueprint review (reported as bugs; checked; not bugs, or only partly)
 30. **`energy_score` `.norm()` NaN gradient on equal members** (`tempest/generator/model.py`). The gradient of a
@@ -96,19 +100,28 @@ wrong output or a crash. Restating the general concern is not enough.
     climatology; there is none off-station. This is the documented behaviour, not a silent fallback.
 37. **`features.FEATURES` is a module global.** One test changed it and leaked into later tests; that test now restores
     it. The global itself is the existing design.
-38. **Four tests skip on this branch.** They need `data/` or `models/`, which are not published here.
+38. **Tests that need `data/` or `models/` skip or fail on this branch**, because those files are not published here.
+    The number was not counted again on 2026-12-23.
 39. **Absolute Earth-GRAM numbers are withheld** (`[GRAM value withheld]`). Comparisons are ratios or differences only.
     Earth-GRAM itself is not on this branch.
 40. **The scripts' year checks refuse 2024-2026 scoring and any 2026 read** unless a final-test flag is set. These are
     deliberate locks for an unbiased final test, not bugs.
-41. **`docs/MASTER_PLAN.md` §7 mixes a table (rows 0eq on) and bullets (older rows).** The format changed on 2026-12-08.
+41. **`docs/plans/MASTER_PLAN.md` §7 mixes a table (rows 0eq on) and bullets (older rows).** The format changed on 2026-12-08.
 
 ## Added 2026-12-12 (by design; see docs/TESTING_AND_RESULTS_2026-12-12.md)
-42. **Two tests fail on this branch** (`test_coherence_fine::test_fine_retie_api_off_by_default_and_exclusive`,
-    `test_0m9_subgrid_t::test_subgrid_t_needs_raw_wind`): they load model assets that are not published here. Both pass
-    in the full tree.
-43. **Scores are pooled over all bench stations.** Per-region transfer is not yet checked (planned TR1-TR4); a pooled
-    gain is not proof that a piece helps everywhere.
+42. **Two known examples of item 38** (`test_coherence_fine::test_fine_retie_api_off_by_default_and_exclusive`,
+    `test_0m9_subgrid_t::test_subgrid_t_needs_raw_wind`): they load model assets that are not published here. Both passed
+    in the full tree on 2026-12-12.
+43. **Scores are pooled over all bench stations.** A pooled gain is not proof that a piece helps everywhere. The transfer
+    tests by latitude band were run (rows 0o2, 0o3): a band with no fit stations loses .4-1.2 points in some cells.
 
-Full verdict tables are in the main branch: `docs/reviews/triage/*.md`, `docs/GEMINI_BUGS_2026-11-09.md`,
-and `New_Plan.md` sections 28.12-28.13.
+## Added 2026-12-23 (known and listed; see docs/results/report-2026-12-23.md)
+44. **The wind is constant below 10 m** and a straight line from 10 to 50 m. Known limit G1, row s1.210.
+45. **The api loads an older model than the recipe described in the documents.** Known, P1.
+46. **The default top is 30 km,** although the chain reaches 80 km and above. Known, P4.
+47. **The V3 repairs are off by default** (for example `GLOBAL_REORDER`, `STRAT_TAILS`). That is a project rule: off means
+    unchanged output, bit for bit. No single setting turns on all of them yet (P2).
+48. **The 10 m wind has almost no daily cycle** in the served model. Known fault G0, row s1.217. A cause or a fix is welcome.
+
+Full verdict tables: `docs/reviews/triage/*.md`, `archive/docs/GEMINI_BUGS_2026-11-09.md`,
+and `archive/New_Plan.md` sections 28.12-28.13.

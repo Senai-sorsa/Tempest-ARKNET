@@ -31,6 +31,8 @@ GPU step: set `CUDA_VISIBLE_DEVICES=0` in COMMAND. Queue only one heavy GPU step
 
 Dry test of a new chain: `QDIR=<scratch>/q UDIR=<scratch>/q PYTEST=0 bash scripts/queue/enqueue.sh dry_a - x <scratch>/q/x 'echo "x verdict: ok"'`.
 
+**Keep it alive:** also add the step to `scripts/queue/jobs.txt` (same fields as `enqueue.sh`). `bash scripts/queue/keep.sh` starts a detached keeper that restarts listed steps that were killed or stopped; run it once after a reboot. `keep.sh report` prints one result line per listed step. What to do with the results: `docs/plans/QUEUE_AGENT_NOTES.md`.
+
 ## 2. How to write an experiment so it can run unattended
 
 Each experiment is one judge script, `scripts/global/v3_sNNNN_<name>_judge.py OUT [--smoke]`:

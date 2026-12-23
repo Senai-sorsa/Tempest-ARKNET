@@ -1,0 +1,13 @@
+136 sites 816 rows; 64 members, honest coverage about .87; rho in %
+T    bias -0.05 [-0.37, 0.24]  rms 4.28  sd of site means 1.76  member sd 3.28  inside 0.79 [0.75, 0.82]
+     by site height (<200, 200-800, >800 m): bias [-0.01, -0.14, -0.1] inside [0.78, 0.82, 0.79] sites [84, 33, 19]
+     worst site means {'RSM00024908': 6.02, 'IRM00040754': -4.78, 'IRM00040856': 4.64, 'CAM00071867': -4.62}
+p    bias 46.66 [-21.01, 125.02]  rms 729.12  sd of site means 415.77  member sd 604.84  inside 0.86 [0.83, 0.88]
+     by site height (<200, 200-800, >800 m): bias [40.0, 97.52, -12.22] inside [0.88, 0.81, 0.84] sites [84, 33, 19]
+     worst site means {'CHM00056492': 1813.13, 'RSM00032540': 1469.73, 'KZM00036003': 1361.28, 'GMM00010113': 1256.57}
+rh   bias -0.92 [-2.28, 0.46]  rms 15.53  sd of site means 8.83  member sd 10.66  inside 0.74 [0.71, 0.78]
+     by site height (<200, 200-800, >800 m): bias [-1.03, 0.57, -3.01] inside [0.73, 0.79, 0.7] sites [84, 33, 19]
+     worst site means {'CHM00056029': 41.94, 'USM00072582': -31.04, 'INM00042079': -29.18, 'CIM00085586': -19.78}
+rho  bias 0.07 [-0.08, 0.20]  rms 1.92  sd of site means 0.84  member sd 1.43  inside 0.81 [0.77, 0.84]
+     by site height (<200, 200-800, >800 m): bias [0.05, 0.14, 0.03] inside [0.8, 0.85, 0.75] sites [84, 33, 19]
+     worst site means {'RSM00024908': -3.58, 'RSM00032540': 2.58, 'IRM00040754': 2.12, 'IRM00040856': -2.02}

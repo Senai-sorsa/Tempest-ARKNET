@@ -1,4 +1,18 @@
-# Repo map: where everything is (2026-12-21)
+# Repo map: where everything is (2026-12-23)
+
+**On the `gemini-research` branch** some paths below differ, because large and local files are left out:
+
+| Path in the working repo | On this branch |
+|---|---|
+| `data/kit/ledger.jsonl`, `data/kit/plan_rows.jsonl` | `docs/results/evidence/` |
+| `data/kit/rebuild/results.jsonl` | `data/condensed/results_latest.csv.gz` (latest rows) |
+| `data/kit/runs.jsonl` | present |
+| run logs and queue scripts, such as `data/kit/v3/gxs/*.log` | packed in `bundles/`; find them in `bundles/INDEX.csv` |
+| large arrays in `data/` | summaries in `data/condensed/` (see `DATA_GUIDE.md`) |
+| `data/raw/`, `models/`, `out/` | not here |
+
+Only on this branch: `bundles/`, `data/condensed/`, and the root files `RESEARCH_BRIEF.md` (current state),
+`TRIED.md` (ideas with verdicts), `ROADMAP.md` (stages), `GEMINI.md` (known non-bugs) and `DATA_GUIDE.md` (data).
 
 This file lists every top-level folder, grouped by job, with its entry file and its state:
 **live** (used now), **legacy** (still imported or cited, so it stays put, but no new work goes there),
@@ -34,6 +48,9 @@ without moving anything.
 | Shipped global runtime (no torch) | `tempest/output/global_atmosphere.py` -> `tempest_arknet/api.py`; `tempest/runtime/` |
 | GPU job queues and their logs | `scripts/queue/` (shared shell helpers); queues and logs in `data/kit/v3/gxs/` (not in git) |
 | Queue an experiment so it runs past usage limits | `bash scripts/queue/enqueue.sh NAME AFTER TAG OUT 'COMMAND'`, check with `bash scripts/queue/status.sh`; how-to: `ExpirmentationGuide.md` |
+| Work through finished queue steps and queue the next ones | `docs/plans/QUEUE_AGENT_NOTES.md`; `bash scripts/queue/keep.sh report`; after a reboot `bash scripts/queue/keep.sh`; step list `scripts/queue/jobs.txt` |
+| Newest list of known issues | `docs/results/report-2026-12-23.md` |
+| Build, check and push the Gemini branch; prompts for Gemini | `docs/gemini/` |
 | Run records (who ran what, git state, args) | `tempest/runinfo.py` -> `data/kit/runs.jsonl` and `<out>.run.jsonl` (not in git) |
 | Paired-change ledger | `scripts/ledger_build.py` -> `data/kit/ledger.jsonl` (not in git) |
 | Every written plan row with verdict, levers, ideas, reason tags | `scripts/plan_rows.py` -> `data/kit/plan_rows.jsonl` (not in git; LEDGER_REPORT §12) |

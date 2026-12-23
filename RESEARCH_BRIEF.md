@@ -1,248 +1,194 @@
-# Research brief: where Tempest stands against Earth-GRAM, and why (2026-12-03, updated 2026-12-07)
+# Research brief: where Tempest-ARKNET stands (2026-12-23)
 
-This file gives a researcher the measured state of the system: what works, what loses, and what we believe the causes are. Read it with `TRIED.md` (ideas already tried) and `ROADMAP.md` (the stages). All numbers are relative CRPS changes on our development bench unless stated. Negative = better.
+This file gives a researcher the present state: what the tool is, what we want, what is measured, what is open, and the limits any proposal has to respect. The earlier brief (2026-12-03, with updates to 2026-12-17) is kept in [docs/results/RESEARCH_BRIEF_HISTORY_2026-12-17.md](docs/results/RESEARCH_BRIEF_HISTORY_2026-12-17.md). Where they disagree, this file wins.
 
-## 1. The system in one page
+How to read the numbers:
+- CRPS is the score of a whole ensemble: lower is better, and a minus sign means better.
+- Truth is balloons of 2022-23 unless stated. Fits use data up to 2021.
+- Earth-GRAM results are ratios or win / tie / loss only.
+- "Served" is what a user gets today. "Recipe" is the best tested stack, which is not wired in yet.
+- Ids such as s1.196 are rows of [the plan](docs/plans/V3_SPRINT_PLAN.md). Ids such as 0x14 are records in [MASTER_PLAN](docs/plans/MASTER_PLAN.md) section 7. Codes such as G0 or P1 are sections of [the issue report](docs/results/report-2026-12-23.md).
 
-**Task.** Given a place (any lat/lon/elevation on Earth) and a time, generate an ensemble of realistic vertical profiles of u, v, T and RH. The profiles are used for launch-vehicle and balloon trajectory work, the same job NASA's Earth-GRAM does.
+## 1. The goal
 
-**Vertical grid.** 44 heights above ground: 10, 50, 100, 150, 200, 300, 500, 750, 1000, 1250, 1500, 2000 m, then every 500 m from 2.5 to 18 km (`tempest/profiles/to_heights.py`). There are 4 variables, so a profile has 176 values. Above 18 km (to 80 km) is planned, not built.
+Set by the project owner on 2026-12-23 (plan section 1.0), for climatology mode, 0-80 km:
 
-**Generator** (`tempest/generator/model.py`, `train.py`, `s25_losses.py`):
-- An engression-style generator (Shen & Meinshausen 2023): noise is an input to the network, and training uses proper scores only, with no adversary and no likelihood.
-- Layout follows ECMWF AIFS-CRPS and DeepMind FGN. It has 4 residual MLP blocks, 512 wide, about 2.8 M parameters. One 32-dimensional noise vector (8 of the dimensions are Student-t, nu = 4) shifts and scales every block's layer norm.
-- There are 4 independently trained seed members, pooled at sampling time.
-- **Loss:** a fully fair per-value CRPS (alpha = 1, 4 samples per row), plus these extra terms:
-  - 0.1 × joint energy score;
-  - 0.5 × CRPS on height-to-height steps (shear);
-  - small variogram, cold-point and jet-extreme terms;
-  - a derived-quantity term;
-  - a small along-height spectral CRPS term.
-- **Inputs** (72 cond inputs in the shipped bundle_v3; 168 in GX22k, i.e. 72 + 96 rebuild extras):
-  - place statics (orography, land fraction, coast distance, terrain roughness), with raw lat/lon hidden from the network;
-  - season and solar hour;
-  - climatology inputs: per-place harmonic mean and spread tables built from ERA5, plus EOF scores;
-  - climate indices: ONI, QBO 30/50 hPa, WWV;
-  - a polar-vortex driver (polar-cap 50 hPa T, daily, lagged);
-  - daily AO/AAO.
-- **Training data:**
-  - targets are ERA5 profiles (1991-2021, about 1 M rows at about 1,000 global points, one hour per day);
-  - plus a **departure bank**: sampled balloon-minus-ERA5 differences (IGRA, years ≤ 2021) added to the targets to restore representativeness error.
-- **Best arm on 2026-12-03 (T46c; superseded, see the 2026-12-06 update):** the bank is at half strength for winds near the ground and full strength from 1 km, with winds × 1.3 from 3 km. The bank is height-capped at 16 km.
+1. No known fixable loss against Earth-GRAM climatology.
+2. Clearly more useful than Earth-GRAM for flight simulation and rocketry. Working measure: at least 5 % better on most flight measures, a loss on none.
+3. Very accurate from 0 to 100 ft (0-30 m).
 
-**Mode F** (`tempest/forecast/modeF_global.py`): a separate 0-10 day head. It takes deterministic or ensemble NWP forecast columns plus the climatology prior and outputs a per-value Gaussian (mean shift, log spread), trained on closed-form CRPS with a small log-score weight. It has two heads:
-- a **grid head**, trained on ERA5 truth;
-- a **site head**, fine-tuned on IGRA balloon residuals.
+On top of all three: **one continuous 0-80 km profile from one call and one setting, with no visible join, keeping all accuracy reached so far.** That is row s1.211: rules set, not built.
 
-**Bench.**
-- **Data and scores:** DEV = 2022-23 at 44 IGRA comparison stations worldwide, 1,056 cases, truth = the real balloon sounding. Scores:
-  - CRPS by variable and height band (0-1, 1-5, 5-12, 12-18 km);
-  - threshold-weighted CRPS for tails (speed > station q90, T > q90, and so on);
-  - variogram score (vertical structure);
-  - profile metrics: tropopause minimum T (minT 5-18), jet maximum (jetmax 5-16), shear;
-  - miss rates (truth outside the 5-95 % and 1-99 % ensemble range; nominal 0.10 / 0.02).
-- **Locks:**
-  - Nothing is tuned on 2024 or later.
-  - 2025-26 are never scored.
-  - There is a list of held-out stations.
-  - Fine-tune data is from 2021 or earlier.
+## 2. The tool
 
-**Competitors on the same bench:**
-- Earth-GRAM 2016 (NCEP data);
-- Earth-GRAM 2024b, run for real with its MERRA-2 data (the current public release; this is the target);
-- a station's own 1991-2020 sounding climatology;
-- a plain MERRA-2 monthly climatology used as a Gaussian ensemble.
+You give a place, a date and an hour. The tool draws an ensemble of profiles of wind (u, v), temperature, humidity, pressure and density. There are two uses: climatology (no weather known) and day of launch (a forecast or a pad measurement comes in).
 
-**Hardware:**
-- A laptop: RTX 5070 Laptop GPU (12 GB) and 32 GB RAM, of which about 6-8 GB is usually free while jobs run. At most one GPU job and one CPU job at a time.
-- Rate on the laptop: one generator arm trains in about 1 h and is benched in about 40 min.
-- Larger runs go on a university A100 cluster with a limited service-unit budget: short capped trials first, full runs only after a local win.
+| Height | Part |
+| --- | --- |
+| 0-10 m | wind held constant at its 10 m value |
+| 10-50 m | straight line between the two lowest model heights |
+| 0-18 km | generator: 4 MLP blocks x 512, about 2.8 M weights, 44 heights, 32 random numbers fed in through layer-norm scaling. Loss: fair CRPS plus energy, shear and variogram terms. Trained on ERA5, then a short fine-tune on balloons up to 2021. Post steps reorder and rescale the members |
+| 18-34 km | regression chain on the member's own top values, with its own noise |
+| 34-80 km | a second chain (36-76 km), then the MSIS model |
+| Fine detail | turbulence added below the model's height spacing |
 
-## Update 2026-12-17
+Key code:
+- Generator: `tempest/generator/model.py`, `tempest/generator/train.py`
+- User calls: `tempest_arknet/api.py`, `tempest_arknet/corridor.py`, `tempest_arknet/subgrid.py`
+- Upper parts: `tempest/output/strat_ext.py`, `tempest/output/upper_f1a.py`
+- Post steps: `tempest/output/v3_post.py`, `scripts/global/v3_post_stack_snap.py`
 
-- Work paused at a clean stopping point for a replan and restructure; everything below is committed and tested (1060 passed).
-- F1a: training T on 2005+ (and winds above 60 km on 2005+) is confirmed on 2 seeds; spread calibration passes; judged on NDACC lidar and MLS DEV 2022-23. Opt-in API extension `balloon_msis_f1a` with F1a winds.
-- A tropical MERRA-2 upper-wind layer failed an outside check against WIRA-C radiometer winds and stays opt-in.
-- Boundary-layer depth: the physics scheme loses to an ERA5 climatology; climatology plus a surface heat-flux anomaly passes, but the gain is small.
-- Blueprint fixes: hydrostatic pressure re-integration, exact Dryden Nyquist and a 10-14 km height taper on the observation update are defaults; Gaspari-Cohn localisation failed.
-- Review questions: should the 11.8 MB BL table ship by default? Is a heat-flux anomaly worth its runtime input when the gain is this small? What independent BL truth is best for stage 2?
+## 3. The recipe of record (0-18 km)
 
-## Update 2026-12-16
+Tested offline, **not served**. Built up in this order:
 
-- V2 was frozen on 2026-12-12. Its Mode F layer port (s150 + T10e tables) passed and is served.
-- V3 aims at one model to 80 km with all of V2's accuracy and the full Earth-GRAM output set. Stage 1 (data under 2 GB) is mostly done; see docs/TESTING_AND_RESULTS_2026-12-16.md.
-- The 18-80 km network (F1a) works, but MERRA-2 upper T has a regime break at 2004-08 (MLS assimilation), so it will train on 2005-2019 only.
-- Review questions: is MLS-era-only training enough data for 70-80 km winds? Is a per-band fallback to the shipped climatology layer the right guard? How should the overconfident upper spread be calibrated?
+1. **GX23** (0tg): the balloon fine-tune with 6000 steps, step weight 1.0 and a larger T departure.
+2. **lr4nf, 4000 steps**: learning rate 4e-4, T anchor not faded aloft (0tn, 0u6, s1.95b).
+3. **GX25**: ensemble mean taken over 3 seeds, a lapse-rate map, and member re-ordering at 10-18 km.
+4. **GX25b**: the re-ordering acts on u and v only.
+5. **dr.01** (0wp): 50/50 quantile blend with the base net above 11 km.
+6. **dr.26** (0wq): a base net trained with 16k batches, used aloft only.
+7. **dr.02** (0wr): T members re-ordered.
 
-## Update 2026-12-12
+The post steps are ported to `tempest/output/v3_post.py` and match the bench bit for bit (s1.106), but `api.py` still loads `models/global/bundle_v3`. The switch was tied to a larger final training run (s1.86), which waits for the owner.
 
-- **Mode F retrain done (block C).** Recipe confirmed on two seeds: conv 64, init from the plain net, lr 2e-4, T 12-18 km loss weight x3, bounded RH head (0nl). A single full-size net splits across seeds; a two-seed ensemble (`mf2r_rec_ens2`) passes every rule (0nt). The D5 mix stays, with lead-banded weights and the clim arm off at 0-2 days (0ny v3, confirmed on a second clim seed in 0o0).
-- **Final combination blocks:** A/B, D, F/G and I pass (A misses the strict v 0-1 km bar, decision D2). Block H, the card pair, closed after 4 arms.
-- **Flight realism:** 10 FR tests pass (flights scored as flights, lidar time decorrelation, correlation length, importance sampling, design envelope, thermals, mountain waves). Sub-grid T' fails one band (10-18 km) and ships as opt-in below 10 km. The 18 km seam and the low-level jet stay open.
-- **Audits:** all 140 external findings triaged, 0 open code items. Winner's-curse check passes on 3 seeds.
-- **Gap found: transfer by region.** The models are global and the bench is worldwide, but every score is pooled. Transfer tests TR1-TR4 (per region, leave-one-region-out refits, the no-station path, Mode F by region) are next. Details: `docs/TESTING_AND_RESULTS_2026-12-12.md`.
+## 4. Measured strengths
 
-## Update 2026-12-10
+- **10 m:** better than both Earth-GRAM versions on speed, u, v and T.
+- **16-18 km T:** the recipe beats Earth-GRAM by 10 %. The served model loses by 6 % (P1).
+- **19-22 km T:** with the recipe below it, the chain beats station climatology by 13 % (2022-23). The served top is .66 K too warm and only ties.
+- **Pad mode, 0-3 km:** a pad reading lowers CRPS by 22-25 % (s2.14).
+- **Joins:** no visible step at 18, 34, 36, 70 or 76 km. Pressure and T agree within .06 % below 70 km.
+- **Recent opt-in repairs:** shear of the default model -16.6 and -12.5 % (s1.196); changes over a launch window -5.8 to -8.0 % (s1.198). See section 6.
 
-- **Final combination (draft for the freeze; nothing frozen).** Generator GX22k (seed 100), then RV1 V3 (mean shrink of u and v at all heights, per-band k), then CM1c (station-climate member mix, weight 0.85 on the model). All three are opt-in; the defaults are unchanged. Sheet: `docs/FINAL_COMBINATION.md`. Every trial, gate and test since 2026-12-07 is summarised in `docs/TESTING_AND_RESULTS_2026-12-10.md`.
-- **GX22k** fixes weakness A3: the fine-tune no longer splices a frozen-base T draw above 11 km (`ft_anchor_fade` T = 3 km). It passes on seeds 100 and 200; seed 0 costs +0.7 % on two tail cells (seed noise).
-- **Leave-one-out:** every layer earns its place (dropping CM1c +1.4 % T 0-1 km, V3 +0.7 % u shear 0-1 km, GX22k +0.9 % vario v). Full stack vs the previous base: u 0-1 km -2.0 %, T 0-1 km -1.4 %, v 0-1 km -0.9 % (the strict gate wants -1.0; open decision D2).
-- **Earth-GRAM 2026, ratios only:** better in 12 of 15 cells, ties in the other 3, no cell worse.
-- **Independent truth:** ARM lidar and Cloudnet 0-2 km winds (never seen by the sonde bench) pass on 3 of 3 seeds. The 2019-21 bench passes on 2 of 3 seeds.
-- **Engineering:** 653 tests pass, 4 skip (they need data or models that are not on this branch). Opt-in runtime `tempest.output.stack_atmosphere.StackAtmosphere` matches the bench to 0.0. ONNX FP32/INT8 export passes. Speed 7.2x GRAM per profile on a flight path.
-- **Dead ends closed since 2026-12-07:** GX17 deep supervision, GX22 v1/b/i/j cross-height variants, GX-CS1 station-width inputs, PX1 premise, VS1 / VD1 dispersion strata, VM2 post-hoc member swaps. See `TRIED.md`.
+Recipe CRPS against the station's own climatology (1.00 = level, lower is better):
 
-## Update 2026-12-07
+| | 0-1 km | 1-5 km | 5-12 km | 12-18 km |
+| --- | --- | --- | --- | --- |
+| u | 1.01 | 1.00 | .98 | .95 |
+| v | .99 | 1.00 | 1.00 | 1.01 |
+| T | .98 | .95 | .93 | .92 |
 
-- **Recipe:** `sb11s_i5f_rhmix025` (i5f_ft + SB11s upper-RH anchor), plus two post-hoc spread fixes: RA63b (layer-mean wind x1.1 above 2 km; miss .155 -> .123) and DN1b (density at 5 km x1.1; CRPS -1.0 %).
-- **The four main weaknesses are written up in `docs/WEAKNESSES.md`.** Short version:
-  1. **0-1 km (OPEN-04).** Members have too few near-surface inversions (0.19 vs 0.26-0.27), so boundary-layer height is barely better than the baseline (-0.1 to -1.7 %) while the station's own balloon climatology gets -16.5 to -20.4 %. Root cause: the fine-tune T targets were ERA5, which lacks the inversions (RA78e). Balloon T targets up to 1 km restore them (RA78f, share 0.24) but run 0.3-0.55 K warm, from a station-vs-grid offset. RA78g (offset removed per station and month) is training.
-  2. **Member realism.** Turning, Ri < 0.25 excess (8 % vs 4.2 %), smoothness below 300 m. Lapse-rate penalties fix the physics but cost the cold tail (RA23d/e). Dry convective adjustment removes all T instability yet the Ri excess stays (RA23g), so the rest is shear-side and untouched.
-  3. **Places with no station (OPEN-03).** Learned terrain heads (RA75a-e, including early stopping on 162 held-out stations) gain on-network but never off-network: they learn station identity. Parked until independent off-network truth (IAGOS aircraft profiles) exists.
-  4. **1-5 km strong-wind tail.** The only cell that loses to Earth-GRAM 2016 (+2.6 %), from false alarms; at the climate-mode input ceiling. The lever is forecast mode (RK2).
-- **Launch-day observation head (RA77) closed:** on real ASOS obs, RA77i beats the EnKF on u, v and T; the obs-error share is a single dial between exact-obs and real-obs skill.
-- **BUFR high-resolution soundings:** IGRA does not under-read inversions (twin check), and a BUFR fine-tune A/B ties. Not adopted.
+So wind below 12 km is about level with a station's own long record. The value there is that the tool also works where no station exists.
 
-## Update 2026-12-06
+## 5. Open problems
 
-- **Current recipe: `i5f_ft`.** The base is sb4_ee: the T bank x1.7 capped at 10 km, plus the EESC input. On top: the balloon fine-tune, the I5e terrain inputs (directional slope at about 8 and 25 km), and the SB11n stratosphere anchor from 11 km with a 4.5 km taper. Against `t43_am_daily`:
-  - u / v 0-1 km: -3.3 / -1.8 %;
-  - rough-terrain quarter, u / v 0-1 km: -6.4 / -3.4 %;
-  - tw spd>q90 0-1 km: -13.5 %;
-  - polar T<q10 12-18 km: +2.2 % (gate +4.5);
-  - QBO-easterly tw spd 12-18 km: -2.5 %.
+Full list with evidence, causes and an order of work: [docs/results/report-2026-12-23.md](docs/results/report-2026-12-23.md). Machine-readable: [docs/ideas/issues.jsonl](docs/ideas/issues.jsonl).
 
-  It reproduces on a second seed (I5fs). The fine-tune gain holds out of time (B5f: trained to 2018, scored 2019-21; u / v / T 0-1 km -3.9 / -1.3 / -0.8 %).
-- **Against Earth-GRAM 2016:**
-  - u / v 0-1 km: -6.5 / -6.6 %;
-  - T 0-1 / 1-5 km: -15.2 / -5.5 %;
-  - tw spd>q90 0-1 km: -5.3 %;
-  - the only loss is tw spd>q90 at 1-5 km, +2.6 %. It comes from false alarms, not misses (Tempest misses fewer strong-wind events). Eight climate-mode variants have failed on it, and the analog test puts it at the input ceiling. Forecast mode is the lever.
-- **Against Earth-GRAM 2026:** ahead or tied in every cell. The only cell where GRAM 2026 leads is v 12-18 km, inside the tie band.
-- **Open, running or next:**
-  - RA24c: shear energy-score doses 1.0 / 3.0;
-  - I5o: the terrain split by height inside one network;
-  - SB11s: upper RH 12-18 km, which gains on GRUAN but loses on IGRA so far;
-  - off-network transfer of the station-specific gain (RA38: it does not transfer; the terrain inputs partly do).
-- **Then:**
-  1. the three most important non-critical experiments, including RK1, a rocketry scorecard with an asymmetric miss / false-alarm tail cost;
-  2. forecast mode: the FC series, and RK2, Mode F against real Earth-GRAM runs with a GFS mean.
-- **Rationale and full results:**
-  - `docs/WHY_THIS_STRUCTURE.md`: why each part is built as it is;
-  - `docs/REBUILD_LOCAL_EXPERIMENTS.md`: every experiment since 2026-12-01, in full;
-  - `docs/ALL_EXPERIMENTS.md`: the earlier experiments;
-  - `docs/EXPERIMENT_INDEX_2026-12-04_to_06.md`: a line index of the latest experiments.
+### 5.1 The product is not what we tested
+- The served 0-18 km model is the old one (P1). Every repair is a separate switch, all are off, and no setting turns on "all that passed" (P2).
+- The default top is 30 km (P4). Single profiles, corridors and `rocketry.global_monte_carlo` do not run the same steps (P5).
+- A regional model takes over inside a few launch-site boxes. At a box edge, T changes by 2.4 K and the 10 m wind by about 1.4 m/s within 10 km (P6, row s1.218).
 
-## Update 2026-12-04
+### 5.2 Joins: the parts do not act as one draw (`iss.22`)
+- Members are too smooth across 13-20 km. Correlation of levels 3 km apart, tool / balloons:
 
-- **New candidate T59p** (balloon u / v fine-tune at all heights, departure bank on T only, T bank ×1.7 with its extra part smoothed over 500 m). Against Earth-GRAM 2026 (Suite 2.2.0, MERRA-2) on the same bench: 21 cells better, 14 ties, **0 losses**. Earth-GRAM 2026 is within about 1 point of 2024b in every cell. u and T miss rates are at the finite-ensemble nominal (.118 / .039 for 100 members); v is slightly above (.125 / .039).
-- **Station climatology gap (§3.1):** the u 0-1 km gap shrank from +5.8 % to +2.3 %; 0-1 km u-shear is still +4 %. The wind gain holds out of time (trained to 2018, scored 2019-21).
-- **Humidity is now the largest measured gap:** station climatology beats every model on RH CRPS by 3-12 %. Adding balloon humidity departures to the bank helped RH only slightly and hurt low-level u / v / T, so it was rejected. IGRA RH above about 10 km is unreliable, so a fix needs a model-side route and better reference data (bias-corrected reference sondes).
-- **True station elevation into an observation head (frozen trunk):** null. The zero-initialised head never moved in training. Open question for reviewers: the best way to let a small site head learn the site-vs-grid offset without destabilising the trunk.
-- **New opt-in tools:** `chain=` (time-correlated draws, GRAM CorrMonte parity) and `aux=` (auxiliary profile override, GRAM AuxAtmosphere parity). Both default off.
+| Belt, variable | 14-17 km | 16-19 km | 17-20 km |
+| --- | --- | --- | --- |
+| 30-60 deg u | .91 / .71 | .86 / .70 | .84 / .63 |
+| 30-60 deg v | | .85 / .69 | |
+| 30-60 deg T | .87 / .65 | | |
+| 15-30 deg v | .82 / .50 | | |
+| 0-15 deg u | .61 / .06 | | |
+| 0-15 deg v | .61 / -.14 | | |
+| 0-15 deg T | .12 / -.37 | | |
 
-## 2. Scoreboard against Earth-GRAM 2024b (MERRA-2), 0-18 km
+- The lower and upper parts of a member are almost unrelated: T at 1-5 km against 12-18 km is -.07 in members and -.44 in balloons.
+- The error at 18 km is carried up: at 19-22 km CRPS is 36-44 % worse than with the balloon's own top. Most of that is day-to-day weather.
+- Pressure and T differ by 1.1 % at 70-80 km.
+- A single 0-80 km net was tested in emulation. It was within .5 % of the chain in every band, but worse right at 18 km. Not tested: training the 0-18 km generator together with the upper levels, or large generative nets.
+- **0-80 km has never been scored as one product** (T1).
 
-**Generator T46c vs GRAM 2024b-MERRA-2:** 25 cells better, 9 ties, 1 loss.
+### 5.3 The lowest 100 ft (`iss.21`)
+- **The 10 m wind does not know the time of day (G0, row s1.217).** At 23 airports the real mean goes from 3.2 m/s at 06 h to 5.0 m/s at 15 h local time. The served model stays at 4.4-4.55 m/s. The recipe has about a quarter of the real cycle, so switching to it does not repair this. ERA5 itself holds only about a fifth.
+- We did not see it earlier because about 95 % of the test cases are at 00 or 12 UTC (T9).
+- Only two model heights, 10 and 50 m, carry the layer (G1). No table at 2 m or 30 m exists yet (G6).
+- 10 m speed is 5.5 % worse than the site's own climatology (G2). Calm hours are too rare (G3).
+- Temperature does follow the hour: it has about three quarters of the real daily cycle (G8). So the input is there, and the wind part does not use it.
+- Ground T, humidity and density are too sure of themselves. The 5-95 % range holds 79, 74 and 81 % of 816 balloon surface values, where about 87 % would be honest. Many sites have a fixed offset that the members do not know about (G7).
+- Ground inversions above 2 K: 16 % of balloons, 10 % of members (G4). A repair is queued (s1.208).
 
-| Cell | T46c vs GRAM 2024b |
-|---|---|
-| u / v 0-1 km | −3.7 % / −4.4 % |
-| T, all bands | −3.5 % to −10 % |
-| variograms | −7 % to −12 % |
-| 0-1 km speed > q90 (tail) | −23 % |
-| u 12-18 km | −4.8 % |
-| **v 12-18 km** | **+1.2 % (the only loss; +0.6 %, a tie, with another seed)** |
+### 5.4 Members that are too smooth or not physical
+- **Turbulent layers (B1).** Richardson number below .25 at 1-5 km: 8.1 % of member layers against 4.2 % in balloons. At 5-12 km: 9.0 against 4.4 %. Without a repair this loses to Earth-GRAM at 6-18 km. The strong form of the repair wins by 20-46 % offline (s1.206, s1.207 queued).
+- **Wind and temperature are not tied (B5).** Correlation of v and T in the lowest km: .10 in members, .32 in the training targets, .29 in balloons. The generator does not learn a tie that its targets contain.
+- **Tropical shear at 12-18 km:** a re-ordering step removes about 40 % of the squared 1 km wind steps. The repair lowers the shear score by 14.4 %, but its low part failed (s1.195). The high part alone is judged again as s1.214.
+- **Wind ignores the pad height (B10):** T, pressure and density are read again at the height of the real site, the wind is not. This matters for pads more than about 200 m above or below the model's ground.
+- **Places without a station (B8):** the balloon gain almost vanishes (+.1 %).
 
-**Miss rates, 5-95 % range (u / v / T):**
+### 5.5 Above 18 km
+- 18-34 km: many stations share the same error for weeks (polar warmings, QBO), but members treat them as independent (S6). The QBO table ends in 2025-12 (S2).
+- 34-80 km: the spread is too small (U8), most waves of a few kilometres are missing (U9), and v hardly varies (U1).
+- Month edges jump by up to 12 K and 32 m/s, and the turn of the year is the worst at 45 km (U3). The full repair failed (s1.188, 0x8), but its QBO and wind-table parts pass and exist as a switch.
+- Close to a pole the winds of neighbouring points disagree by 13-43 m/s at 30-60 km (U14).
+- Density is 4.5-6.5 % too high at 78-90 km (U12). Pressure changes with the height step the user asks for: 2.3-3.5 % at 5 km steps (U6).
 
-| Model | u | v | T |
-|---|---|---|---|
-| T46c | .124 | .130 | .125 |
-| GRAM | [GRAM value withheld] | [GRAM value withheld] | [GRAM value withheld] (higher than T46c in all three) |
-| nominal | .10 | .10 | .10 |
+### 5.6 Flight use
+- Landing drift from high apogees is far too long: 25-39 % at 10 km apogee and 44-209 % at 30 km. The descent rule ignores that thin air makes a parachute fall faster (F4, row s1.219).
+- Same-day ground reports are used only near the home region (P8).
+- Vertical wind is missing outside the boxes (F6). The choice of launch hour has no signal (F5).
 
-Our ensemble is better calibrated than GRAM's, but still not calibrated. At the 1-99 % range T46c misses .038 / .044 / .042 against a nominal .02.
+### 5.7 Clean failures
+These had a real test and failed. Do not propose them again without a new reason:
+- low-rank noise per height in place of the present noise;
+- more width, depth or steps, and further learning-rate sweeps;
+- loss changes without a new signal (strong-wind weight, shear energy score, lapse hinge), and 8 samples per row;
+- blends with climatology in the training stage;
+- monthly vortex and annular-mode inputs;
+- localised pad updating with one length;
+- balloon targets for T at all heights;
+- donor balloons from other stations for pad winds.
 
-**GRAM 2024b vs GRAM 2016:** ties or slightly better per height. Its variograms are worse, and its 0-1 km strong-wind tail is much worse (+28 %).
+The full list, split into "tested and failed" and "never got a real test", is in [TRIED.md](TRIED.md).
 
-**A plain MERRA-2 monthly climatology as a Gaussian ensemble** ties GRAM 2016 on every per-height CRPS cell. GRAM's marginal skill is basically "monthly mean ± SD". T46c **only ties** that plain climatology on u/v CRPS at 1-12 km (−1.2 % to +0.2 %). **So our wind marginals above 1 km are no sharper than a 20-year monthly climatology.** We win on T, on structure (variograms and profile metrics) and on tails.
+## 6. Decided, running and queued (2026-12-23, 14:30)
 
-## 3. The main weaknesses, ranked
+Decided in the last days. All passes are opt-in switches, off by default:
 
-1. **0-1 km against a station's own sounding climatology.** A station's 1991-2020 balloon climatology (empirical, by month and hour) beats T46c at 0-1 km, and beats GRAM 2024b by more (+7 to +14 %):
+| Row | What | Verdict |
+| --- | --- | --- |
+| s1.196 (0x14) | default model's re-ordering, repaired | PASS: shear -16.6 / -12.5 %, T steps -3.2 % |
+| s1.197 (0x15) | 20 flights that stand in for 100 | PASS for 0-18 km only. The 0-80 km part was missed |
+| s1.198 (0x16) | memory per wind pattern over a launch window | PASS: change over time -5.8 to -8.0 % |
+| s1.199 (0x17) | likeness per wind pattern for corridors | FAIL, near miss. 100-300 km improves by 12.7 %, but landing gets 1.2-1.5 % worse and the u-v link is 1.19 (limit 1.1) |
 
-   | Cell | Station clim vs T46c (T46c worse by) |
-   |---|---|
-   | u | +5.8 % |
-   | v | +2.4 % |
-   | T | +3.5 % |
-   | u-shear | +7.3 % |
+Running or queued, so **no verdict yet**:
 
-   GRAM's RRA option is exactly this kind of site climatology, so a user with a local record has a better near-surface prior than either model.
-   - **Cause (believed):** ERA5 smooths the boundary layer. Its inversions are too weak (mean 10 m-1 km lapse rate: 4.5 K/km in ERA5 vs 3.3 K/km in balloons), its low-level shear is too small (0-1 km u-shear SD: 4.3 m/s vs 5.5 m/s) and its superadiabatic layers are too rare. The model is trained on ERA5, so it inherits all of this.
-   - The departure bank adds spread but not *conditional* skill. At 0-1 km the bank made the ensemble over-dispersed with no discrimination: the share of members above the q90 speed threshold is 0.188 when the obs is below q90 and 0.209 when it is above.
-   - Taking the bank off near the ground fixed the false alarms (T46c) but not the gap.
-2. **Wind marginals at 1-18 km are only climatology-sharp** (§2). Climatological wind inputs (station mean/SD per height as 32 extra inputs, T54) changed nothing. The input-side climatology is exhausted; whatever is missing is flow information or model capacity.
-3. **Balloon fine-tuning breaks spread and structure.** Fine-tuning T46c on real IGRA soundings (targets = ERA5 + the height-interpolated balloon departure):
+| Row | What | Known so far |
+| --- | --- | --- |
+| s1.200, dr.31 | launch-day update from one earlier balloon | tests running |
+| s1.201 | sharpest 100-200 m wind changes in the fine detail | queued |
+| s1.206 | softer limit on steep T layers | offline PASS |
+| s1.207 | strong shear placed where the air is stable | form A narrowly failed offline, form B is open |
+| s1.208 | ground inversions | offline CRPS of the T rise -2.4 % (2019-21). A smoke run on 2022-23 cases already showed about the balloons' share, so the fault may not carry over |
+| s1.209 | site's own past blended in at 10 m to 1 km | balloon truth: speed -6.3 %, T -4.4 %. On airport truth the 90 % coverage falls when a balloon past is used |
+| s1.212-s1.216 | near misses judged again on fresh cases | the rules were set after the first verdict, so read them with care |
+| sl.01-sl.07 | cheap screens of bold ideas (list below) | queued |
 
-   | Arm (vs T43a) | u 0-1 km | T 5-12 km | Variogram v | minT 5-18 | T miss 5-95 / 1-99 |
-   |---|---|---|---|---|---|
-   | T46c | +0.1 % | +0.1 % | +0.7 % | +0.5 % | .125 / .042 |
-   | T59a (balloon targets at all heights) | **−3.1 %** | **+4.4 %** (sonde T bias vs ERA5) | +0.1 % | −0.8 % | .138 / .048 |
-   | T59c (balloon targets ≤ 1 km only) | **−3.1 %** | +0.4 % | **+13.1 %** | **+8.5 %** | **.163 / .066** |
+The bold screens are: height measured from the tropopause; weather type first and detail second; one net that fills in any partial profile; a season of profiles that hang together; several places at once; scoring by flight outcome; and a net that starts from balloons with ERA5 as helper. Variants and better forms are welcome.
 
-   T59c halves the station-clim gap (u +5.8 → +2.3 %), but training on about 670 k balloon-time rows alone collapses the spread and blurs the tropopause.
-   - **Running now (T59e):** the same data, plus distillation to the frozen T46c (energy distance to 8 teacher samples, weight 1:1).
-   - A real answer probably needs a principled way to learn from about 670 k sparse, biased, noisy point soundings *and* about 1 M smooth gridded reanalysis rows at once, without losing either one's strengths.
-4. **Calibration is not nominal.** The 1-99 % miss rates are about 2× nominal for every variable. Post-hoc widening is a backup; we want the model itself to be calibrated.
-5. **Unbuilt, where Earth-GRAM 2024b/2026 has capability we lack:**
-   - **18-80 km** (GRAM's MERRA-2 reaches 0.1 hPa; NRLMSIS above). The 0-80 km store is not yet built. Its known weakness (OPEN-12): GRAM's 30-80 km density spread is under-dispersed and fixed only by a manual 1-2× knob.
-   - **Time-correlated draws (CorrMonte):** GRAM gives hour-to-hour (L-3 h vs T-0) wind pairs; we have independent draws only.
-   - **Trajectory-correlated sampling** along a 3-D path, for up and down legs and several bodies.
-   - **Humidity tails** and a boundary-layer σw output.
-   - **Spectra:** GRAM uses a Dryden k⁻² model; real mesoscale spectra are near k⁻⁵ᐟ³ (OPEN-06). We have no spectrum score yet.
-6. **Flow dependence (OPEN-01).** GRAM's forecast mode shifts the mean only; its spread stays climatological. Mode F already moves both. It is not yet scored head-to-head against "GFS mean + GRAM SD" because we lack archived GFS.
+Rules set, not run: s1.210 (wind curve below 50 m), s1.211 (one 0-80 km call). Proposed on 2026-12-23, not built: s1.217, s1.218, s1.219.
 
-## 4. What the evidence says about model families
+## 7. Comparisons that do not exist
 
-- **Proper scores beat alternatives here:**
-  - The fair CRPS, the energy-score share and the step-CRPS (shear) were each clear wins.
-  - A full-covariance "low-rank level-correlated noise" design lost to FiLM noise.
-  - Tail-weighted losses trade one tail for another.
-- **Data-side spread (the departure bank) worked better than loss-side spread.**
-- **Inputs with physical lead time won big:** the polar-vortex driver was the largest single gain, and making it faster (daily, lagged) helped each time.
-- **More samples per row, longer training beyond 2× steps, seed mixing and seed pools:** saturated or tied.
-- **Fine-tuning on real observations** (Mode F site head, generator T59) gives the clearest low-level gains, but only Mode F has done it without side effects.
+- Earth-GRAM 2026 above 18 km.
+- The whole 0-80 km profile as one product.
+- Anything against Earth-GRAM above 76 km.
 
-## 5. Data available without new downloads
+They are run once, and only after the owner says so. For 36-76 km there is an older comparison with Earth-GRAM 2016 (rows 0qt and 0qz).
 
-- **ERA5 global store** 1991-2025, 0-18 km (pressure levels interpolated to heights), plus surface fields and statics.
-- **IGRA 2 soundings** (mandatory and significant levels, coarse in the boundary layer).
-- **Indices:** ONI, QBO 30/50, WWV, AO/AAO daily, polar-cap 50 hPa T.
-- **WeatherBench2 HRES forecasts** 2016-2022.
-- **Regional:** ASOS/ISD surface, NEXRAD VWP, one USCRN site, sodar at two sites.
-- **Earth-GRAM 2016 and 2024b**, run locally (their data is not redistributable and is not in this repo).
+## 8. Data
 
-**Candidate data the owner is considering** (ranked; downloads need the owner's OK):
-- high-resolution 1-2 s radiosondes (NWS HVRRD, GRUAN bias-corrected);
-- boundary-layer lidar/profilers (ARM SGP, NOAA profilers);
-- GEFS reforecasts and archived GFS;
-- ERA5 and MERRA-2 to 0.01 hPa;
-- COSMIC/COSMIC-2 radio occultation;
-- MLS/SABER limb T;
-- NDACC lidar;
-- aircraft profiles (AMDAR/Mode-S);
-- Aeolus line-of-sight winds.
+[DATA_GUIDE.md](DATA_GUIDE.md) lists what is on this branch and how to load it. In the working tree, not on this branch:
+- **Training:** ERA5 (daily store, 1991 on) and IGRA balloons. 58 % of the training balloons are from before 2010. Many of those hold no reported wind between the ground and 300 m, and the archive filled the gap with a straight line.
+- **Upper air:** Aura MLS, SABER, NDACC lidar, COSMIC-2, WIRA-C, TIDI, and high-resolution sondes.
+- **Near ground:** airport reports of 2016-21 at 19 sites.
 
-## 6. Hard constraints any proposal must respect
+A new download has to be named in a proposal, with its licence and size.
 
-- **Defaults never change:** every new idea is an opt-in flag, so old results reproduce.
-- **No leakage:**
-  - nothing from 2024 or later in training or selection;
-  - 2022-23 is the development bench;
-  - fine-tune data is from 2021 or earlier;
-  - held-out stations are never used;
-  - indices are available only up to the row time minus their real publication lag.
-- **Must run** on one 12 GB laptop GPU, with 32 GB RAM shared with other work. One arm should train in about 1-2 h. Inference must stay cheap: a 1,000-member draw at a site in seconds on CPU (a numpy-only runtime exists).
-- **Gates before scoring:** an arm is adopted only if it wins its target cell and no gated cell gets worse (miss rates, variograms, minT, jetmax, tails).
+## 9. Limits every proposal has to respect
+
+- **Machine:** one laptop, a GPU with 12 GB, one training at a time (hours, not days), at most 16 CPU threads. A profile call has to stay fast on a normal PC.
+- **Years:** fit on data up to 2021. Choose on 2019-21 with a fit up to 2018. Judge once on 2022-23. Nothing from 2024 on, and no held-out place.
+- **Inputs:** no station id, and no raw latitude and longitude, as network input for places without records.
+- **Switches:** every new part is an option first. Off means unchanged output, bit for bit.
+- **Rules first:** the pass rule is written before the run. A gain has to hold on all three seeds.

@@ -1,0 +1,25 @@
+r6 slope of daily wind cycle against airports, land sites: {'nocal': 0.09, 'noblend': 0.25, 'full': 0.09}
+    ws_o  nocal  noblend  full
+h                             
+0   2.77   3.19     2.73  3.20
+3   2.58   3.07     2.65  3.08
+6   2.40   2.93     2.57  2.93
+9   3.26   2.93     2.80  2.94
+12  4.14   3.13     3.33  3.14
+15  4.71   3.23     3.35  3.24
+18  4.01   3.25     3.11  3.26
+21  3.07   3.21     2.84  3.22
+r7 ALM wind cycle regional 0.92 global 0.38 | T regional 0.69 global 0.73
+r7 ELP wind cycle regional 0.75 global 0.37 | T regional 0.91 global 0.86
+r7 MAF wind cycle regional 0.87 global -0.21 | T regional 0.93 global 0.9
+r7 all wind cycle regional 0.84 global 0.18 | T regional 0.83 global 0.82
+    ws_o  ws_r  ws_g     T_o     T_r     T_g  calm_o  calm_r  calm_g
+h                                                                   
+0   3.92  3.95  3.97  289.09  290.46  289.83    0.10    0.05    0.05
+3   3.31  3.57  3.67  287.22  287.93  287.55    0.14    0.06    0.08
+6   3.21  3.46  3.34  285.87  287.27  287.02    0.16    0.07    0.08
+9   4.14  3.82  3.22  291.62  291.82  290.91    0.13    0.06    0.10
+12  4.42  5.34  3.69  296.45  295.68  296.02    0.09    0.03    0.07
+15  5.10  5.50  3.89  298.42  297.66  297.20    0.07    0.02    0.06
+18  4.74  4.71  3.90  295.47  296.15  294.65    0.07    0.04    0.05
+21  4.24  4.66  3.94  291.51  291.63  291.88    0.09    0.04    0.06

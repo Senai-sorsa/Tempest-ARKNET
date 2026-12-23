@@ -456,7 +456,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("cases", "model", "gram"))
     ap.add_argument("--per-year", type=int, default=12)
-    ap.add_argument("--tag", default="dev", choices=("dev", "dev2", "sel", "b5", "gru", "cn", "arm", "armfit", "t40"), help="t40 = V3 s1.195 40 new tropical stations 2022-23 (t40_stations); armfit = DP4 ARM SGP lidar 2016-21 fit set (dp5_cloudnet_cases.py --armfit); case set: dev = 2022-24 bench (default; built before V3, never rebuilt); dev2 = 2022-23 rebuild (V3 s1.03); sel = 2021 T15 checkpoint-selection set; b5 = 2019-21 out-of-time set; gru = DEV 2022-23 GRUAN flights, GRUAN truth (GR1); cn = DP5 Cloudnet lidar sites 2022-23 (model only; cases from dp5_cloudnet_cases.py); arm = DP3 ARM SGP lidar 2022-23 (dp5_cloudnet_cases.py --arm)")
+    ap.add_argument("--tag", default="dev", choices=("dev", "dev2", "sel", "b5", "gru", "cn", "arm", "armfit", "t40", "t41"), help="t40 = V3 s1.195 40 new tropical stations 2022-23 (t40_stations); armfit = DP4 ARM SGP lidar 2016-21 fit set (dp5_cloudnet_cases.py --armfit); case set: dev = 2022-24 bench (default; built before V3, never rebuilt); dev2 = 2022-23 rebuild (V3 s1.03); sel = 2021 T15 checkpoint-selection set; b5 = 2019-21 out-of-time set; gru = DEV 2022-23 GRUAN flights, GRUAN truth (GR1); cn = DP5 Cloudnet lidar sites 2022-23 (model only; cases from dp5_cloudnet_cases.py); arm = DP3 ARM SGP lidar 2022-23 (dp5_cloudnet_cases.py --arm)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--bundle", default=os.path.join(ROOT, "models", "global", "bundle_v3"))
     ap.add_argument("--model-out", default="dev_model")

@@ -1,26 +1,16 @@
-# Tempest roadmap (external-review copy)
+# Tempest roadmap (external-review copy, 2026-12-23)
 
-This is the plan in outline, for reviewers of the code on this branch. The full experiment logs are in `docs/` (see `README.md`), and the current order of work is in `docs/MASTER_PLAN.md`, section 7. `TRIED.md` lists ideas already tried; `RESEARCH_BRIEF.md` gives the measured scoreboard and weaknesses. Review the **code** against this plan: correctness, leakage between training and test data, numerical problems, and anything that would make the stages below fail or mislead.
+This is the plan in outline, for reviewers of the code on this branch. The live plan, with one row per experiment, is [docs/plans/V3_SPRINT_PLAN.md](docs/plans/V3_SPRINT_PLAN.md). [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) gives the current state, and [TRIED.md](TRIED.md) lists ideas already tried. Review the **code** against this plan: correctness, leakage between training and test data, numerical problems, and anything that would make the stages below fail or mislead.
+
+## Goal
+
+One continuous 0-80 km profile from one call and one setting, with no visible join, keeping all accuracy reached so far. Against Earth-GRAM: at least 5 % better on most flight measures and worse on none. Very accurate from 0 to 30 m.
 
 ## Versions
 
-- **Tempest 1.001 "Initial Tempest"**: the current system (`tempest_arknet.MODEL_VERSION`, kept separate from the pip version):
-  - regional climate and forecast models;
-  - a global 0–18 km column generator;
-  - calibration and post-processing.
-- **1.00x**: post-processing improvements to 1.001. Each ships only after a local test shows it is not worse.
-- **Tempest 2**: a rebuilt global generator from the ground to 80 km. It must:
-  - be better than or equal to Tempest 1.001 in every check 1.001 can be scored on;
-  - remove every advantage of the reference engineering atmosphere model (NASA Earth-GRAM 2016).
-
-## What Tempest 2 adds
-
-- One generator for the whole column from 0 to 80 km: a finer grid through the tropopause and a coarser grid above.
-- Stratospheric drivers as inputs (QBO, polar vortex, solar activity), using data only up to the end of the training period.
-- Better vertical structure of the members (profile shape, cold point, jet maximum).
-- Winds and shear at the real site elevation.
-- Calibration per height and latitude band.
-- Tools the reference model has: trajectory mode, composition (species), and a dispersion scaling option.
+- **What users get now:** `tempest_arknet.MODEL_VERSION` 1.001, a model label kept separate from the pip version. The api loads an older 0-18 km model, with the 18-80 km chain on top. The default top is 30 km.
+- **V3, in work:** a better 0-18 km recipe and a set of repairs from the ground to 80 km. The recipe is ported to runtime code but not wired into the api. Every repair is a switch that is off by default.
+- The earlier plan for a "Tempest 2" with one net for 0-80 km was replaced by a chain of parts. In a test a single net was no better, and worse right at 18 km.
 
 ## How the work is done
 
@@ -36,15 +26,16 @@ This is the plan in outline, for reviewers of the code on this branch. The full 
 
 ## Stages
 
-| Stage | Content |
+| Stage | State |
 |---|---|
-| R0 | locks, baselines, data checks |
-| R1 | the 0–80 km training store |
-| R2 | 0–18 km fixes, each as a separate trial |
-| R3 | the 0–80 km generator |
-| R4 | calibration and balloon correction |
-| R5 | unseen places; tool features (trajectory, species, dispersion scaling) |
-| R6 | comparison with the reference model and with 1.001; validation report |
+| Locks, baselines, data checks | done |
+| 0-18 km recipe (GX25b with the base blends aloft) | tested on three seeds, not served |
+| 18-34 km and 34-80 km chain | built and served; many repairs pass as switches |
+| Lowest 100 ft | in work: s1.208 and s1.209 queued, s1.210 and s1.217 not started |
+| Member realism (shear, turbulent layers, steep layers) | in work: s1.196 passed, s1.206, s1.207 and s1.214 queued |
+| One 0-80 km call with one setting (s1.211) | rules set, not built |
+| Larger final training run (s1.86) | waits for the owner |
+| Whole-profile check, then one final comparison on locked data | not done; only after the owner says so |
 
 ## What we want from a review
 

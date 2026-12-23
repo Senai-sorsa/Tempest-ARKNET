@@ -1,0 +1,20 @@
+T cycle: 44 airports 86 site-months; level bias not used (model ground)
+  all: 86; range observed 5.72 served 4.43 K; share of the cycle present 0.76 [0.68, 0.83]; median peak shift +0.5 h (+ = served later)
+  large cycles, observed range over 6 K: 36; range observed 9.26 served 7.43 K; share of the cycle present 0.78 [0.70, 0.88]; median peak shift +0.2 h (+ = served later)
+  small, under 3 K: 20; range observed 2.02 served 1.61 K; share of the cycle present 0.45 [0.25, 0.68]; median peak shift +1.4 h (+ = served later)
+pad minus model ground, 180 balloon sites: share over 100/200/400 m [0.206, 0.094, 0.011] min/max -631.2862548828125 147.32379817962646
+13 sites over 200 m, 2154 values
+     4 km u: step between the two readings rms 0.68 m/s; squared error if read above sea level -2.9 % [-7.1, -0.0]
+     4 km v: step between the two readings rms 0.23 m/s; squared error if read above sea level -0.7 % [-1.8, +0.1]
+     6 km u: step between the two readings rms 0.78 m/s; squared error if read above sea level -1.2 % [-4.3, +0.8]
+     6 km v: step between the two readings rms 0.21 m/s; squared error if read above sea level -0.8 % [-1.8, +0.0]
+     8 km u: step between the two readings rms 0.91 m/s; squared error if read above sea level -2.4 % [-6.2, -0.2]
+     8 km v: step between the two readings rms 0.17 m/s; squared error if read above sea level -0.5 % [-1.0, -0.1]
+    10 km u: step between the two readings rms 0.87 m/s; squared error if read above sea level -2.6 % [-4.6, -1.0]
+    10 km v: step between the two readings rms 0.17 m/s; squared error if read above sea level -0.1 % [-0.6, +0.5]
+    12 km u: step between the two readings rms 0.36 m/s; squared error if read above sea level -0.6 % [-1.4, +0.0]
+    12 km v: step between the two readings rms 0.26 m/s; squared error if read above sea level +0.5 % [-0.1, +1.1]
+    14 km u: step between the two readings rms 0.61 m/s; squared error if read above sea level +1.0 % [+0.4, +1.6]
+    14 km v: step between the two readings rms 0.23 m/s; squared error if read above sea level +0.9 % [+0.1, +1.9]
+    16 km u: step between the two readings rms 0.99 m/s; squared error if read above sea level +0.4 % [-4.0, +3.6]
+    16 km v: step between the two readings rms 0.21 m/s; squared error if read above sea level +1.3 % [+0.4, +2.5]
