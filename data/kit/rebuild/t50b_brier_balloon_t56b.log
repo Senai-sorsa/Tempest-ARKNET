@@ -1,7 +1,0 @@
-T50 model=t56b_ft_t58_z1k.pt cases=23940 stations=44 obs>q90 rate 0-1km=0.081
-HRES   0-1 km: lead 0-0: BSS -0.436 AUC 0.712 (n 10742) | lead 1-3: BSS -0.516 AUC 0.701 (n 54466) | lead 4-6: BSS -0.823 AUC 0.637 (n 74438) | lead 7-10: BSS -1.105 AUC 0.575 (n 75194)
-B3     0-1 km: lead 0-0: BSS -0.165 AUC 0.820 (n 10742) | lead 1-3: BSS -0.288 AUC 0.805 (n 54466) | lead 4-6: BSS -0.872 AUC 0.717 (n 74438) | lead 7-10: BSS -1.804 AUC 0.606 (n 75194)
-ModeF  0-1 km: lead 0-0: BSS +0.199 AUC 0.873 (n 10742) | lead 1-3: BSS +0.162 AUC 0.852 (n 54466) | lead 4-6: BSS +0.022 AUC 0.757 (n 74438) | lead 7-10: BSS -0.088 AUC 0.630 (n 75194)
-HRES   1-5 km: lead 0-0: BSS +0.335 AUC 0.828 (n 10483) | lead 1-3: BSS +0.191 AUC 0.789 (n 53152) | lead 4-6: BSS -0.254 AUC 0.683 (n 72644) | lead 7-10: BSS -0.737 AUC 0.581 (n 73381)
-B3     1-5 km: lead 0-0: BSS +0.439 AUC 0.920 (n 10483) | lead 1-3: BSS +0.360 AUC 0.920 (n 53152) | lead 4-6: BSS -0.092 AUC 0.837 (n 72644) | lead 7-10: BSS -0.848 AUC 0.679 (n 73381)
-ModeF  1-5 km: lead 0-0: BSS +0.447 AUC 0.917 (n 10483) | lead 1-3: BSS +0.396 AUC 0.916 (n 53152) | lead 4-6: BSS +0.171 AUC 0.838 (n 72644) | lead 7-10: BSS -0.026 AUC 0.696 (n 73381)

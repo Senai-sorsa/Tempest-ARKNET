@@ -1,4 +1,0 @@
-hi_inflate selftest ok, g 1.24
-a: u g 1.12 (b5 crps 5.1559 -> 5.1397); v g 1.08 (b5 crps 4.8605 -> 4.8539); T g 1.14 (b5 crps 1.9148 -> 1.9074) -> wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\lr4nf4k_msw3a_lqm70s50_sshigh_uv_hi12.npz
-b: u g 1.12 (b5 crps 5.1624 -> 5.1483); v g 1.08 (b5 crps 4.8582 -> 4.8522); T g 1.16 (b5 crps 1.9157 -> 1.9075) -> wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\lr4nf4k_msw3b_lqm70s50_sshigh_uv_hi12.npz
-c: u g 1.12 (b5 crps 5.1502 -> 5.1350); v g 1.08 (b5 crps 4.8624 -> 4.8557); T g 1.14 (b5 crps 1.9154 -> 1.9073) -> wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\lr4nf4k_msw3c_lqm70s50_sshigh_uv_hi12.npz

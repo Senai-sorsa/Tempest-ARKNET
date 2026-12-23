@@ -1,1 +1,0 @@
-  shear03 pool 450000 tilt 2.0: truth 9.630e-04 mean 9.746e-04 (bias +1.2%), emp sd 7.90e-05, VR vs crude  34.3x, own-CI covers 90/100, ESS 161, log-CI covers 91/100, mean own sd / emp sd 0.95, truth-noise CI covers 92/100 (truth sd 3.1e-05)

@@ -1,5 +1,0 @@
-RH (%) on DEV 2022-23, 1056 cases; CRPS per band (% vs rh_t46c_wind_half), 5-95 / 1-99 miss, mean bias, spread / rmse
-rh_t46c_wind_half                  0-1 km   9.00 ( +0.0%)  1-5 km  14.58 ( +0.0%)  5-12 km  13.52 ( +0.0%)  12-18 km   6.39 ( +0.0%)  miss 0.287/0.155  bias 0-5 km -0.9  sd/rmse 0-5 km 0.76
-rh_t59p_balloon_wbank_t17s500      0-1 km   8.98 ( -0.3%)  1-5 km  14.51 ( -0.5%)  5-12 km  13.46 ( -0.4%)  12-18 km   6.38 ( -0.1%)  miss 0.292/0.160  bias 0-5 km -1.0  sd/rmse 0-5 km 0.75
-rh_dev_model                       0-1 km   9.10 ( +1.0%)  1-5 km  14.57 ( -0.1%)  5-12 km  13.30 ( -1.7%)  12-18 km   6.43 ( +0.6%)  miss 0.235/0.118  bias 0-5 km -1.5  sd/rmse 0-5 km 0.77
-clim                               0-1 km   8.34 ( -7.4%)  1-5 km  13.97 ( -4.2%)  5-12 km  13.10 ( -3.2%)  12-18 km   5.64 (-11.7%)  miss 0.170/0.077  bias 0-5 km -1.4  sd/rmse 0-5 km 0.89

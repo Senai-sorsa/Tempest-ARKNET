@@ -1,9 +1,0 @@
-a cases 1056 stations 44 years 2022 2023
-share % above limit: 300-500>10.5 500-1000>10.5 1-5km>9.8 5-12>9.8 12-18>9.8 | members touched
-  balloons         1.89 0.47 0.35 0.16 0.04 | 0.00
-  recipe+blend     13.43 8.74 2.62 2.85 1.57 | 0.00
-  dr.11 only       13.43 9.18 0.00 0.00 0.00 | 0.36
-  joint 300 m up   0.00 0.00 0.00 0.00 0.00 | 0.46
-dr.11 only: worst cells ['crps T 5-12 km +0.003', 'crps T 12-18 km +0.000', 'vshear_0_1 +0.000', 'vario v +0.000'] best ['crps T 1-5 km -0.001', 'minT_5_18 -0.001', 'vario T -0.012'] | dT 300-500 +0.00 [+0.00,+0.00] dT 500-1000 +0.27 [+0.12,+0.47] dT 1000-2000 -0.06 [-0.17,+0.03]
-joint 300 m up: worst cells ['crps T 5-12 km +0.003', 'crps T 1-5 km +0.001', 'crps T 12-18 km +0.000', 'vshear_0_1 +0.000'] best ['minT_5_18 -0.001', 'crps T 0-1 km -0.014', 'vario T -0.034'] | dT 300-500 -2.19 [-4.08,-0.95] dT 500-1000 -0.28 [-0.52,-0.07] dT 1000-2000 +0.06 [-0.03,+0.16]
-largest band mean T change (K) 0.0700 layer-mean kept err 4.5e-10

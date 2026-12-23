@@ -1,6 +1,0 @@
-HRES         0-1 km: lead 0-0: BSS -0.020 AUC 0.850 | lead 1-3: BSS -0.143 AUC 0.809 | lead 4-6: BSS -0.478 AUC 0.726 | lead 7-10: BSS -0.866 AUC 0.633
-HRES         1-5 km: lead 0-0: BSS +0.489 AUC 0.891 | lead 1-3: BSS +0.306 AUC 0.840 | lead 4-6: BSS -0.091 AUC 0.739 | lead 7-10: BSS -0.513 AUC 0.638
-v4p300_do01  0-1 km: lead 0-0: BSS +0.492 AUC 0.956 | lead 1-3: BSS +0.384 AUC 0.932 | lead 4-6: BSS +0.158 AUC 0.849 | lead 7-10: BSS -0.044 AUC 0.724
-v4p300_do01  1-5 km: lead 0-0: BSS +0.647 AUC 0.976 | lead 1-3: BSS +0.517 AUC 0.955 | lead 4-6: BSS +0.273 AUC 0.886 | lead 7-10: BSS +0.056 AUC 0.768
-t41_nll03    0-1 km: lead 0-0: BSS +0.496 AUC 0.957 | lead 1-3: BSS +0.389 AUC 0.934 | lead 4-6: BSS +0.157 AUC 0.851 | lead 7-10: BSS -0.050 AUC 0.726
-t41_nll03    1-5 km: lead 0-0: BSS +0.650 AUC 0.977 | lead 1-3: BSS +0.518 AUC 0.957 | lead 4-6: BSS +0.272 AUC 0.887 | lead 7-10: BSS +0.052 AUC 0.769

@@ -1,9 +1,0 @@
-fit 235248 220s
-run-time class equals torch: 5.340576e-05 5.340576e-05
-u 2015-21 balloons CRPS shipped 3.112 copy 3.373
-v 2015-21 balloons CRPS shipped 2.293 copy 2.345
-T 2015-21 balloons CRPS shipped 1.403 copy 1.504
-
-real	4m3.016s
-user	0m0.231s
-sys	0m0.325s

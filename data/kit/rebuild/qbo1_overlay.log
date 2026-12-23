@@ -1,2 +1,0 @@
-wrote data/train/rebuild_g4v3_1M_vfad_ee_qnl.npz: 999598 rows, + ['qbo30_nl', 'qbo50_nl'] (base C:\Users\Senai\Tempest-ARKNET\data\train\rebuild_g4v3_1M_vfad.npz)
-wrote data/train/rebuild_balloon_ft_uvrh_ee_qnl.npz: 667358 rows, + ['qbo30_nl', 'qbo50_nl'] (base C:\Users\Senai\Tempest-ARKNET\data\train\rebuild_balloon_ft_uvrh.npz)

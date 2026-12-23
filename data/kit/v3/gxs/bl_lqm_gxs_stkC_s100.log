@@ -1,8 +1,0 @@
-v3_bl_score selftest ok
-truth inversion share (T200 > T10): 0.264 over 1056 DEV cases
-gxs_stkC_s100: inv 0.209  T bias 10-1000 m -0.021 K  BLH CRPS 199.0 m  T CRPS 1-5 km 1.9744
-gxs_stkC_s100_lqm70s50: inv 0.267  T bias 10-1000 m -0.002 K  BLH CRPS 191.1 m  T CRPS 1-5 km 1.9744
-  gxs_stkC_s100_lqm70s50 - gxs_stkC_s100 inv: +0.0581 [+0.0500, +0.0655]
-  gxs_stkC_s100_lqm70s50 - gxs_stkC_s100 bias: +0.0191 [+0.0143, +0.0237]
-  gxs_stkC_s100_lqm70s50 - gxs_stkC_s100 blh: -7.8952 [-12.9868, -3.4641] (-4.0%)
-  gxs_stkC_s100_lqm70s50 - gxs_stkC_s100 crps: +0.0000 [+0.0000, +0.0000] (+0.0%)

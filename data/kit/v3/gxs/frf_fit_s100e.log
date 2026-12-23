@@ -1,5 +1,0 @@
-v3_flow_refiner selftest ok
-step 1000 train 1.3128 val 1.5609
-step 2000 train 1.2739 val 1.6189
-step 3000 train 1.2163 val 1.6456
-wrote C:\Users\Senai\Tempest-ARKNET\models\rebuild\frf_gxs_lr4nf_s100e.pt (best val 1.5609)

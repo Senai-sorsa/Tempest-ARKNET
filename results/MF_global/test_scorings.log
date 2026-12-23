@@ -1,3 +1,0 @@
-2026-12-01T04:14:41 model=results/MF_global/v4p300_do01.pt rows=data/train/mfg_rows_p100.npz years=[2022, 2022] out=results/MF_global/test2022_do01
-2026-12-01T04:15:26-06:00 Q4 NMTX model=results/MF_global/v4p300_do01.pt rows=data/train/mfg_rows_nmtx_2022.npz box=31 37 -109 -101 year=2022 out=results/MF_global/q4_nmtx_2022_do01.csv
-2026-12-01T04:55:27 BALLOONS model=results/MF_global/v4p300_do01.pt year=2022 out=results/MF_global/balloons_do01_2022

@@ -1,9 +1,0 @@
-U: 36-70 km MAE f1a 9.23 layer 12.39 d -3.16 [-3.34, -2.98] m/s
-   all (n 4043): 36-46: 6.75 vs 8.48 (crps 4.89)  46-56: 10.14 vs 12.78 (crps 7.23)  56-66: 10.89 vs 14.82 (crps 7.72)  66-76: nan vs nan (crps nan)
-   eq (n 707): 36-46: 10.08 vs 13.14 (crps 7.29)  46-56: 13.30 vs 16.48 (crps 9.50)  56-66: 12.23 vs 19.59 (crps 8.66)  66-76: nan vs nan (crps nan)
-   ex (n 3336): 36-46: 6.05 vs 7.49 (crps 4.38)  46-56: 9.47 vs 12.00 (crps 6.74)  56-66: 10.60 vs 13.81 (crps 7.52)  66-76: nan vs nan (crps nan)
-V: 36-70 km MAE f1a 6.51 layer 8.44 d -1.93 [-2.04, -1.82] m/s
-   all (n 4043): 36-46: 4.57 vs 5.70 (crps 3.34)  46-56: 6.90 vs 9.16 (crps 4.97)  56-66: 7.69 vs 9.90 (crps 5.47)  66-76: nan vs nan (crps nan)
-   eq (n 707): 36-46: 3.67 vs 4.95 (crps 2.62)  46-56: 5.29 vs 6.72 (crps 3.77)  56-66: 6.13 vs 7.28 (crps 4.37)  66-76: nan vs nan (crps nan)
-   ex (n 3336): 36-46: 4.76 vs 5.85 (crps 3.49)  46-56: 7.24 vs 9.68 (crps 5.23)  56-66: 8.02 vs 10.46 (crps 5.70)  66-76: nan vs nan (crps nan)
-0qw screen: PASS

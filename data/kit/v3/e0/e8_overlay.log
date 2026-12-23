@@ -1,2 +1,0 @@
-add_i8b_loo_clim selftest ok
-wrote data/train/rebuild_g4v3_1M_vfad_tf_ee_tfd25_i8b.npz: 999598 rows, zero-fallback rows 0; i8b_u_sd +3.74/1.37, i8b_u_q10 -4.51/1.86, i8b_u_q50 -0.03/0.33, i8b_u_q90 +4.52/1.73, i8b_v_sd +3.66/1.34, i8b_v_q10 -4.40/1.71, i8b_v_q50 +0.01/0.29, i8b_v_q90 +4.40/1.71, i8b_T_sd +2.98/1.60, i8b_T_q10 -3.77/2.08, i8b_T_q50 -0.02/0.24, i8b_T_q90 +3.81/2.09

@@ -14,7 +14,7 @@ This branch is the external-review copy: the current code plus the full research
 
 **Start here:** [DATA_GUIDE.md](DATA_GUIDE.md) (which data is here, what it shows so far, and how to load it), then [the plan](docs/plans/V3_SPRINT_PLAN.md) (goals and state in section 1.0), [the handover](docs/plans/V3_HANDOVER_2026-12-21.md) and [the rulebook](docs/plans/HANDOVER_RULES_AND_LOCKS.md). Newest research: `docs/ideas/deep_research_2026-12-21`, `docs/ideas/forecast_research_2026-12-22`, `docs/ideas/upper_levels_2026-12-22`.
 
-Files sit at the same paths as in the working repo. The branch is kept under 100 MB: large arrays are replaced by summaries in `data/condensed/`. Left out: raw data, training sets, model weights, locked years (2024 on), MERRA-2 data, and Earth-GRAM absolute values.
+Files sit at the same paths as in the working repo. Run logs and queue scripts are packed in `bundles/` (find any of them in `bundles/INDEX.csv`). The branch is kept under 100 MB and 5,000 files: large arrays are replaced by summaries in `data/condensed/`. Left out: raw data, training sets, model weights, locked years (2024 on), MERRA-2 data, and Earth-GRAM absolute values.
 
 ## Reading guide
 

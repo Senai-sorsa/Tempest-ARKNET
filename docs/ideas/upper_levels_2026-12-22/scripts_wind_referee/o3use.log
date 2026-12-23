@@ -1,3 +1,0 @@
-analysis O3 (as in training)   T CRPS 36-70 km vs live -0.19 % [-0.32, -0.06]  rms change of T mean 0.65 K, u 2.54 m/s
-late-era climatology           T CRPS 36-70 km vs live -0.01 % [-0.06, +0.03]  rms change of T mean 0.14 K, u 0.72 m/s
-early-era climatology          T CRPS 36-70 km vs live +0.12 % [+0.07, +0.17]  rms change of T mean 0.14 K, u 0.72 m/s

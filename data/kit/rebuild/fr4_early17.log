@@ -1,6 +1,0 @@
-[early17] 1225 fit flights (2017), 1190 judge; tropopause found 0.84
-  time split: rho 0.720 (segment-only 0.623), within-segment rho 0.357
-  station-block CV: rho 0.729, within-segment rho 0.298
-  coef logN2 +0.107, logS +0.077, logRi -0.047, z-ztrop -0.010, trop bump +0.124, above trop +0.307, speed/max +0.041, |lat| +0.059, cos season +0.006, sin season -0.007
-  tropopause +-1 km D ratio: cond nan (nan, nan, nan), stationary nan (nan, nan, nan)
-[early17] rule: FAIL  (note: segment-only baseline alone > 0.3)

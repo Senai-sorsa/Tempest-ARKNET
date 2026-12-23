@@ -1,3 +1,0 @@
-store frame(s) ['wgs84']; 753,006 of 756,812 rows <= 2021 have a twin (99.5%)
-  u: mean (new - old) +0.0034, mean |new - old| 0.0492, share changed 0.289
-  v: mean (new - old) +0.0001, mean |new - old| 0.0468, share changed 0.277

@@ -1,2 +1,0 @@
-wrote data/train/rebuild_g4v3_1M_vfad_lt.npz: 999598 rows + 9 columns; e.g. cw_T_mu_2000 mean +276.13 sd 12.87
-wrote data/train/rebuild_balloon_ft_uvrh_lt.npz: 667358 rows + 9 columns; e.g. cw_T_mu_2000 mean +275.63 sd 11.14

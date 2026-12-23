@@ -1,4 +1,0 @@
-fold 0: shared share of the variance 0.26; first 8 shapes hold 0.94 of it; by shape 0.092 0.067 0.031 0.022 0.013 0.008 0.007 0.005
-  em 0: memory in days, median over elements 56 52 50 51 51 47 49 46  a 0.04 0.05 0.08 0.03 0.06 0.05 0.04 0.06
-  em 1: memory in days, median over elements 50 42 41 41 41 36 39 35  a 0.01 0.01 0.05 0.01 0.03 0.02 0.02 0.04
-  em 2: memory in days, median over elements 48 36 34 35 36 30 32 28  a 0.01 0.01 0.05 0.01 0.03 0.02 0.02 0.03

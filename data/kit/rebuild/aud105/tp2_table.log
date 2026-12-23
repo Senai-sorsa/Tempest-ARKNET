@@ -1,3 +1,0 @@
-v1 bundle reproduces the source ztrop_clim: max |diff| 0.0
-rows 667358; years 1991-2021 (training reads <= 2021 via --max-year); ztrop moved > 250 m: 5.7%, median shift of movers -2400 m
-wrote data/train/rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ple16_ix_tp2.npz

@@ -1,8 +1,0 @@
-I1 saturation frequency, DEV 2022-23 (obs vs members).  cols: band | obs>=99.5 | obs>=97 | n_obs | then per arm mem>=99.5 / mem>=97 / mem==100
-   0-1  km  obs 0.0232 0.0535 n=  8446 | t59p_uvrh: 0.0131 0.0314 0.0089 | i4_rh_censor: 0.0143 0.0330 0.0099
-   1-5  km  obs 0.0288 0.0577 n=  9387 | t59p_uvrh: 0.0170 0.0339 0.0110 | i4_rh_censor: 0.0188 0.0362 0.0124
-   5-12 km  obs 0.0030 0.0073 n= 14179 | t59p_uvrh: 0.0026 0.0046 0.0017 | i4_rh_censor: 0.0028 0.0049 0.0018
-  t59p_uvrh 0-1 km | obs saturated (n=196): member mean RH 76.8, share >=97 0.075
-  t59p_uvrh 1-5 km | obs saturated (n=270): member mean RH 60.6, share >=97 0.057
-  i4_rh_censor 0-1 km | obs saturated (n=196): member mean RH 76.8, share >=97 0.078
-  i4_rh_censor 1-5 km | obs saturated (n=270): member mean RH 60.7, share >=97 0.061

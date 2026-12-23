@@ -1,4 +1,0 @@
-91 MAIDO days, knob f1a, flag on: True
-u: MAE off 11.60 on 12.74 d +1.14 [+0.72, +1.59]  bias off -5.94 on -7.90 m/s
-v: MAE off 4.88 on 4.88 d +0.00 [+0.00, +0.00]  bias off +0.94 on +0.94 m/s
-verdict FAIL (back to opt-in) -> data/kit/v3/f1a/f1a_wira_0r4_MAIDO.json

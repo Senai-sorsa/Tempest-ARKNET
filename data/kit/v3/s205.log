@@ -1,5 +1,0 @@
-check 3 bundle size models/global/bundle_v3: 72,382,552 bytes (cap 75,000,000) ok
-check 2 latency api.profile 0-80 km M=100, 4 threads, 50 warm runs: P95 131.2 ms, median 124.2 ms (hard 250, target 50) ok
-  logged: GlobalAtmosphere.sample 0-18 km M=100: P95 99.8 ms, median 94.3 ms
-check 4 member 0 of M=100 vs M=1 (seed 7): max |diff| 0.00e+00, NaN pattern equal True ok
-RESULT s2.05 shipping gate: PASS

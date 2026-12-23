@@ -1,6 +1,0 @@
-gx22d_ccd03 train start 04:47
-gx22d_ccd03 stopped by user request (quiet down) 05:00; rerun run_gx22d.sh from scratch
-gx22d_ccd03 train start 07:01
-gx22d_ccd03 trained 07:18
-gx22d_ccd03 benched 07:27
-GX22d scored 07:34

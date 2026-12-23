@@ -1,6 +1,6 @@
 # Data guide (gemini-research branch)
 
-This branch is kept under 100 MB. The large arrays (full 100-member ensembles, satellite tables, the full score log) are replaced by small summaries in `data/condensed/`. Truth files, case lists, code, logs and research notes are here in full.
+This branch is kept under 100 MB and 5,000 files. The large arrays (full 100-member ensembles, satellite tables, the full score log) are replaced by small summaries in `data/condensed/`. Truth files, case lists, code, logs and research notes are here in full (logs are packed in `bundles/`).
 
 **Heights of the 0-18 km benches (44, m above ground):** 10, 50, 100, 150, 200, 300, 500, 750, 1000, 1250, 1500, then every 500 m from 2000 to 18000.
 **Units:** u, v in m/s, T in K, RH in the unit the bench script stores.
@@ -60,6 +60,22 @@ Read from `data/condensed/*_scores_by_height.csv` (CRPS relative to the station 
 | `baseline_telemetry_every20.csv` | baseline flight telemetry | every 20th time step |
 
 Scripts that read the original files will not run on this branch; they show how each number was made.
+
+## Bundles (`bundles/`)
+
+To stay under a 5,000-file import limit, 5,296 run logs and queue scripts are packed into 41 plain text files. Nothing is shortened. A path such as `data/kit/v3/gxs/score_x.log` in the notes, ledger or plan may therefore be in a bundle: `bundles/INDEX.csv` gives its bundle and line. Each file starts with a line `##### FILE: <original path>`. Bundles are named after the folder the files came from, ending in `.logs` or `.scripts`.
+
+To put them back as separate files:
+
+```python
+import re, glob, pathlib
+for f in glob.glob("bundles/*.txt"):
+    parts = re.split(rb"(?m)^##### FILE: (.+)\n", pathlib.Path(f).read_bytes())
+    for name, body in zip(parts[1::2], parts[2::2]):
+        p = pathlib.Path(name.decode())
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(body[:-1])
+```
 
 ## Loading and scoring
 

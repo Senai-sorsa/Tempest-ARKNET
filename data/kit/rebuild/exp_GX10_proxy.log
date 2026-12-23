@@ -1,4 +1,0 @@
-mean_wind03  capture top1% 0.51  top5% 0.79
-sd03         capture top1% 0.04  top5% 0.16
-range03      capture top1% 0.07  top5% 0.30
-coarse03     capture top1% 0.95  top5% 1.00

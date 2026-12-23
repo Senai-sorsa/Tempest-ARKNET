@@ -1,8 +1,0 @@
-predictors (12053, 20) (12053, 544, 13) [13 s]
-targets loaded (11323, 11424) [15 s]
-mean maps, penalties [np.float64(3000.0), np.float64(10000.0)] [16 s]
-z^2 mean, fit years 1.001, 2019-21 1.017 [21 s]
-Traceback (most recent call last):
-  File "<repo>/scripts_innov_flow_spread/nonlinear.py", line 5, in <module>
-    from sklearn.ensemble import HistGradientBoostingRegressor as HG
-ModuleNotFoundError: No module named 'sklearn'

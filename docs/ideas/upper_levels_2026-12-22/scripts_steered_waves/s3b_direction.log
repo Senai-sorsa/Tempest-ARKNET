@@ -1,6 +1,0 @@
-dropped 0 | direction, balloon 30-34 km, |lat|>=15, 10149 columns: a own -0.044 other -0.038 own - other -0.006 [-0.014, +0.001]
-dropped 0 | direction, balloon 30-34 km, |lat|>=40, 2166 columns: a own +0.002 other +0.001 own - other +0.000 [-0.014, +0.015]
-dropped 0 | direction, balloon 30-34 km, |lat|<15, 2754 columns: a own +0.050 other +0.056 own - other -0.005 [-0.020, +0.009]
-dropped 0 | direction, served 40-58 km, |lat|>=15, 10149 columns: a own -0.072 other -0.067 own - other -0.005 [-0.010, +0.000]
-dropped 0 | direction, served 40-58 km, |lat|>=40, 2166 columns: a own +0.007 other +0.003 own - other +0.004 [-0.010, +0.017]
-dropped 0 | direction, served 40-58 km, |lat|<15, 2754 columns: a own +0.061 other +0.060 own - other +0.001 [-0.010, +0.009]

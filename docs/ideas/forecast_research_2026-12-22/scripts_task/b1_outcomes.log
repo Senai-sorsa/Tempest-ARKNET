@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "<repo>\docs\ideas\forecast_research_2026-12-22\scripts_task\b1_outcomes.py", line 17, in <module>
-    d = load(y, [mo]); rng = np.random.default_rng(y * 100 + mo)
-  File "<repo>\docs\ideas\forecast_research_2026-12-22\scripts_main\fclib.py", line 22, in load
-    with np.load(f"{os.environ['FC']}/cube_{year}{m:02d}.npz") as z:
-                    ~~~~~~~~~~^^^^^^
-  File "<frozen os>", line 709, in __getitem__
-KeyError: 'FC'

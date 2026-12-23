@@ -1,5 +1,0 @@
-cases 1538 years 2019 2021 members 100
-all    n   1011 stations  44 | sonde -0.478 (se 0.061) | members -0.051 | var ratio lo 0.93 hi 1.30 col 0.64
-0-25   n    236 stations   8 | sonde -0.609 (se 0.068) | members +0.180 | var ratio lo 0.79 hi 0.68 col 0.33
-25-55  n    485 stations  21 | sonde -0.738 (se 0.030) | members -0.106 | var ratio lo 0.92 hi 1.17 col 0.48
-55-90  n    290 stations  15 | sonde -0.196 (se 0.102) | members -0.035 | var ratio lo 0.96 hi 1.58 col 0.89

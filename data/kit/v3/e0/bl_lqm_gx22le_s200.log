@@ -1,8 +1,0 @@
-v3_bl_score selftest ok
-truth inversion share (T200 > T10): 0.264 over 1056 DEV cases
-gx22le_s200: inv 0.207  T bias 10-1000 m -0.025 K  BLH CRPS 201.9 m  T CRPS 1-5 km 1.9841
-gx22le_s200_lqm70s50x: inv 0.276  T bias 10-1000 m -0.004 K  BLH CRPS 191.3 m  T CRPS 1-5 km 1.9841
-  gx22le_s200_lqm70s50x - gx22le_s200 inv: +0.0685 [+0.0593, +0.0768]
-  gx22le_s200_lqm70s50x - gx22le_s200 bias: +0.0208 [+0.0143, +0.0270]
-  gx22le_s200_lqm70s50x - gx22le_s200 blh: -10.5762 [-17.6369, -4.4885] (-5.2%)
-  gx22le_s200_lqm70s50x - gx22le_s200 crps: +0.0000 [+0.0000, +0.0000] (+0.0%)

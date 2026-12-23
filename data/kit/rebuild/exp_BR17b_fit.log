@@ -1,8 +1,0 @@
-selfcheck ok
-fit class 0: member q10/50/90 -14.8/-7.0/+2.5  sonde -17.9/-10.5/+7.6 K/km; inv share member 0.14 sonde 0.15 n 524
-fit class 1: member q10/50/90 -11.5/-5.9/+6.3  sonde -8.9/-2.6/+13.2 K/km; inv share member 0.22 sonde 0.35 n 380
-fit class 2: member q10/50/90 -13.2/-6.5/+9.1  sonde -15.8/-7.4/+15.8 K/km; inv share member 0.24 sonde 0.26 n 366
-fit class 3: member q10/50/90 -11.2/-3.9/+14.7  sonde -8.4/+1.6/+25.9 K/km; inv share member 0.35 sonde 0.54 n 268
-br17b_w70: DEV member inv share 0.210 -> 0.269; mean 10 m T shift -0.227 K
-br17b_s4w50: DEV member inv share 0.210 -> 0.253; mean 10 m T shift -0.156 K
-br17b_s4w70: DEV member inv share 0.210 -> 0.268; mean 10 m T shift -0.218 K

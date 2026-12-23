@@ -1,5 +1,0 @@
-RH (%) on DEV 2022-23, 1056 cases; CRPS per band (% vs rh_t59p_uvrh), 5-95 / 1-99 miss, mean bias, spread / rmse
-rh_t59p_uvrh                       0-1 km   8.46 ( +0.0%)  1-5 km  14.23 ( +0.0%)  5-12 km  13.13 ( +0.0%)  12-18 km   5.19 ( +0.0%)  miss 0.153/0.056  bias 0-5 km -0.9  sd/rmse 0-5 km 0.88
-rh_snap97_t59p                     0-1 km   8.46 ( -0.0%)  1-5 km  14.23 ( -0.0%)  5-12 km  13.13 ( +0.0%)  12-18 km   5.19 ( +0.0%)  miss 0.148/0.051  bias 0-5 km -0.9  sd/rmse 0-5 km 0.88
-rh_snap94_t59p                     0-1 km   8.47 ( +0.1%)  1-5 km  14.23 ( -0.0%)  5-12 km  13.13 ( +0.0%)  12-18 km   5.19 ( +0.0%)  miss 0.141/0.048  bias 0-5 km -0.7  sd/rmse 0-5 km 0.89
-rh_snap90_t59p                     0-1 km   8.53 ( +0.9%)  1-5 km  14.25 ( +0.1%)  5-12 km  13.13 ( +0.0%)  12-18 km   5.19 ( +0.0%)  miss 0.132/0.045  bias 0-5 km -0.3  sd/rmse 0-5 km 0.91

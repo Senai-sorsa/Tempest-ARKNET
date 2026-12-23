@@ -1,9 +1,0 @@
-left out of the library: [np.str_('114'), np.str_('80')] 144 of 496
- K 15 seed 5 | largest change at a model height 0.0e+00
-  new    0-2   50 m rms 0.99 warm 0.96/1.05/0.82 cool 1.05/0.98/0.92 | 100 m rms 1.00 warm 1.00/1.03/0.90 cool 1.04/1.05/0.99 | 250 m rms 0.99 warm 0.97/0.94/0.87 cool 1.02/1.05/1.04 | Ri<.25 x0.98 (real 0.257) steeper than 12 K/km 0.0112 real 0.0089 warm layers 0.055 real 0.054
-  new    2-10  50 m rms 1.00 warm 0.92/0.88/0.65 cool 1.07/1.01/1.31 | 100 m rms 1.00 warm 0.93/0.88/0.97 cool 1.03/1.01/1.37 | 250 m rms 1.00 warm 0.98/0.90/1.09 cool 1.01/1.00/0.96 | Ri<.25 x0.88 (real 0.190) steeper than 12 K/km 0.0019 real 0.0019 warm layers 0.023 real 0.022
-  new    10-18 50 m rms 0.99 warm 1.03/0.95/0.83 cool 1.10/1.09/1.07 | 100 m rms 0.99 warm 1.03/1.04/0.93 cool 1.04/1.02/1.01 | 250 m rms 0.99 warm 1.01/0.98/0.95 cool 1.02/1.02/1.02 | Ri<.25 x0.92 (real 0.081) steeper than 12 K/km 0.0015 real 0.0008 warm layers 0.122 real 0.127
-  wind   0-2   50 m rms 0.92 peak 0.94/0.92/0.96 | 100 m rms 0.91 peak 0.93/0.91/0.93 | 250 m rms 0.92 peak 0.93/0.93/0.92 | 
-  wind   2-10  50 m rms 0.92 peak 0.94/0.90/0.86 | 100 m rms 0.91 peak 0.92/0.91/0.85 | 250 m rms 0.92 peak 0.92/0.91/0.90 | 
-  wind   10-18 50 m rms 0.95 peak 0.98/0.97/1.06 | 100 m rms 0.94 peak 0.97/0.98/0.97 | 250 m rms 0.93 peak 0.95/0.96/0.94 | 
-FAIL [False]

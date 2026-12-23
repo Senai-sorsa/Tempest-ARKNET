@@ -1,6 +1,0 @@
-theta at 1000 m (last fold): NH +10.4 SH -13.1
-NH median veer lowest level - 1 km: balloon +20.4 none +8.2 hem +14.0 odd +15.5 nosign +6.8
-SH median veer lowest level - 1 km: balloon -14.0 none -5.3 hem -11.5 odd -10.6 nosign -6.2
-hem | joint energy score +0.05 [+0.02,+0.08] | SH only +0.06 [-0.00,+0.12] | u 0-1 +0.03 [-0.02,+0.08] u 1-5 +0.00 [-0.01,+0.01] v 0-1 +0.01 [-0.04,+0.06] v 1-5 +0.00 [-0.00,+0.01]
-odd | joint energy score +0.05 [+0.02,+0.08] | SH only +0.05 [+0.00,+0.10] | u 0-1 +0.02 [-0.02,+0.06] u 1-5 +0.00 [-0.01,+0.01] v 0-1 +0.01 [-0.04,+0.05] v 1-5 +0.00 [-0.00,+0.01]
-nosign | joint energy score -0.00 [-0.01,+0.00] | SH only -0.01 [-0.02,+0.01] | u 0-1 +0.01 [-0.00,+0.03] u 1-5 +0.00 [-0.00,+0.00] v 0-1 +0.00 [-0.01,+0.01] v 1-5 -0.00 [-0.00,+0.00]

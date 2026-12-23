@@ -1,9 +1,0 @@
-start _c1a 02:04 flags: --init results/MF_global/dp6_A.pt --lr 1e-4
-judged _c1a 02:20: 8-10 d better (CI < 0): 14/16; > 0.5 % worse (CI > 0): 4; RH12-18 0-2 d +0.10 %  RULE FAIL
-start _c1b 02:20 flags: --init results/MF_global/dp6_A.pt --freeze 2 --lr 1e-3
-judged _c1b 02:34: 8-10 d better (CI < 0): 4/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.09 %  RULE FAIL
-start _c1c 02:34 flags: --init results/MF_global/dp6_A.pt --lr 3e-4
-judged _c1c 02:51: 8-10 d better (CI < 0): 13/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.59 %  RULE PASS
-start _c1d 02:51 flags: --init results/MF_global/dp6_A.pt --freeze 1 --lr 3e-4
-judged _c1d 03:07: 8-10 d better (CI < 0): 14/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.45 %  RULE PASS
-chain done 03:07

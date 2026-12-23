@@ -1,8 +1,0 @@
-C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fr4_cond_amp.py:77: RuntimeWarning: Mean of empty slice
-  rms = np.sqrt(np.nanmean(r ** 2, axis=(1, 2)))
-[ship_s1] 4232 fit flights (2017,2018), 1819 judge; tropopause found 0.85
-  time split: rho 0.739 (segment-only 0.674), within-segment rho 0.328
-  station-block CV: rho 0.727, within-segment rho 0.326
-  coef logN2 +0.108, logS +0.078, logRi -0.049, z-ztrop -0.017, trop bump +0.133, above trop +0.305, speed/max +0.051, |lat| +0.125, cos season +0.028, sin season +0.017
-  tropopause +-1 km D ratio: cond 1.056 (1.080, 1.067, 1.022), stationary 0.894 (0.909, 0.900, 0.873)
-[ship_s1] rule: PASS  (note: segment-only baseline alone > 0.3)

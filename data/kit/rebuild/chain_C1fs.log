@@ -1,3 +1,0 @@
-start _c1f_s1 04:10 flags: --init results/MF_global/dp6_A.pt --lr 2e-4 --seed 1
-judged _c1f_s1 04:27: 8-10 d better (CI < 0): 15/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.34 %  RULE PASS
-chain done 04:27

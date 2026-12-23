@@ -1,5 +1,0 @@
-1/70 2022_001 u0 range at 1 hPa -74..59
-21/70 2022_202 u0 range at 1 hPa -40..128
-41/70 2023_060 u0 range at 1 hPa -42..49
-61/70 2023_264 u0 range at 1 hPa 2..53
-wrote data/kit/v3/d8/balance_wind_dev_v1.npz: 70 days, 37 levels 100-0.001 hPa

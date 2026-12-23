@@ -1,5 +1,0 @@
-a 1056 44
-dr.01 vs stack:  crps u 12-18 km -0.33 [-0.63,-0.04] | crps v 12-18 km -0.41 [-0.66,-0.15] | crps T 12-18 km -0.99 [-1.28,-0.68] || worse, CI>0: [] || other better, CI<0: ['vario v -0.14 [-0.22,-0.06]', 'vario T -0.15 [-0.27,-0.03]', 'minT_5_18 -0.71 [-1.17,-0.28]']
-16k vs stack:  crps u 12-18 km -1.18 [-1.78,-0.54] | crps v 12-18 km -0.01 [-0.44,+0.48] | crps T 12-18 km -0.46 [-1.10,+0.14] || worse, CI>0: [] || other better, CI<0: ['bwind u high -0.27 [-0.42,-0.11]']
-16k+dr.01 vs dr.01:  crps u 12-18 km -0.89 [-1.23,-0.51] | crps v 12-18 km -0.12 [-0.37,+0.17] | crps T 12-18 km -0.34 [-0.70,+0.00] || worse, CI>0: [] || other better, CI<0: ['vario u -0.29 [-0.48,-0.11]', 'jetmax_5_16 -0.62 [-1.13,-0.11]', 'bwind u high -0.20 [-0.32,-0.09]']
-16k(uv)+dr.01 vs dr.01:  crps u 12-18 km -0.89 [-1.23,-0.51] | crps v 12-18 km -0.12 [-0.37,+0.17] | crps T 12-18 km +0.00 [+0.00,+0.00] || worse, CI>0: [] || other better, CI<0: ['vario u -0.29 [-0.48,-0.11]', 'jetmax_5_16 -0.62 [-1.13,-0.11]', 'bwind u high -0.20 [-0.32,-0.09]']

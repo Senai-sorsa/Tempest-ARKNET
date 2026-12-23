@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "C:\Users\Senai\Tempest-ARKNET\data\kit\info\i12b4_mix_t_crps.py", line 12, in <module>
-    import i10_mix_cov_hres as B   # arms, 2021 weights wp, year(), vb(); importing reruns I10 (prints its table)
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Senai\Tempest-ARKNET\data/kit/info\i10_mix_cov_hres.py", line 11, in <module>
-    sys.path[:0] = [".", "scripts/global", sys.argv[1]]
-                                           ~~~~~~~~^^^
-IndexError: list index out of range

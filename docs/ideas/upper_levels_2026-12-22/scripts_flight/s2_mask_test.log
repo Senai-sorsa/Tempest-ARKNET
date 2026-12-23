@@ -1,5 +1,0 @@
-obs (756812, 4, 44) era (756812, 4, 44) point (756812,)
-rows 700783 straight share up to 2015 0.34, 2018-21 0.21
-all test rows  n 30000 score masked against all -0.3 % [-1.3,+0.8] | real mean 1.43, middle of the fit: all 1.04, masked 1.43 | above 95 %: 0.067, 0.045 | below 5 %: 0.062, 0.062
-measured rows  n 23605 score masked against all -5.4 % [-6.1,-4.6] | real mean 1.67, middle of the fit: all 1.07, masked 1.45 | above 95 %: 0.085, 0.057 | below 5 %: 0.064, 0.061
-straight rows  n  6395 score masked against all +34.1 % [+32.4,+35.7] | real mean 0.52, middle of the fit: all 0.94, masked 1.34 | above 95 %: 0.001, 0.000 | below 5 %: 0.053, 0.069

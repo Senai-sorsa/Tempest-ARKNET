@@ -1,8 +1,0 @@
-i5e_base NH>15: truth -0.282 [-0.425,-0.142] members -0.145 [-0.185,-0.106] | veer truth +20.4 members +6.4 ensemble mean +11.6
-i5e_base SH<-15: truth +0.273 [+0.134,+0.407] members -0.014 [-0.051,+0.020] | veer truth -14.0 members -5.6 ensemble mean -14.4
-gxs_lr4nf4k_s100 NH>15: truth -0.281 [-0.414,-0.154] members -0.180 [-0.207,-0.155] | veer truth +20.4 members +8.1 ensemble mean +15.5
-gxs_lr4nf4k_s100 SH<-15: truth +0.274 [+0.130,+0.410] members -0.078 [-0.115,-0.041] | veer truth -14.0 members -5.3 ensemble mean -20.6
-gxs_lr4nf4k_s200 NH>15: truth -0.283 [-0.406,-0.161] members -0.188 [-0.228,-0.152] | veer truth +20.4 members +7.9 ensemble mean +15.5
-gxs_lr4nf4k_s200 SH<-15: truth +0.302 [+0.157,+0.439] members -0.084 [-0.115,-0.050] | veer truth -14.0 members -5.4 ensemble mean -19.5
-gxs_lr4nf4k_s300 NH>15: truth -0.284 [-0.409,-0.161] members -0.189 [-0.237,-0.144] | veer truth +20.4 members +8.7 ensemble mean +16.2
-gxs_lr4nf4k_s300 SH<-15: truth +0.290 [+0.153,+0.424] members -0.072 [-0.115,-0.027] | veer truth -14.0 members -4.5 ensemble mean -20.6

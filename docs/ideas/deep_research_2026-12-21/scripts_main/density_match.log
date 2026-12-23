@@ -1,9 +1,0 @@
-rows 250000 used 43780 stations 612 | straight share dense 0.101 sparse 0.198 | mean year dense 2012 sparse 2002
-u 1-5      sparse/dense: step variance 0.85 [0.82, 0.88]  level anomaly variance 1.02 [0.98, 1.05]
-u 5-11     sparse/dense: step variance 0.89 [0.86, 0.93]  level anomaly variance 1.00 [0.97, 1.03]
-u 11-15.5  sparse/dense: step variance 0.74 [0.72, 0.77]  level anomaly variance 1.01 [0.98, 1.04]
-u 15.5-18  sparse/dense: step variance 0.64 [0.61, 0.67]  level anomaly variance 1.00 [0.96, 1.04]
-v 1-5      sparse/dense: step variance 0.78 [0.75, 0.81]  level anomaly variance 1.00 [0.96, 1.04]
-v 5-11     sparse/dense: step variance 0.81 [0.78, 0.84]  level anomaly variance 1.00 [0.96, 1.05]
-v 11-15.5  sparse/dense: step variance 0.67 [0.64, 0.70]  level anomaly variance 1.00 [0.96, 1.04]
-v 15.5-18  sparse/dense: step variance 0.51 [0.47, 0.54]  level anomaly variance 0.98 [0.94, 1.03]

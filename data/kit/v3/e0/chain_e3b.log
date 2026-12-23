@@ -1,6 +1,0 @@
-e3b_uv10 train start 19:40
-e3b_uv10 stopped 19:41 (gate matched the old 18:49 'E3 failed' line; would have run 2 GPU trains); gate fixed, chain relaunched
-e3b_uv10 train start 22:26
-e3b_uvT3 train start 00:02
-e3b_uv20 train start 01:41
-E3b scored 03:27

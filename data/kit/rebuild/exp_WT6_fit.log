@@ -1,9 +1,0 @@
-selfcheck ok
-fit warm  1000 m: member q50/q90/q99   6.6/ 14.6/ 26.0  sonde   6.1/ 14.2/ 25.5 m/s
-fit warm  3000 m: member q50/q90/q99   7.7/ 17.1/ 30.3  sonde   7.8/ 17.0/ 26.9 m/s
-fit warm  5000 m: member q50/q90/q99   9.7/ 22.3/ 39.0  sonde   9.7/ 21.9/ 37.1 m/s
-fit cold  1000 m: member q50/q90/q99   7.9/ 17.0/ 29.8  sonde   7.4/ 16.2/ 28.7 m/s
-fit cold  3000 m: member q50/q90/q99  10.0/ 21.3/ 34.9  sonde   9.3/ 20.5/ 31.4 m/s
-fit cold  5000 m: member q50/q90/q99  14.1/ 29.3/ 45.7  sonde  12.9/ 27.5/ 42.3 m/s
-wt6_qm100: DEV member speed 1-5 km q50 8.41 -> 8.19, q90 19.58 -> 18.89
-wt6_qm50: DEV member speed 1-5 km q50 8.41 -> 8.31, q90 19.58 -> 19.21

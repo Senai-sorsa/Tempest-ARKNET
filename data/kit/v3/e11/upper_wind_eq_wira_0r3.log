@@ -1,4 +1,0 @@
-91 Maido days, eq flag on: True
-u: MAE off 12.74 on 13.51 d +0.77 [+0.60, +0.93]  bias off -7.90 on -8.71 m/s
-v: MAE off 4.88 on 5.15 d +0.27 [+0.16, +0.39]  bias off +0.94 on +0.65 m/s
-verdict FAIL (back to opt-in) -> data/kit/v3/e11/upper_wind_eq_wira_0r3.json

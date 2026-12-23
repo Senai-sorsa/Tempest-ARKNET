@@ -1,9 +1,0 @@
-  RH spread x1.2 at 0-5000 m
-  RH >= 101 -> 100 at 0-5000 m (18 levels): share >= 99.5 0.0055 -> 0.0259
-wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\rh_t59pw_x12.npz from rh_t59p_balloon_wbank_t17s500
-  RH spread x1.35 at 0-5000 m
-  RH >= 101 -> 100 at 0-5000 m (18 levels): share >= 99.5 0.0055 -> 0.0469
-wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\rh_t59pw_x135.npz from rh_t59p_balloon_wbank_t17s500
-  RH spread x1.5 at 0-5000 m
-  RH >= 101 -> 100 at 0-5000 m (18 levels): share >= 99.5 0.0055 -> 0.0697
-wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\rh_t59pw_x15.npz from rh_t59p_balloon_wbank_t17s500

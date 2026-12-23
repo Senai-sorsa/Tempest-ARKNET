@@ -1,7 +1,0 @@
-RH on dev 2022-2023, 1056 cases; CRPS per band (% vs rh_sb11n_anchor11k_taper4500), 5-95 / 1-99 miss, mean bias, spread / rmse
-rh_sb11n_anchor11k_taper4500       0-1 km   8.46 ( +0.0%)  1-5 km  14.26 ( +0.0%)  5-12 km  13.13 ( +0.0%)  12-18 km   5.21 ( +0.0%)  miss 0.150/0.056  bias 0-5 km -0.9  sd/rmse 0-5 km 0.88
-rh_sb11o_anchor11k_rh              0-1 km   8.46 ( +0.1%)  1-5 km  14.26 ( +0.0%)  5-12 km  13.09 ( -0.3%)  12-18 km   6.05 (+16.1%)  miss 0.193/0.089  bias 0-5 km -0.9  sd/rmse 0-5 km 0.88
-rh_i5f_ft                          0-1 km   8.48 ( +0.2%)  1-5 km  14.27 ( +0.1%)  5-12 km  13.09 ( -0.3%)  12-18 km   5.14 ( -1.4%)  miss 0.149/0.056  bias 0-5 km -0.7  sd/rmse 0-5 km 0.87
-rh_sb11q_i5f_rhfade2k              0-1 km   8.47 ( +0.1%)  1-5 km  14.27 ( +0.1%)  5-12 km  13.07 ( -0.4%)  12-18 km   5.16 ( -1.1%)  miss 0.149/0.056  bias 0-5 km -0.7  sd/rmse 0-5 km 0.87
-rh_dev_model                       0-1 km   9.10 ( +7.5%)  1-5 km  14.57 ( +2.2%)  5-12 km  13.30 ( +1.3%)  12-18 km   6.43 (+23.3%)  miss 0.235/0.118  bias 0-5 km -1.5  sd/rmse 0-5 km 0.77
-clim                               0-1 km   8.34 ( -1.5%)  1-5 km  13.97 ( -2.0%)  5-12 km  13.10 ( -0.2%)  12-18 km   5.64 ( +8.2%)  miss 0.170/0.077  bias 0-5 km -1.4  sd/rmse 0-5 km 0.89

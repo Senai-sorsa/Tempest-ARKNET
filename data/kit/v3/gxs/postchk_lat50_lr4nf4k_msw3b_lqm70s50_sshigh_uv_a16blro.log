@@ -1,6 +1,0 @@
-V3 post checks (lat50): lr4nf4k_msw3b_lqm70s50_sshigh_uv_a16blro vs lr4nf4k_msw3b_lqm70s50_sshigh_uv_a16bl - DEV 2022-23, n 1056
-cases |lat| > 50: 360 at 15 stations
-crps T     0- 1000 m |lat|>50  +0.00 [+0.00,+0.00] %
-crps T  1000- 5000 m |lat|>50  +0.00 [+0.00,+0.00] %
-crps T  5000-12000 m |lat|>50  +0.00 [+0.00,+0.00] %
-crps T 12000-18000 m |lat|>50  +0.00 [+0.00,+0.00] %

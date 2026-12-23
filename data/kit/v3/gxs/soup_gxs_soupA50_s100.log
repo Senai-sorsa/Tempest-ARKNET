@@ -1,2 +1,0 @@
-v3_zero_train selftest ok
-wrote C:\Users\Senai\Tempest-ARKNET\models\rebuild\gxs_soupA50_s100.pt: 0.5 x gxs_stkC_s100 + 0.5 x gxs_stkA_s100, 4 members

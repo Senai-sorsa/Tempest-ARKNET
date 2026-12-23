@@ -1,5 +1,0 @@
-116 changed files scanned
-BREACH candidates:
-
-guards (assert/raise keeping a lock, fine):
-scripts/global/aud_e1_swap_vf50.py: '2026-01': assert pd.DatetimeIndex(pd.to_datetime(z["row_time"])).max() < pd.Timestamp("2026-01-01"), "training rows must be <= 202

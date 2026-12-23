@@ -1,8 +1,0 @@
-v3_bl_score selftest ok
-truth inversion share (T200 > T10): 0.264 over 1056 DEV cases
-gxs_lr4nf4k_s200_lqm70s50: inv 0.266  T bias 10-1000 m +0.016 K  BLH CRPS 190.8 m  T CRPS 1-5 km 1.9619
-gxs_lr4nf4k_s200_lqm70s50lat: inv 0.267  T bias 10-1000 m +0.013 K  BLH CRPS 190.6 m  T CRPS 1-5 km 1.9619
-  gxs_lr4nf4k_s200_lqm70s50lat - gxs_lr4nf4k_s200_lqm70s50 inv: +0.0007 [-0.0013, +0.0029]
-  gxs_lr4nf4k_s200_lqm70s50lat - gxs_lr4nf4k_s200_lqm70s50 bias: -0.0038 [-0.0070, -0.0014]
-  gxs_lr4nf4k_s200_lqm70s50lat - gxs_lr4nf4k_s200_lqm70s50 blh: -0.2036 [-1.7656, +1.3886] (-0.1%)
-  gxs_lr4nf4k_s200_lqm70s50lat - gxs_lr4nf4k_s200_lqm70s50 crps: +0.0000 [+0.0000, +0.0000] (+0.0%)

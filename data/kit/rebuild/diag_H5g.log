@@ -1,9 +1,0 @@
-H5g diagnosis: RH, DEV 2022-23; mean error = |ens mean - obs| (rmse), sd = mean ensemble sd, bias = mean(ens mean - obs)
-0-1 km all   n=1056  model: rmse 15.94 sd 14.30 bias -1.00  |  clim: rmse 15.89 sd 14.12 bias -1.30
-0-1 km trop  n= 168  model: rmse 10.65 sd  9.75 bias -3.56  |  clim: rmse 10.31 sd  8.95 bias -3.16
-0-1 km mid   n= 552  model: rmse 17.40 sd 15.71 bias -0.04  |  clim: rmse 17.28 sd 15.58 bias -0.48
-0-1 km polar n= 336  model: rmse 15.64 sd 14.26 bias -1.30  |  clim: rmse 15.76 sd 14.28 bias -1.75
-1-5 km all   n=1056  model: rmse 26.04 sd 23.50 bias -0.80  |  clim: rmse 25.85 sd 23.83 bias -1.46
-1-5 km trop  n= 168  model: rmse 23.06 sd 20.94 bias -4.57  |  clim: rmse 23.01 sd 20.96 bias -5.03
-1-5 km mid   n= 552  model: rmse 27.40 sd 24.51 bias +0.01  |  clim: rmse 27.16 sd 24.80 bias -0.56
-1-5 km polar n= 336  model: rmse 25.15 sd 23.13 bias -0.24  |  clim: rmse 24.98 sd 23.67 bias -1.14

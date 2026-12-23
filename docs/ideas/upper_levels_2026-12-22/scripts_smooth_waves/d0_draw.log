@@ -1,8 +1,0 @@
-1 heartbeat variability | constraint: at most 3 fitted numbers
-2 wavelet cascades | constraint: no Gaussian numbers
-3 time reversal | constraint: must use the column's own 18-34 km state
-4 sediment layers | constraint: fit with no rocket at all
-5 shot noise / Poisson pulses | constraint: impossible profiles must be impossible by construction
-6 random matrix eigenvectors | constraint: must use the column's own 18-34 km state
-7 optimal transport of layers | constraint: at most 3 fitted numbers
-8 stretching a rubber sheet (monotone maps) | constraint: fit with no rocket at all

@@ -1,2 +1,0 @@
-wrote data/train/rebuild_g4v3_1M_vfad_cc.npz: 999598 rows + ['cc_tcc_mu', 'cc_tcc_lsd', 'cc_lblh_mu', 'cc_lcape_mu']; means [ 0.607 -1.     5.983  2.301] sds [0.205 0.458 1.028 2.004]
-wrote data/train/rebuild_balloon_ft_uvrh_cc.npz: 667358 rows + ['cc_tcc_mu', 'cc_tcc_lsd', 'cc_lblh_mu', 'cc_lcape_mu']; means [ 0.582 -0.865  5.714  1.984] sds [0.192 0.396 0.932 2.017]

@@ -1,6 +1,0 @@
-wrote results/MF_global/mf2q_clim_s1.pt: best validation CRPS (standardised) 0.4008
-8-10 d cells M3 better than C with CI < 0: 16/16; lead x cells > 0.5 % worse (CI > 0): 0; weights -> data/kit/rebuild/final_combo/mf2q_mix3L_qs1_w.npz  RULE PASS
-Q arm: mean |mu_Q - mu_ens2| 1.153, sd ratio mix / ens2 1.000
-wrote data/kit/rebuild/final_combo/mf_mf2q_mix3L_qs1_noQ02_mm.npz (n 234)
-qs1_noQ02: == net swap: full vs ref_full: % fair CRPS [95 % CI]; better CI<0 2/36, worse CI>0 0: none
-0o0 end

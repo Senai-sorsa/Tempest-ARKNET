@@ -1,4 +1,0 @@
-v3_qmap selftest ok
-T map 39 cells; DEV mean shift 12-18 km -0.044 K; min-T (cold point) member mean 205.91 -> 205.55 K
-wind map 45 cells; DEV 5-12 km max-speed member mean 29.69 -> 29.63 m/s
-wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\gxs_stkC_s100_qmTW100.npz: w 1.0, what TW

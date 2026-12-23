@@ -1,3 +1,0 @@
-store frame(s) ['g0']; 752,684 of 756,812 rows <= 2021 have a twin (99.5%)
-  u: mean (new - old) -0.0000, mean |new - old| 0.0001, share changed 0.000
-  v: mean (new - old) -0.0000, mean |new - old| 0.0001, share changed 0.000

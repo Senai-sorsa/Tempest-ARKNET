@@ -1,3 +1,0 @@
-v3_flow_refiner selftest ok
-wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\gxs_lr4nf_s100_frf32e.npz: mean shift u/v/T [-0.312, 0.085, 0.014], spread ratio u/v/T [1.023, 1.004, 1.069]
-wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\b5_gxs_lr4nf_s100_frf32e.npz: mean shift u/v/T [-0.312, 0.077, 0.015], spread ratio u/v/T [1.022, 1.001, 1.068]

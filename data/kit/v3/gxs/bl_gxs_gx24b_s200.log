@@ -1,8 +1,0 @@
-v3_bl_score selftest ok
-truth inversion share (T200 > T10): 0.264 over 1056 DEV cases
-gxs_lr4nf_s200: inv 0.202  T bias 10-1000 m -0.027 K  BLH CRPS 198.6 m  T CRPS 1-5 km 1.9734
-gxs_gx24b_s200: inv 0.202  T bias 10-1000 m -0.033 K  BLH CRPS 198.6 m  T CRPS 1-5 km 1.9688
-  gxs_gx24b_s200 - gxs_lr4nf_s200 inv: -0.0010 [-0.0024, +0.0004]
-  gxs_gx24b_s200 - gxs_lr4nf_s200 bias: -0.0062 [-0.0167, +0.0048]
-  gxs_gx24b_s200 - gxs_lr4nf_s200 blh: -0.0104 [-1.0744, +1.1522] (-0.0%)
-  gxs_gx24b_s200 - gxs_lr4nf_s200 crps: -0.0046 [-0.0086, -0.0008] (-0.2%)

@@ -1,6 +1,0 @@
-start _b4a seed 0 18:02 flags: --rh-bounded 
-judged _b4a 18:19: censored: 8-10 d better (CI < 0): 1/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d +0.24 %  RULE FAIL | plain: 8-10 d better (CI < 0): 1/16; > 0.5 % worse (CI > 0): 2; RH12-18 0-2 d +0.28 %  RULE FAIL
-start _b4b seed 0 18:22 flags: --rh-bounded --init results/MF_global/dp6_G.pt --lr 3e-4
-judged _b4b 18:39: censored: 8-10 d better (CI < 0): 0/16; > 0.5 % worse (CI > 0): 2; RH12-18 0-2 d -0.37 %  RULE FAIL | plain: 8-10 d better (CI < 0): 0/16; > 0.5 % worse (CI > 0): 3; RH12-18 0-2 d -0.37 %  RULE FAIL
-start _b4c seed 0 19:40 flags: --rh-bounded --epochs 25
-judged _b4c 20:07: censored: 8-10 d better (CI < 0): 0/16; > 0.5 % worse (CI > 0): 27; RH12-18 0-2 d +1.57 %  RULE FAIL | plain: 8-10 d better (CI < 0): 0/16; > 0.5 % worse (CI > 0): 34; RH12-18 0-2 d +1.62 %  RULE FAIL

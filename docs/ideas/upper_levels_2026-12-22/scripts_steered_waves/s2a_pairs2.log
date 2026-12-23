@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "<home>/Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_steered_waves\s2a_pairs.py", line 13, in <module>
-    a = np.flatnonzero(g[:-1] & g[1:] & (orb[:-1] == orb[1:]) & (abs(sec[1:] - sec[:-1]) < 150 / 3600)); a = a[np.r_[True, np.diff(a) > 0]]; a = np.sort(np.random.default_rng(int(yd[0])).permutation(a[a % 2 == 0])[:130])
-                                                                                                             ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 1

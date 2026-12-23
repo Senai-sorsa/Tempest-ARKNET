@@ -1,6 +1,0 @@
-Traceback (most recent call last):
-  File "docs\ideas\deep_research_2026-12-21\scripts_wind_hard_cells\w2_split.py", line 16, in <module>
-    K[n] = x[np.random.default_rng(n).choice(len(x), 100, replace=len(x) < 100)]
-             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "numpy/random/_generator.pyx", line 869, in numpy.random._generator.Generator.choice
-ValueError: a must be a positive integer unless no samples are taken

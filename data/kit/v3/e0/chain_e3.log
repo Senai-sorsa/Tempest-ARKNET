@@ -1,8 +1,0 @@
-e3_v01 train start 13:50
-e3_v03 train start 15:24
-e3_v10 train start 17:01
-e3_lr8v03 train start 18:41
-E3 failed: e3_lr8v03 train 18:49
-E3 scored 18:49
-e3_lr8v03 retrain start 20:28
-E3 rescored (with lr8v03) 22:26

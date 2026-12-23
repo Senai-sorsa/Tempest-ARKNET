@@ -1,6 +1,0 @@
-valid lidar nights 141 / 306 (May-Sep 2022-23, 04 UTC, 100-2000 m)
-seed 0: LLJ freq obs 0.567 members 0.216 ratio 0.38 [90% 0.33, 0.46]  nose median obs 300 m members 500 m (diff +200)  Vmax median ratio 0.88  {'freq': np.False_, 'nose': True, 'vmax': False} -> FAIL
-   mean speed by height obs/members: 100:8.5/6.9  150:9.6/7.2  200:10.5/7.6  300:11.6/8.2  500:11.7/8.8  750:10.8/8.7  1000:9.8/8.4  1250:9.1/8.1  1500:8.4/7.7  2000:7.8/7.3
-seed 1: LLJ freq obs 0.567 members 0.216 ratio 0.38 [90% 0.33, 0.45]  nose median obs 300 m members 500 m (diff +200)  Vmax median ratio 0.88  {'freq': np.False_, 'nose': True, 'vmax': False} -> FAIL
-   mean speed by height obs/members: 100:8.5/6.9  150:9.6/7.3  200:10.5/7.6  300:11.6/8.2  500:11.7/8.9  750:10.8/8.8  1000:9.8/8.5  1250:9.1/8.2  1500:8.4/7.8  2000:7.8/7.4
-verdict: FAIL (seed-1 twin same)

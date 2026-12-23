@@ -1,2 +1,0 @@
-v3_flow_refiner selftest ok
-wrote C:\Users\Senai\Tempest-ARKNET\data\kit\v3\flow\pairs_gxs_lr4nf_s100_n150k.npz: n 150000, k 32; truth-mu sd T(10m) 3.97 vs member-mu 4.25, mean |bias| 0.120

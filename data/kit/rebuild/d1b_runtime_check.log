@@ -1,4 +1,0 @@
-selfcheck ok (shrink, mix == bench)
-  gx22k_tfade3_s100 V3=True: CM1c joint w 0.85
-20 DEV cases ['ASM00094578', 'ASM00094610', 'AYM00089002', 'AYM00089571', 'AYM00089664']...: max |runtime raw - bench| 0.00e+00, max |runtime final - bench stack| 0.00e+00, NaN pattern equal True; no-station case final == raw True
-RULE PASS

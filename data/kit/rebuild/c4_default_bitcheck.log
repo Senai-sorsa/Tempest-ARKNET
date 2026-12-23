@@ -1,5 +1,0 @@
-denver_2021: ref rows 2336 matched 2336; differing cols none; missing none; added cols ['w_sd']; rows 2336 -> 3648  OK
-denver_2022: ref rows 2336 matched 2336; differing cols none; missing none; added cols ['w_sd']; rows 2336 -> 3648  OK
-westtx_2021: ref rows 2336 matched 2336; differing cols none; missing none; added cols ['w_sd']; rows 2336 -> 3744  OK
-westtx_2022: ref rows 2336 matched 2336; differing cols none; missing none; added cols ['w_sd']; rows 2336 -> 3744  OK
-PASS
