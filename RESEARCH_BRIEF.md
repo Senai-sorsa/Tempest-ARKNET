@@ -123,7 +123,7 @@ Full list with evidence, causes and an order of work: [docs/results/report-2026-
 - Density is 4.5-6.5 % too high at 78-90 km (U12). Pressure changes with the height step the user asks for: 2.3-3.5 % at 5 km steps (U6).
 
 ### 5.6 Flight use
-- Landing drift from high apogees is far too long: 25-39 % at 10 km apogee and 44-209 % at 30 km. The descent rule ignores that thin air makes a parachute fall faster (F4, row s1.219).
+- Landing drift from high apogees is far too long: 25-39 % at 10 km apogee and 44-209 % at 30 km. The default descent rule ignores that thin air makes a parachute fall faster (F4). A density-scaled rule passed as an opt-in, `descent="density"` (s1.219); the default is still the old rule.
 - Same-day ground reports are used only near the home region (P8).
 - Vertical wind is missing outside the boxes (F6). The choice of launch hour has no signal (F5).
 
@@ -140,7 +140,7 @@ These had a real test and failed. Do not propose them again without a new reason
 
 The full list, split into "tested and failed" and "never got a real test", is in [TRIED.md](TRIED.md).
 
-## 6. Decided, running and queued (2026-12-23, 14:30)
+## 6. Decided, running and queued (2026-12-23, 14:45)
 
 Decided in the last days. All passes are opt-in switches, off by default:
 
@@ -150,6 +150,7 @@ Decided in the last days. All passes are opt-in switches, off by default:
 | s1.197 (0x15) | 20 flights that stand in for 100 | PASS for 0-18 km only. The 0-80 km part was missed |
 | s1.198 (0x16) | memory per wind pattern over a launch window | PASS: change over time -5.8 to -8.0 % |
 | s1.199 (0x17) | likeness per wind pattern for corridors | FAIL, near miss. 100-300 km improves by 12.7 %, but landing gets 1.2-1.5 % worse and the u-v link is 1.19 (limit 1.1) |
+| s1.219 (0x18) | parachute descent that speeds up in thin air | PASS: drift equals an independent density formula. A physics fix checked against a formula, not against real flights |
 
 Running or queued, so **no verdict yet**:
 
@@ -161,12 +162,13 @@ Running or queued, so **no verdict yet**:
 | s1.207 | strong shear placed where the air is stable | form A narrowly failed offline, form B is open |
 | s1.208 | ground inversions | offline CRPS of the T rise -2.4 % (2019-21). A smoke run on 2022-23 cases already showed about the balloons' share, so the fault may not carry over |
 | s1.209 | site's own past blended in at 10 m to 1 km | balloon truth: speed -6.3 %, T -4.4 %. On airport truth the 90 % coverage falls when a balloon past is used |
+| s1.199v2 | s1.199 again with changed distance laws (u and v share one law; longer reach for the largest patterns; both) | rule written before the screen. It is a second look at the 2022-23 cases that judged s1.199 |
 | s1.212-s1.216 | near misses judged again on fresh cases | the rules were set after the first verdict, so read them with care |
 | sl.01-sl.07 | cheap screens of bold ideas (list below) | queued |
 
 The bold screens are: height measured from the tropopause; weather type first and detail second; one net that fills in any partial profile; a season of profiles that hang together; several places at once; scoring by flight outcome; and a net that starts from balloons with ERA5 as helper. Variants and better forms are welcome.
 
-Rules set, not run: s1.210 (wind curve below 50 m), s1.211 (one 0-80 km call). Proposed on 2026-12-23, not built: s1.217, s1.218, s1.219.
+Rules set, not run: s1.210 (wind curve below 50 m), s1.211 (one 0-80 km call). Proposed on 2026-12-23, not built: s1.217, s1.218.
 
 ## 7. Comparisons that do not exist
 

@@ -36,6 +36,7 @@ Sources: [MASTER_PLAN](docs/plans/MASTER_PLAN.md) section 7 (ids like 0wp) and [
 | Repair of that re-ordering | opt-in PASS: a further -16.6 / -12.5 % in shear, T steps -3.2 % | s1.196; 0x14 |
 | 20 flights that stand in for 100 | opt-in PASS for **0-18 km only**. The 0-80 km part was missed: largest shears +1.5 to +2.0 % | s1.197; 0x15 |
 | Launch-window memory per wind pattern | opt-in PASS: change over time -5.8 to -8.0 % | s1.198; 0x16 |
+| Landing drift with a parachute that falls faster in thin air | opt-in PASS: equals an independent density formula. The old rule, still the default, is 25-39 % too long from 10 km | s1.219; 0x18 |
 | Pad-only launch-day mode | PASS after a retuned spread: 0-3 km CRPS -22 to -25 % | s2.14; 0sy |
 | Pad update tapered at 10-14 km | default | 0sab |
 | Turbulence scales tied to the profile | PASS | s2.15; 0sx |
@@ -115,7 +116,7 @@ These are not failures. A new argument for or against them is welcome.
 - **Forecast fixes:** fc.01 to fc.08.
 - **Upper-air rows with a plan only:** s1.160 to s1.168, s1.172, s1.176, s1.178. Passed offline but not built: s1.173, s1.174, s1.180. Waits for the owner: s1.190.
 - **Need a download:** sl.08, sl.10. Not started: sl.09, sl.11 to sl.16.
-- **Rules set, not run:** wind curve below 50 m (s1.210), one 0-80 km call (s1.211). Proposed on 2026-12-23: daily cycle of the 10 m wind (s1.217), step at the box edge (s1.218), landing descent rule (s1.219).
+- **Rules set, not run:** wind curve below 50 m (s1.210), one 0-80 km call (s1.211). Proposed on 2026-12-23: daily cycle of the 10 m wind (s1.217), step at the box edge (s1.218).
 
 ### Running or queued on 2026-12-23 (not tried yet)
 
@@ -127,6 +128,7 @@ These are not failures. A new argument for or against them is welcome.
 | Strong shear placed where the air is stable | s1.207 |
 | Ground inversions | s1.208 |
 | Site's own past blended in at 10 m to 1 km | s1.209 |
+| Corridor likeness per wind pattern, changed distance laws (second look at the same cases) | s1.199v2 |
 | Near misses judged again; the rules were set after the first verdict | s1.212 to s1.216 |
 | Cheap screens of bold ideas | sl.01 to sl.07 |
 

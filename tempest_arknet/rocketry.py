@@ -142,17 +142,27 @@ def realisation(mc: "api.MonteCarlo", i: int):
 
 
 # ------------------------------------------------------------------------------------------------ 3: landing dispersion, ballistic wind
+# V3 s1.219 opt-in: "density" = each parachute falls at its terminal speed, v_* at the ground times sqrt(rho_ground / rho(z))
+# of that run (same drag, same mass: 1/sqrt(rho)). "constant" = one speed per stage at every height (the old rule, default).
+DESCENT = "constant"
+
+
 def landing_dispersion(mc, apogee_agl_m=wc.FLIGHT_DEFAULT["apogee_m"], main_agl_m=wc.FLIGHT_DEFAULT["main_m"],
                        v_drogue=wc.FLIGHT_DEFAULT["v_drogue"], v_main=wc.FLIGHT_DEFAULT["v_main"], apogee_offset_m=(0.0, 0.0),
-                       q=(0.5, 0.9, 0.99), dz=10.0):
+                       q=(0.5, 0.9, 0.99), dz=10.0, descent=None):
     """Descent drift per run: from apogee to the ground under drogue (above main_agl_m) then main, each layer carried by
     that run's wind for dz / v_descent seconds. -> (points, ellipses). points: run, east_m, north_m (from the pad;
     apogee_offset_m = where apogee is, east/north of the pad). ellipses: q, semi_major_m, semi_minor_m, azimuth_deg (of the
     major axis, clockwise from north), centre east/north; Gaussian ellipses from the sample covariance.
-    shortcut: vertical descent rates are constant per stage (no density correction); pass slower v_* for thin air."""
+    descent (default DESCENT, "constant"): "constant" = the descent rates are constant per stage (no density correction);
+    "density" (s1.219) = v_drogue and v_main are the rates at the ground, each layer falls at that rate times
+    sqrt(rho_ground / rho) of the run (terminal speed), so thin air high up is crossed faster and drifts less."""
+    descent = DESCENT if descent is None else descent
+    if descent not in ("constant", "density"):
+        raise ValueError(f"descent must be 'constant' or 'density', not {descent!r}")
     if not (0 < main_agl_m <= apogee_agl_m and v_drogue > 0 and v_main > 0):
         raise ValueError("need 0 < main_agl_m <= apogee_agl_m and positive descent rates")
-    alt, w = _runs(mc, ("u", "v"))
+    alt, w = _runs(mc, ("u", "v") if descent == "constant" else ("u", "v", "rho"))
     z = alt - (mc.site.elev_m if isinstance(mc, api.MonteCarlo) else alt[0])
     if apogee_agl_m > z[-1]:
         raise ValueError(f"apogee {apogee_agl_m} m AGL is above the profile top {z[-1]:.0f} m AGL")
@@ -160,8 +170,17 @@ def landing_dispersion(mc, apogee_agl_m=wc.FLIGHT_DEFAULT["apogee_m"], main_agl_
     lay = np.minimum(dz, apogee_agl_m - bot)                            # the last layer may be partial
     mid = bot + lay / 2                                                 # audit AUD-014: a short top layer was dropped
     t = lay / np.where(mid > main_agl_m, v_drogue, v_main)
-    e = np.stack([np.interp(mid, z, r) for r in w["u"]]) @ t + apogee_offset_m[0]
-    nn = np.stack([np.interp(mid, z, r) for r in w["v"]]) @ t + apogee_offset_m[1]
+    if descent == "constant":
+        e = np.stack([np.interp(mid, z, r) for r in w["u"]]) @ t + apogee_offset_m[0]
+        nn = np.stack([np.interp(mid, z, r) for r in w["v"]]) @ t + apogee_offset_m[1]
+    else:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            lr = np.log(w["rho"])
+        if not np.isfinite(lr).all():
+            raise ValueError("descent='density' needs a positive, finite rho in every run")
+        T = t * np.exp(0.5 * (np.stack([np.interp(mid, z, r) for r in lr]) - np.stack([np.interp(0.0, z, r) for r in lr])[:, None]))
+        e = (np.stack([np.interp(mid, z, r) for r in w["u"]]) * T).sum(1) + apogee_offset_m[0]
+        nn = (np.stack([np.interp(mid, z, r) for r in w["v"]]) * T).sum(1) + apogee_offset_m[1]
     pts = pd.DataFrame({"run": np.arange(len(e)), "east_m": e, "north_m": nn})
     c = np.cov(np.stack([e, nn])) if len(e) > 1 else np.zeros((2, 2))
     lam, vec = np.linalg.eigh(c)

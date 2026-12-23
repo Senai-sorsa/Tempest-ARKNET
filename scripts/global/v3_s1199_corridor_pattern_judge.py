@@ -16,7 +16,7 @@ Rules, set 2026-12-23 in the plan row before this judge was run:
   (f) repeat (b) with GLOBAL_REORDER on (if the corridor output is unchanged by it, (b) stands for (f)).
 Difference quantities, CRPS and bootstrap: copies of docs/ideas/upper_levels_2026-12-22/scripts_flight/n3_tool_corridor.py;
 track checks: copies of n4_track.py.
-usage: v3_s1199_corridor_pattern_judge.py OUT [--cases 400] [--tracks 40] [--smoke]
+usage: v3_s1199_corridor_pattern_judge.py OUT [--cases 400] [--tracks 40] [--smoke] [--law FOLDER|SCREEN.json]
 """
 import argparse
 import glob
@@ -233,12 +233,16 @@ def track_checks(T_, A):
 
 
 def main():
+    global LAW
     ap = argparse.ArgumentParser()
     ap.add_argument("out"); ap.add_argument("--cases", type=int, default=400); ap.add_argument("--tracks", type=int, default=40)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--law", default=LAW, help="law folder, or a v3_s1199v2_screen.py OUT.json (its chosen folder); default data/kit/v3/s1199")
     a = ap.parse_args()
     if a.smoke:
         a.cases, a.tracks = 12, 4
+    LAW = json.load(open(a.law, encoding="utf-8"))["law"] if a.law.endswith(".json") else a.law
+    print("law", LAW, flush=True)
     t0 = time.time(); A = {}; R = {}; why = []
     D = stations()
     cases = {band: pair_cases(D, lo_, hi_, a.cases) for band, (lo_, hi_) in (("100-300 km", (100, 300)), ("300-600 km", (300, 600)))}
@@ -291,7 +295,7 @@ def main():
     print(f"s1.199 verdict: {verdict}  ({time.time() - t0:.0f} s)")
     tmp = a.out + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(dict(verdict=verdict, a=A, results=R, smoke=a.smoke, cases=a.cases, tracks=a.tracks), f, indent=1, default=str)
+        json.dump(dict(verdict=verdict, a=A, results=R, smoke=a.smoke, cases=a.cases, tracks=a.tracks, law=LAW), f, indent=1, default=str)
     os.replace(tmp, a.out)
 
 

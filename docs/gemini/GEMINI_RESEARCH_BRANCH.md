@@ -63,7 +63,7 @@ Leave a margin of about 5 %. Search for the project's own locked years, station 
 
 ## 5. Tempest-ARKNET
 
-- The branch is `gemini-research`. After the update of 2026-12-23 (built on `20ffd438`): 4,479 files, 95.7 MB. It fits, with about 4.3 MB left.
+- The branch is `gemini-research`. After the update of 2026-12-23 (built on `20ffd438`): 4,483 files, 95.7 MB. It fits, with about 4.3 MB left.
 - Out, beyond the table above: results of 2024 and later, holdout stations, absolute Earth-GRAM values, MERRA-2, `docs/notes/Global work on supercomputer.md`. The full list is in `docs/plans/HANDOVER_RULES_AND_LOCKS.md` §3 and `docs/ideas/GEMINI_BRIEF_TEMPLATE.md`.
 - Run `python scripts/evidence_export.py --scan FILE` on every new text file.
 - Logs are in `bundles/` with `bundles/INDEX.csv`; condensed data in `data/condensed/`; ledgers in `docs/results/evidence/`.

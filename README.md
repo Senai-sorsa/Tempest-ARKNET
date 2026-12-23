@@ -12,8 +12,8 @@ This branch is the external-review copy: the current code plus the full research
 - **0-18 km recipe of record:** a generator with 32 random numbers per member, fine-tuned on balloons for 4000 steps; then the ensemble mean of 3 seeds, a lapse-rate map, member re-ordering aloft, and blends with two base nets aloft. The gains are small; a verdict needs all three seeds.
 - **Users do not get this recipe yet.** The api still loads the older model, and every repair since then is a switch that is off by default.
 - **Biggest open problems:** the 10 m wind has no daily cycle; profiles are too smooth across 13-20 km; too many turbulent layers; the parts above and below 18 km do not act as one draw; the whole 0-80 km profile has never been scored. All of them: [issue report](docs/results/report-2026-12-23.md).
-- **Newest verdicts:** s1.196, s1.198 pass, s1.197 passes for 0-18 km only, s1.199 fails (near miss).
-- **Running or queued, no verdict yet:** s1.200, s1.201, s1.206 to s1.209 and s1.212 to s1.216.
+- **Newest verdicts:** s1.196, s1.198 pass, s1.197 passes for 0-18 km only, s1.199 fails (near miss), s1.219 passes (landing drift).
+- **Running or queued, no verdict yet:** s1.199v2, s1.200, s1.201, s1.206 to s1.209 and s1.212 to s1.216.
 
 **Start here:** [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) (current state), [TRIED.md](TRIED.md) (do not propose these again) and [DATA_GUIDE.md](DATA_GUIDE.md) (which data is here and how to load it). Then [the plan](docs/plans/V3_SPRINT_PLAN.md) (goals and state in section 1.0), [the handover](docs/plans/V3_HANDOVER_2026-12-21.md) and [the rulebook](docs/plans/HANDOVER_RULES_AND_LOCKS.md). Newest research: `docs/ideas/deep_research_2026-12-21`, `docs/ideas/forecast_research_2026-12-22`, `docs/ideas/upper_levels_2026-12-22`.
 
