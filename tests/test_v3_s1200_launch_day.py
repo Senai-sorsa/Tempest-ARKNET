@@ -94,3 +94,20 @@ def test_missing_bank_is_flagged(bank, monkeypatch, tmp_path):
     assert np.array_equal(on["u"], off["u"]) and any("unavailable" in q for q in ii["quality"])
     with pytest.raises(ValueError):
         api._global_climate_set(site, t, 10, 5, balloon=[bal])
+
+
+def test_nonfinite_storm_coef_is_flagged(bank, tmp_path):
+    # t23_v2: a NaN storm row (v1 fit, 24 h belt 0) must not reach the members; the bank is refused and the output stays off
+    api = bank
+    co = np.zeros((3, 5, 6)); co[0, 3] = np.nan
+    np.savez(tmp_path / "storm_coef.npz", co_12=np.zeros((3, 5, 6)), co_24=co)
+    ld.load.cache_clear()
+    with pytest.raises(ValueError, match="non-finite"):
+        ld.load(str(tmp_path))
+    ld.load.cache_clear()
+    site = api.LaunchSite("t", -3.0, 133.0, 300.0)
+    t = pd.Timestamp("2022-07-01 12:00", tz="UTC")
+    off, _ = api._global_climate_set(site, t, 10, 5)
+    bal = _balloon(api._core.HEIGHTS, np.stack([off[v][0] for v in ("u", "v", "T")]), "2022-06-30 12:00", lat=-3.0)
+    on, ii = api._global_climate_set(site, t, 10, 5, balloon=bal)
+    assert np.array_equal(on["T"], off["T"]) and any("unavailable:ValueError" in q for q in ii["quality"])

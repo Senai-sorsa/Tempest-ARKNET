@@ -60,6 +60,8 @@ One continuous 0-80 km prediction from one call and one setting; at least 5 % be
 - At hand: airport reports 2016-21 at 19 sites; Tall Tower data for two European masts (non-commercial licence, checking only); ARM and Cloudnet lidar sites. No table yet at 2 m and 30 m.
 
 - The 10 m wind has almost no daily cycle: at 23 airports the real mean goes from 3.2 to 5.0 m/s over the day, the served model stays at 4.4-4.55 (G0 in the issue report, s1.217, not built). Temperature has about three quarters of its real daily cycle (G8).
+- The fault reaches about 1 km. The cycle changes sign with height: the real peak near the ground is around noon, at 80-100 m in the evening, and the model keeps its upper-level rhythm down to 10 m. Over the Great Plains the night jet at 300 m has .40 (July) and .21 (January) of its real swing. About 95 % of the test cases are at 00 or 12 UTC, so the scores could not see this (T9).
+- Ground T, humidity and density ranges are too narrow (G7): at 136 balloon sites the served 5-95 % range holds 79 %, 74 % and 81 % of the values where 87 % would be honest, and each site has a fixed offset (sd 1.8 K, 8.8 humidity points, .84 % density).
 
 ## F. Problem 3: members too smooth or not physical
 
@@ -86,3 +88,11 @@ Rules set, not run: log and stability curve below 50 m; the single 0-80 km setti
 ## I. Newest issue ids
 
 They are in `docs/ideas/issues.jsonl` with the older ones: `iss.21` = the lowest 30 m (section E); `iss.22` = the 0-80 km parts do not act as one draw (section D).
+
+## J. Newer than the text above (issue report rounds 4-8, same day)
+
+- s1.230: design limits at 20-30 km, 1076 balloons of 2022-23: share above the 95 / 99 % limit (should be 5 / 1) is 4.9 / 0.9 for wind, 6.2 / 2.4 for north-south wind, 10.4 / 3.3 on the cold side. Cause: the served 0-18 km top is too warm (-.8 K needed at 16 km, -1.5 K at 18 km) and feeds the layer above. A test with the recipe top is ruled, not run.
+- s1.228: members above 18 km are nearly the same across launch hours (link .70 / .86 / .89 for u / v / T after 10 days at 22 km; balloons .16 / .03 / .20 at 23-50 deg). s1.222: a fixed default seed also links members across dates.
+- s1.221: the any-site rocketry helper takes its air above 18 km from a simpler shape than the main call. s1.223: the default 250 m output table draws a straight line through the lowest 250 m.
+- s1.226: the boundary-layer depth is capped at 1500 m; desert summer afternoons have 2.5-3 km.
+- Done since: s1.220 (crash in the rocketry helper), s1.225 (command-line note), s1.227 (corridor pad height and date line).

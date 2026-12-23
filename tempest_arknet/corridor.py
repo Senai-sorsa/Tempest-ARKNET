@@ -52,6 +52,10 @@ WINDOW_MEMORY = None
 # (tempest.output.corridor_pattern); p, rho recomputed. Supersedes WINDOW_MEMORY when both are set. None = the one
 # 985 km kernel on the codes only (bit-for-bit).
 CORRIDOR_PATTERN = None
+# s1.227 opt-in (peer F9): True = the first anchor (the pad) is sampled at the track's first altitude (alt[0], m MSL) as
+# api.monte_carlo samples a LaunchSite (elevation=), instead of the 0.25 deg grid ground; later anchors keep the grid
+# ground. False = grid ground everywhere (bit-for-bit).
+CORRIDOR_PAD_ELEVATION = False
 ANCHOR_KM = 200.0        # V3-20c: VP penalty vs the own column 0.7 % / 1.5 % / 8.8 % at gaps 187 / 331 / 502 km (u v T); 3 % rule -> 200 cap
 
 
@@ -123,9 +127,16 @@ class Corridor:
         k = max(1, int(np.ceil(total / anchor_km)))
         sa = np.linspace(0.0, total, k + 1) if total > 0 else np.zeros(1)
         self.sa = sa
-        self.alat, self.alon = np.interp(sa, self.s, lat), np.interp(sa, self.s, self.lon)
+        # s1.227 (peer F10): anchors from the unwrapped longitudes, wrapped back only where outside [-180, 180); a track
+        # crossing 180 no longer gets anchors on the far side of the globe; without a crossing unwrap adds 0 (bit-for-bit)
+        al = np.interp(sa, self.s, np.unwrap(self.lon, period=360.0))
+        self.alat, self.alon = np.interp(sa, self.s, lat), np.where((al < -180.0) | (al >= 180.0), (al + 180.0) % 360.0 - 180.0, al)
         self.at_s = np.interp(sa, self.s, ts)                          # passage time of each anchor
         self._build()
+
+    def _pad_kw(self, j):
+        """s1.227: sampler keywords of anchor j: {"elevation": alt[0]} for the pad when CORRIDOR_PAD_ELEVATION, else {}."""
+        return {"elevation": float(self.alt[0])} if CORRIDOR_PAD_ELEVATION and j == 0 else {}
 
     def _build(self):
         from tempest_arknet import api
@@ -145,11 +156,11 @@ class Corridor:
             j = jj % K
             t = self.t0 + pd.Timedelta(seconds=float(tt[jj]))
             x, info = g.sample(float(self.alat[j]), float(self.alon[j]), t.tz_convert("UTC").tz_localize(None), self.n,
-                               self.seed, noise=(eps[jj].astype(np.float32), chi))
+                               self.seed, noise=(eps[jj].astype(np.float32), chi), **self._pad_kw(j))
             x = np.asarray(x, np.float64)
             atm = dict(u=x[:, :nh], v=x[:, nh:2 * nh], T=x[:, 2 * nh:3 * nh], RH=x[:, 3 * nh:4 * nh],
                        t2m=x[:, 4 * nh], sp=x[:, 4 * nh + 1], rh2m=x[:, 4 * nh + 2])
-            gm = float(info["ground_m"])
+            gm = float(self._pad_kw(j).get("elevation", info["ground_m"]))
             th = _core.thermo_column(_core.HEIGHTS, atm["T"], atm["RH"], atm["sp"], t_sfc=atm["t2m"], rh_sfc=atm["rh2m"], z_sfc=gm)
             atm.update(p=th["p"], rho=th["rho"], a=th["a"], w=None)
             site = api.LaunchSite(f"corridor-anchor-{j}", float(self.alat[j]), float(self.alon[j]), gm)
@@ -178,6 +189,8 @@ class Corridor:
             quality.append(wm_flag)
         if cp_flag is not None:
             quality.append(cp_flag)
+        if CORRIDOR_PAD_ELEVATION:
+            quality.append(f"corridor-pad-at-track-altitude-{float(self.alt[0]):.0f}m")
         self.wcols = np.stack(cols).reshape(NL, K, *cols[0].shape)   # (launches, K, 7, n, Z), p / rho as logs
         self.cols, self.ground = self.wcols[0], np.array(ground)        # cols: launch 0 (K, 7, n, Z)
         self.info = dict(anchors=infos, n=self.n, seed=self.seed, track_km=float(self.s[-1]), extension=self.extension,
@@ -201,7 +214,8 @@ class Corridor:
             for j in range(K):
                 jj, jp = li * K + j, (li - 1) * K + j
                 _, t, info, atm, gm, site = built[jj]
-                xf, _ = g.sample(float(self.alat[j]), float(self.alon[j]), t.tz_convert("UTC").tz_localize(None), self.n, self.seed + li)
+                xf, _ = g.sample(float(self.alat[j]), float(self.alon[j]), t.tz_convert("UTC").tz_localize(None), self.n, self.seed + li,
+                                 **self._pad_kw(j))
                 xf = np.asarray(xf, np.float64)
                 nh = _core.NH
                 fr = np.stack([xf[:, :nh], xf[:, nh:2 * nh], xf[:, 2 * nh:3 * nh]], 1)
@@ -232,7 +246,7 @@ class Corridor:
         X, W = [], []
         for jj, (j, t, info, atm, gm, site) in enumerate(built):
             xf, _ = g.sample(float(self.alat[j]), float(self.alon[j]), t.tz_convert("UTC").tz_localize(None), self.n,
-                             self.seed + 7001 + jj)
+                             self.seed + 7001 + jj, **self._pad_kw(j))
             xf = np.asarray(xf, np.float64)
             W.append(np.stack([xf[:, :nh], xf[:, nh:2 * nh], xf[:, 2 * nh:3 * nh]], 1))
             X.append(stack(atm))

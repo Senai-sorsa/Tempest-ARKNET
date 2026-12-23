@@ -72,8 +72,10 @@ def main(argv=None) -> int:
     print(table.to_string(index=False, formatters={c: f.format for c, (f, _) in cols.items()}))
     print("units: " + ", ".join(f"{c} {u}" for c, (_, u) in cols.items()))
     if "model_top_m" in res.info:
-        print(f"note: above {res.info['model_top_m']:.0f} m the values are a standard-atmosphere extension "
-              "of Tempest's top (wind held), not model output")
+        # s1.225 (peer P13): name the extensions actually used (info quality flags), not a fixed "wind held" text
+        ext = [q for q in res.info.get("quality", []) if "not-model-output" in q]
+        print(f"note: above {res.info['model_top_m']:.0f} m the values are extensions, not model output"
+              + (": " + "; ".join(ext) if ext else ""))
 
     if a.csv:
         a.csv.parent.mkdir(parents=True, exist_ok=True)

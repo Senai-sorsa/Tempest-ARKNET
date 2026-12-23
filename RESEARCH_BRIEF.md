@@ -194,3 +194,7 @@ A new download has to be named in a proposal, with its licence and size.
 - **Inputs:** no station id, and no raw latitude and longitude, as network input for places without records.
 - **Switches:** every new part is an option first. Off means unchanged output, bit for bit.
 - **Rules first:** the pass rule is written before the run. A gain has to hold on all three seeds.
+
+## 10. Newer than sections 1-9
+
+After section 6 was written, the issue report gained rounds 4-8. The new findings (cold design limits at 20-30 km, members alike across launch hours and dates, gaps in the rocketry paths, the daily wind cycle by height) are listed in [STATE.md](docs/gemini/prompts_2026-12-23/STATE.md), sections E and J, with rows s1.217 and s1.220-s1.231 of [the plan](docs/plans/V3_SPRINT_PLAN.md).

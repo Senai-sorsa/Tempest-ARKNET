@@ -44,6 +44,9 @@ def load(path: str) -> dict:
         raise ValueError("m1_memory.npz and m3_law.npz must share one pattern basis E")
     MM = dict(np.load(os.path.join(path, "m5_matrix.npz")))
     S = dict(np.load(os.path.join(path, "storm_coef.npz")))
+    bad = [k for k in S if k.startswith("co_") and not np.isfinite(S[k]).all()]
+    if bad:
+        raise ValueError(f"storm_coef.npz has non-finite coefficients in {bad}; refit with scripts/global/v3_s1200_fit_storm.py")
     C = dict(np.load(os.path.join(path, "observe_profile.npz")))
     return dict(E=M["E"].astype(float), wt=M["wt"].astype(float), sd=M["sd"].astype(float), belts=M["belts"].astype(float),
                 tau=L["tau"].astype(float), p=L["p"].astype(float), K=int(MM["K"]), MM=MM,

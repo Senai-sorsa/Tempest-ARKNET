@@ -52,7 +52,10 @@ def global_monte_carlo(lat, lon, when, tz=None, *, n=199, seed=0, elevation=None
     nh = len(HEIGHTS)
     blk = {k: x[:, i * nh:(i + 1) * nh] for i, k in enumerate(PROFILE)}
     t2m, sp, rh2m = (x[:, len(PROFILE) * nh + j] for j in range(3))
-    elev = float(info.get("elevation_m", info.get("ground_m", 0.0)) if elevation is None else elevation)
+    # s1.220 (peer P9): global_atmosphere sets info["elevation_m"] = None when no elevation is given -> fall through to
+    # the grid ground instead of float(None); a given elevation or a real elevation_m is used as before (bit for bit)
+    elev = float(next((v for v in (info.get("elevation_m"), info.get("ground_m")) if v is not None), 0.0)
+                 if elevation is None else elevation)
     if not np.allclose(HEIGHTS, api._core.HEIGHTS):
         raise RuntimeError("global and regional model heights differ: api._columns cannot be reused")
     th = api._core.thermo_column(HEIGHTS, blk["T"], blk["RH"], sp, t_sfc=t2m, rh_sfc=rh2m, z_sfc=elev)   # audit S6-01: honours set_speed_of_sound (bit-equal to thermo.column when fixed)

@@ -1,8 +1,31 @@
 # Gemini prompts, 2026-12-23
 
-How to use: Task Mode, a new chat per prompt. Add the repo by its branch URL (`.../tree/gemini-research`) and attach [`STATE.md`](STATE.md) from this folder. Paste one block. No other file is needed; the rest is on the branch. Order: 1, 2, 3; prompt 4 when the 0-80 km setting is built.
+How to use: Task Mode, a new chat per prompt. Add the repo by its branch URL (`.../tree/gemini-research`) and attach [`STATE.md`](STATE.md) from this folder. Paste one block. No other file is needed; the rest is on the branch. Order: 0, 1, 2, 3; prompt 4 when the 0-80 km setting is built.
 
 At the end of each chat: `/giveclaude continue - keep the JSON idea list complete, list dead ends with reasons`. Save the answer and the handoff file, then follow `docs/gemini/USING_GEMINI.md` §5.
+
+## 0. The wind near the ground does not know the time of day
+
+```text
+/goal deep Give a small ensemble atmosphere generator a correct daily cycle of wind in the lowest 1 km, at sites with and without any weather record.
+
+READ FIRST: the attached STATE.md, sections A, C, E, G, H, J. It and RESEARCH_BRIEF.md win over older documents where they disagree. Then: docs/results/report-2026-12-23.md sections G0, G1, G6, G8 and T9; docs/plans/V3_SPRINT_PLAN.md row s1.217; tempest_arknet/api.py (_columns, _site_columns, profile, monte_carlo); tempest/output/global_atmosphere.py.
+
+THE WALL: real 10 m wind is weak at night and strong in the afternoon; the served model is flat (.02 of the real cycle at airports) and the better, not yet served, recipe has a quarter. Higher up the cycle changes sign (night jet), so one factor on the whole column is wrong.
+
+PRESENT PLAN (s1.217, not built), please try to beat or refute it: a wind-speed offset table over solar hour x height 10-500 m x month group x latitude belt, with a free sign.
+
+QUESTIONS
+1. Why would a generator trained on ERA5 and then balloons, both given the hour, lose the 10 m cycle? Name a test under 1 hour that separates the causes (training data mostly 00 and 12 UTC, the loss, the inputs, the post steps).
+2. How large is the cycle of 10 m and 100 m wind in ERA5 against real observations, by climate and season? Sourced numbers.
+3. What sets the amplitude, the peak hour and the height where the sign turns (roughness, stability, season, latitude, terrain, coast), so it can be predicted where there is no record? All of these must come from data we can ship.
+4. How should members carry it: a shift of the mean only, or also a spread and calm share that change with the hour, and ties to T and to the night inversion?
+5. Which open data with hourly wind at heights in 10-1000 m up to 2021 (masts, lidar, profilers) could fit or judge the height shape? For each: link, sites, heights, years, licence, size. Open every link.
+
+GIVE ME: a recommended method with equations, fallback for sites without data, 3-5 testable ideas each with a pass rule set in advance, the expected change at 10, 100 and 300 m, what gets worse and a test under 1 hour, and the dataset table. Try to refute your own recommendation with the best counter-evidence. Mark every claim as sourced (link), derived, tested in sandbox, or guess. Then repeat the ideas as one JSON list with the fields title, issues (ids from docs/ideas/issues.jsonl and STATE.md section I), evidence, kind, mechanism, targets, levers, change, cost, pass_rule, overlap, risk.
+
+HARD LIMITS: STATE.md section C. A source under a non-commercial licence may judge but never enter a shipped table. Based only on the attached file, the repo and sources you link; if something is missing, say so.
+```
 
 ## 1. One continuous 0-80 km atmosphere
 
@@ -44,6 +67,7 @@ QUESTIONS
 4. Instruments: balloon, airport and mast values at the same place differ. How should a model fitted on one be judged on another, with honest 90 % ranges?
 5. Data: list open mast, tower and surface datasets with levels in 2-50 m, up to 2023. For each: link, sites, heights, variables, years, licence, size, how to get it. Open every link; leave out what you could not open. We hold two Tall Tower masts, ARM, Cloudnet and airport reports at 19 sites.
 6. Surface inversions: how do T, humidity and wind change together in the lowest 30 m at night, and which simple relation holds across climates?
+7. Ground ranges (report section G7): at 136 balloon sites the served 5-95 % range holds 79 % of T, 74 % of humidity and 81 % of density where 87 % would be honest, and each site has its own fixed offset (sd 1.8 K, 8.8 humidity points) that members do not know. How should the range be widened, or the offset predicted from free global data, where there is no record?
 
 GIVE ME: a recommended method per mode with equations and fallback rules; the dataset table; 3-6 testable ideas, each with the expected gain at 2, 10 and 30 m, a pass rule set in advance, what gets worse, and a test under 1 hour. Try to refute your own recommendation with the best counter-evidence. Primary sources with links. Mark every claim as sourced, derived, tested in sandbox, or guess. Then repeat the ideas as one JSON list with the fields title, issues (ids from docs/ideas/issues.jsonl and STATE.md section I), evidence, kind, mechanism, targets, levers, change, cost, pass_rule, overlap, risk.
 

@@ -91,12 +91,35 @@ def members(ga, la, lo, el, t, n, seed):
     return x[:, :3 * api._core.NH].reshape(n, 3, api._core.NH)
 
 
+SIZE_CAP = 100.0   # squared size in member-spread units (10 sigma)
+
+
 def gamma_fit(X, Y):
+    """log-link gamma regression with ridge 10 on the effects. v2 (s1.200 t23_v2): rows with a non-finite feature or size are
+    dropped and sizes are capped at SIZE_CAP (one bad row made the 24 h belt-0 T 1-3 fit all NaN in v1), and a step that raises the penalised loss is halved."""
+    k = np.isfinite(Y) & np.isfinite(X).all(1)
+    X, Y = X[k], Y[k]
+    big = int((Y > SIZE_CAP).sum())
+    Y = np.minimum(Y, SIZE_CAP)
     A_ = np.c_[np.ones(len(X)), X]; c = np.zeros(A_.shape[1]); c[0] = np.log(Y.mean())
+    P = 10 * np.diag([0] + [1] * X.shape[1])
+
+    def loss(c):
+        e = A_ @ c
+        return float(np.sum(Y * np.exp(-e) + e) + 0.5 * c @ P @ c)
+    L = loss(c)
     for _ in range(30):
         m = np.exp(A_ @ c)
-        c = c + np.linalg.solve(A_.T @ A_ + 10 * np.diag([0] + [1] * X.shape[1]), A_.T @ (Y / m - 1) - 10 * np.r_[0, c[1:]])
-    return c
+        d = np.linalg.solve(A_.T @ A_ + P, A_.T @ (Y / m - 1) - P @ c)
+        for _h in range(20):
+            Ln = loss(c + d)
+            if np.isfinite(Ln) and Ln <= L + 1e-12:
+                break
+            d = d / 2
+        else:
+            break
+        c, L = c + d, Ln
+    return c, (int((~k).sum()), big)
 
 
 def main():
@@ -147,9 +170,12 @@ def main():
             X, Y = np.array(FX[l, b]), np.array(FY[l, b])
             if len(X) < (3 if a.smoke else 30):
                 raise SystemExit(f"lag {l} belt {b}: only {len(X)} pairs")
-            rows.append(np.stack([gamma_fit(X, Y[:, g]) for g in range(5)]))
+            fits = [gamma_fit(X, Y[:, g]) for g in range(5)]
+            rows.append(np.stack([f[0] for f in fits]))
+            if not np.isfinite(rows[-1]).all():
+                raise SystemExit(f"lag {l} belt {b}: non-finite storm coefficients after the v2 fit")
             rep[f"{l}h belt {Mx['belts'][b]:g}"] = dict(pairs=len(X), mean_size2=np.exp(rows[-1][:, 0]).round(3).tolist(),
-                                                        effect=rows[-1][:, 1:].round(3).tolist())
+                                                        effect=rows[-1][:, 1:].round(3).tolist(), dropped_capped=[f[1] for f in fits])
         co[f"co_{l}"] = np.stack(rows)
     tmp = out + ".tmp.npz"
     np.savez(tmp, **co, fit_years=np.array([2000, 2021]), per=a.per, n=a.n)
