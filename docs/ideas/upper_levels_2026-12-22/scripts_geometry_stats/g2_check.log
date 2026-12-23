@@ -1,0 +1,33 @@
+T rocket 18/26/34 km med [206.7227237  222.47033428 237.86783503] | MERRA-2 [205.31259 220.6203  234.80664] | rocket min/max 96.26101660380428 299.0005978884713
+U rocket 18/26/34 km med [ 3.43947441 -4.17911461 -2.66999737] | MERRA-2 [ 7.3970127 -2.5798573 -8.3624115] | rocket min/max -123.58983707600969 107.0144213004359
+V rocket 18/26/34 km med [0.17573757 0.27477642 0.53732787] | MERRA-2 [-0.0280789  -0.05706331 -0.01352166] | rocket min/max -117.0867944503697 139.51368860753536
+O3 rocket 18/26/34 km med [ 1.15241742  9.90004921 14.18041611] | MERRA-2 [ 1.0348809 10.096081  13.897194 ] | rocket min/max 0.3506012558937073 17.339365005493164
+lnp rocket 18/26/34 km med [1.89612811 1.89612811 1.89612811] | MERRA-2 [8.961355 7.667601 6.465485] | rocket min/max -1.0059827503118375 3.109178409002839
+nan inputs [0 0 0 0 0]
+bias u, v at 40 50 60 70 as built [[-33.6, -56.2, -30.1, -23.1], [-15.4, -45.8, -47.4, -18.8]]
+bias with lnp replaced by MERRA-2 2019 medians [[-0.3, 0.8, -5.1, -11.5], [-0.9, -1.2, -0.2, 5.5]]
+bias with O3 replaced by MERRA-2 2019 medians [[-33.7, -56.5, -30.1, -23.3], [-15.7, -46.1, -48.0, -18.8]]
+both replaced [[-0.5, 0.2, -5.2, -11.6], [-0.9, -1.1, -0.2, 5.1]]
+MERRA-2 rows bias [[0.2, 1.4, -1.5, -1.6], [-0.1, -0.4, -0.1, 0.0]]
+def features(B, d):
+    c = _clim_cols(B["clim"], d["lat"], d["month"])
+    X = d["X"]
+    t_an = X[:, :3, IN_K] - c[:, :, IN_K]
+    raw = X[:, :3, IN_K].reshape(len(X), -1)
+    o3 = X[:, 3, IN_K]
+    lnp = X[:, 4, K34][:, None]
+    rad = np.deg2rad
+    hr = d["hour"] if str(B["time_feat"]) == "utc" else (d["hour"] + d["lon"] / 15.0) % 24.0
+    geo = np.stack([d["lat"] / 90.0, np.sin(rad(d["lon"])), np.cos(rad(d["lon"])),
+                    np.sin(2 * np.pi * d["doy"] / 365.25), np.cos(2 * np.pi * d["doy"] / 365.25),
+                    np.sin(2 * np.pi * hr / 24.0), np.cos(2 * np.pi * hr / 24.0)], 1)
+    return np.concatenate([t_an.reshape(len(X), -1), raw, o3, lnp, geo], 1).astype(np.float32)
+
+def o3_column(B, lat, lon, month, hour):
+    """-> (9,) O3 (ppmm) 18-34 km from the bundle's D6 climatology at the nearest grid point and analysis hour."""
+    la, lo = B["o3_lat"], B["o3_lon"]
+    i = int(np.argmin(np.abs(la - lat)))
+    j = int(np.argmin(np.abs(((lo - lon + 180) % 360) - 180)))
+    hi = 1 if 6 <= hour % 24 < 18 else 0
+    return B["o3"][int(month), hi, :, i * lo.size + j].astype(np.float64)
+

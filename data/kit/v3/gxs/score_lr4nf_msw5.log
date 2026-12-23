@@ -1,0 +1,51 @@
+
+### V3 E: lr4nf_msw5 vs gxs_lr4nf_s100 - DEV 2022-23  (n = 1056)
+
+             metric  gxs_lr4nf_s100   lr4nf_msw5
+      crps u 0-1 km           2.593 -0.3% better
+      crps u 1-5 km           3.657    -0.1% tie
+     crps u 5-12 km           6.326 -0.3% better
+    crps u 12-18 km           5.001 -0.3% better
+            vario u         120.904 -0.2% better
+      crps v 0-1 km           2.545 -0.2% better
+      crps v 1-5 km           3.631    -0.1% tie
+     crps v 5-12 km           6.102    +0.0% tie
+    crps v 12-18 km           4.834    +0.0% tie
+            vario v         110.401 -0.1% better
+      crps T 0-1 km           2.018    -0.2% tie
+      crps T 1-5 km           1.973    -0.1% tie
+     crps T 5-12 km           1.937    +0.1% tie
+    crps T 12-18 km           1.921    +0.1% tie
+            vario T          35.028    +0.0% tie
+          minT_5_18           1.971    +0.2% tie
+        jetmax_5_16           5.932 -0.3% better
+         ushear_0_1           2.680    +0.1% tie
+         vshear_0_1           2.679    +0.0% tie
+        bwind u low           2.713    -0.3% tie
+       bwind u high           3.569    -0.2% tie
+        bwind v low           2.741    -0.2% tie
+       bwind v high           3.500    -0.0% tie
+  tw spd>q90 0-1 km           0.265    -0.1% tie
+  tw spd>q90 1-5 km           0.354    -0.0% tie
+ tw spd>q90 5-12 km           0.612    -0.2% tie
+tw spd>q90 12-18 km           0.528    -0.2% tie
+    tw T>q90 0-1 km           0.200    -0.4% tie
+    tw T>q90 1-5 km           0.181    -0.3% tie
+   tw T>q90 5-12 km           0.180    +0.2% tie
+  tw T>q90 12-18 km           0.167    +0.2% tie
+    tw T<q10 0-1 km           0.236    +0.2% tie
+    tw T<q10 1-5 km           0.223    -0.1% tie
+   tw T<q10 5-12 km           0.188    +0.1% tie
+  tw T<q10 12-18 km           0.194    -0.0% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gxs_lr4nf_s100  lr4nf_msw5
+miss5-95 u           0.130       0.129
+miss1-99 u           0.043       0.042
+miss5-95 v           0.135       0.135
+miss1-99 v           0.045       0.045
+miss5-95 T           0.131       0.130
+miss1-99 T           0.045       0.044
+RESULT lr4nf_msw5: worse [], target better ['crps u 0-1 km -0.3%', 'crps u 5-12 km -0.3%', 'crps u 12-18 km -0.3%', 'vario u -0.2%', 'crps v 0-1 km -0.2%', 'vario v -0.1%']
+DONE lr4nf_msw5 PASS

@@ -1,0 +1,7 @@
+n=24: perfect members cover 0.831; one shared seed: sd 0.037, 5-95 % 0.762-0.887, share of seeds inside .85-.95: 0.28
+n=48: perfect members cover 0.865; one shared seed: sd 0.024, 5-95 % 0.826-0.900, share of seeds inside .85-.95: 0.76
+n=96: perfect members cover 0.882; one shared seed: sd 0.016, 5-95 % 0.855-0.907, share of seeds inside .85-.95: 0.98
+n=400: perfect members cover 0.896; one shared seed: sd 0.008, 5-95 % 0.882-0.908, share of seeds inside .85-.95: 1.00
+saber 23760 share of 2 km layers steeper than 9.8 K/km: 0.00238 steeper than 8: 0.01036
+lidar 892 share of 2 km layers steeper than 9.8 K/km: 0.00285 steeper than 8: 0.00768
+mls 23430 share of 2 km layers steeper than 9.8 K/km: 0.00054 steeper than 8: 0.00306

@@ -1,0 +1,10 @@
+C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\gx26b_T_dz.py:21: RuntimeWarning: Mean of empty slice
+  m15 = np.array([np.nanmean(dep[pt == p][:, k]) for p in up]); m01 = np.array([np.nanmean(dep[pt == p][:, k0]) for p in up])
+stations 854; dz median -14 m, mean -54 m, IQR [-80.   8.]
+1-5 km dep = +0.184 K + -5.71 K/km * dz   (station-mean dep median +0.307)
+stations with abs(dz) < 50 m: 502, mean dep 1-5 km +0.197, 0-1 km +0.172
+  S<-30: n 27 mean 1-5 km dep +0.157
+  trop: n 211 mean 1-5 km dep +0.224
+  N30-60: n 216 mean 1-5 km dep +0.175
+  N>60: n 48 mean 1-5 km dep +0.199
+GX26b FRAME (dz explains it) +0.184 K

@@ -1,0 +1,19 @@
+161 configs; levers off their usual value in >= 3: T 77, steps 70, lr 61, step_weight 38, ssr_weight 27, cross_corr_weight 26, vario_fair 8, vario_floor_km 7, vario_weight 7, patch_es_len 5, patch_es_weight 5, batch 5, ft_anchor_zmin 5, spec_pow_weight 4, rh_censor 4, deep_sup_weight 4, lr_warmup_frac 3
+136 pairs, 97 never together
+T | never with: vario_fair, vario_floor_km, vario_weight, patch_es_len, patch_es_weight, ft_anchor_zmin, spec_pow_weight, deep_sup_weight, lr_warmup_frac
+steps | never with: ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, deep_sup_weight
+lr | never with: ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, deep_sup_weight
+step_weight | never with: ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, patch_es_len, patch_es_weight, ft_anchor_zmin, spec_pow_weight, deep_sup_weight, lr_warmup_frac
+ssr_weight | never with: steps, lr, step_weight, patch_es_len, patch_es_weight, batch, ft_anchor_zmin, spec_pow_weight, rh_censor, lr_warmup_frac
+cross_corr_weight | never with: steps, lr, step_weight, patch_es_len, patch_es_weight, batch, ft_anchor_zmin, spec_pow_weight, rh_censor, lr_warmup_frac
+vario_fair | never with: T, steps, lr, step_weight, patch_es_len, patch_es_weight, batch, ft_anchor_zmin, spec_pow_weight, rh_censor, deep_sup_weight, lr_warmup_frac
+vario_floor_km | never with: T, steps, lr, step_weight, patch_es_len, patch_es_weight, batch, ft_anchor_zmin, spec_pow_weight, rh_censor, deep_sup_weight, lr_warmup_frac
+vario_weight | never with: T, steps, lr, step_weight, patch_es_len, patch_es_weight, batch, ft_anchor_zmin, spec_pow_weight, rh_censor, deep_sup_weight, lr_warmup_frac
+patch_es_len | never with: T, step_weight, ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, batch, ft_anchor_zmin, spec_pow_weight, rh_censor, deep_sup_weight, lr_warmup_frac
+patch_es_weight | never with: T, step_weight, ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, batch, ft_anchor_zmin, spec_pow_weight, rh_censor, deep_sup_weight, lr_warmup_frac
+batch | never with: ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, patch_es_len, patch_es_weight, ft_anchor_zmin, spec_pow_weight, rh_censor, deep_sup_weight, lr_warmup_frac
+ft_anchor_zmin | never with: T, step_weight, ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, patch_es_len, patch_es_weight, batch, spec_pow_weight, rh_censor, deep_sup_weight, lr_warmup_frac
+spec_pow_weight | never with: T, step_weight, ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, patch_es_len, patch_es_weight, batch, ft_anchor_zmin, rh_censor, deep_sup_weight, lr_warmup_frac
+rh_censor | never with: ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, patch_es_len, patch_es_weight, batch, ft_anchor_zmin, spec_pow_weight, deep_sup_weight, lr_warmup_frac
+deep_sup_weight | never with: T, steps, lr, step_weight, vario_fair, vario_floor_km, vario_weight, patch_es_len, patch_es_weight, batch, ft_anchor_zmin, spec_pow_weight, rh_censor, lr_warmup_frac
+lr_warmup_frac | never with: T, step_weight, ssr_weight, cross_corr_weight, vario_fair, vario_floor_km, vario_weight, patch_es_len, patch_es_weight, batch, ft_anchor_zmin, spec_pow_weight, rh_censor, deep_sup_weight

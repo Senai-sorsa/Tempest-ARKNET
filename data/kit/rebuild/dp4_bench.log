@@ -1,0 +1,8 @@
+selfcheck ok
+sgp_lamont: lat 36.61 lon -97.49 alt 317 m, 480 cases, clim ref USM00074646 1 km
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\armfit_cases.csv: 480 cases, 1 sites, 100% with a clim ref
+0/480
+200/480
+400/480
+wrote armfit_ra78h_tz1k.npz
+DP4_BENCH_DONE

@@ -1,0 +1,43 @@
+whole tool base u end/mid 1:0.98 5:0.96 10:0.97 14:1.01 18:1.23 22:4.22 28:4.85 34:4.00 40:9.09 50:18.68 60:15.03 70:13.80 76:10.80
+whole tool base v end/mid 1:0.99 5:0.98 10:1.01 14:1.06 18:1.05 22:1.27 28:1.66 34:1.82 40:4.71 50:11.37 60:18.20 70:23.09 76:24.35
+whole tool base T end/mid 1:1.01 5:1.06 10:1.12 14:1.14 18:1.14 22:2.04 28:2.46 34:2.78 40:7.07 50:8.26 60:6.43 70:4.19 76:5.38
+whole tool ab   u end/mid 1:0.98 5:0.96 10:0.97 14:1.01 18:1.23 22:1.08 28:1.05 34:1.06 40:4.27 50:6.87 60:5.26 70:4.57 76:3.76
+whole tool ab   v end/mid 1:0.99 5:0.98 10:1.01 14:1.06 18:1.05 22:1.03 28:1.05 34:1.06 40:1.06 50:1.06 60:1.07 70:1.08 76:1.07
+whole tool ab   T end/mid 1:1.01 5:1.06 10:1.12 14:1.14 18:1.14 22:1.11 28:1.12 34:1.09 40:6.67 50:8.11 60:6.38 70:4.21 76:5.37
+whole tool abc  u end/mid 1:0.98 5:0.96 10:0.97 14:1.01 18:1.23 22:1.08 28:1.05 34:1.06 40:1.39 50:1.68 60:1.57 70:1.41 76:1.20
+whole tool abc  v end/mid 1:0.99 5:0.98 10:1.01 14:1.06 18:1.05 22:1.03 28:1.05 34:1.06 40:1.06 50:1.06 60:1.07 70:1.08 76:1.07
+whole tool abc  T end/mid 1:1.01 5:1.06 10:1.12 14:1.14 18:1.14 22:1.11 28:1.12 34:1.09 40:1.65 50:1.58 60:1.42 70:1.33 76:1.23
+  129s
+rockets {"flights": 19230, "base_vs_plain_layer_max_gap": 1.4210854715202004e-14, "mae_base": 11.99769920682401, "ab all": [-0.024296266445032688, -0.030384925383677455, -0.018106247336238526], "abc all": [-0.028273442667117066, -0.035540269431006064, -0.020960955438427863], "ab near ends": [-0.05180001014064439, -0.06500164553878664, -0.039725348611050634], "abc near ends": [-0.06212995033479707, -0.07796764075646259, -0.04702653855927563]}
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1188_month_slide_judge.py:138: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  near = np.minimum((tt - st).astype(float), ((tt.astype("datetime64[M]") + 1).astype("datetime64[m]") - tt).astype(float)) < 5 * 1440
+balloons 2020-21 <20 u            ab -1.07% [-1.60%, -0.62%]
+balloons 2020-21 <20 v            ab -0.00% [-0.01%, +0.00%]
+balloons 2020-21 <20 T            ab -0.13% [-0.24%, -0.03%]
+balloons 2020-21 <20 near ends u  ab -2.01% [-2.96%, -1.15%]
+balloons 2020-21 <20 near ends v  ab -0.00% [-0.02%, +0.01%]
+balloons 2020-21 <20 near ends T  ab -0.26% [-0.47%, -0.07%]
+balloons 2020-21 20-50 u          ab +0.02% [-0.13%, +0.17%]
+balloons 2020-21 20-50 v          ab -0.05% [-0.10%, +0.00%]
+balloons 2020-21 20-50 T          ab -0.00% [-0.09%, +0.09%]
+balloons 2020-21 >50 u            ab +0.03% [-0.12%, +0.16%]
+balloons 2020-21 >50 v            ab +0.01% [-0.08%, +0.08%]
+balloons 2020-21 >50 T            ab +0.06% [-0.05%, +0.17%]
+  144s
+T part cases {'saber': 300, 'mls': 300, 'lidar': 199}
+  1/799 1s
+  101/799 71s
+  201/799 141s
+  301/799 210s
+  401/799 282s
+  501/799 356s
+  601/799 430s
+  701/799 500s
+T saber n 300 (near ends 99) seed 4: base 3.756 | ab -0.02% ci [-0.0032,+0.0013] near ends -0.07% | abc +1.16% ci [+0.0196,+0.0680] near ends +2.83%
+T saber n 300 (near ends 99) seed 5: base 3.876 | ab -0.02% ci [-0.0036,+0.0017] near ends -0.05% | abc +1.24% ci [+0.0233,+0.0731] near ends +2.90%
+T lidar n 199 (near ends 64) seed 4: base 4.759 | ab -0.03% ci [-0.0037,+0.0007] near ends -0.14% | abc -0.89% ci [-0.0671,-0.0196] near ends -1.89%
+T lidar n 199 (near ends 64) seed 5: base 5.106 | ab -0.03% ci [-0.0039,+0.0011] near ends -0.12% | abc -0.84% ci [-0.0692,-0.0180] near ends -1.81%
+T mls n 300 (near ends 102) seed 4: base 3.614 | ab -0.02% ci [-0.0045,+0.0033] near ends -0.06% | abc -0.45% ci [-0.0409,+0.0071] near ends +0.17%
+T mls n 300 (near ends 102) seed 5: base 3.477 | ab -0.04% ci [-0.0051,+0.0025] near ends -0.09% | abc -0.32% ci [-0.0340,+0.0115] near ends +0.11%
+off bit for bit: True
+s1.188 verdict: FAIL {"ab": {"pass": false, "why": ["step u 40:4.27 50:6.87 60:5.26 70:4.57 76:3.76", "step T 40:6.67 50:8.11 60:6.38 70:4.21 76:5.37"]}, "abc": {"pass": false, "why": ["step u 40:1.39 50:1.68 60:1.57 70:1.41", "step T 40:1.65 50:1.58 60:1.42 70:1.33", "T saber s4 +1.16%", "T saber s5 +1.24%"]}}

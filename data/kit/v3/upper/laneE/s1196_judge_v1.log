@@ -1,0 +1,40 @@
+cases 1088 (bench44 689, t40 399), stations 82
+== s1189b  7 s; value sets kept True
+  squared 1 km steps, members / balloons; columns 0-2 1-5 5-9 9-12 12-15 15-18
+    0-23 wind 0.54 0.59 0.59 0.57 0.51 0.42   T (variance) 0.31 0.35 0.21 0.28 0.36 0.18
+   23-35 wind 0.75 0.84 0.96 0.90 0.87 0.70   T (variance) 0.75 0.80 0.63 0.59 0.68 0.41
+   35-50 wind 0.90 1.05 1.13 0.95 1.10 1.01   T (variance) 0.69 0.77 0.81 0.63 0.99 0.56
+   50-90 wind 0.88 1.08 0.94 0.85 0.90 1.06   T (variance) 0.44 0.44 0.37 1.02 1.03 0.77
+== rc6 seed 4  26 s; value sets kept True
+  squared 1 km steps, members / balloons; columns 0-2 1-5 5-9 9-12 12-15 15-18
+    0-23 wind 0.61 0.80 0.77 0.77 0.73 0.55   T (variance) 0.59 0.64 0.57 0.69 0.58 0.33
+   23-35 wind 0.68 0.89 0.99 0.97 0.97 0.78   T (variance) 0.98 1.23 1.11 0.74 0.84 0.65
+   35-50 wind 0.84 1.11 1.15 1.04 1.29 1.16   T (variance) 1.09 1.40 1.32 0.71 1.32 1.03
+   50-90 wind 0.76 1.15 1.05 0.95 1.03 1.27   T (variance) 0.66 0.88 0.57 1.45 1.78 1.71
+  1 km shear 0-18        vs s1189b all -16.59 [-19.28,-14.08]   bench44  -8.84   t40 -23.98 [-26.98,-21.19]
+  500 m shear 0-5        vs s1189b all -12.50 [-15.61,-9.66]   bench44  -7.12   t40 -22.27 [-26.58,-17.72]
+  1 km shear 12-18       vs s1189b all -15.15 [-17.73,-12.39]   bench44  -7.25   t40 -22.05 [-24.73,-19.62]
+  top wind               vs s1189b all  -2.48 [-3.26,-1.80]   bench44  -0.87   t40  -6.04 [-7.12,-4.96]
+  strongest 1 km T rise  vs s1189b all  -3.29 [-6.38,+0.34]   bench44  +1.63   t40  -8.66 [-12.52,-5.57]
+  strongest 1 km T fall  vs s1189b all  -9.96 [-15.81,-3.51]   bench44  -6.10   t40 -19.41 [-26.06,-12.43]
+  T step 1 km            vs s1189b all  -3.17 [-3.68,-2.66]   bench44  -2.26   t40  -5.19 [-5.52,-4.86]
+  landing 5 km           vs s1189b all  +0.03 [-0.06,+0.13]   bench44  -0.06   t40  +0.30 [+0.04,+0.61]
+  landing 18 km          vs s1189b all  -0.01 [-0.21,+0.25]   bench44  -0.09   t40  +0.23 [-0.51,+1.11]
+  rules seed 4: a True b True c True d True
+== rc6 seed 5  52 s; value sets kept True
+  squared 1 km steps, members / balloons; columns 0-2 1-5 5-9 9-12 12-15 15-18
+    0-23 wind 0.61 0.80 0.77 0.77 0.74 0.55   T (variance) 0.59 0.64 0.57 0.68 0.58 0.33
+   23-35 wind 0.68 0.89 0.99 0.97 0.97 0.78   T (variance) 0.98 1.23 1.11 0.74 0.84 0.65
+   35-50 wind 0.84 1.11 1.15 1.04 1.29 1.16   T (variance) 1.09 1.41 1.33 0.71 1.31 1.03
+   50-90 wind 0.76 1.15 1.05 0.95 1.03 1.27   T (variance) 0.66 0.88 0.57 1.45 1.78 1.71
+  1 km shear 0-18        vs s1189b all -16.58 [-19.32,-14.07]   bench44  -8.81   t40 -24.01 [-27.03,-21.23]
+  500 m shear 0-5        vs s1189b all -12.51 [-15.64,-9.64]   bench44  -7.15   t40 -22.26 [-26.59,-17.77]
+  1 km shear 12-18       vs s1189b all -15.18 [-17.76,-12.42]   bench44  -7.28   t40 -22.08 [-24.80,-19.64]
+  top wind               vs s1189b all  -2.45 [-3.23,-1.76]   bench44  -0.83   t40  -6.02 [-7.14,-4.92]
+  strongest 1 km T rise  vs s1189b all  -3.30 [-6.40,+0.33]   bench44  +1.68   t40  -8.73 [-12.63,-5.59]
+  strongest 1 km T fall  vs s1189b all  -9.91 [-15.88,-3.36]   bench44  -6.08   t40 -19.29 [-25.99,-12.32]
+  T step 1 km            vs s1189b all  -3.18 [-3.69,-2.66]   bench44  -2.27   t40  -5.19 [-5.53,-4.86]
+  landing 5 km           vs s1189b all  +0.03 [-0.06,+0.13]   bench44  -0.06   t40  +0.30 [+0.03,+0.61]
+  landing 18 km          vs s1189b all  -0.02 [-0.21,+0.24]   bench44  -0.09   t40  +0.22 [-0.52,+1.08]
+  rules seed 5: a True b True c True d True
+s1.196 verdict: PASS {4: {'a_values_kept': True, 'b_shears_better': True, 'c_T_step_better': True, 'd_not_worse': True}, 5: {'a_values_kept': True, 'b_shears_better': True, 'c_T_step_better': True, 'd_not_worse': True}} (54 s)

@@ -1,0 +1,5 @@
+C:\Users\Senai\Tempest-ARKNET\tempest\output\stack_atmosphere.py:83: RuntimeWarning: Mean of empty slice
+  cm = np.nanmean(Cv, 1)                                   # all-NaN (no station) -> NaN -> model mean: no shrink
+wrote cmp_v2.npz
+wrote cmp_v2raw.npz
+wrote cmp_clim.npz

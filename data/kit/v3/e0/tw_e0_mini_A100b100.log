@@ -1,0 +1,2 @@
+v3_trop_warp selftest ok
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\e0_mini_twA100b100.npz: A 100 b 100; DEV kink ratio 0.971 -> 0.994, zt bias +186 -> +43 m, superadiabatic share 2.5-18 km 0.0233 -> 0.0177; max |dT| below 2.5 km 2.84e-14

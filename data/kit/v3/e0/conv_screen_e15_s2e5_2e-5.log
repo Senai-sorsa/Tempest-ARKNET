@@ -1,0 +1,9 @@
+v3_khi_screen selftest ok
+  truth    theta-decreasing layers >= 1500 m: 0.0023  Ri<0.25 0.0079
+  base     theta-decreasing layers >= 1500 m: 0.0189  Ri<0.25 0.0402
+  adjusted theta-decreasing layers >= 1500 m: 0.0008  Ri<0.25 0.0329
+  crps T 0-1 km   base 2.1269 adjusted -0.01% [-0.03%, +0.01%]
+  crps T 1-5 km   base 2.0387 adjusted +0.01% [-0.01%, +0.03%]
+  crps T 5-12 km  base 1.9780 adjusted +0.01% [-0.01%, +0.02%]
+  crps T 12-18 km base 1.9136 adjusted -0.01% [-0.02%, -0.00%]
+RESULT conv n2min 2e-05: worst T band +0.01%

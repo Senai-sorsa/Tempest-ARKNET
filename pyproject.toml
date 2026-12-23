@@ -1,0 +1,57 @@
+[project]
+name = "tempest-arknet"
+version = "0.1.0"
+description = "Coherent atmospheric profile samples for Monte Carlo flight simulation"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "cfgrib>=0.9.15.1",
+    "dask>=2026.8.0",
+    "eccodes>=2.50.0",
+    "ecmwf-datastores-client>=0.5.3",
+    "icechunk>=2.3.1",
+    "matplotlib>=3.11.2",
+    "numcodecs[pcodec]>=0.17.1",
+    "numpy>=2.0",
+    "onnxruntime>=1.20",                   # audit S3-03: Mode F / bundle inference (tempest/output/global_forecast.py)
+    "pandas>=3.1.0",
+    "scipy>=1.18.1",
+    "torch==2.11.0",
+    "tzdata; sys_platform == 'win32'",     # audit S3-03: zoneinfo on Windows
+    "xarray>=2026.9.0",
+    "zarr>=3",
+]
+
+[project.scripts]
+tempest = "tempest_weather_v2.cli:main"   # audit S3-11: the documented `tempest` command
+
+[project.optional-dependencies]
+# radar winds (tempest_weather_v2.radar, Launch.observe_radar): decodes NEXRAD Level III files. Install with the 'radar' extra.
+radar = ["metpy>=1.7.1"]
+# ONNX export (tempest/export_onnx.py) and HDF5 ingest (GRUAN, terrain features). audit S3-03
+export = ["onnx>=1.17", "onnxconverter-common>=1.14"]
+ingest = ["h5py>=3.10"]
+
+# audit S3-01: an explicit build backend and package list (the flat layout has several top-level folders)
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tempest*", "tempest_arknet*", "tempest_weather*"]
+exclude = ["configs*", "scripts*", "tests*", "*.tests", "*.tests.*"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+# GPU build of torch (CUDA 12.8 supports the RTX 50 series); everything else from PyPI.
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "tempest_arknet/tests", "tempest_weather_v2/tests"]   # audit S3-07: the package tests were never collected by default

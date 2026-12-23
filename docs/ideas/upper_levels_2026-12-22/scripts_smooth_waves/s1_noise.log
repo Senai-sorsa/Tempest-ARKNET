@@ -1,0 +1,93 @@
+pairs 1264 station-days 1054 same type 416 | share dropped as bad 0.006
+
+all pairs: pairs 1264, station-days 1054
+ u 36 km n 1264 | noise sd  10.0 [ 9.3, 10.8] | all-row error sd  10.4 | noise share  0.92 [ 0.79,  1.07] | change in 1 h, sd  0.0
+ u 40 km n 1264 | noise sd   8.6 [ 7.9,  9.2] | all-row error sd  13.1 | noise share  0.43 [ 0.37,  0.50] | change in 1 h, sd  0.0
+ u 44 km n 1264 | noise sd   8.0 [ 7.3,  8.5] | all-row error sd  15.3 | noise share  0.27 [ 0.23,  0.31] | change in 1 h, sd  0.0
+ u 50 km n 1209 | noise sd   7.0 [ 6.3,  7.6] | all-row error sd  18.2 | noise share  0.15 [ 0.12,  0.17] | change in 1 h, sd  0.8
+ u 54 km n 1122 | noise sd   6.4 [ 5.7,  7.1] | all-row error sd  19.0 | noise share  0.11 [ 0.09,  0.14] | change in 1 h, sd  2.5
+ u 60 km n  765 | noise sd   6.9 [ 5.9,  7.9] | all-row error sd  20.7 | noise share  0.11 [ 0.08,  0.15] | change in 1 h, sd  0.0
+ u 64 km n  537 | noise sd   5.9 [ 4.5,  7.2] | all-row error sd  22.4 | noise share  0.07 [ 0.04,  0.10] | change in 1 h, sd  4.3
+ u 70 km n  294 | noise sd   4.9 [ 1.5,  7.0] | all-row error sd  25.2 | noise share  0.04 [ 0.00,  0.08] | change in 1 h, sd  7.5
+ u 74 km n   92 | noise sd   2.1 [ 0.0,  6.1] | all-row error sd  25.5 | noise share  0.01 [-0.05,  0.06] | change in 1 h, sd  8.2
+ v 36 km n 1264 | noise sd   6.0 [ 5.4,  6.6] | all-row error sd   7.3 | noise share  0.68 [ 0.56,  0.82] | change in 1 h, sd  2.6
+ v 40 km n 1264 | noise sd   4.9 [ 4.3,  5.4] | all-row error sd   8.1 | noise share  0.36 [ 0.28,  0.44] | change in 1 h, sd  2.7
+ v 44 km n 1263 | noise sd   4.3 [ 3.9,  4.7] | all-row error sd   9.5 | noise share  0.21 [ 0.17,  0.25] | change in 1 h, sd  2.1
+ v 50 km n 1208 | noise sd   4.0 [ 3.4,  4.6] | all-row error sd  11.4 | noise share  0.12 [ 0.09,  0.16] | change in 1 h, sd  3.2
+ v 54 km n 1123 | noise sd   3.4 [ 2.7,  3.9] | all-row error sd  12.0 | noise share  0.08 [ 0.05,  0.11] | change in 1 h, sd  3.8
+ v 60 km n  762 | noise sd   4.1 [ 3.2,  4.9] | all-row error sd  13.8 | noise share  0.09 [ 0.05,  0.13] | change in 1 h, sd  4.2
+ v 64 km n  537 | noise sd   3.2 [ 0.0,  4.6] | all-row error sd  15.4 | noise share  0.04 [-0.00,  0.09] | change in 1 h, sd  6.8
+ v 70 km n  295 | noise sd   4.7 [ 2.0,  6.1] | all-row error sd  18.4 | noise share  0.07 [ 0.01,  0.11] | change in 1 h, sd  7.0
+ v 74 km n   93 | noise sd   5.7 [ 1.1,  7.9] | all-row error sd  20.6 | noise share  0.08 [ 0.00,  0.15] | change in 1 h, sd  5.1
+ T 36 km n  607 | noise sd   5.1 [ 4.0,  6.0] | all-row error sd   4.3 | noise share  1.38 [ 0.86,  1.94] | change in 1 h, sd  2.8
+ T 40 km n  613 | noise sd   5.2 [ 4.4,  6.1] | all-row error sd   5.8 | noise share  0.81 [ 0.57,  1.11] | change in 1 h, sd  0.0
+ T 44 km n  609 | noise sd   4.9 [ 3.9,  5.7] | all-row error sd   6.3 | noise share  0.60 [ 0.38,  0.83] | change in 1 h, sd  0.0
+ T 50 km n  586 | noise sd   3.5 [ 2.8,  4.2] | all-row error sd   6.1 | noise share  0.33 [ 0.20,  0.47] | change in 1 h, sd  3.6
+ T 54 km n  563 | noise sd   3.5 [ 2.5,  4.5] | all-row error sd  43.2 | noise share  0.01 [ 0.00,  0.01] | change in 1 h, sd  3.4
+ T 60 km n  425 | noise sd   4.8 [ 4.1,  5.5] | all-row error sd   8.2 | noise share  0.34 [ 0.25,  0.44] | change in 1 h, sd  1.8
+ T 64 km n  283 | noise sd   6.5 [ 5.4,  7.4] | all-row error sd  10.4 | noise share  0.39 [ 0.27,  0.52] | change in 1 h, sd  0.0
+
+same type: pairs 416, station-days 313
+ u 36 km n  416 | noise sd   9.2 [ 7.7, 10.6] | all-row error sd  10.4 | noise share  0.78 [ 0.54,  1.04] | change in 1 h, sd  0.0
+ u 40 km n  416 | noise sd   8.1 [ 6.8,  9.2] | all-row error sd  13.1 | noise share  0.39 [ 0.27,  0.50] | change in 1 h, sd  1.9
+ u 44 km n  416 | noise sd   7.7 [ 6.5,  8.9] | all-row error sd  15.3 | noise share  0.26 [ 0.18,  0.34] | change in 1 h, sd  0.0
+ u 50 km n  389 | noise sd   6.7 [ 5.4,  7.9] | all-row error sd  18.2 | noise share  0.14 [ 0.09,  0.19] | change in 1 h, sd  3.2
+ u 54 km n  348 | noise sd   6.2 [ 4.8,  7.3] | all-row error sd  19.0 | noise share  0.11 [ 0.06,  0.15] | change in 1 h, sd  4.2
+ u 60 km n  211 | noise sd   7.2 [ 5.2,  9.2] | all-row error sd  20.7 | noise share  0.12 [ 0.06,  0.20] | change in 1 h, sd  0.0
+ u 64 km n  139 | noise sd   5.7 [ 3.7,  7.2] | all-row error sd  22.4 | noise share  0.06 [ 0.03,  0.10] | change in 1 h, sd  4.8
+ u 70 km n   70 | noise sd   5.5 [ 0.0,  9.0] | all-row error sd  25.2 | noise share  0.05 [-0.01,  0.13] | change in 1 h, sd  7.3
+ v 36 km n  416 | noise sd   5.3 [ 4.3,  5.9] | all-row error sd   7.3 | noise share  0.53 [ 0.34,  0.66] | change in 1 h, sd  4.0
+ v 40 km n  416 | noise sd   4.2 [ 3.1,  4.8] | all-row error sd   8.1 | noise share  0.26 [ 0.15,  0.35] | change in 1 h, sd  3.7
+ v 44 km n  416 | noise sd   4.0 [ 3.4,  4.5] | all-row error sd   9.5 | noise share  0.18 [ 0.13,  0.23] | change in 1 h, sd  2.5
+ v 50 km n  387 | noise sd   3.0 [ 1.6,  3.8] | all-row error sd  11.4 | noise share  0.07 [ 0.02,  0.11] | change in 1 h, sd  4.4
+ v 54 km n  349 | noise sd   3.1 [ 2.0,  3.9] | all-row error sd  12.0 | noise share  0.07 [ 0.03,  0.10] | change in 1 h, sd  4.0
+ v 60 km n  211 | noise sd   4.4 [ 2.5,  5.8] | all-row error sd  13.8 | noise share  0.10 [ 0.03,  0.18] | change in 1 h, sd  3.6
+ v 64 km n  139 | noise sd   0.0 [ 0.0,  3.2] | all-row error sd  15.4 | noise share -0.00 [-0.05,  0.04] | change in 1 h, sd  8.0
+ v 70 km n   71 | noise sd   3.3 [ 0.0,  5.1] | all-row error sd  18.4 | noise share  0.03 [-0.02,  0.08] | change in 1 h, sd  7.1
+ T 36 km n  186 | noise sd   2.4 [ 0.0,  3.8] | all-row error sd   4.3 | noise share  0.32 [-0.10,  0.76] | change in 1 h, sd  4.5
+ T 40 km n  187 | noise sd   3.0 [ 0.9,  4.5] | all-row error sd   5.8 | noise share  0.27 [ 0.03,  0.59] | change in 1 h, sd  2.6
+ T 44 km n  186 | noise sd   3.2 [ 1.3,  4.9] | all-row error sd   6.3 | noise share  0.25 [ 0.04,  0.61] | change in 1 h, sd  1.9
+ T 50 km n  175 | noise sd   1.8 [ 0.0,  2.9] | all-row error sd   6.1 | noise share  0.08 [-0.06,  0.23] | change in 1 h, sd  3.8
+ T 54 km n  166 | noise sd   2.1 [ 1.4,  2.8] | all-row error sd  43.2 | noise share  0.00 [ 0.00,  0.00] | change in 1 h, sd  2.5
+ T 60 km n  121 | noise sd   3.2 [ 2.4,  4.1] | all-row error sd   8.2 | noise share  0.16 [ 0.08,  0.24] | change in 1 h, sd  2.1
+ T 64 km n   74 | noise sd   3.7 [ 1.7,  4.9] | all-row error sd  10.4 | noise share  0.13 [ 0.03,  0.22] | change in 1 h, sd  2.8
+
+different types: pairs 848, station-days 792
+ u 36 km n  848 | noise sd  10.4 [ 9.4, 11.4] | all-row error sd  10.4 | noise share  0.99 [ 0.81,  1.19] | change in 1 h, sd  0.0
+ u 40 km n  848 | noise sd   8.9 [ 7.9,  9.9] | all-row error sd  13.1 | noise share  0.46 [ 0.37,  0.57] | change in 1 h, sd  0.0
+ u 44 km n  848 | noise sd   8.2 [ 7.2,  9.0] | all-row error sd  15.3 | noise share  0.29 [ 0.23,  0.35] | change in 1 h, sd  0.0
+ u 50 km n  820 | noise sd   7.3 [ 6.3,  8.1] | all-row error sd  18.2 | noise share  0.16 [ 0.12,  0.20] | change in 1 h, sd  0.0
+ u 54 km n  774 | noise sd   6.8 [ 5.8,  7.6] | all-row error sd  19.0 | noise share  0.13 [ 0.09,  0.16] | change in 1 h, sd  0.0
+ u 60 km n  554 | noise sd   6.9 [ 5.4,  8.0] | all-row error sd  20.7 | noise share  0.11 [ 0.07,  0.15] | change in 1 h, sd  0.0
+ u 64 km n  398 | noise sd   6.0 [ 3.4,  8.0] | all-row error sd  22.4 | noise share  0.07 [ 0.02,  0.13] | change in 1 h, sd  3.8
+ u 70 km n  224 | noise sd   4.6 [ 0.0,  7.1] | all-row error sd  25.2 | noise share  0.03 [-0.02,  0.08] | change in 1 h, sd  7.7
+ v 36 km n  848 | noise sd   6.4 [ 5.6,  7.2] | all-row error sd   7.3 | noise share  0.77 [ 0.58,  0.98] | change in 1 h, sd  0.8
+ v 40 km n  848 | noise sd   5.2 [ 4.4,  6.0] | all-row error sd   8.1 | noise share  0.41 [ 0.29,  0.54] | change in 1 h, sd  1.9
+ v 44 km n  847 | noise sd   4.4 [ 3.8,  5.0] | all-row error sd   9.5 | noise share  0.22 [ 0.16,  0.27] | change in 1 h, sd  2.1
+ v 50 km n  821 | noise sd   4.5 [ 3.7,  5.2] | all-row error sd  11.4 | noise share  0.15 [ 0.11,  0.20] | change in 1 h, sd  1.8
+ v 54 km n  774 | noise sd   3.5 [ 2.5,  4.3] | all-row error sd  12.0 | noise share  0.08 [ 0.04,  0.13] | change in 1 h, sd  3.7
+ v 60 km n  551 | noise sd   3.9 [ 2.5,  4.9] | all-row error sd  13.8 | noise share  0.08 [ 0.03,  0.12] | change in 1 h, sd  4.7
+ v 64 km n  398 | noise sd   4.2 [ 1.5,  5.7] | all-row error sd  15.4 | noise share  0.07 [ 0.01,  0.14] | change in 1 h, sd  5.6
+ v 70 km n  224 | noise sd   4.9 [ 0.0,  7.1] | all-row error sd  18.4 | noise share  0.07 [-0.02,  0.15] | change in 1 h, sd  7.2
+ T 36 km n  421 | noise sd   6.1 [ 4.5,  7.6] | all-row error sd   4.3 | noise share  1.97 [ 1.08,  3.11] | change in 1 h, sd  0.0
+ T 40 km n  426 | noise sd   6.1 [ 4.9,  7.3] | all-row error sd   5.8 | noise share  1.10 [ 0.70,  1.58] | change in 1 h, sd  0.0
+ T 44 km n  423 | noise sd   5.7 [ 4.4,  6.6] | all-row error sd   6.3 | noise share  0.80 [ 0.48,  1.10] | change in 1 h, sd  0.0
+ T 50 km n  411 | noise sd   4.0 [ 2.8,  5.2] | all-row error sd   6.1 | noise share  0.44 [ 0.21,  0.73] | change in 1 h, sd  3.4
+ T 54 km n  397 | noise sd   3.8 [ 1.0,  5.3] | all-row error sd  43.2 | noise share  0.01 [ 0.00,  0.01] | change in 1 h, sd  4.1
+ T 60 km n  304 | noise sd   5.4 [ 4.4,  6.1] | all-row error sd   8.2 | noise share  0.43 [ 0.28,  0.56] | change in 1 h, sd  1.0
+ T 64 km n  209 | noise sd   7.6 [ 5.7,  8.9] | all-row error sd  10.4 | noise share  0.53 [ 0.30,  0.73] | change in 1 h, sd  0.0
+
+correlation of pair differences (dt <= 20 min) between levels 2, 4, 6, 8, 10 km apart, mean over 36-66 km
+  u [0.9  0.85 0.83 0.81 0.79]
+  v [0.73 0.63 0.6  0.61 0.58]
+  T [0.76 0.57 0.47 0.39 0.33]
+
+noise share by vertical wavelength (1 km data, parabola removed per 17 km window): half the pair-difference power / single-column power, dt <= 15 / 15-30 / 30-60 min; and extrapolated to 0
+ 36-52 km u n 1183 wavelength 17 8.5 5.7 4.2 3.4 2.8 2.4 km | 0.09 0.10 0.13 0.22 0.42 0.56 0.68 | 0.13 0.17 0.28 0.43 0.57 0.71 0.85 | 0.19 0.21 0.26 0.35 0.50 0.65 0.76 | dt0 0.03 0.07 0.15 0.29 0.49 0.65 0.82 | single-column sd 2.20 2.63 1.76 1.27 1.00 0.83 0.74
+ 36-52 km v n 1190 wavelength 17 8.5 5.7 4.2 3.4 2.8 2.4 km | 0.13 0.13 0.18 0.28 0.37 0.46 0.55 | 0.15 0.18 0.29 0.40 0.52 0.72 0.88 | 0.27 0.29 0.33 0.42 0.49 0.69 0.84 | dt0 0.05 0.06 0.16 0.29 0.41 0.53 0.70 | single-column sd 2.21 2.86 1.99 1.40 1.13 0.92 0.80
+ 36-52 km T n 553 wavelength 17 8.5 5.7 4.2 3.4 2.8 2.4 km | 0.41 0.45 0.51 0.64 0.59 0.54 0.68 | 0.48 0.63 0.77 0.86 1.03 1.08 1.17 | 0.47 0.52 0.56 0.68 0.72 0.85 0.80 | dt0 0.41 0.52 0.67 0.73 0.79 0.72 0.87 | single-column sd 1.74 2.11 1.51 1.10 0.91 0.85 0.83
+ 46-62 km u n 658 wavelength 17 8.5 5.7 4.2 3.4 2.8 2.4 km | 0.09 0.12 0.22 0.28 0.42 0.50 0.61 | 0.12 0.13 0.21 0.41 0.50 0.67 0.71 | 0.21 0.25 0.26 0.32 0.52 0.69 0.91 | dt0 0.02 0.04 0.17 0.30 0.33 0.41 0.39 | single-column sd 2.77 3.30 2.28 1.56 1.07 0.72 0.50
+ 46-62 km v n 659 wavelength 17 8.5 5.7 4.2 3.4 2.8 2.4 km | 0.12 0.14 0.20 0.22 0.26 0.51 0.88 | 0.14 0.16 0.23 0.29 0.41 0.47 0.55 | 0.33 0.33 0.30 0.37 0.54 0.71 0.95 | dt0 -0.01 0.03 0.13 0.13 0.16 0.26 0.44 | single-column sd 2.93 3.56 2.46 1.70 1.15 0.77 0.53
+ 46-62 km T n 315 wavelength 17 8.5 5.7 4.2 3.4 2.8 2.4 km | 0.30 0.31 0.44 0.50 0.37 0.49 0.41 | 0.48 0.42 0.55 0.90 1.15 1.30 1.38 | 0.60 0.55 0.70 0.71 1.01 0.95 0.86 | dt0 0.20 0.20 0.33 0.56 0.31 0.58 0.51 | single-column sd 1.59 1.79 1.13 0.92 0.94 0.95 1.03
+ 54-70 km u n 311 wavelength 17 8.5 5.7 4.2 3.4 2.8 2.4 km | 0.08 0.09 0.22 0.52 0.74 0.94 0.86 | 0.09 0.13 0.22 0.33 0.53 0.48 0.44 | 0.18 0.20 0.26 0.40 0.94 1.29 1.93 | dt0 0.01 0.02 0.14 0.37 0.31 0.02 -0.95 | single-column sd 4.23 4.82 2.72 1.42 0.76 0.47 0.31
+ 54-70 km v n 314 wavelength 17 8.5 5.7 4.2 3.4 2.8 2.4 km | 0.08 0.08 0.11 0.27 0.69 1.21 1.07 | 0.15 0.15 0.16 0.29 0.48 0.58 0.46 | 0.20 0.22 0.30 0.51 0.97 1.31 1.64 | dt0 0.05 0.04 0.02 0.11 0.16 0.10 -0.28 | single-column sd 4.06 4.99 3.01 1.53 0.81 0.50 0.31

@@ -1,0 +1,5 @@
+selfcheck ok
+u 0-1 km: Tempest/clim CRPS 1.004 [0.979,1.027]  n=5698 pairs  | bucharest:1.00  cabauw:1.02  chilbolton:0.97  eriswil:0.92  hyytiala:0.93  juelich:1.06  kenttarova:0.98  leipzig:1.05  leipzig-lim:1.01  palaiseau:1.00  payerne:1.08  sodankyla:1.04  uto:1.00
+u 1-2 km: Tempest/clim CRPS 1.028 [1.005,1.055]  n=1245 pairs  | bucharest:1.01  cabauw:1.02  chilbolton:0.98  eriswil:1.00  hyytiala:1.12  juelich:1.08  kenttarova:0.97  leipzig:1.03  leipzig-lim:0.98  palaiseau:1.07  payerne:1.08  sodankyla:1.12  uto:1.17
+v 0-1 km: Tempest/clim CRPS 1.015 [0.980,1.059]  n=5698 pairs  | bucharest:1.00  cabauw:1.01  chilbolton:0.97  eriswil:1.16  hyytiala:0.99  juelich:1.03  kenttarova:0.96  leipzig:0.96  leipzig-lim:0.98  palaiseau:0.98  payerne:1.02  sodankyla:1.02  uto:0.98
+v 1-2 km: Tempest/clim CRPS 1.019 [0.982,1.068]  n=1245 pairs  | bucharest:0.98  cabauw:1.00  chilbolton:0.97  eriswil:1.18  hyytiala:0.94  juelich:1.05  kenttarova:0.96  leipzig:0.95  leipzig-lim:1.02  palaiseau:0.97  payerne:1.04  sodankyla:1.01  uto:1.09

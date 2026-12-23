@@ -1,0 +1,51 @@
+
+### V3 E: gxs_m8_s200 vs gx22le_s200 - DEV 2022-23  (n = 1056)
+
+             metric  gx22le_s200  gxs_m8_s200
+      crps u 0-1 km        2.603    -0.1% tie
+      crps u 1-5 km        3.676    -0.1% tie
+     crps u 5-12 km        6.327    -0.0% tie
+    crps u 12-18 km        5.003    -0.1% tie
+            vario u      120.761    -0.0% tie
+      crps v 0-1 km        2.561    -0.1% tie
+      crps v 1-5 km        3.628    -0.1% tie
+     crps v 5-12 km        6.104    -0.0% tie
+    crps v 12-18 km        4.831    +0.2% tie
+            vario v      110.229    +0.1% tie
+      crps T 0-1 km        2.040    -0.3% tie
+      crps T 1-5 km        1.984    -0.2% tie
+     crps T 5-12 km        1.955    -0.0% tie
+    crps T 12-18 km        1.901    -0.3% tie
+            vario T       35.283    -0.1% tie
+          minT_5_18        1.961 -0.7% better
+        jetmax_5_16        5.928    +0.1% tie
+         ushear_0_1        2.692    +0.0% tie
+         vshear_0_1        2.694    -0.1% tie
+        bwind u low        2.718    +0.1% tie
+       bwind u high        3.583    -0.1% tie
+        bwind v low        2.740    +0.1% tie
+       bwind v high        3.495    -0.1% tie
+  tw spd>q90 0-1 km        0.267 -0.4% better
+  tw spd>q90 1-5 km        0.355    -0.1% tie
+ tw spd>q90 5-12 km        0.619 -0.4% better
+tw spd>q90 12-18 km        0.530    -0.2% tie
+    tw T>q90 0-1 km        0.203    -0.6% tie
+    tw T>q90 1-5 km        0.180    +0.5% tie
+   tw T>q90 5-12 km        0.182    +0.3% tie
+  tw T>q90 12-18 km        0.167    -0.1% tie
+    tw T<q10 0-1 km        0.241    -0.6% tie
+    tw T<q10 1-5 km        0.224    -0.3% tie
+   tw T<q10 5-12 km        0.189    +0.1% tie
+  tw T<q10 12-18 km        0.196    -0.3% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gx22le_s200  gxs_m8_s200
+miss5-95 u        0.117        0.117
+miss1-99 u        0.037        0.036
+miss5-95 v        0.127        0.128
+miss1-99 v        0.040        0.041
+miss5-95 T        0.119        0.119
+miss1-99 T        0.040        0.039
+RESULT gxs_m8_s200: worse [], target better []
+DONE gxs_m8_s200 TIE

@@ -1,0 +1,45 @@
+belt 0 law: hours until memory is 1/2, patterns 1 3 6 11 20: {'u': [85.9, 44.6, 14.9, 4.1, 0.7], 'v': [34.1, 16.8, 8.2, 4.0, 1.7], 'T': [384.5, 45.1, 21.9, 5.1, 2.0]} exponent [0.53, 0.63, 0.39]
+belt 23 law: hours until memory is 1/2, patterns 1 3 6 11 20: {'u': [39.0, 19.9, 6.8, 1.8, 2.4], 'v': [24.6, 12.1, 5.1, 1.2, 2.1], 'T': [39.2, 32.8, 15.7, 2.9, 1.3]} exponent [0.66, 0.74, 0.64]
+belt 50 law: hours until memory is 1/2, patterns 1 3 6 11 20: {'u': [35.5, 15.8, 6.0, 1.3, 1.0], 'v': [27.7, 13.5, 3.9, 1.1, 1.0], 'T': [39.0, 27.6, 16.4, 3.7, 1.4]} exponent [0.91, 0.9, 0.63]
+== 6 h: 2068 pairs, 148 stations, by belt [181, 1509, 378]. CRPS against the clock | 90 % range holds | size against the balloons
+  wind change, each height           law:   -1.0 [-1.4,-0.7]  matrix:   -0.8 [-1.2,-0.4] | clock 0.77 law 0.90 matrix 0.91 | clock 0.81 law 1.02 matrix 1.11 | by belt, matrix: -3.1 -1.1 +1.0
+  T change, each height              law:   -1.0 [-1.4,-0.6]  matrix:   +0.3 [-0.1,+0.6] | clock 0.86 law 0.92 matrix 0.93 | clock 0.95 law 1.13 matrix 1.20 | by belt, matrix: -2.0 +0.5 +0.1
+  change of 1 km wind steps          law:  -10.8 [-11.0,-10.6]  matrix:  -10.9 [-11.2,-10.7] | clock 0.47 law 0.85 matrix 0.87 | clock 0.36 law 0.90 matrix 0.94 | by belt, matrix: -9.5 -11.1 -10.8
+  largest wind change 5-15 km        law:  -19.2 [-22.0,-16.2]  matrix:  -15.6 [-19.6,-11.1] | clock 0.78 law 0.82 matrix 0.81 | clock 0.71 law 0.96 matrix 1.07 | by belt, matrix: -25.3 -17.3 -7.2
+  largest wind change 0-5 km         law:  -32.2 [-35.7,-28.3]  matrix:  -31.0 [-34.8,-26.5] | clock 0.63 law 0.78 matrix 0.77 | clock 0.60 law 1.01 matrix 1.05 | by belt, matrix: -48.7 -32.4 -16.4
+  change of 1 km shear, each height  law:   -7.5 [-7.8,-7.2]  matrix:   -7.5 [-7.8,-7.2] | clock 0.56 law 0.88 matrix 0.89 | clock 0.43 law 0.98 matrix 1.01 | by belt, matrix: -6.8 -7.6 -7.2
+  largest change of a 1 km step      law:  -66.4 [-67.7,-65.2]  matrix:  -67.4 [-68.7,-66.3] | clock 0.07 law 0.83 matrix 0.84 | clock 0.37 law 0.89 matrix 0.93 | by belt, matrix: -60.7 -68.5 -65.6
+  landing change 5 km                law:   +1.3 [+0.8,+1.8]  matrix:   +2.3 [+1.5,+3.0] | clock 0.85 law 0.91 matrix 0.92 | clock 0.89 law 1.11 matrix 1.20 | by belt, matrix: +0.4 +2.4 +2.5
+  landing change 18 km               law:   -1.0 [-1.3,-0.8]  matrix:   +1.0 [+0.6,+1.4] | clock 0.94 law 0.93 matrix 0.95 | clock 1.19 law 1.14 matrix 1.32 | by belt, matrix: -0.7 +0.8 +1.9
+  ALONE values                       law:   -0.0 [-0.0,+0.0]  matrix:   -0.0 [-0.1,+0.0] | clock 0.88 law 0.88 matrix 0.88 | clock 1.00 law 1.00 matrix 1.00 | by belt, matrix: -0.0 -0.0 -0.0
+  ALONE 1 km steps                   law:   -0.0 [-0.1,-0.0]  matrix:   -0.0 [-0.1,-0.0] | clock 0.87 law 0.87 matrix 0.87 | clock 0.93 law 0.93 matrix 0.93 | by belt, matrix: -0.1 -0.0 -0.1
+  ALONE landing 18 km                law:   +0.0 [-0.0,+0.0]  matrix:   -0.0 [-0.1,+0.0] | clock 0.86 law 0.86 matrix 0.86 | clock 0.94 law 0.94 matrix 0.94 | by belt, matrix: -0.0 -0.0 +0.0
+  mean: law -15.3 matrix -14.4
+== 12 h: 2164 pairs, 562 stations, by belt [512, 1006, 646]. CRPS against the clock | 90 % range holds | size against the balloons
+  wind change, each height           law:   -0.4 [-0.6,-0.2]  matrix:   -1.0 [-1.2,-0.8] | clock 0.81 law 0.91 matrix 0.90 | clock 0.84 law 1.02 matrix 1.02 | by belt, matrix: -1.4 -1.2 -0.5
+  T change, each height              law:   -0.5 [-0.7,-0.2]  matrix:   -1.3 [-1.5,-1.2] | clock 0.87 law 0.92 matrix 0.90 | clock 1.06 law 1.13 matrix 1.07 | by belt, matrix: -1.8 -0.7 -2.0
+  change of 1 km wind steps          law:   -6.6 [-6.8,-6.4]  matrix:   -6.6 [-6.8,-6.4] | clock 0.60 law 0.87 matrix 0.88 | clock 0.49 law 0.94 matrix 0.97 | by belt, matrix: -5.1 -7.3 -6.6
+  largest wind change 5-15 km        law:  -11.0 [-13.1,-9.1]  matrix:  -11.4 [-13.8,-9.0] | clock 0.81 law 0.81 matrix 0.82 | clock 0.75 law 0.96 matrix 1.01 | by belt, matrix: -7.5 -11.6 -12.3
+  largest wind change 0-5 km         law:  -20.1 [-22.8,-17.3]  matrix:  -21.1 [-23.6,-18.4] | clock 0.74 law 0.82 matrix 0.84 | clock 0.66 law 0.98 matrix 0.97 | by belt, matrix: -18.0 -26.2 -15.6
+  change of 1 km shear, each height  law:   -3.7 [-3.9,-3.5]  matrix:   -3.7 [-3.9,-3.4] | clock 0.69 law 0.89 matrix 0.89 | clock 0.57 law 1.01 matrix 1.02 | by belt, matrix: -2.3 -4.2 -3.7
+  largest change of a 1 km step      law:  -54.2 [-55.7,-52.4]  matrix:  -54.9 [-56.5,-53.1] | clock 0.31 law 0.83 matrix 0.83 | clock 0.49 law 0.93 matrix 0.95 | by belt, matrix: -47.5 -60.1 -50.4
+  landing change 5 km                law:   +0.7 [+0.4,+1.0]  matrix:   +0.3 [-0.0,+0.5] | clock 0.86 law 0.92 matrix 0.91 | clock 0.87 law 1.06 matrix 1.03 | by belt, matrix: -0.4 +0.3 +0.4
+  landing change 18 km               law:   -0.3 [-0.4,-0.1]  matrix:   -0.8 [-1.0,-0.6] | clock 0.92 law 0.92 matrix 0.92 | clock 1.04 law 1.06 matrix 1.05 | by belt, matrix: -3.4 -1.2 +0.2
+  ALONE values                       law:   -0.0 [-0.0,+0.0]  matrix:   -0.0 [-0.1,+0.0] | clock 0.89 law 0.89 matrix 0.89 | clock 1.00 law 1.00 matrix 1.00 | by belt, matrix: +0.1 -0.1 +0.0
+  ALONE 1 km steps                   law:   -0.0 [-0.1,+0.0]  matrix:   -0.0 [-0.1,+0.0] | clock 0.88 law 0.88 matrix 0.88 | clock 0.98 law 0.98 matrix 0.98 | by belt, matrix: +0.0 -0.0 -0.0
+  ALONE landing 18 km                law:   -0.0 [-0.0,+0.0]  matrix:   +0.0 [-0.1,+0.1] | clock 0.89 law 0.88 matrix 0.88 | clock 0.99 law 0.99 matrix 0.99 | by belt, matrix: +0.0 -0.1 +0.1
+  mean: law -10.7 matrix -11.2
+== 24 h: 2644 pairs, 682 stations, by belt [652, 1299, 693]. CRPS against the clock | 90 % range holds | size against the balloons
+  wind change, each height           law:   -0.0 [-0.1,+0.1]  matrix:   -0.5 [-0.6,-0.3] | clock 0.84 law 0.91 matrix 0.90 | clock 0.88 law 1.03 matrix 1.03 | by belt, matrix: -0.5 -0.5 -0.4
+  T change, each height              law:   +0.7 [+0.5,+0.8]  matrix:   -0.5 [-0.6,-0.4] | clock 0.91 law 0.93 matrix 0.92 | clock 1.15 law 1.21 matrix 1.17 | by belt, matrix: +0.3 +0.0 -1.5
+  change of 1 km wind steps          law:   -3.3 [-3.5,-3.2]  matrix:   -3.3 [-3.5,-3.2] | clock 0.70 law 0.88 matrix 0.88 | clock 0.63 law 0.98 matrix 1.00 | by belt, matrix: -2.4 -3.5 -3.8
+  largest wind change 5-15 km        law:   -6.0 [-7.6,-4.4]  matrix:   -6.8 [-8.7,-4.9] | clock 0.84 law 0.83 matrix 0.84 | clock 0.81 law 0.97 matrix 1.02 | by belt, matrix: +0.0 -5.3 -11.3
+  largest wind change 0-5 km         law:   -9.7 [-11.8,-7.5]  matrix:  -10.9 [-12.9,-8.8] | clock 0.80 law 0.81 matrix 0.83 | clock 0.78 law 1.03 matrix 1.03 | by belt, matrix: -2.6 -13.7 -9.8
+  change of 1 km shear, each height  law:   -1.4 [-1.5,-1.2]  matrix:   -1.4 [-1.5,-1.2] | clock 0.78 law 0.89 matrix 0.89 | clock 0.73 law 1.02 matrix 1.03 | by belt, matrix: -0.7 -1.5 -1.6
+  largest change of a 1 km step      law:  -42.4 [-43.9,-40.7]  matrix:  -42.7 [-44.3,-41.1] | clock 0.56 law 0.85 matrix 0.86 | clock 0.64 law 0.98 matrix 1.00 | by belt, matrix: -32.1 -46.1 -44.6
+  landing change 5 km                law:   +0.0 [-0.3,+0.3]  matrix:   -0.3 [-0.5,-0.0] | clock 0.84 law 0.90 matrix 0.90 | clock 0.86 law 1.03 matrix 1.02 | by belt, matrix: -0.6 -0.4 +0.1
+  landing change 18 km               law:   -0.1 [-0.2,+0.1]  matrix:   -0.3 [-0.5,-0.1] | clock 0.89 law 0.90 matrix 0.90 | clock 0.96 law 1.04 matrix 1.04 | by belt, matrix: -2.1 -0.4 +0.3
+  ALONE values                       law:   -0.0 [-0.0,-0.0]  matrix:   -0.0 [-0.1,+0.0] | clock 0.90 law 0.90 matrix 0.90 | clock 1.00 law 1.00 matrix 1.00 | by belt, matrix: -0.0 -0.1 -0.0
+  ALONE 1 km steps                   law:   -0.0 [-0.0,+0.0]  matrix:   -0.0 [-0.1,+0.0] | clock 0.88 law 0.88 matrix 0.88 | clock 0.99 law 0.99 matrix 0.99 | by belt, matrix: -0.0 -0.0 -0.0
+  ALONE landing 18 km                law:   -0.0 [-0.1,+0.0]  matrix:   -0.0 [-0.1,+0.0] | clock 0.90 law 0.90 matrix 0.89 | clock 1.00 law 1.00 matrix 1.00 | by belt, matrix: -0.1 -0.1 -0.0
+  mean: law -6.9 matrix -7.4

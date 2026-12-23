@@ -1,0 +1,10 @@
+FR-8 R2-S3 Thorpe, tag dev4_mix_m7_10: fit [2017] (479), judge [2018] (300), delta 0.1 K, seed 0, months 7,9,10, gapfit mix
+fit (median m, log-sd, cap m): (0, 2000): lay 157/0.70/455 gap 341/1.29/inf; (2000, 10000): lay 252/0.73/1409 gap 428/1.63/inf; (10000, 18000): lay 119/0.70/653 gap 318/1.39/inf
+  band (0, 2000): truth frac 0.161 lay50 270 lay90 626 gap50 nan gap90 nan | model/truth 0.98 0.56 0.59 nan nan
+  band (2000, 10000): truth frac 0.0106 lay50 260 lay90 663 gap50 570 gap90 2.3e+03 | model/truth 1.29 1.00 1.08 0.44 0.69
+  band (10000, 18000): truth frac 0.00747 lay50 120 lay90 344 gap50 650 gap90 2.51e+03 | model/truth 2.31 1.00 0.81 0.49 0.74
+  stack V7, GX21-raw s [0.4, 0.45, 0.1], layer modulation on sub
+  shear-50 m excess kurtosis truth: 3.75 1.49 0.39
+  r=1: kurtosis 3.76 2.27 0.27 FAIL (2000, 10000) kurt
+layer stats: FAIL (0, 2000) lay50, (0, 2000) lay90, (0, 2000) gap50, (0, 2000) gap90, (2000, 10000) frac, (2000, 10000) gap50, (2000, 10000) gap90, (10000, 18000) frac, (10000, 18000) gap50, (10000, 18000) gap90; kurtosis passing r: none
+params [{"lay": [5.0569295827212155, 0.7011858950634924, 455.4], "gap": [5.830774964192268, 1.2934393270867128, Infinity], "long": [6.390410000959538, 1.0, Infinity], "q": 0.11397058823529412}, {"lay": [5.52804663769783, 0.7342453842085831, 1408.9999999999982], "gap": [6.059151720870188, 1.63370157095795, Infinity], "long": [10.260641866176817, 1.0, Infinity], "q": 0.48366013071895425}, {"lay": [4.780857513231029, 0.6966493939612606, 652.9999999999995], "gap": [5.761890758538631, 1.3946188364136503, Infinity], "long": [9.78551713347029, 1.0, Infinity], "q": 0.75564681724846}]

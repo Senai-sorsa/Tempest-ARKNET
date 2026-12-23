@@ -1,0 +1,7 @@
+11:03 fi1 start
+K10 PASS: 156 files, 0 hits
+K3 PASS: 0 bad var x arm: none
+K2 PASS: (a) modeF_global train+predict default vs HEAD: identical; (b) dp6 preds arm A current vs HEAD on 2019 rows: max |diff| = 0; (b) dp6 preds arm G current vs HEAD on 2019 rows: max |diff| = 0
+K6 FAIL: s100: X6 FAIL: 0/0 full-DEV wins replicate in all 4 halves | s200: X6 FAIL: 0/0 full-DEV wins replicate in all 4 halves
+K1 PASS: 648 passed, 4 skipped, 71 warnings in 784.99s (0:13:04)
+11:18 fi1 done

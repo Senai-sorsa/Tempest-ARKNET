@@ -1,0 +1,51 @@
+
+### V3 E: gxs_lr4_s100 vs gxs_lr2_s100 - DEV 2022-23  (n = 1056)
+
+             metric  gxs_lr2_s100 gxs_lr4_s100
+      crps u 0-1 km         2.602    -0.3% tie
+      crps u 1-5 km         3.671    -0.4% tie
+     crps u 5-12 km         6.328    -0.2% tie
+    crps u 12-18 km         4.999    +0.1% tie
+            vario u       120.999    -0.1% tie
+      crps v 0-1 km         2.554 -0.4% better
+      crps v 1-5 km         3.625    +0.1% tie
+     crps v 5-12 km         6.098    +0.2% tie
+    crps v 12-18 km         4.834    +0.2% tie
+            vario v       110.310  +0.3% worse
+      crps T 0-1 km         2.023    -0.4% tie
+      crps T 1-5 km         1.973    -0.2% tie
+     crps T 5-12 km         1.943    -0.1% tie
+    crps T 12-18 km         1.906  +1.1% worse
+            vario T        35.134    +0.1% tie
+          minT_5_18         1.957  +0.8% worse
+        jetmax_5_16         5.934    -0.1% tie
+         ushear_0_1         2.688    -0.2% tie
+         vshear_0_1         2.686    -0.3% tie
+        bwind u low         2.721    -0.4% tie
+       bwind u high         3.579    -0.2% tie
+        bwind v low         2.740    -0.0% tie
+       bwind v high         3.492    +0.4% tie
+  tw spd>q90 0-1 km         0.266    -0.2% tie
+  tw spd>q90 1-5 km         0.355    -0.1% tie
+ tw spd>q90 5-12 km         0.616 -1.0% better
+tw spd>q90 12-18 km         0.530    -0.3% tie
+    tw T>q90 0-1 km         0.198    +0.9% tie
+    tw T>q90 1-5 km         0.180    -0.1% tie
+   tw T>q90 5-12 km         0.180 -1.1% better
+  tw T>q90 12-18 km         0.167    -0.3% tie
+    tw T<q10 0-1 km         0.238    -0.6% tie
+    tw T<q10 1-5 km         0.223    -0.4% tie
+   tw T<q10 5-12 km         0.188    +0.1% tie
+  tw T<q10 12-18 km         0.195    -0.1% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gxs_lr2_s100  gxs_lr4_s100
+miss5-95 u         0.122         0.129
+miss1-99 u         0.040         0.043
+miss5-95 v         0.129         0.136
+miss1-99 v         0.041         0.045
+miss5-95 T         0.128         0.139
+miss1-99 T         0.044         0.049
+RESULT gxs_lr4_s100: worse ['crps T 12-18 km +1.1%'], target better []
+DONE gxs_lr4_s100 FAIL

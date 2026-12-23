@@ -1,0 +1,14 @@
+### RA59 user-facing derived quantities - DEV 2022-23 (n = 1056); CRPS change vs station clim; ss / miss5-95 / bias
+
+quantity                   clim crps                    ra78h_tz1k                      i5e_base
+rho 5 km (% std)               0.539      -1.0% 0.89 0.166    -0.07    -0.4% 0.86 0.175    -0.06   n 1042  clim ss 0.98 miss 0.132 bias +0.03
+rho 10 km (% std)              1.052      -3.4% 0.96 0.119    -0.05    -2.3% 0.97 0.117    -0.08   n 1042  clim ss 1.02 miss 0.140 bias -0.11
+rho 15 km (% std)              1.156      -5.3% 0.99 0.137    +0.03    -5.5% 0.97 0.134    +0.02   n 1022  clim ss 1.01 miss 0.133 bias -0.15
+ballistic u 0-5 km             3.230      +0.7% 1.03 0.097    -0.28    +1.1% 1.04 0.104    -0.29   n 1042  clim ss 0.99 miss 0.121 bias -0.07
+ballistic v 0-5 km             3.195      -0.8% 0.98 0.125    +0.18    -0.7% 0.99 0.130    +0.12   n 1042  clim ss 0.95 miss 0.138 bias +0.15
+ballistic u 0-18 km            4.350      -4.1% 0.90 0.158    -0.79    -4.0% 0.99 0.125    -0.86   n 880  clim ss 0.96 miss 0.142 bias -0.66
+ballistic v 0-18 km            4.066      -0.2% 0.93 0.144    +0.25    -0.3% 1.02 0.112    +0.19   n 880  clim ss 0.97 miss 0.138 bias +0.36
+freezing level (m)           240.938      -2.5% 1.02 0.033   +43.43    -2.1% 0.99 0.035   +35.84   n 1042  clim ss 1.04 miss 0.036 bias -18.63
+tropopause (m)               726.441      -0.6% 0.84 0.113  +226.31    +0.3% 0.83 0.112  +219.73   n 999  clim ss 0.91 miss 0.098 bias -42.13
+jet speed                      6.115      -4.2% 1.02 0.113    -0.25    -3.1% 1.03 0.101    -1.23   n 1043  clim ss 1.09 miss 0.096 bias -1.15
+jet height (m)              1874.368     -10.8% 0.92 0.083  +297.94   -10.9% 0.90 0.098  +266.57   n 1056  clim ss 0.98 miss 0.081 bias -735.03

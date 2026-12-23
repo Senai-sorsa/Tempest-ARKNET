@@ -1,0 +1,11 @@
+{'site': ((22520,), '<U17'), 'time': ((22520,), '<M8[m]'), 'lat': ((22520,), '<f4'), 'lon': ((22520,), '<f4'), 'prof_start': ((22520,), '<i8'), 'z_m': ((3198848,), '<f4'), 'T_K': ((3198848,), '<f4')}
+time sample ['2000-01-03T19:25' '2000-01-07T19:35'] sites ['haute.provence' 'hohenpeissenberg' 'lauder' 'mauna.loa.hi'
+ 'table.mountain.ca']
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_physics_instr\t4_threeway.py", line 49, in <module>
+    for (i, kind), v in got.items(): rows.setdefault((site[i], str(day[i])), {}).setdefault(kind, []).append(np.nanmean(v, 0)); rows[(site[i], str(day[i]))].setdefault("lidar", {})[i] = prof(i)
+                                                                                                                                                                                          ~~~~^^^
+  File "C:\Users\Senai\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_physics_instr\t4_threeway.py", line 21, in prof
+    z, T = z[o], T[o]; j = np.argsort(z); return np.interp(H, z[j], T[j], left=np.nan, right=np.nan)
+                 ~^^^
+IndexError: invalid index to scalar variable.

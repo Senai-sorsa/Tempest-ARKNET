@@ -1,0 +1,4 @@
+0 Maido days, eq flag on: True
+u: MAE off nan on nan d +nan [+nan, +nan]  bias off +nan on +nan m/s
+v: MAE off nan on nan d +nan [+nan, +nan]  bias off +nan on +nan m/s
+verdict PASS (flip stands) -> data/kit/v3/e11/upper_wind_eq_wira_0r3.json

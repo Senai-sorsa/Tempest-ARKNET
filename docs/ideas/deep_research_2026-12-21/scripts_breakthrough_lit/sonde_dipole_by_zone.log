@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\docs\ideas\deep_research_2026-12-21\scripts_breakthrough_lit\sonde_dipole_by_zone.py", line 6, in <module>
+    y = oc.truth("b5", k)["T"]; z = np.load(oc.K + sys.argv[1]); assert list(z["case"]) == allc; x = z["T"][k].astype(np.float32); H = oc.H
+                                    ~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'data/kit/rebuild/b5_lr4nf4k_msw3.npz'

@@ -1,0 +1,20 @@
+MERRA-2 DEV all rms K: {'col34': [4.56, 4.25, 4.72, 5.18], 'col48': [4.61, 3.41, 4.44, 5.01], 'far48': [4.73, 3.59, 4.27, 4.98], 'loc48': [4.59, 3.36, 4.44, 4.94], 'f1a': [3.32, 3.95, 4.61, 5.08]}
+   col34 vs col48: rms change % +12.8 +11.5 +14.2
+   far48 vs col48: rms change % -2.9 -3.9 -1.7
+   loc48 vs col48: rms change % -1.0 -2.0 -0.1
+   col34 vs f1a: rms change % +2.0 +1.3 +2.7
+MERRA-2 DEV winter >40 rms K: {'col34': [7.98, 7.14, 7.27, 6.57], 'col48': [8.11, 5.52, 6.68, 5.91], 'far48': [8.34, 6.07, 6.45, 5.77], 'loc48': [8.09, 5.52, 6.68, 5.79], 'f1a': [5.52, 6.53, 7.13, 6.5]}
+   col34 vs col48: rms change % +19.4 +16.7 +22.2
+   far48 vs col48: rms change % -2.2 -4.7 +0.3
+   loc48 vs col48: rms change % -0.8 -3.2 +1.4
+   col34 vs f1a: rms change % +1.8 +0.7 +3.1
+SABER DEV all rms K: {'col34': [5.2, 5.79, 6.57, 9.08], 'col48': [5.27, 5.24, 6.32, 8.85], 'far48': [5.41, 5.32, 6.24, 8.88], 'loc48': [5.25, 5.16, 6.3, 8.85], 'f1a': [4.13, 5.49, 6.52, 9.05]}
+   col34 vs col48: rms change % +6.5 +5.2 +7.9
+   far48 vs col48: rms change % -1.0 -1.9 -0.2
+   loc48 vs col48: rms change % -0.8 -1.4 -0.2
+   col34 vs f1a: rms change % +0.6 +0.1 +1.2
+SABER DEV winter >40 rms K: {'col34': [8.44, 8.99, 9.34, 10.87], 'col48': [8.57, 7.89, 8.79, 10.28], 'far48': [8.9, 8.17, 8.65, 10.25], 'loc48': [8.59, 7.77, 8.8, 10.32], 'f1a': [6.39, 8.47, 9.32, 10.92]}
+   col34 vs col48: rms change % +10.5 +7.9 +13.3
+   far48 vs col48: rms change % -1.0 -2.7 +0.5
+   loc48 vs col48: rms change % -0.4 -1.7 +0.7
+   col34 vs f1a: rms change % -0.1 -1.0 +0.8

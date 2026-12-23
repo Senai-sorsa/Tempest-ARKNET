@@ -1,0 +1,47 @@
+trend K/decade <= 2018, all-season mean, bands S>50 S30-50 trop N30-50 N>50 at 5, 8, 10, 11.5 km:
+ [[ 0.02  0.03 -0.01 -0.07]
+ [ 0.27  0.3   0.27  0.23]
+ [ 0.29  0.34  0.34  0.28]
+ [ 0.27  0.29  0.28  0.14]
+ [ 0.41  0.33  0.14  0.1 ]]
+b5, soundings <= 2018: change of the fair CRPS against window 15 d, from 1991, hour within 2 h
+  W7             +0.40 [+0.03,+0.79]
+  W10            +0.15 [-0.08,+0.37]
+  W20            -0.04 [-0.20,+0.11]
+  W30            +0.09 [-0.27,+0.44]
+  any hour       +0.09 [-0.24,+0.42]
+  from 2001      -0.40 [-0.83,-0.05]
+  from 2009      -0.58 [-1.38,+0.11]
+  from 2001 W20  -0.51 [-0.95,-0.10]
+  W10 trend      -0.76 [-1.56,-0.04]
+  W15 trend      -0.90 [-1.67,-0.24]
+  W20 trend      -0.97 [-1.71,-0.27]
+b5 against the trend-shifted W15 climatology (<= 2018):
+  b5_t59p_b5f            vs clim+trend -3.40 [-5.33,-1.60] | vs clim -4.27 [-6.11,-2.55] | mean bias 0.188
+  b5_t59p_le2018         vs clim+trend -3.69 [-5.66,-1.88] | vs clim -4.55 [-6.46,-2.82] | mean bias 0.18
+  b5_t46c_le2018         vs clim+trend -3.18 [-5.03,-1.42] | vs clim -4.05 [-5.88,-2.37] | mean bias 0.171
+  b5_gxs_lr4nf4k_s100    vs clim+trend -5.41 [-7.57,-3.30] | vs clim -6.27 [-8.49,-4.22] | mean bias 0.135
+  b5_lr4nf4k_msw3a       vs clim+trend -5.51 [-7.67,-3.43] | vs clim -6.36 [-8.56,-4.33] | mean bias 0.127
+DEV pool size median 654.5 min 0.0 | clim bias -0.24 with trend 0.169
+DEV: clim+trend vs clim -0.18 [-1.22,+0.79]
+  i5e_base                           vs clim+trend -2.87 [-5.26,-0.62] | vs clim -3.04 [-5.51,-0.53] | bias 0.147 | crps 1.9482
+  gxs_lr4nf4k_s100                   vs clim+trend -4.57 [-7.20,-2.12] | vs clim -4.74 [-7.37,-2.09] | bias 0.128 | crps 1.9138
+  lr4nf4k_msw3a_lqm70s50_sshigh_uv   vs clim+trend -4.57 [-7.20,-2.08] | vs clim -4.73 [-7.40,-2.06] | bias 0.123 | crps 1.914
+  lr4nf4k_msw3b_lqm70s50_sshigh_uv   vs clim+trend -4.32 [-7.00,-1.81] | vs clim -4.49 [-7.21,-1.80] | bias 0.123 | crps 1.9188
+  lr4nf4k_msw3c_lqm70s50_sshigh_uv   vs clim+trend -4.43 [-7.10,-2.02] | vs clim -4.60 [-7.30,-1.94] | bias 0.123 | crps 1.9164
+DEV recipe a vs clim+trend by part
+  tropics<30   -9.02 [-14.49,-3.96] crps 1.262
+  mid30-60     -0.45 [-3.96,+2.87] crps 2.17
+  polar>60     -5.36 [-8.68,-1.89] crps 2.394
+  DJF          -8.00 [-12.54,-3.69]
+  MAM          -3.83 [-6.92,-0.94]
+  JJA          -2.02 [-4.77,+1.06]
+  SON          -3.96 [-7.59,-0.09]
+    5000 m    -4.35 [-6.34,-2.34] crps 1.946
+    6000 m    -4.22 [-6.59,-1.88] crps 1.917
+    7000 m    -3.91 [-6.89,-1.08] crps 1.889
+    8000 m    -3.49 [-6.58,-0.33] crps 1.847
+    9000 m    -3.56 [-6.93,-0.21] crps 1.853
+   10000 m    -5.27 [-8.86,-2.13] crps 1.93
+   11000 m    -6.13 [-9.81,-2.65] crps 1.993
+stations where the recipe loses: 13 of 44 worst [(np.float64(6.7), 'CIM00085586'), (np.float64(7.9), 'AYM00089062'), (np.float64(9.2), 'SHM00068906'), (np.float64(14.2), 'PSM00091408')]

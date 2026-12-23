@@ -1,0 +1,1 @@
+wrote data/train/rebuild_g4v3_1M_vfad_tf_ee_tfd25_st.npz: 999598 rows + ['st_alpha_mu', 'st_alpha_lsd', 'st_veer_mu']; means [ 0.119 -3.327  0.018] sds [0.085 0.847 0.108]

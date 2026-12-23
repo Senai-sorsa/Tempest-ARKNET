@@ -1,0 +1,5 @@
+# V3 s1.144 variant (2026-12-22): gxs_dr37_s100 at cross_tie_weight 1.0. At 0.3 (FAIL, 0wy) the member tie gap at 25-55 deg narrowed by about a third (v0-1 x T0-1 .23 -> .15, u5-12 x T1-5 .26 -> .18), short of the halving the row asks; one gate cell tw T<q10 1-5 km +1.0 %. Same rule as gxs_dr37_s100, vs gxs_dr25_s100.
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+depart_stab_n2 = 2e-5
+depart_stab_zmin = 500.0
+cross_tie_weight = 1.0

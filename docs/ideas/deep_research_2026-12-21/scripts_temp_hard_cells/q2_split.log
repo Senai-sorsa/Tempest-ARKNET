@@ -1,0 +1,48 @@
+climatological tropopause: found in 0.79 of soundings; within-month sd median 1238.0 m
+
+== b5: 1538 cases
+  tropics<30  crps 1.227 share 0.23 | rmse 2.35 spread 2.45 ratio 1.048 | zone-mean bias (member - truth) +0.10 | static station x season bias 2.1 % of mse
+  mid30-60    crps 2.223 share 0.36 | rmse 4.08 spread 3.97 ratio 0.978 | zone-mean bias (member - truth) +0.12 | static station x season bias 2.7 % of mse
+  polar>60    crps 2.440 share 0.42 | rmse 4.41 spread 4.23 ratio 0.963 | zone-mean bias (member - truth) +0.17 | static station x season bias 1.1 % of mse
+  all         crps 1.940 share 1.00 | rmse 3.69 spread 3.60 ratio 0.980 | zone-mean bias (member - truth) +0.13 | static station x season bias 1.8 % of mse
+  own station x season bias removed (leave one case out, shrunk k=10): +0.41 [-0.21,+1.01]
+  same spread for every case of a zone: +1.23 [+0.72,+1.86]
+
+== dev: 1056 cases
+  tropics<30  crps 1.262 share 0.24 | rmse 2.38 spread 2.48 ratio 1.046 | zone-mean bias (member - truth) -0.03 | static station x season bias 3.5 % of mse
+  mid30-60    crps 2.170 share 0.36 | rmse 3.99 spread 3.96 ratio 0.998 | zone-mean bias (member - truth) +0.18 | static station x season bias 5.1 % of mse
+  polar>60    crps 2.394 share 0.40 | rmse 4.35 spread 4.21 ratio 0.973 | zone-mean bias (member - truth) +0.24 | static station x season bias -3.3 % of mse
+  all         crps 1.914 share 1.00 | rmse 3.63 spread 3.59 ratio 0.993 | zone-mean bias (member - truth) +0.12 | static station x season bias 1.0 % of mse
+  own station x season bias removed (leave one case out, shrunk k=10): +0.53 [-0.47,+1.43]
+  same spread for every case of a zone: +1.27 [+0.79,+1.87]
+
+== corrections fitted on b5, judged on DEV (and cross-fitted by station inside DEV, a diagnostic only)
+  zone          mean      b5->DEV 5-12 -0.07 [-0.27,+0.13] 8-12 km -0.10 [-0.34,+0.13] | in DEV +0.12 [-0.19,+0.44]
+  zone          scale     b5->DEV 5-12 -0.10 [-0.32,+0.13] 8-12 km -0.15 [-0.39,+0.10] | in DEV +0.12 [-0.19,+0.45]
+  zone          quantile  b5->DEV 5-12 -0.14 [-0.33,+0.05] 8-12 km -0.20 [-0.42,+0.01] | in DEV +0.14 [-0.21,+0.51]
+  zone x level  mean      b5->DEV 5-12 -0.07 [-0.29,+0.14] 8-12 km -0.15 [-0.41,+0.10] | in DEV +0.14 [-0.13,+0.42]
+  zone x level  scale     b5->DEV 5-12 -0.08 [-0.30,+0.14] 8-12 km -0.17 [-0.43,+0.09] | in DEV +0.17 [-0.10,+0.45]
+  zone x level  quantile  b5->DEV 5-12 -0.12 [-0.32,+0.07] 8-12 km -0.21 [-0.48,+0.04] | in DEV +0.19 [-0.10,+0.50]
+  trop-relative mean      b5->DEV 5-12 -0.10 [-0.29,+0.09] 8-12 km -0.15 [-0.39,+0.09] | in DEV +0.32 [+0.00,+0.66]
+  trop-relative scale     b5->DEV 5-12 -0.14 [-0.35,+0.08] 8-12 km -0.22 [-0.47,+0.03] | in DEV +0.36 [+0.03,+0.72]
+  trop-relative quantile  b5->DEV 5-12 -0.16 [-0.33,+0.01] 8-12 km -0.25 [-0.50,+0.00] | in DEV +0.38 [+0.04,+0.76]
+
+== by height above the climatological tropopause: crps, spread/error, skewness of truth / member standardised residual, share of members and truth beyond 2 sd
+  b5   -12000.. -7000 n  4206 share of crps 0.12 crps 1.16 ratio 1.09 bias +0.14 skew -0.32/+0.04 >2sd 0.008/0.023 <-2sd 0.024/0.026
+  b5    -7000.. -5000 n  3650 share of crps 0.15 crps 1.65 ratio 0.98 bias +0.10 skew -0.38/-0.07 >2sd 0.014/0.021 <-2sd 0.034/0.028
+  b5    -5000.. -3000 n  4763 share of crps 0.24 crps 2.08 ratio 0.99 bias +0.03 skew -0.09/+0.06 >2sd 0.020/0.022 <-2sd 0.029/0.023
+  b5    -3000.. -1500 n  2900 share of crps 0.17 crps 2.39 ratio 0.96 bias +0.07 skew +0.32/+0.24 >2sd 0.031/0.026 <-2sd 0.022/0.016
+  b5    -1500..  -500 n  1757 share of crps 0.09 crps 2.17 ratio 0.96 bias +0.15 skew +0.57/+0.34 >2sd 0.034/0.029 <-2sd 0.017/0.015
+  b5     -500..   500 n  1517 share of crps 0.08 crps 2.18 ratio 0.97 bias +0.24 skew +0.61/+0.33 >2sd 0.041/0.030 <-2sd 0.016/0.015
+  b5      500..  1500 n  1219 share of crps 0.08 crps 2.57 ratio 0.94 bias +0.24 skew +0.18/+0.28 >2sd 0.030/0.027 <-2sd 0.028/0.014
+  b5     1500..  3000 n  1100 share of crps 0.07 crps 2.64 ratio 0.98 bias +0.33 skew -0.35/+0.08 >2sd 0.015/0.021 <-2sd 0.045/0.018
+  b5     3000..  6000 n   161 share of crps 0.01 crps 2.34 ratio 1.05 bias +0.77 skew -0.45/-0.06 >2sd 0.006/0.019 <-2sd 0.043/0.024
+  dev  -12000.. -7000 n  2973 share of crps 0.12 crps 1.18 ratio 1.08 bias +0.12 skew -0.44/+0.05 >2sd 0.007/0.023 <-2sd 0.023/0.025
+  dev   -7000.. -5000 n  2549 share of crps 0.15 crps 1.64 ratio 1.01 bias +0.09 skew -0.35/-0.05 >2sd 0.017/0.021 <-2sd 0.032/0.027
+  dev   -5000.. -3000 n  3319 share of crps 0.24 crps 2.01 ratio 1.02 bias +0.06 skew -0.04/+0.06 >2sd 0.018/0.022 <-2sd 0.024/0.023
+  dev   -3000.. -1500 n  1976 share of crps 0.16 crps 2.28 ratio 1.01 bias +0.01 skew +0.34/+0.23 >2sd 0.033/0.026 <-2sd 0.010/0.016
+  dev   -1500..  -500 n  1183 share of crps 0.09 crps 2.13 ratio 0.98 bias +0.12 skew +0.37/+0.33 >2sd 0.036/0.029 <-2sd 0.017/0.015
+  dev    -500..   500 n  1019 share of crps 0.08 crps 2.10 ratio 1.00 bias +0.26 skew +0.45/+0.34 >2sd 0.029/0.030 <-2sd 0.009/0.015
+  dev     500..  1500 n   828 share of crps 0.08 crps 2.65 ratio 0.92 bias +0.31 skew +0.10/+0.33 >2sd 0.031/0.028 <-2sd 0.036/0.013
+  dev    1500..  3000 n   731 share of crps 0.08 crps 2.89 ratio 0.89 bias +0.41 skew -0.34/+0.09 >2sd 0.027/0.022 <-2sd 0.051/0.018
+  dev    3000..  6000 n   104 share of crps 0.01 crps 2.49 ratio 0.93 bias +0.50 skew -0.50/-0.04 >2sd 0.029/0.020 <-2sd 0.038/0.022

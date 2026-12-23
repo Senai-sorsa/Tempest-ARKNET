@@ -1,0 +1,27 @@
+v3_trop_warp selftest ok
+b5 fit A 0 b 0: kink ratio 0.982, zt bias +119 m, superadiabatic 0.0235, cost 1.56
+b5 fit A 0 b 100: kink ratio 0.889, zt bias +60 m, superadiabatic 0.0170, cost 2.83
+b5 fit A 0 b 200: kink ratio 0.837, zt bias -15 m, superadiabatic 0.0135, cost 3.41
+b5 fit A 0 b 300: kink ratio 0.839, zt bias -109 m, superadiabatic 0.0125, cost 4.30
+b5 fit A 50 b 0: kink ratio 1.016, zt bias +85 m, superadiabatic 0.0228, cost 1.16
+b5 fit A 50 b 100: kink ratio 0.943, zt bias +17 m, superadiabatic 0.0174, cost 1.30
+b5 fit A 50 b 200: kink ratio 0.902, zt bias -57 m, superadiabatic 0.0136, cost 2.53
+b5 fit A 50 b 300: kink ratio 0.913, zt bias -150 m, superadiabatic 0.0124, cost 3.24
+b5 fit A 100 b 0: kink ratio 1.054, zt bias +47 m, superadiabatic 0.0222, cost 1.54
+b5 fit A 100 b 100: kink ratio 1.004, zt bias -26 m, superadiabatic 0.0179, cost 0.35
+b5 fit A 100 b 200: kink ratio 0.973, zt bias -101 m, superadiabatic 0.0139, cost 1.54
+b5 fit A 100 b 300: kink ratio 0.992, zt bias -193 m, superadiabatic 0.0124, cost 2.10
+b5 fit A 150 b 0: kink ratio 1.096, zt bias +8 m, superadiabatic 0.0217, cost 1.99
+b5 fit A 150 b 100: kink ratio 1.062, zt bias -69 m, superadiabatic 0.0179, cost 1.93
+b5 fit A 150 b 200: kink ratio 1.048, zt bias -147 m, superadiabatic 0.0142, cost 2.43
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_trop_warp.py", line 130, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_trop_warp.py", line 107, in main
+    _, _, tw = apply(zb["u"].astype(float), zb["v"].astype(float), Tb, H, A, b)
+               ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_trop_warp.py", line 52, in apply
+    assert st.min() >= 0.2 and st.max() <= 2.5, (st.min(), st.max())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (np.float64(0.1878679656440363), np.float64(1.6))

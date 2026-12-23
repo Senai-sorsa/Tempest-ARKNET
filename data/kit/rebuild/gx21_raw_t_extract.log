@@ -1,0 +1,580 @@
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+Upperair-BUFR_d201707_c20170804.tar.gz: 529 messages skipped, 600 flights at 82 stations, median dz 8.0 m
+Upperair-BUFR_d201710_c20171104.tar.gz: 614 messages skipped, 600 flights at 83 stations, median dz 8.0 m
+Upperair-BUFR_d201801_c20180204.tar.gz: 505 messages skipped, 615 flights at 98 stations, median dz 9.0 m
+Upperair-BUFR_d201804_c20180504.tar.gz: 678 messages skipped, 600 flights at 106 stations, median dz 9.0 m
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+Upperair-BUFR_d201807_c20180804.tar.gz: 447 messages skipped, 610 flights at 92 stations, median dz 8.0 m
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=15
+ECCODES ERROR   :  BUFR data decoding: code=004086 key=timePeriod
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=15
+ECCODES ERROR   :  BUFR data decoding: code=004086 key=timePeriod
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  Creating (section_1)section1Padding of section_padding at offset 30-2105374 over message boundary (69698)
+ECCODES ERROR   :  Invalid size 69698 found for boot_edition, assuming 2105374
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=15
+ECCODES ERROR   :  BUFR data decoding: code=004086 key=timePeriod
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=15
+ECCODES ERROR   :  BUFR data decoding: code=004086 key=timePeriod
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=15
+ECCODES ERROR   :  BUFR data decoding: code=004086 key=timePeriod
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=15
+ECCODES ERROR   :  BUFR data decoding: code=004086 key=timePeriod
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  Creating (section_1)section1Padding of section_padding at offset 30-2105374 over message boundary (159809)
+ECCODES ERROR   :  Invalid size 159809 found for boot_edition, assuming 2105374
+ECCODES ERROR   :  Creating (section_1)section1Padding of section_padding at offset 30-2105374 over message boundary (104558)
+ECCODES ERROR   :  Invalid size 104558 found for boot_edition, assuming 2105374
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=9 but element size=14
+ECCODES ERROR   :  BUFR data decoding: code=007004 key=pressure
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=9 but element size=14
+ECCODES ERROR   :  BUFR data decoding: code=007004 key=pressure
+Upperair-BUFR_d201809_c20181011.tar.gz: 448 messages skipped, 607 flights at 93 stations, median dz 8.0 m
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  Creating (section_1)section1Padding of section_padding at offset 30-2105374 over message boundary (107682)
+ECCODES ERROR   :  Invalid size 107682 found for boot_edition, assuming 2105374
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=6 but element size=26
+ECCODES ERROR   :  BUFR data decoding: code=006015 key=longitudeDisplacement
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+Upperair-BUFR_d201812_c20190111.tar.gz: 918 messages skipped, 600 flights at 90 stations, median dz 9.0 m
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+Upperair-BUFR_d201904_c20190511.tar.gz: 490 messages skipped, 610 flights at 97 stations, median dz 9.0 m
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+Upperair-BUFR_d201907_c20190811.tar.gz: 639 messages skipped, 600 flights at 97 stations, median dz 8.0 m
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+ECCODES ERROR   :  unable to get descriptor 002088 from table
+Upperair-BUFR_d201910_c20191111.tar.gz: 478 messages skipped, 609 flights at 109 stations, median dz 6.0 m

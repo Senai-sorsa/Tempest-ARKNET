@@ -1,0 +1,12 @@
+dev: 534 cases, 42 stations
+T 18 km bias of the top: {'recipe': -0.0, 'served': 1.43}
+T 19-22 km: bias K, share inside 5-95 %, and CRPS against the station's own climatology in %
+all                 534  clim bias -0.10 | recipe +0.01 0.89  -13.0 [-20.0,-7.1] | served +0.66 0.86   -2.8 [-7.2,+1.0] | balloon +0.13 0.88  -37.1 [-53.5,-23.1]
+0-23.5              137  clim bias -0.45 | recipe -0.28 0.90   -6.7 [-10.7,-2.7] | served +0.05 0.89   -5.6 [-10.7,-0.3] | balloon -0.35 0.89  -10.4 [-15.8,-4.6]
+23.5-50             286  clim bias +0.10 | recipe +0.47 0.89   -6.2 [-12.2,-0.5] | served +1.06 0.85   +1.1 [-5.3,+7.7] | balloon +0.24 0.87  -24.5 [-33.1,-17.2]
+50-90               111  clim bias -0.18 | recipe -0.84 0.88  -24.5 [-39.5,-13.5] | served +0.37 0.85   -6.3 [-14.9,-0.1] | balloon +0.41 0.90  -65.6 [-92.0,-46.6]
+cold half, >23.5    192  clim bias -0.05 | recipe -0.09 0.87  -12.8 [-22.2,-4.2] | served +0.82 0.83   +1.5 [-3.7,+6.5] | balloon +0.37 0.89  -49.0 [-70.4,-29.2]
+warm half, >23.5    205  clim bias +0.09 | recipe +0.29 0.90  -16.8 [-30.3,-8.1] | served +0.92 0.87   -7.6 [-17.2,+0.5] | balloon +0.21 0.87  -34.2 [-51.4,-22.3]
+2022                258  clim bias -0.26 | recipe -0.33 0.90  -16.3 [-26.3,-8.3] | served +0.27 0.88   -9.0 [-16.7,-0.8] | balloon -0.12 0.88  -36.1 [-50.5,-24.8]
+2023                276  clim bias +0.05 | recipe +0.32 0.88  -10.0 [-20.6,-1.5] | served +1.02 0.85   +3.0 [-5.1,+9.9] | balloon +0.36 0.88  -38.1 [-59.4,-21.2]
+16-18 km T, 2022-23, against Earth-GRAM (CRPS difference in %; below 0 = better than Earth-GRAM)

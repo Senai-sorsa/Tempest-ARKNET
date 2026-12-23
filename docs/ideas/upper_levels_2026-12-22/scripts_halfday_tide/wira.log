@@ -1,0 +1,28 @@
+
+v MAIDO months [4 5 6] | rms left of the steady part, %
+  old 24 h           24 h -44 (slope 1.04, r 0.83) | 12 h 0 (slope 0.00, r 0.00)
+  new sun-following  24 h -43 (slope 1.18, r 0.83) | 12 h -8 (slope 1.04, r 0.38)
+  new local          24 h -23 (slope 0.71, r 0.69) | 12 h -5 (slope 0.89, r 0.32)
+  24 h correlation between alternate 12-day blocks 0.82; size 6.0 m/s
+  12 h correlation between alternate 12-day blocks 0.44; size 3.4 m/s
+
+v ALOMAR months [ 9 10 11] | rms left of the steady part, %
+  old 24 h           24 h -46 (slope 1.15, r 0.85) | 12 h 0 (slope 0.00, r 0.00)
+  new sun-following  24 h -44 (slope 1.18, r 0.84) | 12 h 3 (slope 0.45, r 0.38)
+  new local          24 h -42 (slope 1.19, r 0.83) | 12 h -1 (slope 0.52, r 0.45)
+  24 h correlation between alternate 12-day blocks 0.82; size 7.4 m/s
+  12 h correlation between alternate 12-day blocks 0.37; size 3.2 m/s
+
+u MAIDO months [4 5 6] | rms left of the steady part, %
+  old 24 h           24 h -19 (slope 1.08, r 0.59) | 12 h 0 (slope 0.00, r 0.00)
+  new sun-following  24 h -24 (slope 1.61, r 0.70) | 12 h -7 (slope 2.25, r 0.43)
+  new local          24 h -22 (slope 1.03, r 0.62) | 12 h -4 (slope 1.24, r 0.28)
+  24 h correlation between alternate 12-day blocks 0.45; size 4.4 m/s
+  12 h correlation between alternate 12-day blocks 0.23; size 3.6 m/s
+
+u ALOMAR months [ 9 10 11] | rms left of the steady part, %
+  old 24 h           24 h -57 (slope 1.15, r 0.91) | 12 h 0 (slope 0.00, r 0.00)
+  new sun-following  24 h -53 (slope 1.22, r 0.90) | 12 h 6 (slope 0.30, r 0.16)
+  new local          24 h -54 (slope 1.18, r 0.90) | 12 h 7 (slope 0.28, r 0.16)
+  24 h correlation between alternate 12-day blocks 0.83; size 6.3 m/s
+  12 h correlation between alternate 12-day blocks 0.86; size 4.6 m/s

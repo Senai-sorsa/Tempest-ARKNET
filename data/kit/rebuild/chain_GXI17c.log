@@ -1,0 +1,6 @@
+gx_i17c train start 01:33
+gx_i17c trained 01:49
+GXI17c failed: bench 01:49
+gx_i17c bench restart (--ix-fill0) 01:51
+gx_i17c benched 02:01
+GXI17c scored 02:09

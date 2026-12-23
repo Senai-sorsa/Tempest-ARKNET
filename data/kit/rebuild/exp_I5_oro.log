@@ -1,0 +1,75 @@
+I5 diagnosis: oro weight sdor(1-isor) top quartile >= 43 m: 264 DEV cases, 11 stations
+
+### I5 rough-terrain quarter: base pair vs t46c  (n = 264)
+
+         metric  t46c_wind_half      i5_base
+  crps u 0-1 km           2.434    +1.0% tie
+  crps u 1-5 km           3.455    +0.8% tie
+ crps u 5-12 km           6.343    -0.5% tie
+crps u 12-18 km           5.011    +0.7% tie
+        vario u         124.265    -0.6% tie
+  crps v 0-1 km           2.451    +0.1% tie
+  crps v 1-5 km           3.687    +0.3% tie
+ crps v 5-12 km           6.391    -0.0% tie
+crps v 12-18 km           4.988    -0.0% tie
+        vario v         110.161    -0.6% tie
+  crps T 0-1 km           2.192    -0.1% tie
+  crps T 1-5 km           2.095    +0.0% tie
+ crps T 5-12 km           1.927    -0.1% tie
+crps T 12-18 km           1.886    +0.8% tie
+        vario T          35.875    -0.6% tie
+      minT_5_18           1.907    +0.2% tie
+    jetmax_5_16           5.947 -1.4% better
+     ushear_0_1           2.698  +1.5% worse
+     vshear_0_1           2.649    -1.0% tie
+    bwind u low           2.396    +2.4% tie
+   bwind u high           3.316    +0.7% tie
+    bwind v low           2.630    -0.2% tie
+   bwind v high           3.606    -0.6% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            t46c_wind_half  i5_base
+miss5-95 u           0.125    0.126
+miss1-99 u           0.039    0.040
+miss5-95 v           0.140    0.129
+miss1-99 v           0.052    0.048
+miss5-95 T           0.125    0.118
+miss1-99 T           0.043    0.039
+
+### I5 rough-terrain quarter: ft vs H5d  (n = 264)
+
+         metric  t59p_uvrh t59p_uvrh_s100       i5_ft
+  crps u 0-1 km      2.269      +1.0% tie   +0.7% tie
+  crps u 1-5 km      3.411      +1.1% tie   +1.2% tie
+ crps u 5-12 km      6.272      +1.1% tie   -0.1% tie
+crps u 12-18 km      4.942      +1.0% tie +1.5% worse
+        vario u    122.926      +0.4% tie   -0.4% tie
+  crps v 0-1 km      2.397      -0.7% tie   +0.2% tie
+  crps v 1-5 km      3.666      -1.2% tie   -0.1% tie
+ crps v 5-12 km      6.339      -0.7% tie   +0.2% tie
+crps v 12-18 km      4.928      -0.6% tie   +0.4% tie
+        vario v    108.565      -0.3% tie   -0.3% tie
+  crps T 0-1 km      2.118      -0.0% tie   +0.3% tie
+  crps T 1-5 km      2.039      +0.2% tie   +0.1% tie
+ crps T 5-12 km      1.912      -1.0% tie   -0.2% tie
+crps T 12-18 km      1.879      +0.3% tie   +1.0% tie
+        vario T     35.399      -0.6% tie   -0.5% tie
+      minT_5_18      1.902      -0.9% tie   +0.8% tie
+    jetmax_5_16      5.896      +0.5% tie   -0.5% tie
+     ushear_0_1      2.658      +0.9% tie   +0.8% tie
+     vshear_0_1      2.578      +0.2% tie   -0.4% tie
+    bwind u low      2.313      +2.8% tie +2.8% worse
+   bwind u high      3.258      +2.0% tie   +1.8% tie
+    bwind v low      2.607      -1.4% tie   -0.6% tie
+   bwind v high      3.564      -1.4% tie   -0.9% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            t59p_uvrh  t59p_uvrh_s100  i5_ft
+miss5-95 u      0.104           0.109  0.104
+miss1-99 u      0.027           0.034  0.031
+miss5-95 v      0.125           0.119  0.120
+miss1-99 v      0.040           0.038  0.039
+miss5-95 T      0.111           0.103  0.104
+miss1-99 T      0.034           0.025  0.028

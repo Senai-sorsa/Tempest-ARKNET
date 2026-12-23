@@ -1,0 +1,51 @@
+truth data/kit/rebuild/dev_truth_c8.npz
+rough-terrain quarter: tf_sd8 >= 82 m: 1056 DEV cases, 44 stations
+
+### rough-terrain quarter (n = 1056)  (n = 1056)
+
+             metric  gx22le_s100 gx22c8p_s100
+      crps u 0-1 km        2.608    +0.1% tie
+      crps u 1-5 km        3.681    -0.0% tie
+     crps u 5-12 km        6.333    -0.3% tie
+    crps u 12-18 km        5.010    -0.0% tie
+            vario u      120.875    +0.1% tie
+      crps v 0-1 km        2.563    +0.4% tie
+      crps v 1-5 km        3.629    -0.4% tie
+     crps v 5-12 km        6.093    -0.4% tie
+    crps v 12-18 km        4.847    -0.6% tie
+            vario v      110.164    -0.2% tie
+      crps T 0-1 km        2.042    -0.8% tie
+      crps T 1-5 km        1.985    +0.3% tie
+     crps T 5-12 km        1.956  +0.6% worse
+    crps T 12-18 km        1.904  +0.5% worse
+            vario T       35.284    -0.2% tie
+          minT_5_18        1.953    +0.6% tie
+        jetmax_5_16        5.944    -0.4% tie
+         ushear_0_1        2.694    -0.2% tie
+         vshear_0_1        2.698    -0.6% tie
+        bwind u low        2.727    -0.4% tie
+       bwind u high        3.585    -0.3% tie
+        bwind v low        2.744    -0.4% tie
+       bwind v high        3.493    -0.4% tie
+  tw spd>q90 0-1 km        0.267    -0.2% tie
+  tw spd>q90 1-5 km        0.355    +1.0% tie
+ tw spd>q90 5-12 km        0.622    -0.2% tie
+tw spd>q90 12-18 km        0.529    -0.3% tie
+    tw T>q90 0-1 km        0.201 -2.0% better
+    tw T>q90 1-5 km        0.181    -0.0% tie
+   tw T>q90 5-12 km        0.182    +0.2% tie
+  tw T>q90 12-18 km        0.167    -0.3% tie
+    tw T<q10 0-1 km        0.240    -0.4% tie
+    tw T<q10 1-5 km        0.224    -0.6% tie
+   tw T<q10 5-12 km        0.190    +0.6% tie
+  tw T<q10 12-18 km        0.196    -0.7% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gx22le_s100  gx22c8p_s100
+miss5-95 u        0.118         0.122
+miss1-99 u        0.037         0.038
+miss5-95 v        0.128         0.128
+miss1-99 v        0.040         0.041
+miss5-95 T        0.119         0.120
+miss1-99 T        0.039         0.039

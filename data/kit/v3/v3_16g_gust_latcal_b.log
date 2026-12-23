@@ -1,0 +1,21 @@
+    cfit k=1 start ols: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 1.2861, it 11, |grad| 3.2e-09
+selfcheck ok (gradient, censored recovery)
+selfcheck ok (hour join)
+selfcheck ok (latcal) [-0.892  0.017  0.903]
+  knots [11.75 34.25 67.5 ] deg: M1L delta [-4.7606 -0.3293  3.9054], M1hL [-5.1657 -0.197   3.745 ] m/s (FIT 2000000 rows)
+
+== DEV 2022-23, model wind input
+  A0m: NLL 0.5594  Brier 0.11880  calib +0.1189
+  M1c: NLL 0.3767  Brier 0.06408  calib -0.0054
+  M1L: NLL 0.3674  Brier 0.06346  calib -0.0041
+  M1c band calib (0-23.5 / 23.5-45 / 45-90): +0.0532 / -0.0018 / -0.0470
+  M1L band calib (0-23.5 / 23.5-45 / 45-90): -0.0060 / -0.0068 / -0.0001
+  M1L vs M1c: NLL -0.0094/row (CI -0.0229 .. +0.0040); Brier -0.98 % (CI -5.59 .. +3.87)
+  M1L vs A0m: NLL -0.1921/row (CI -0.2559 .. -0.1414); Brier -46.58 % (CI -55.30 .. -38.37)
+    2022: M1L calib -0.0065
+    2023: M1L calib -0.0017
+  M1hL (unseen sites) vs A0m: NLL -0.1906/row (CI -0.2716 .. -0.1215); calib -0.0019
+  M1hc unseen band calib: +0.0579 / +0.0118 / -0.0461
+  M1hL unseen band calib: -0.0160 / +0.0040 / +0.0018
+
+RULE FAIL: chosen M1c

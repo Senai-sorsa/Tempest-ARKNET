@@ -1,0 +1,14 @@
+1 spatial point processes | constraint: at most 5 fitted numbers
+2 extreme value theory | constraint: predict from the top down
+3 vortex-following / PV / equivalent-latitude coordinates | constraint: no day-of data, only place and date
+4 topology | constraint: one observation only
+5 stochastic orders | constraint: no input from below 18 km
+6 copulas | constraint: no neural network
+7 vines | constraint: no height coordinate
+8 hierarchical Bayes | constraint: no input from below 18 km
+9 information geometry | constraint: one observation only
+10 post-processing (EMOS) | constraint: at most 5 fitted numbers
+11 empirical likelihood | constraint: predict from the top down
+12 moving frames (differential geometry) | constraint: no input from below 18 km
+13 quantile methods | constraint: predict from the top down
+14 state mixtures | constraint: no day-of data, only place and date

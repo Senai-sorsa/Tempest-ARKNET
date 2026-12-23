@@ -1,0 +1,27 @@
+fit sondes 2500
+  log segment size sonde     spread, neighbour likeness per band: 0.555 0.30 | 0.487 0.27 | 0.511 0.29
+  log segment size served s  spread, neighbour likeness per band: 0.765 0.02 | 0.713 0.02 | 0.540 0.09
+  log segment size s = 0     spread, neighbour likeness per band: 0.512 0.06 | 0.418 0.05 | 0.483 0.12
+  s 0.2 r 0.0 miss 0-2 0.028 2-10 0.079 10-18 0.032
+  s 0.2 r 0.5 miss 0-2 0.028 2-10 0.081 10-18 0.030
+  s 0.2 r 0.8 miss 0-2 0.028 2-10 0.080 10-18 0.028
+  s 0.3 r 0.0 miss 0-2 0.023 2-10 0.045 10-18 0.065
+  s 0.3 r 0.5 miss 0-2 0.022 2-10 0.044 10-18 0.063
+  s 0.3 r 0.8 miss 0-2 0.021 2-10 0.047 10-18 0.058
+  s 0.4 r 0.0 miss 0-2 0.015 2-10 0.047 10-18 0.121
+  s 0.4 r 0.5 miss 0-2 0.016 2-10 0.041 10-18 0.122
+  s 0.4 r 0.8 miss 0-2 0.015 2-10 0.029 10-18 0.106
+  s 0.5 r 0.0 miss 0-2 0.009 2-10 0.108 10-18 0.183
+  s 0.5 r 0.5 miss 0-2 0.010 2-10 0.104 10-18 0.185
+  s 0.5 r 0.8 miss 0-2 0.010 2-10 0.080 10-18 0.161
+  s 0.6 r 0.0 miss 0-2 0.016 2-10 0.175 10-18 0.255
+  s 0.6 r 0.5 miss 0-2 0.022 2-10 0.175 10-18 0.252
+  s 0.6 r 0.8 miss 0-2 0.021 2-10 0.145 10-18 0.220
+chosen {'0-2': (0.009398350921487426, 0.5, 0.0), '2-10': (0.029080694616463624, 0.4, 0.8), '10-18': (0.028103517063878685, 0.2, 0.8)}
+JUDGE 2019 2183
+  served        100 m  0-2: rms 1.00 peak mean 1.02 peak 95% 1.04 99% 1.04  2-10: rms 1.02 peak mean 1.23 peak 95% 1.40 99% 1.62  10-18: rms 0.97 peak mean 1.10 peak 95% 1.13 99% 1.13
+  served        200 m  0-2: rms 1.02 peak mean 1.01 peak 95% 1.03 99% 1.07  2-10: rms 1.02 peak mean 1.14 peak 95% 1.22 99% 1.31  10-18: rms 0.97 peak mean 1.06 peak 95% 1.07 99% 1.08
+  served        500 m  0-2: rms 1.00 peak mean 1.00 peak 95% 0.98 99% 1.01  2-10: rms 1.00 peak mean 1.04 peak 95% 1.02 99% 1.01  10-18: rms 0.99 peak mean 1.04 peak 95% 0.98 99% 0.96
+  repair        100 m  0-2: rms 1.00 peak mean 1.01 peak 95% 1.01 99% 0.99  2-10: rms 1.02 peak mean 1.03 peak 95% 1.06 99% 1.06  10-18: rms 0.97 peak mean 1.05 peak 95% 1.03 99% 1.02
+  repair        200 m  0-2: rms 1.02 peak mean 1.01 peak 95% 1.00 99% 1.05  2-10: rms 1.02 peak mean 1.01 peak 95% 1.01 99% 0.99  10-18: rms 0.98 peak mean 1.03 peak 95% 1.02 99% 0.99
+  repair        500 m  0-2: rms 1.00 peak mean 1.00 peak 95% 0.98 99% 1.01  2-10: rms 1.00 peak mean 1.01 peak 95% 0.98 99% 0.95  10-18: rms 0.99 peak mean 1.03 peak 95% 0.97 99% 0.97

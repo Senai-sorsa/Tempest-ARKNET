@@ -1,0 +1,13 @@
+train 94477 val 23659 balloon rows; finite target frac 0.709
+base: val fit 0.8770 drift 0.0000
+epoch 0: val fit 0.6500 drift 0.0131
+epoch 1: val fit 0.6433 drift 0.0142
+epoch 2: val fit 0.6436 drift 0.0149
+epoch 3: val fit 0.6458 drift 0.0155
+epoch 4: val fit 0.6464 drift 0.0165
+epoch 5: val fit 0.6483 drift 0.0168
+epoch 6: val fit 0.6513 drift 0.0174
+epoch 7: val fit 0.6542 drift 0.0178
+epoch 8: val fit 0.6584 drift 0.0184
+epoch 9: val fit 0.6613 drift 0.0190
+wrote results/MF_global/t56c_ft_t58_s1.pt: 2020 balloon val fit 0.6433 (base 0.8770)

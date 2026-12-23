@@ -1,0 +1,11 @@
+_b1a exists, skip train
+judged _b1a 05:53: 8-10 d better (CI < 0): 15/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.46 %  RULE PASS
+start _f1a 05:53 flags: --tail-weight 0.5
+judged _f1a 06:07: 8-10 d better (CI < 0): 2/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.04 %  RULE FAIL
+start _f1b 06:07 flags: --tail-weight 1.0
+judged _f1b 06:22: 8-10 d better (CI < 0): 4/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d +0.06 %  RULE FAIL
+start _a2b 06:22 flags: --clim results/MF_global/clim_1deg_le2015.npz --lead-gate --gate-noclim --col-weight T:1000-18000:2
+judged _a2b 06:37: 8-10 d better (CI < 0): 16/16; > 0.5 % worse (CI > 0): 4; RH12-18 0-2 d +0.56 %  RULE FAIL
+start _a2c 06:37 flags: --clim results/MF_global/clim_1deg_le2015.npz --lead-gate --gate-noclim --lr 3e-4
+judged _a2c 06:52: 8-10 d better (CI < 0): 0/16; > 0.5 % worse (CI > 0): 58; RH12-18 0-2 d +3.75 %  RULE FAIL
+chain done 06:52

@@ -1,0 +1,4 @@
+1584 of 1584 cases found in data/igra_heights_cur
+  u: mean (new - dev_truth) +0.0000, mean |d| 0.0000
+  v: mean (new - dev_truth) +0.0000, mean |d| 0.0000
+  T: mean (new - dev_truth) +0.0000, mean |d| 0.0000

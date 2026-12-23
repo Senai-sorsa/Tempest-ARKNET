@@ -1,0 +1,5 @@
+start _c1e 03:23 flags: --init results/MF_global/dp6_A.pt --lr 5e-4
+judged _c1e 03:39: 8-10 d better (CI < 0): 5/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.72 %  RULE FAIL
+start _c1f 03:39 flags: --init results/MF_global/dp6_A.pt --lr 2e-4
+judged _c1f 03:55: 8-10 d better (CI < 0): 16/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.38 %  RULE PASS
+chain done 03:55

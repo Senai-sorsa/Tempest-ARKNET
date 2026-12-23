@@ -1,0 +1,51 @@
+
+### V3 E: gxs_soupS50 vs gx23_pool3 - DEV 2022-23  (n = 1056)
+
+             metric  gx23_pool3  gxs_soupS50
+      crps u 0-1 km       2.603    -0.3% tie
+      crps u 1-5 km       3.690    -0.4% tie
+     crps u 5-12 km       6.353    -0.4% tie
+    crps u 12-18 km       5.019 -0.4% better
+            vario u     121.602 -0.6% better
+      crps v 0-1 km       2.567 -0.8% better
+      crps v 1-5 km       3.652 -0.6% better
+     crps v 5-12 km       6.144 -0.6% better
+    crps v 12-18 km       4.861 -0.6% better
+            vario v     111.194 -0.7% better
+      crps T 0-1 km       2.025    -0.2% tie
+      crps T 1-5 km       1.987 -0.8% better
+     crps T 5-12 km       1.961 -0.7% better
+    crps T 12-18 km       1.914 -0.3% better
+            vario T      35.348 -0.6% better
+          minT_5_18       1.974    -0.5% tie
+        jetmax_5_16       5.922    -0.1% tie
+         ushear_0_1       2.700 -0.6% better
+         vshear_0_1       2.689 -0.6% better
+        bwind u low       2.725    -0.3% tie
+       bwind u high       3.594    -0.3% tie
+        bwind v low       2.760 -0.7% better
+       bwind v high       3.515    -0.5% tie
+  tw spd>q90 0-1 km       0.269 -1.0% better
+  tw spd>q90 1-5 km       0.359 -1.1% better
+ tw spd>q90 5-12 km       0.616    -0.8% tie
+tw spd>q90 12-18 km       0.533 -1.0% better
+    tw T>q90 0-1 km       0.200    -0.2% tie
+    tw T>q90 1-5 km       0.182    -0.9% tie
+   tw T>q90 5-12 km       0.181    -0.4% tie
+  tw T>q90 12-18 km       0.169 -1.0% better
+    tw T<q10 0-1 km       0.240    -0.4% tie
+    tw T<q10 1-5 km       0.224    -0.8% tie
+   tw T<q10 5-12 km       0.192 -1.7% better
+  tw T<q10 12-18 km       0.197    -0.6% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gx23_pool3  gxs_soupS50
+miss5-95 u       0.121        0.125
+miss1-99 u       0.041        0.041
+miss5-95 v       0.133        0.132
+miss1-99 v       0.046        0.043
+miss5-95 T       0.124        0.133
+miss1-99 T       0.043        0.048
+RESULT gxs_soupS50: worse [], target better ['crps u 12-18 km -0.4%', 'vario u -0.6%', 'crps v 0-1 km -0.8%', 'crps v 1-5 km -0.6%', 'crps v 5-12 km -0.6%', 'crps v 12-18 km -0.6%', 'vario v -0.7%', 'crps T 1-5 km -0.8%', 'crps T 5-12 km -0.7%', 'crps T 12-18 km -0.3%', 'vario T -0.6%']
+DONE gxs_soupS50 PASS

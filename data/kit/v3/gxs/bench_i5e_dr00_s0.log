@@ -1,0 +1,11 @@
+RUN {"run": "9da22dc350f7", "event": "start", "kind": "bench_model", "out": "data/kit/rebuild/i5e_dr00_s0.npz", "time": "2026-12-22T10:50:45", "git": {"commit": "f0535bd2388e", "dirty": 5, "dirty_files": ["results/G5/run.log", "tempest/generator/s25_losses.py", "tempest/generator/train.py", "tests/test_v3_resume.py", "tests/test_v3_s1_63.py"]}, "argv": ["scripts/global/rebuild_bench.py", "model", "--pt", "models/rebuild/i5e_dr00_s0.pt", "--raw", "--ix-fill0", "--ztrop", "data/kit/rebuild/aud105/tropo_clim_v1_le2021.npz", "--model-out", "i5e_dr00_s0"], "inputs": [{"path": "models/rebuild/i5e_dr00_s0.pt", "size": 53511855, "mtime": "2026-12-22T10:50:42", "sha256": "5061b988104b2508b6230bca1650986832e2662d1736621791d420c18af5b568", "full": true}, {"path": "data/kit/rebuild/aud105/tropo_clim_v1_le2021.npz", "size": 480403, "mtime": "2026-12-11T14:58:35", "sha256": "d37e00b18e355ac874e3c0b69746a1f080129404cabf2105aa21ccad78d053c5", "full": true}], "seed": null, "slurm_job": null, "tag": "dev", "model_out": "i5e_dr00_s0"}
+0/1584
+200/1584
+400/1584
+600/1584
+800/1584
+1000/1584
+1200/1584
+1400/1584
+wrote i5e_dr00_s0.npz
+RUN {"run": "9da22dc350f7", "event": "end", "kind": "bench_model", "out": "data/kit/rebuild/i5e_dr00_s0.npz", "time": "2026-12-22T10:52:37", "seconds": 111.3, "status": "ok", "output": {"path": "data/kit/rebuild/i5e_dr00_s0.npz", "size": 74669193, "mtime": "2026-12-22T10:52:37", "sha256": "5da89c61a6115d30635dc885b7cfa1ab2ecb60f66aa0738676fd60dbb91bbc98", "full": true}, "versions": {"python": "3.14.8", "numpy": "2.5.4", "torch": "2.11.0+cu128", "onnxruntime": "1.32.0", "pandas": "3.1.0", "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"}}

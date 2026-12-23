@@ -1,0 +1,43 @@
+cases 1056 with a balloon to 24 / 30 km [613, 336]
+served       landing from 24 km n 613 inside90 0.899 err/spread 1.03 bias E +0.64 N -0.85 km
+served       landing from 30 km n 336 inside90 0.896 err/spread 1.01 bias E +0.36 N -0.30 km
+served       max shear  n 225 balloon 10.98 members 11.23 | below 5 % 0.147 above 95 % 0.160
+served       mean T     n 225 balloon 217.73 members 218.15 | below 5 % 0.062 above 95 % 0.022
+served       mean u     n 225 balloon -0.29 members -1.65 | below 5 % 0.018 above 95 % 0.098
+served       mean v     n 225 balloon -0.41 members -0.49 | below 5 % 0.036 above 95 % 0.018
+links        landing from 24 km n 613 inside90 0.899 err/spread 1.03 bias E +0.64 N -0.85 km
+links        landing from 30 km n 336 inside90 0.899 err/spread 1.01 bias E +0.36 N -0.30 km
+links        max shear  n 225 balloon 10.98 members 10.64 | below 5 % 0.053 above 95 % 0.093
+links        mean T     n 225 balloon 217.73 members 218.16 | below 5 % 0.098 above 95 % 0.022
+links        mean u     n 225 balloon -0.29 members -1.65 | below 5 % 0.013 above 95 % 0.120
+links        mean v     n 225 balloon -0.41 members -0.49 | below 5 % 0.049 above 95 % 0.031
+links+storm  landing from 24 km n 613 inside90 0.899 err/spread 1.03 bias E +0.64 N -0.85 km
+links+storm  landing from 30 km n 336 inside90 0.899 err/spread 1.01 bias E +0.36 N -0.30 km
+links+storm  max shear  n 225 balloon 10.98 members 11.07 | below 5 % 0.040 above 95 % 0.058
+links+storm  mean T     n 225 balloon 217.73 members 218.16 | below 5 % 0.102 above 95 % 0.022
+links+storm  mean u     n 225 balloon -0.29 members -1.65 | below 5 % 0.018 above 95 % 0.116
+links+storm  mean v     n 225 balloon -0.41 members -0.49 | below 5 % 0.040 above 95 % 0.027
+all          landing from 24 km n 613 inside90 0.900 err/spread 1.03 bias E +0.65 N -0.85 km
+all          landing from 30 km n 336 inside90 0.899 err/spread 1.01 bias E +0.36 N -0.30 km
+all          max shear  n 225 balloon 10.98 members 11.06 | below 5 % 0.040 above 95 % 0.058
+all          mean T     n 225 balloon 217.73 members 218.16 | below 5 % 0.093 above 95 % 0.022
+all          mean u     n 225 balloon -0.29 members -1.68 | below 5 % 0.018 above 95 % 0.111
+all          mean v     n 225 balloon -0.41 members -0.49 | below 5 % 0.040 above 95 % 0.027
+links        land 24    vs served -0.01 % [-0.02,+0.00]
+links        land 30    vs served -0.01 % [-0.04,+0.03]
+links        max shear  vs served -33.19 % [-44.81,-21.53]
+links        mean T     vs served -0.81 % [-1.44,-0.05]
+links        mean u     vs served -0.03 % [-0.68,+0.87]
+links        mean v     vs served -2.07 % [-4.65,-0.40]
+links+storm  land 24    vs served -0.01 % [-0.02,+0.01]
+links+storm  land 30    vs served -0.01 % [-0.04,+0.03]
+links+storm  max shear  vs served -33.34 % [-44.24,-21.99]
+links+storm  mean T     vs served -0.97 % [-1.57,-0.14]
+links+storm  mean u     vs served +0.05 % [-0.59,+1.03]
+links+storm  mean v     vs served -1.83 % [-4.49,+0.01]
+all          land 24    vs served -0.02 % [-0.04,+0.00]
+all          land 30    vs served -0.02 % [-0.07,+0.03]
+all          max shear  vs served -33.31 % [-44.59,-22.62]
+all          mean T     vs served -1.01 % [-1.64,-0.14]
+all          mean u     vs served -0.37 % [-1.13,+0.48]
+all          mean v     vs served -1.97 % [-5.00,-0.06]

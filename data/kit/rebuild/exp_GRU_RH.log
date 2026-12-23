@@ -1,0 +1,6 @@
+RH on gru 2022-2023, 1277 cases; CRPS per band (% vs rhgru_sb4_ee), 5-95 / 1-99 miss, mean bias, spread / rmse
+rhgru_sb4_ee                       0-1 km   9.47 ( +0.0%)  1-5 km  15.31 ( +0.0%)  5-12 km  13.26 ( +0.0%)  12-18 km   3.38 ( +0.0%)  miss 0.144/0.057  bias 0-5 km +0.1  sd/rmse 0-5 km 0.86
+rhgru_sb11n_anchor11k_taper4500    0-1 km   9.49 ( +0.2%)  1-5 km  15.30 ( -0.0%)  5-12 km  13.27 ( +0.0%)  12-18 km   3.39 ( +0.4%)  miss 0.143/0.056  bias 0-5 km +0.1  sd/rmse 0-5 km 0.86
+rhgru_gr1a_sb11n                   0-1 km   9.50 ( +0.3%)  1-5 km  15.31 ( -0.0%)  5-12 km  13.28 ( +0.1%)  12-18 km   3.38 ( +0.1%)  miss 0.141/0.056  bias 0-5 km +0.1  sd/rmse 0-5 km 0.86
+rhgru_gr1b_sb11n                   0-1 km   9.50 ( +0.3%)  1-5 km  15.30 ( -0.0%)  5-12 km  13.27 ( +0.0%)  12-18 km   3.38 ( +0.1%)  miss 0.141/0.056  bias 0-5 km +0.1  sd/rmse 0-5 km 0.86
+rhgru_sb11o_anchor11k_rh           0-1 km   9.49 ( +0.2%)  1-5 km  15.30 ( -0.0%)  5-12 km  13.24 ( -0.2%)  12-18 km   3.20 ( -5.1%)  miss 0.162/0.065  bias 0-5 km +0.1  sd/rmse 0-5 km 0.86

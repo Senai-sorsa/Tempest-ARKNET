@@ -1,0 +1,13 @@
+old weights, low departure +0 m/s: largest change of the mean per 0.2 deg 1.36 (day 15), per day 0.09 m/s (lat 37.5)
+old weights, low departure +10 m/s: largest change of the mean per 0.2 deg 7.50 (day 15), per day 0.27 m/s (lat -37.5)
+old weights, low departure -10 m/s: largest change of the mean per 0.2 deg 6.11 (day 15), per day 0.21 m/s (lat -37.5)
+new weights, low departure +0 m/s: largest change of the mean per 0.2 deg 0.13 (day 105), per day 0.09 m/s (lat 37.5)
+new weights, low departure +10 m/s: largest change of the mean per 0.2 deg 0.38 (day 15), per day 0.27 m/s (lat -37.5)
+new weights, low departure -10 m/s: largest change of the mean per 0.2 deg 0.48 (day 15), per day 0.21 m/s (lat -37.5)
+flights 9000
+inputs noisy | served member sd at 36/50/64 km [[8.2, 5.1, 2.9], [5.4, 3.4, 2.1]]
+tropical flights 1779 stations [(np.str_('61902'), -8), (np.str_('78783'), 9), (np.str_('78801'), 9), (np.str_('82599'), -6), (np.str_('91366'), 9)]
+wind   new vs old -0.09 % [-0.65,+0.46]
+step 1 new vs old +0.02 % [-0.24,+0.32]
+step 2 new vs old +0.10 % [-0.22,+0.49]
+step 5 new vs old -0.04 % [-0.47,+0.46]

@@ -1,0 +1,13 @@
+v3_bl_score selftest ok
+truth inversion share (T200 > T10): 0.264 over 1056 DEV cases
+e8_i8b_s1: inv 0.199  T bias 10-1000 m -0.090 K  BLH CRPS 209.1 m  T CRPS 1-5 km 2.0266
+e8_i8b_s1_lqm70s50: inv 0.267  T bias 10-1000 m -0.069 K  BLH CRPS 198.3 m  T CRPS 1-5 km 2.0266
+e8_i8b_s1_lqm70s50x: inv 0.269  T bias 10-1000 m -0.069 K  BLH CRPS 198.1 m  T CRPS 1-5 km 2.0266
+  e8_i8b_s1_lqm70s50 - e8_i8b_s1 inv: +0.0677 [+0.0578, +0.0775]
+  e8_i8b_s1_lqm70s50 - e8_i8b_s1 bias: +0.0205 [+0.0147, +0.0264]
+  e8_i8b_s1_lqm70s50 - e8_i8b_s1 blh: -10.7397 [-18.2454, -4.3993] (-5.1%)
+  e8_i8b_s1_lqm70s50 - e8_i8b_s1 crps: +0.0000 [+0.0000, +0.0000] (+0.0%)
+  e8_i8b_s1_lqm70s50x - e8_i8b_s1 inv: +0.0696 [+0.0592, +0.0792]
+  e8_i8b_s1_lqm70s50x - e8_i8b_s1 bias: +0.0209 [+0.0142, +0.0271]
+  e8_i8b_s1_lqm70s50x - e8_i8b_s1 blh: -10.9496 [-18.6511, -4.5032] (-5.2%)
+  e8_i8b_s1_lqm70s50x - e8_i8b_s1 crps: +0.0000 [+0.0000, +0.0000] (+0.0%)

@@ -1,0 +1,51 @@
+
+### V3 E: gxs_stkC_s100 vs gxs_x2_s100 - DEV 2022-23  (n = 1056)
+
+             metric  gxs_x2_s100 gxs_stkC_s100
+      crps u 0-1 km        2.598     +0.0% tie
+      crps u 1-5 km        3.672     +0.1% tie
+     crps u 5-12 km        6.327     +0.1% tie
+    crps u 12-18 km        4.998     -0.1% tie
+            vario u      121.095  -0.1% better
+      crps v 0-1 km        2.550     -0.0% tie
+      crps v 1-5 km        3.628     -0.0% tie
+     crps v 5-12 km        6.099     -0.0% tie
+    crps v 12-18 km        4.836     -0.0% tie
+            vario v      110.477  -0.1% better
+      crps T 0-1 km        2.027     -0.2% tie
+      crps T 1-5 km        1.974     -0.0% tie
+     crps T 5-12 km        1.950     -0.0% tie
+    crps T 12-18 km        1.906     -0.1% tie
+            vario T       35.143     -0.0% tie
+          minT_5_18        1.958     +0.2% tie
+        jetmax_5_16        5.929     -0.1% tie
+         ushear_0_1        2.694     -0.1% tie
+         vshear_0_1        2.682     -0.2% tie
+        bwind u low        2.721     +0.1% tie
+       bwind u high        3.576   +0.2% worse
+        bwind v low        2.742     -0.0% tie
+       bwind v high        3.491     +0.0% tie
+  tw spd>q90 0-1 km        0.268     -0.1% tie
+  tw spd>q90 1-5 km        0.355     +0.2% tie
+ tw spd>q90 5-12 km        0.613     +0.1% tie
+tw spd>q90 12-18 km        0.530     -0.1% tie
+    tw T>q90 0-1 km        0.199     +0.1% tie
+    tw T>q90 1-5 km        0.181     +0.2% tie
+   tw T>q90 5-12 km        0.182  -0.7% better
+  tw T>q90 12-18 km        0.169     -0.2% tie
+    tw T<q10 0-1 km        0.240     -0.4% tie
+    tw T<q10 1-5 km        0.224     -0.3% tie
+   tw T<q10 5-12 km        0.189     +0.1% tie
+  tw T<q10 12-18 km        0.196     -0.3% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gxs_x2_s100  gxs_stkC_s100
+miss5-95 u        0.117          0.116
+miss1-99 u        0.037          0.036
+miss5-95 v        0.127          0.127
+miss1-99 v        0.041          0.040
+miss5-95 T        0.115          0.119
+miss1-99 T        0.038          0.039
+RESULT gxs_stkC_s100: worse [], target better ['vario u -0.1%', 'vario v -0.1%']
+DONE gxs_stkC_s100 PASS

@@ -1,0 +1,10 @@
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:33: RuntimeWarning: All-NaN slice encountered
+  return {"minT_5_18": np.nanmin(e["T"][..., TROP], -1)[..., None],
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:34: RuntimeWarning: All-NaN slice encountered
+  "jetmax_5_16": np.nanmax(spd[..., JET], -1)[..., None],
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:63: RuntimeWarning: Mean of empty slice
+  out[f"crps {v} {b}"] = np.nanmean(cr[:, j], 1)
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:22: RuntimeWarning: Mean of empty slice
+  t = w * (np.abs(y[:, i] - y[:, j]) ** p - np.nanmean(np.abs(x[:, :, i] - x[:, :, j]) ** p, 1)) ** 2
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:87: RuntimeWarning: Mean of empty slice
+  out[f"tw {name} {b}"] = np.nanmean(cr[:, j], 1)

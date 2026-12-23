@@ -1,0 +1,22 @@
+{
+ "status": "pass",
+ "served_lead_h": [
+  0,
+  240
+ ],
+ "decided": "2026-12-12 freeze: DEV/2021-fit decisions only (rows 0nt, 0nu, 0nx, 0ny, 0o0); no 2024+ data scored",
+ "candidate": "results/MF_global/mf2r_rec_s0.pt + mf2r_rec_s1.pt (mf2r_rec_ens2, moment-matched 2-seed ensemble)",
+ "gates": {
+  "ens2_vs_shipped_net": "pass (0nt: swap 7/36 cells better, 0 worse)",
+  "split_half_MFO2": "pass (0oe: rec_ens2 on half B -1.01 % [-1.77, -0.18])",
+  "blocked_split_MFO3": "lean overall, rec_ens2 holds in every block kind (0og: -0.99 / -1.03 / -1.02 %, share >= 98.8 %)",
+  "fresh_seeds_MFO1": "pass (0oi: pick replicates on seeds 2-5)"
+ },
+ "evidence": [
+  "data/kit/rebuild/final_combo/fc_C_mf2r_rec_s0.log",
+  "data/kit/rebuild/fi/mfo2_split_select.log",
+  "data/kit/rebuild/fi/mfo3_block_select.log",
+  "docs/results/FINAL_COMBINATION.md"
+ ],
+ "note": "same copula as modeF_v1 (train-year correlation); no D5 mix (0og); modeF_v1 stays loadable by path"
+}

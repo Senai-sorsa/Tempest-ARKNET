@@ -1,0 +1,24 @@
+  terrain 1000/7483
+  terrain 2000/7483
+  terrain 3000/7483
+  terrain 4000/7483
+  terrain 5000/7483
+  terrain 6000/7483
+  terrain 7000/7483
+wrote data/train/rebuild_g4v3_1M_vfad_tf.npz: 999598 rows + ['tf_sd2', 'tf_sd8', 'tf_tpi8']; means [29.4 59.  -1.9] sds [ 66.8 116.6 101.1]
+wrote data/train/rebuild_balloon_ft_uvrh_tf.npz: 667358 rows + ['tf_sd2', 'tf_sd8', 'tf_tpi8']; means [22.3 55.9 -6.3] sds [37.2 76.1 70.1]
+station coords: 854 stations, 3 with bad metadata kept at the store point
+station coords: median shift 0.098 deg
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\add_terrain_fine_feature.py", line 141, in <module>
+    overlay(*[x for x in sys.argv[1:] if x != "--station"][:2], station="--station" in sys.argv)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\add_terrain_fine_feature.py", line 112, in overlay
+    v = values(la, lo)
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\add_terrain_fine_feature.py", line 72, in values
+    os.replace(tmp, cache_path)                  # the cache only grows (old entries kept), so replacing it loses nothing
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'C:\\Users\\Senai\\Tempest-ARKNET\\models\\global\\terrain_fine_cache.npz.tmp.npz' -> 'C:\\Users\\Senai\\Tempest-ARKNET\\models\\global\\terrain_fine_cache.npz'
+station coords: 854 stations, 3 with bad metadata kept at the store point
+station coords: median shift 0.098 deg
+wrote data/train/rebuild_balloon_ft_uvrh_tfs.npz: 667358 rows + ['tf_sd2', 'tf_sd8', 'tf_tpi8']; means [ 19.4  53.2 -17.6] sds [37.4 65.6 53.9]

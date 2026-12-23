@@ -1,0 +1,8 @@
+block validation: 65,054 validation rows (9.7 %), years without validation rows: [2011]
+B5 cases 1538 {'train': '83 (5.4 %)', 'val': '9 (0.6 %)', 'gap': '2 (0.1 %)', 'none': '1444 (93.9 %)'}
+split  gap  none  train  val
+year                        
+2019     0   474     27    3
+2020     2   474     30    4
+2021     0   496     26    2
+B5 stations with any training row: 44/44

@@ -1,0 +1,258 @@
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210411 00 24 [400  97   0]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210411 00 120 [400  97   0]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210411 00 240 [400  97   0]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210422 12 24 [0 0 3]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210422 12 120 [0 0 3]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210422 12 240 [0 0 3]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\tempest\output\upper_f1a.py:76: RuntimeWarning: invalid value encountered in logaddexp
+  sp = np.logaddexp(0.0, h[:, q:])                                        # softplus, overflow-safe
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210424 00 24 [0 0 1]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\tempest\output\upper_f1a.py:76: RuntimeWarning: invalid value encountered in logaddexp
+  sp = np.logaddexp(0.0, h[:, q:])                                        # softplus, overflow-safe
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210424 00 120 [0 0 1]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\tempest\output\upper_f1a.py:76: RuntimeWarning: invalid value encountered in logaddexp
+  sp = np.logaddexp(0.0, h[:, q:])                                        # softplus, overflow-safe
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210424 00 240 [0 0 1]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210708 12 24 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210708 12 120 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210708 12 240 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210801 06 24 [400 353   0]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210801 06 120 [400 353   0]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210801 06 240 [400 353   0]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210812 12 24 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210812 12 120 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210812 12 240 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\tempest\output\upper_f1a.py:76: RuntimeWarning: invalid value encountered in logaddexp
+  sp = np.logaddexp(0.0, h[:, q:])                                        # softplus, overflow-safe
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210814 00 24 [0 0 3]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\tempest\output\upper_f1a.py:76: RuntimeWarning: invalid value encountered in logaddexp
+  sp = np.logaddexp(0.0, h[:, q:])                                        # softplus, overflow-safe
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210814 00 120 [0 0 3]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\tempest\output\upper_f1a.py:76: RuntimeWarning: invalid value encountered in logaddexp
+  sp = np.logaddexp(0.0, h[:, q:])                                        # softplus, overflow-safe
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210814 00 240 [0 0 3]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210921 00 24 [400  87   0]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210921 00 120 [400  87   0]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210921 00 240 [400  87   0]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210925 00 24 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210925 00 120 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20210925 00 240 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211015 00 24 [0 0 3]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211015 00 120 [0 0 3]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211015 00 240 [0 0 3]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211019 12 24 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211019 12 120 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211019 12 240 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\tempest\output\upper_f1a.py:76: RuntimeWarning: invalid value encountered in logaddexp
+  sp = np.logaddexp(0.0, h[:, q:])                                        # softplus, overflow-safe
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211102 00 24 [0 0 1]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\tempest\output\upper_f1a.py:76: RuntimeWarning: invalid value encountered in logaddexp
+  sp = np.logaddexp(0.0, h[:, q:])                                        # softplus, overflow-safe
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211102 00 120 [0 0 1]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\tempest\output\upper_f1a.py:76: RuntimeWarning: invalid value encountered in logaddexp
+  sp = np.logaddexp(0.0, h[:, q:])                                        # softplus, overflow-safe
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211102 00 240 [0 0 1]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211214 00 24 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211214 00 120 [0 0 2]
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:50: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  d = {"X": X, "lat": r(g["lat"]).astype(np.float32), "lon": r(lo).astype(np.float32), "month": np.full(n * M, t.month - 1), "doy": np.full(n * M, t.dayofyear - 1, np.float32), "hour": np.full(n * M, float(t.hour))}
+<home>\Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_wild_waves\w6_gfs_score.py:25: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  x = pd.Timestamp(day); k = f"{x.year}_{x.dayofyear:03d}"; o = []
+20211214 00 240 [0 0 2]
+
+=== lead 24 h; satellite dates ['2021041100', '2021080106', '2021092100']
+MLS   20-34 km  3 dates: CRPS clim 2.07 chain 1.71 gfs 0.89 K | vs chain: gfs -48.1 % [-50.5, -46.2], better on 3; raw chain +6.9, one-sd chain +6.9, clim +20.9
+MLS   34-50 km  3 dates: CRPS clim 2.91 chain 2.51 gfs 1.91 K | vs chain: gfs -23.9 % [-33.9, -15.7], better on 3; raw chain -1.3, one-sd chain +6.2, clim +16.2
+MLS   50-65 km  3 dates: CRPS clim 3.03 chain 2.66 gfs 2.92 K | vs chain: gfs +9.9 % [+3.9, +15.7], better on 0; raw chain +1.4, one-sd chain +3.4, clim +13.9
+MLS   65-76 km  3 dates: CRPS clim 4.03 chain 3.81 gfs 5.22 K | vs chain: gfs +37.0 % [+27.7, +44.6], better on 0; raw chain +12.3, one-sd chain +0.3, clim +5.9
+MLS   34-65 km  3 dates: CRPS clim 2.97 chain 2.58 gfs 2.38 K | vs chain: gfs -7.7 % [-13.7, -0.3], better on 3; raw chain +0.0, one-sd chain +4.9, clim +15.1
+SABER 20-34 km  3 dates: CRPS clim 2.71 chain 2.08 gfs 1.31 K | vs chain: gfs -36.9 % [-47.4, -31.1], better on 3; raw chain -12.0, one-sd chain +1.2, clim +30.3
+SABER 34-50 km  3 dates: CRPS clim 3.62 chain 3.01 gfs 2.21 K | vs chain: gfs -26.7 % [-29.8, -5.5], better on 3; raw chain +1.1, one-sd chain +6.9, clim +20.4
+SABER 50-65 km  3 dates: CRPS clim 4.29 chain 4.15 gfs 4.10 K | vs chain: gfs -1.0 % [-4.9, +17.7], better on 1; raw chain -5.1, one-sd chain -0.6, clim +3.5
+SABER 65-76 km  3 dates: CRPS clim 5.36 chain 5.16 gfs 6.41 K | vs chain: gfs +24.1 % [+3.7, +39.2], better on 0; raw chain +2.0, one-sd chain +1.3, clim +3.7
+SABER 34-65 km  3 dates: CRPS clim 3.93 chain 3.54 gfs 3.09 K | vs chain: gfs -12.7 % [-15.9, +7.2], better on 2; raw chain -2.3, one-sd chain +2.8, clim +11.1
+lidar 20-34 km  4 dates: CRPS clim 2.12 chain 1.58 gfs 0.89 K | vs chain: gfs -43.9 % [-70.5, -15.6], better on 4; raw chain -13.9, one-sd chain -0.1, clim +34.0
+lidar 34-50 km  4 dates: CRPS clim 2.09 chain 2.04 gfs 2.15 K | vs chain: gfs +5.4 % [-23.0, +31.6], better on 1; raw chain -2.2, one-sd chain +5.4, clim +2.4
+lidar 34-65 km  4 dates: CRPS clim 2.11 chain 2.04 gfs 2.43 K | vs chain: gfs +19.0 % [-23.0, +44.0], better on 1; raw chain -2.7, one-sd chain +3.5, clim +3.4
+
+=== lead 120 h; satellite dates ['2021041100', '2021080106', '2021092100']
+MLS   20-34 km  3 dates: CRPS clim 2.07 chain 1.69 gfs 1.07 K | vs chain: gfs -36.5 % [-42.9, -26.2], better on 3; raw chain +7.3, one-sd chain +6.9, clim +22.0
+MLS   34-50 km  3 dates: CRPS clim 2.91 chain 2.52 gfs 2.24 K | vs chain: gfs -11.5 % [-22.5, +0.0], better on 2; raw chain -1.3, one-sd chain +6.2, clim +15.4
+MLS   50-65 km  3 dates: CRPS clim 3.03 chain 2.67 gfs 3.02 K | vs chain: gfs +13.3 % [+5.6, +17.3], better on 0; raw chain +1.2, one-sd chain +3.4, clim +13.7
+MLS   65-76 km  3 dates: CRPS clim 4.04 chain 3.83 gfs 5.13 K | vs chain: gfs +34.0 % [+27.1, +44.0], better on 0; raw chain +11.9, one-sd chain +0.2, clim +5.6
+MLS   34-65 km  3 dates: CRPS clim 2.97 chain 2.59 gfs 2.60 K | vs chain: gfs +0.4 % [-4.3, +7.9], better on 2; raw chain -0.1, one-sd chain +4.9, clim +14.6
+SABER 20-34 km  3 dates: CRPS clim 2.71 chain 2.09 gfs 1.63 K | vs chain: gfs -21.9 % [-39.2, -18.2], better on 3; raw chain -12.4, one-sd chain +1.0, clim +29.7
+SABER 34-50 km  3 dates: CRPS clim 3.62 chain 3.02 gfs 2.47 K | vs chain: gfs -18.4 % [-27.2, +8.0], better on 2; raw chain +1.0, one-sd chain +6.9, clim +20.0
+SABER 50-65 km  3 dates: CRPS clim 4.29 chain 4.15 gfs 3.96 K | vs chain: gfs -4.6 % [-8.9, +20.2], better on 2; raw chain -5.2, one-sd chain -0.6, clim +3.4
+SABER 65-76 km  3 dates: CRPS clim 5.38 chain 5.18 gfs 6.09 K | vs chain: gfs +17.6 % [-4.2, +36.5], better on 1; raw chain +1.9, one-sd chain +1.5, clim +3.8
+SABER 34-65 km  3 dates: CRPS clim 3.93 chain 3.55 gfs 3.16 K | vs chain: gfs -10.9 % [-18.1, +14.7], better on 2; raw chain -2.4, one-sd chain +2.8, clim +10.9
+lidar 20-34 km  4 dates: CRPS clim 2.12 chain 1.56 gfs 0.90 K | vs chain: gfs -42.0 % [-58.4, -11.2], better on 4; raw chain -13.6, one-sd chain -0.9, clim +35.9
+lidar 34-50 km  4 dates: CRPS clim 2.09 chain 2.06 gfs 1.84 K | vs chain: gfs -10.4 % [-28.5, +24.1], better on 2; raw chain -2.9, one-sd chain +4.0, clim +1.3
+lidar 34-65 km  4 dates: CRPS clim 2.11 chain 2.06 gfs 2.04 K | vs chain: gfs -1.2 % [-23.2, +24.1], better on 2; raw chain -3.3, one-sd chain +2.2, clim +2.4
+
+=== lead 240 h; satellite dates ['2021041100', '2021080106', '2021092100']
+MLS   20-34 km  3 dates: CRPS clim 2.07 chain 1.78 gfs 1.45 K | vs chain: gfs -18.7 % [-23.8, -12.9], better on 3; raw chain +5.7, one-sd chain +8.4, clim +16.3
+MLS   34-50 km  3 dates: CRPS clim 2.91 chain 2.50 gfs 2.56 K | vs chain: gfs +2.2 % [-10.2, +13.8], better on 1; raw chain -1.5, one-sd chain +6.6, clim +16.3
+MLS   50-65 km  3 dates: CRPS clim 3.03 chain 2.67 gfs 3.25 K | vs chain: gfs +21.6 % [+11.1, +29.4], better on 0; raw chain +1.2, one-sd chain +3.7, clim +13.5
+MLS   65-76 km  3 dates: CRPS clim 4.04 chain 3.83 gfs 5.23 K | vs chain: gfs +36.5 % [+29.2, +43.8], better on 0; raw chain +11.7, one-sd chain +0.1, clim +5.6
+MLS   34-65 km  3 dates: CRPS clim 2.97 chain 2.58 gfs 2.88 K | vs chain: gfs +11.6 % [+5.3, +19.7], better on 0; raw chain -0.2, one-sd chain +5.2, clim +15.0
+SABER 20-34 km  3 dates: CRPS clim 2.71 chain 2.15 gfs 1.90 K | vs chain: gfs -11.6 % [-26.9, +2.9], better on 2; raw chain -10.8, one-sd chain +1.9, clim +26.0
+SABER 34-50 km  3 dates: CRPS clim 3.62 chain 3.03 gfs 2.62 K | vs chain: gfs -13.7 % [-20.0, +13.4], better on 2; raw chain +1.0, one-sd chain +7.2, clim +19.4
+SABER 50-65 km  3 dates: CRPS clim 4.29 chain 4.19 gfs 4.00 K | vs chain: gfs -4.5 % [-6.6, +8.7], better on 2; raw chain -5.2, one-sd chain -0.4, clim +2.4
+SABER 65-76 km  3 dates: CRPS clim 5.40 chain 5.20 gfs 6.43 K | vs chain: gfs +23.7 % [-6.0, +29.3], better on 1; raw chain +1.7, one-sd chain +1.5, clim +3.7
+SABER 34-65 km  3 dates: CRPS clim 3.93 chain 3.57 gfs 3.26 K | vs chain: gfs -8.7 % [-12.4, +10.9], better on 2; raw chain -2.4, one-sd chain +3.1, clim +10.1
+lidar 20-34 km  4 dates: CRPS clim 2.12 chain 1.59 gfs 1.30 K | vs chain: gfs -18.0 % [-41.8, +10.1], better on 3; raw chain -10.2, one-sd chain -0.8, clim +33.5
+lidar 34-50 km  4 dates: CRPS clim 2.09 chain 1.99 gfs 1.74 K | vs chain: gfs -12.4 % [-46.9, +73.9], better on 2; raw chain -1.9, one-sd chain +5.1, clim +4.8
+lidar 34-65 km  4 dates: CRPS clim 2.11 chain 2.00 gfs 1.74 K | vs chain: gfs -13.2 % [-46.0, +87.5], better on 2; raw chain -2.4, one-sd chain +3.2, clim +5.8

@@ -1,0 +1,12 @@
+spread (16-84 %) of log column size: SABER 1.45, fixed size 0.89 -> t = 1.20 (rocket fits gave .56 .58 for u, .38 for v)
+largest 2 km wind change, m/s per km, 50 / 90 / 99 %, rockets   8.6  13.7  20.1
+  sheet2  with rocket noise   8.5  11.7  15.2 | without   7.7  10.8  14.2 | rockets above the members' 95 % point 15.5 %
+  sheet3  with rocket noise   6.3  10.5  27.0 | without   5.0   9.6  26.8 | rockets above the members' 95 % point 19.0 %
+  CRPS sheet3 against sheet2 28.47 [24.40, 32.69]
+  summer   n  809 rockets above 95 % point: sheet2 22.4 sheet3 24.6 %
+  between  n 1000 rockets above 95 % point: sheet2 11.5 sheet3 14.9 %
+  winter   n  827 rockets above 95 % point: sheet2 13.5 sheet3 18.4 %
+
+real	0m57.203s
+user	0m0.200s
+sys	0m0.355s

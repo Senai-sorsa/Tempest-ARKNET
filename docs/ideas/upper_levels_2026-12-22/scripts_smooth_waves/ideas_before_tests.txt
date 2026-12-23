@@ -1,0 +1,12 @@
+Written after the draw (d0_draw.log, seed 20261223) and before any generator was run, 2026-12-22.
+8 rubber sheet (no rocket in the fit): air is moved up and down by waves; draw a height map z -> z + d(z) that never folds, move the member's own
+  potential temperature with it. Heavy air stays under light air whatever the draw. Wind part from the same map, quarter wave shifted. Size of d from SABER T.
+5 shot noise (impossible by construction): waves as separate packets, each cut where its own shear or lapse rate would break.
+2 wavelet cascades (no Gaussian numbers): energy passed from 16 to 8 to 4 km by random multipliers, gives calm and wild columns.
+1 heartbeat variability (3 numbers): amplitude itself wanders in height; one random size per column.
+3 time reversal (own 18-34 km state): run the wave seen at 18-34 km upwards, phase and size from the balloon part.
+6 random matrix eigenvectors (own 18-34 km state): conditional draw, regress the top on the balloon-part wave.
+4 sediment layers (no rocket): mixed layers and steps, wind constant in a layer, jump at its edge.
+7 optimal transport of layers (3 numbers): morph the ranks of white noise into those of rockets.
+Ranking side by side (new information? size? minutes?): 8 first (gives a guarantee nobody else gives); 1 second (cheap, tests tails); 3+6 tested as the join question;
+2 and 5 only if columns turn out non-Gaussian; 4 and 7 dropped.

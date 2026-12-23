@@ -1,0 +1,37 @@
+
+### arms vs station balloon climatology (base) - DEV 2022-23  (n = 1056)
+
+         metric  station_clim t46c_wind_half t59h_balloon_uv_tbank
+  crps u 0-1 km         2.565    +5.8% worse           +2.2% worse
+  crps u 1-5 km         3.670      +1.4% tie             +0.8% tie
+ crps u 5-12 km         6.468   -1.7% better          -1.9% better
+crps u 12-18 km         5.286   -5.5% better          -5.8% better
+        vario u       121.169      +0.1% tie             -0.8% tie
+  crps v 0-1 km         2.553    +2.4% worse             +1.1% tie
+  crps v 1-5 km         3.620      +0.7% tie             +0.3% tie
+ crps v 5-12 km         6.108      -0.2% tie             -0.2% tie
+crps v 12-18 km         4.812      +0.2% tie             -0.3% tie
+        vario v       108.625    +2.4% worse           +1.7% worse
+  crps T 0-1 km         2.041    +3.5% worse             +1.8% tie
+  crps T 1-5 km         2.053      -2.2% tie          -3.1% better
+ crps T 5-12 km         2.081   -5.0% better          -5.0% better
+crps T 12-18 km         2.122   -9.6% better          -9.7% better
+        vario T        35.696      +0.5% tie             -0.2% tie
+      minT_5_18         2.163   -8.9% better          -9.3% better
+    jetmax_5_16         6.148   -2.5% better          -2.6% better
+     ushear_0_1         2.634    +7.3% worse           +4.2% worse
+     vshear_0_1         2.629    +4.5% worse           +2.9% worse
+    bwind u low         2.772      -0.8% tie             -1.8% tie
+   bwind u high         3.881   -7.4% better          -7.7% better
+    bwind v low         2.783      -0.8% tie             -1.1% tie
+   bwind v high         3.542      -0.9% tie             -1.1% tie
+
+miss rates (nominal 0.10 / 0.02)
+
+            station_clim  t46c_wind_half  t59h_balloon_uv_tbank
+miss5-95 u         0.132           0.124                  0.122
+miss1-99 u         0.048           0.038                  0.038
+miss5-95 v         0.131           0.130                  0.133
+miss1-99 v         0.046           0.044                  0.044
+miss5-95 T         0.133           0.125                  0.119
+miss1-99 T         0.053           0.042                  0.038

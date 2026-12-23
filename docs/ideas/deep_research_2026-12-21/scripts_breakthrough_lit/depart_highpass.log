@@ -1,0 +1,27 @@
+0-25 rows 2328 sondes 227
+  sonde             corr -0.59 col  0.47 lo  2.60 hi  1.77 | level var 5-12  3.52 12-18  5.99 | step var 5-12 0.532 12-18 2.146
+  members           corr +0.10 col  0.95 lo  2.10 hi  2.41 | level var 5-12  2.74 12-18  5.54 | step var 5-12 0.563 12-18 2.409
+  ERA5 only         corr -0.41 col  0.36 lo  1.38 hi  1.14 | level var 5-12  1.88 12-18  2.69 | step var 5-12 0.156 12-18 0.402
+  current           corr +0.11 col  1.07 lo  2.70 hi  2.60 | level var 5-12  3.84 12-18  7.21 | step var 5-12 0.676 12-18 2.697
+  -0.5 of modes<3   corr -0.18 col  0.53 lo  1.71 hi  1.64 | level var 5-12  2.82 12-18  5.98 | step var 5-12 0.675 12-18 2.685
+  -1.0 of modes<3   corr -0.41 col  0.36 lo  1.44 hi  1.37 | level var 5-12  2.48 12-18  5.50 | step var 5-12 0.677 12-18 2.677
+  -0.5 of modes<6   corr -0.18 col  0.53 lo  1.73 hi  1.56 | level var 5-12  2.68 12-18  5.27 | step var 5-12 0.669 12-18 2.627
+  -1.0 of modes<6   corr -0.38 col  0.36 lo  1.40 hi  1.22 | level var 5-12  2.34 12-18  4.57 | step var 5-12 0.672 12-18 2.596
+25-55 rows 2694 sondes 472
+  sonde             corr -0.73 col  1.84 lo  8.77 hi  7.08 | level var 5-12 12.30 12-18 11.46 | step var 5-12 1.256 12-18 2.386
+  members           corr -0.23 col  3.85 lo 10.65 hi  8.37 | level var 5-12 13.91 12-18 11.37 | step var 5-12 1.626 12-18 2.296
+  ERA5 only         corr -0.66 col  2.33 lo 10.59 hi  9.29 | level var 5-12 14.15 12-18 10.97 | step var 5-12 0.924 12-18 0.532
+  current           corr -0.57 col  3.07 lo 12.17 hi 10.25 | level var 5-12 16.77 12-18 14.14 | step var 5-12 1.926 12-18 2.487
+  -0.5 of modes<3   corr -0.63 col  2.52 lo 11.15 hi  9.68 | level var 5-12 15.85 12-18 13.43 | step var 5-12 1.922 12-18 2.480
+  -1.0 of modes<3   corr -0.66 col  2.33 lo 10.75 hi  9.53 | level var 5-12 15.49 12-18 13.20 | step var 5-12 1.922 12-18 2.477
+  -0.5 of modes<6   corr -0.63 col  2.52 lo 11.08 hi  9.58 | level var 5-12 15.56 12-18 12.95 | step var 5-12 1.901 12-18 2.440
+  -1.0 of modes<6   corr -0.66 col  2.33 lo 10.63 hi  9.36 | level var 5-12 15.07 12-18 12.56 | step var 5-12 1.893 12-18 2.421
+55-90 rows 1122 sondes 265
+  sonde             corr -0.20 col  5.43 lo 12.82 hi 13.76 | level var 5-12 21.45 12-18 16.14 | step var 5-12 2.269 12-18 1.235
+  members           corr +0.03 col  5.93 lo 11.24 hi 12.65 | level var 5-12 18.09 12-18 14.84 | step var 5-12 2.112 12-18 1.314
+  ERA5 only         corr -0.13 col  5.04 lo 11.57 hi 15.08 | level var 5-12 19.61 12-18 16.37 | step var 5-12 1.297 12-18 0.292
+  current           corr -0.08 col  5.74 lo 13.02 hi 15.98 | level var 5-12 22.19 12-18 18.57 | step var 5-12 2.506 12-18 1.387
+  -0.5 of modes<3   corr -0.11 col  5.23 lo 12.17 hi 15.37 | level var 5-12 21.40 12-18 17.89 | step var 5-12 2.501 12-18 1.385
+  -1.0 of modes<3   corr -0.13 col  5.04 lo 11.77 hi 15.16 | level var 5-12 21.05 12-18 17.68 | step var 5-12 2.500 12-18 1.387
+  -0.5 of modes<6   corr -0.11 col  5.23 lo 12.04 hi 15.36 | level var 5-12 21.13 12-18 17.62 | step var 5-12 2.482 12-18 1.363
+  -1.0 of modes<6   corr -0.13 col  5.04 lo 11.65 hi 15.14 | level var 5-12 20.70 12-18 17.27 | step var 5-12 2.477 12-18 1.356

@@ -1,0 +1,7 @@
+# V3 s1.145 / dr.20 (2026-12-22), config only: the s1.143 setup (gxs_dr25_s100: s1.140 PASS, init i5e_base, no base arm won) + the dr.20 splice table. Base configs are one level deep, so the dr.25 keys are copied here; gxs_dr20_s100 (same keys without dr.25) stays as written.
+# Rule (set before; dr.20 row = dr.04 + dr.05 joined, both seeds) vs gxs_dr25_s100 same seed, E_WORSE_ALL=1: member T correlation 5-12 vs 12-18 km at 0-50 deg falls by at least 0.2; crps T 12-18 and tw T 12-18 km not worse than 0.5 %; error/spread u, v 0.95-1.05 over 12.5-15 km; crps u or v 12-18 km or vario better on both seeds; no cell worse than 0.5 %.
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+depart_stab_n2 = 2e-5
+depart_stab_zmin = 500.0
+ft_anchor_taper = 0.0
+ft_anchor_gain = "data/train/splice_gain_i5e_base.npz"

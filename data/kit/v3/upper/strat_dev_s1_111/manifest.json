@@ -1,0 +1,14 @@
+{
+ "bundle": "models/global/strat_v2_fit2021",
+ "vs": [
+  "models/global/strat_v1"
+ ],
+ "n": 20000,
+ "members": 50,
+ "years": [
+  2022,
+  2023
+ ],
+ "cond": "balloon's own 16-18 km",
+ "stations": "comparison stations (+1 deg), never trained on"
+}

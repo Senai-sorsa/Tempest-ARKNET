@@ -1,0 +1,14 @@
+selfcheck ok
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fi\tr1_region.py", line 110, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fi\tr1_region.py", line 75, in main
+    cands[f"loro_{R}"], w = full(G, c, cl, drop=R); print(f"  LORO {R}: CM1c joint w {w:.2f}")
+                            ~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fi\tr1_region.py", line 54, in full
+    X, tB = arm(model, c, cl, v3, drop); w = CP.fit_w(tB, True)
+            ~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fi\tr1_region.py", line 34, in arm
+    fr &= region(cb.lat.to_numpy()) != drop
+ValueError: output array is read-only

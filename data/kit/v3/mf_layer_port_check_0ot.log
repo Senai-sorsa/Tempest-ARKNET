@@ -1,0 +1,22 @@
+C:\Users/Senai/Tempest-ARKNET\data\kit\rebuild\stack_modef.py:35: RuntimeWarning: Mean of empty slice
+  mf, mc = f.mean(1, keepdims=True), np.nanmean(c, 1, keepdims=True)
+C:\Users\Senai\Tempest-ARKNET\tempest\output\global_forecast.py:109: RuntimeWarning: Mean of empty slice
+  mf_, mc = f.mean(1, keepdims=True), np.nanmean(c, 1, keepdims=True)
+parity served vs stack_modef.build, V2L: max |diff| 0.00e+00
+parity served vs stack_modef.build, V2: max |diff| 7.11e-15
+
+== fair CRPS % vs V2base (* CI < 0, ! CI > 0)
+-- lead all (n 234)
+  V2L   u0-1 -0.3  u1-5 +0.0  u5-12 +0.0  u12-18 +0.0  uall -0.0  v0-1 -1.5*  v1-5 +0.0  v5-12 +0.0  v12-18 +0.0  vall -0.2*  T0-1 -0.9*  T1-5 +0.0  T5-12 +0.0  T12-18 +0.0  Tall -0.2*
+  V2    u0-1 -2.7*  u1-5 -1.4  u5-12 -0.7  u12-18 -0.8  uall -1.1  v0-1 -2.7*  v1-5 -0.6  v5-12 +0.1  v12-18 -1.0  vall -0.7  T0-1 -3.6*  T1-5 -1.0  T5-12 -1.6  T12-18 -1.2  Tall -1.8*
+-- lead 24 h (n 78)
+  V2L   u0-1 +0.7  u1-5 +0.0  u5-12 +0.0  u12-18 +0.0  uall +0.1  v0-1 -2.8  v1-5 +0.0  v5-12 +0.0  v12-18 +0.0  vall -0.4  T0-1 -1.2  T1-5 +0.0  T5-12 +0.0  T12-18 +0.0  Tall -0.3
+  V2    u0-1 +0.7  u1-5 +0.0  u5-12 +0.0  u12-18 +0.0  uall +0.1  v0-1 -2.8  v1-5 +0.0  v5-12 +0.0  v12-18 +0.0  vall -0.4  T0-1 -1.2  T1-5 +0.0  T5-12 +0.0  T12-18 +0.0  Tall -0.3
+-- lead 120 h (n 78)
+  V2L   u0-1 -0.1  u1-5 +0.0  u5-12 +0.0  u12-18 +0.0  uall -0.0  v0-1 -1.5  v1-5 +0.0  v5-12 +0.0  v12-18 +0.0  vall -0.2  T0-1 -1.1*  T1-5 +0.0  T5-12 +0.0  T12-18 +0.0  Tall -0.3*
+  V2    u0-1 -0.1  u1-5 +0.0  u5-12 +0.0  u12-18 +0.0  uall -0.0  v0-1 -1.5  v1-5 +0.0  v5-12 +0.0  v12-18 +0.0  vall -0.2  T0-1 -1.1*  T1-5 +0.0  T5-12 +0.0  T12-18 +0.0  Tall -0.3*
+-- lead 240 h (n 78)
+  V2L   u0-1 -1.0  u1-5 +0.0  u5-12 +0.0  u12-18 +0.0  uall -0.1  v0-1 -0.8  v1-5 +0.0  v5-12 +0.0  v12-18 +0.0  vall -0.1  T0-1 -0.7  T1-5 +0.0  T5-12 +0.0  T12-18 +0.0  Tall -0.1
+  V2    u0-1 -6.6*  u1-5 -2.7  u5-12 -1.3  u12-18 -1.6  uall -2.2  v0-1 -3.6*  v1-5 -1.3  v5-12 +0.2  v12-18 -2.0  vall -1.1  T0-1 -6.6*  T1-5 -1.9  T5-12 -3.2  T12-18 -2.5  Tall -3.5*
+
+V2L cells worse with CI > 0: none; all-lead means u/v/T -0.04 / -0.18 / -0.22; RULE PASS: serve s150 + T10e by default

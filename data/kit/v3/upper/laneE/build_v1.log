@@ -1,0 +1,47 @@
+{
+ "fit": "SABER+MLS rows 2016-21 1 in 5, truth MERRA-2",
+ "rows": 9438,
+ "u_cells_served_wider": 0,
+ "u_cells": 336,
+ "u_table_sd_by_band": [
+  9.9,
+  14.79,
+  17.4,
+  16.27,
+  15.24
+ ],
+ "u_served_sd_by_band": [
+  8.72,
+  8.57,
+  9.45,
+  7.97,
+  6.6
+ ],
+ "u_const_heights_served_wider": 0,
+ "u_corr_2km_4km_10km": [
+  0.941,
+  0.823,
+  0.509
+ ],
+ "v_cells_served_wider": 0,
+ "v_cells": 336,
+ "v_table_sd_by_band": [
+  6.67,
+  10.91,
+  13.31,
+  13.45,
+  15.27
+ ],
+ "v_served_sd_by_band": [
+  5.56,
+  3.97,
+  2.83,
+  2.01,
+  1.43
+ ],
+ "v_corr_2km_4km_10km": [
+  0.927,
+  0.784,
+  0.452
+ ]
+}

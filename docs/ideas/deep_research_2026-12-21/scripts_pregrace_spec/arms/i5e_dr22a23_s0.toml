@@ -1,0 +1,7 @@
+# dr.22 (a) + dr.23
+base = "configs/rebuild/i5e_base.toml"
+seed = 0
+depart_station_demean = ["T"]
+depart_col_trim = 0.99
+layer_weight = 0.3
+layer_vars = ["T"]

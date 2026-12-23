@@ -1,0 +1,14 @@
+300-600 km: 402 cases, 137 station pairs, 226 s. CRPS against the tool: ('law', 'keep', 'keepw') | 90 % range holds, size against balloons: tool and arms
+  wind difference, each height         -0.3 [-0.5,-0.1]   -0.3 [-0.5,-0.1]   -0.3 [-0.5,-0.1] | 0.80 0.82 0.82 0.82 | 0.87 0.88 0.87 0.87
+  T difference, each height            +0.7 [+0.3,+1.1]   +0.7 [+0.2,+1.1]   +0.0 [+0.0,+0.0] | 0.87 0.81 0.80 0.87 | 1.04 0.99 0.98 1.04
+  difference of 1 km wind steps        -4.3 [-4.6,-4.0]   -4.3 [-4.6,-4.0]   -4.3 [-4.6,-4.0] | 0.43 0.56 0.56 0.56 | 0.32 0.44 0.44 0.44
+  largest wind difference 5-15 km      -8.1 [-10.0,-6.3]   -7.9 [-9.8,-6.1]   -7.9 [-9.8,-6.1] | 0.81 0.83 0.83 0.83 | 0.72 0.77 0.77 0.77
+  largest wind difference 0-5 km      -13.2 [-15.7,-10.8]  -13.1 [-15.5,-10.6]  -13.1 [-15.5,-10.6] | 0.71 0.72 0.73 0.73 | 0.68 0.75 0.74 0.74
+  difference of 1 km shear             -3.5 [-4.0,-3.1]   -3.5 [-4.0,-3.1]   -3.5 [-4.0,-3.1] | 0.50 0.62 0.62 0.62 | 0.34 0.46 0.46 0.46
+  largest difference of a 1 km step   -22.9 [-25.8,-20.1]  -22.9 [-25.8,-20.1]  -22.9 [-25.8,-20.1] | 0.03 0.23 0.24 0.24 | 0.28 0.40 0.40 0.40
+  landing difference 5 km              -0.1 [-0.7,+0.6]   -0.1 [-0.8,+0.5]   -0.1 [-0.8,+0.5] | 0.85 0.87 0.87 0.87 | 0.95 0.98 0.98 0.98
+  landing difference 18 km             +0.1 [-0.4,+0.7]   +0.1 [-0.5,+0.6]   +0.1 [-0.5,+0.6] | 0.90 0.88 0.88 0.88 | 1.09 1.03 1.03 1.03
+  mean law -5.7 keep -5.7 keepw -5.8
+  coupling, same variable, other heights: slope of correlations on the tool's (1 = kept), other seed / arms: seed 0.94 law 0.94 keep 0.93 keepw 0.95 | case by case rms difference: seed 0.114 law 0.113 keep 0.114 keepw 0.091
+  coupling, u with v: slope of correlations on the tool's (1 = kept), other seed / arms: seed -0.06 law 0.39 keep 0.38 keepw 0.38 | case by case rms difference: seed 0.153 law 0.121 keep 0.121 keepw 0.121
+  coupling, wind with T: slope of correlations on the tool's (1 = kept), other seed / arms: seed 0.65 law 0.70 keep 0.75 keepw 0.45 | case by case rms difference: seed 0.128 law 0.128 keep 0.128 keepw 0.125

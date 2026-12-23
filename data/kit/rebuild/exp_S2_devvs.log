@@ -1,0 +1,50 @@
+rough-terrain quarter: tf_sd8 >= 82 m: 1056 DEV cases, 44 stations
+
+### rough-terrain quarter (n = 1056)  (n = 1056)
+
+             metric  ra78h_tz1k  gx19b_ple16      gx_i17c s2_gx19b_i17c
+      crps u 0-1 km       2.623 -0.5% better -0.3% better  -0.8% better
+      crps u 1-5 km       3.706    -0.2% tie -0.4% better  -0.6% better
+     crps u 5-12 km       6.352    +0.1% tie -0.3% better     -0.1% tie
+    crps u 12-18 km       5.009    +0.1% tie    -0.2% tie     -0.0% tie
+            vario u     122.235    +0.1% tie -0.2% better     -0.1% tie
+      crps v 0-1 km       2.566    -0.2% tie    +0.0% tie     -0.2% tie
+      crps v 1-5 km       3.628    +0.0% tie    -0.0% tie     +0.1% tie
+     crps v 5-12 km       6.098    -0.1% tie  +0.1% worse     -0.0% tie
+    crps v 12-18 km       4.837    +0.0% tie    +0.1% tie     +0.2% tie
+            vario v     111.469    -0.1% tie    -0.1% tie     -0.1% tie
+      crps T 0-1 km       2.039    +0.0% tie    -0.0% tie     +0.1% tie
+      crps T 1-5 km       1.990    -0.1% tie    -0.2% tie     -0.2% tie
+     crps T 5-12 km       1.962    +0.1% tie    -0.3% tie     -0.2% tie
+    crps T 12-18 km       1.907    -0.0% tie    -0.1% tie     -0.2% tie
+            vario T      35.341    -0.1% tie -0.2% better  -0.4% better
+          minT_5_18       1.961    +0.3% tie -0.4% better     -0.1% tie
+        jetmax_5_16       5.962    +0.1% tie -0.3% better     -0.3% tie
+         ushear_0_1       2.718 -0.5% better    -0.2% tie  -0.7% better
+         vshear_0_1       2.698    -0.2% tie    +0.0% tie     -0.1% tie
+        bwind u low       2.748    -0.2% tie -0.4% better  -0.6% better
+       bwind u high       3.606    -0.0% tie -0.5% better     -0.4% tie
+        bwind v low       2.741    +0.0% tie    -0.0% tie     +0.0% tie
+       bwind v high       3.492    -0.1% tie    +0.1% tie     +0.1% tie
+  tw spd>q90 0-1 km       0.268    -0.1% tie    +0.0% tie     -0.1% tie
+  tw spd>q90 1-5 km       0.360    -0.1% tie    -0.2% tie  -0.4% better
+ tw spd>q90 5-12 km       0.625    +0.0% tie    -0.5% tie  -0.7% better
+tw spd>q90 12-18 km       0.526    +0.1% tie    -0.0% tie     -0.1% tie
+    tw T>q90 0-1 km       0.201    -0.5% tie    +0.3% tie     -0.0% tie
+    tw T>q90 1-5 km       0.181    -0.3% tie    -0.2% tie     -0.4% tie
+   tw T>q90 5-12 km       0.183    -0.1% tie    -0.2% tie     -0.2% tie
+  tw T>q90 12-18 km       0.168    +0.4% tie    +0.1% tie     +0.5% tie
+    tw T<q10 0-1 km       0.243    -0.4% tie    -0.6% tie     -0.8% tie
+    tw T<q10 1-5 km       0.227    -0.3% tie -1.0% better  -1.1% better
+   tw T<q10 5-12 km       0.189    +0.0% tie    -0.6% tie     -0.3% tie
+  tw T<q10 12-18 km       0.195    -0.5% tie    -0.1% tie     -0.7% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            ra78h_tz1k  gx19b_ple16  gx_i17c  s2_gx19b_i17c
+miss5-95 u       0.118        0.116    0.117          0.116
+miss1-99 u       0.036        0.036    0.036          0.036
+miss5-95 v       0.122        0.122    0.123          0.122
+miss1-99 v       0.037        0.036    0.037          0.037
+miss5-95 T       0.112        0.113    0.112          0.112
+miss1-99 T       0.034        0.034    0.035          0.034

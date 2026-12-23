@@ -1,0 +1,27 @@
+I5 GEFS 11-16 d 2019: 854 rows, 3 starts
+u0-1   Qc/clim nan nan nan nan 1.072 1.054 | Qx nan nan nan nan 1.040 1.023 | Pc nan nan nan nan 1.12 1.12 | raw d11 nan
+u1-5   Qc/clim nan nan nan nan 1.056 1.117 | Qx nan nan nan nan 1.025 1.044 | Pc nan nan nan nan 1.11 1.15 | raw d11 nan
+u5-12  Qc/clim nan nan nan nan 1.046 1.139 | Qx nan nan nan nan 1.008 1.069 | Pc nan nan nan nan 1.09 1.15 | raw d11 nan
+u12-18 Qc/clim nan nan nan nan 1.112 1.098 | Qx nan nan nan nan 1.044 1.020 | Pc nan nan nan nan 1.17 1.14 | raw d11 nan
+v0-1   Qc/clim nan nan nan nan 0.987 1.100 | Qx nan nan nan nan 1.005 1.052 | Pc nan nan nan nan 0.99 1.12 | raw d11 nan
+v1-5   Qc/clim nan nan nan nan 0.979 1.095 | Qx nan nan nan nan 1.008 1.040 | Pc nan nan nan nan 1.00 1.09 | raw d11 nan
+v5-12  Qc/clim nan nan nan nan 0.976 1.113 | Qx nan nan nan nan 1.003 1.032 | Pc nan nan nan nan 0.98 1.09 | raw d11 nan
+v12-18 Qc/clim nan nan nan nan 0.991 1.109 | Qx nan nan nan nan 1.003 1.021 | Pc nan nan nan nan 0.99 1.11 | raw d11 nan
+T0-1   Qc/clim nan nan nan nan 0.924 0.981 | Qx nan nan nan nan 0.933 0.933 | Pc nan nan nan nan 0.99 1.10 | raw d11 nan
+T1-5   Qc/clim nan nan nan nan 0.994 1.177 | Qx nan nan nan nan 0.982 1.106 | Pc nan nan nan nan 1.06 1.24 | raw d11 nan
+T5-12  Qc/clim nan nan nan nan 1.019 1.047 | Qx nan nan nan nan 0.985 1.001 | Pc nan nan nan nan 1.06 1.08 | raw d11 nan
+T12-18 Qc/clim nan nan nan nan 0.925 0.949 | Qx nan nan nan nan 0.893 0.915 | Pc nan nan nan nan 0.96 0.98 | raw d11 nan
+RH0-1   Qc/clim nan nan nan nan 1.028 1.056 | Qx nan nan nan nan 1.028 1.036 | Pc nan nan nan nan 1.09 1.15 | raw d11 nan
+RH1-5   Qc/clim nan nan nan nan 1.028 1.031 | Qx nan nan nan nan 1.028 1.019 | Pc nan nan nan nan 1.05 1.06 | raw d11 nan
+RH5-12  Qc/clim nan nan nan nan 1.009 1.060 | Qx nan nan nan nan 1.024 1.042 | Pc nan nan nan nan 1.02 1.08 | raw d11 nan
+RH12-18 Qc/clim nan nan nan nan 0.944 0.939 | Qx nan nan nan nan 0.942 0.959 | Pc nan nan nan nan 0.98 0.96 | raw d11 nan
+pooled best weight on Qc vs clim (fit odd start days, scored even days):
+  day 11: w 0.00 | even-day CRPS mix/clim nan, Qc/clim nan
+  day 12: w 0.00 | even-day CRPS mix/clim nan, Qc/clim nan
+  day 13: w 0.00 | even-day CRPS mix/clim nan, Qc/clim nan
+  day 14: w 0.00 | even-day CRPS mix/clim nan, Qc/clim nan
+  day 15: w 0.00 | even-day CRPS mix/clim 1.0000, Qc/clim 1.0136
+  day 16: w 0.30 | even-day CRPS mix/clim 0.9910, Qc/clim 1.0729
+R1 cells with Qc/clim < 0.98 on >= 2 of days 11-13: 0/16 -> cut at 10 d is enough
+R2 cells where the raw lead input hurts (> +0.01): 6/16 -> rescale lead input (needed)
+R3 cells with Qc/clim >= 0.97 on days 15-16: 13/16 -> I1 extrapolation CONFIRMED

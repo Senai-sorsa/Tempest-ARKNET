@@ -1,0 +1,47 @@
+belt 0 law: hours until memory is 1/2, patterns 1 3 6 11 20: {'u': [85.9, 44.6, 14.9, 4.1, 0.7], 'v': [34.1, 16.8, 8.2, 4.0, 1.7], 'T': [384.5, 45.1, 21.9, 5.1, 2.0]} exponent [0.53, 0.63, 0.39]
+belt 23 law: hours until memory is 1/2, patterns 1 3 6 11 20: {'u': [39.0, 19.9, 6.8, 1.8, 2.4], 'v': [24.6, 12.1, 5.1, 1.2, 2.1], 'T': [39.2, 32.8, 15.7, 2.9, 1.3]} exponent [0.66, 0.74, 0.64]
+belt 50 law: hours until memory is 1/2, patterns 1 3 6 11 20: {'u': [35.5, 15.8, 6.0, 1.3, 1.0], 'v': [27.7, 13.5, 3.9, 1.1, 1.0], 'T': [39.0, 27.6, 16.4, 3.7, 1.4]} exponent [0.91, 0.9, 0.63]
+== 3 h: 161 pairs, 25 stations, by belt [0, 123, 38]. CRPS against the clock | 90 % range holds | size against the balloons
+  wind change, each height           table:   -0.9 [-1.9,+0.0]  law:   -0.5 [-1.7,+0.6] | clock 0.78 table 0.91 law 0.92 | clock 0.82 table 1.03 law 1.09 | by belt, law: -0.9 +1.1
+  T change, each height              table:   -0.6 [-1.8,+0.9]  law:   -0.3 [-1.6,+1.3] | clock 0.84 table 0.91 law 0.92 | clock 0.90 table 1.16 law 1.18 | by belt, law: -0.0 -1.4
+  change of 1 km wind steps          table:  -12.4 [-13.4,-11.3]  law:  -12.5 [-13.5,-11.3] | clock 0.42 table 0.86 law 0.87 | clock 0.30 table 0.90 law 0.94 | by belt, law: -12.4 -12.6
+  largest wind change 5-15 km        table:  -19.2 [-28.2,-10.2]  law:  -18.1 [-29.1,-6.6] | clock 0.71 table 0.73 law 0.74 | clock 0.67 table 0.94 law 0.98 | by belt, law: -19.2 -14.8
+  largest wind change 0-5 km         table:  -25.8 [-36.1,-15.8]  law:  -22.4 [-33.6,-11.1] | clock 0.67 table 0.78 law 0.75 | clock 0.56 table 1.01 law 1.05 | by belt, law: -22.3 -22.8
+  change of 1 km shear, each height  table:  -10.1 [-11.0,-9.2]  law:  -10.0 [-11.1,-9.1] | clock 0.48 table 0.88 law 0.89 | clock 0.35 table 0.96 law 0.99 | by belt, law: -9.9 -10.5
+  largest change of a 1 km step      table:  -62.8 [-68.2,-57.4]  law:  -62.8 [-68.4,-57.7] | clock 0.08 table 0.75 law 0.76 | clock 0.31 table 0.89 law 0.93 | by belt, law: -64.8 -57.4
+  landing change 5 km                table:   +1.8 [+0.5,+3.5]  law:   +3.3 [+1.6,+5.5] | clock 0.92 table 0.95 law 0.95 | clock 0.94 table 1.07 law 1.14 | by belt, law: +4.0 +1.2
+  landing change 18 km               table:   -6.0 [-8.2,-3.6]  law:   -4.2 [-5.6,-2.6] | clock 0.97 table 0.96 law 0.96 | clock 1.65 table 1.37 law 1.47 | by belt, law: -3.5 -6.0
+  mean: table -15.1 law -14.2
+== 6 h: 2082 pairs, 148 stations, by belt [180, 1523, 379]. CRPS against the clock | 90 % range holds | size against the balloons
+  wind change, each height           table:   -0.8 [-1.2,-0.3]  law:   -1.1 [-1.4,-0.7] | clock 0.77 table 0.91 law 0.90 | clock 0.80 table 1.08 law 1.01 | by belt, law: -3.1 -1.4 +0.9
+  T change, each height              table:   -0.2 [-0.6,+0.2]  law:   -0.8 [-1.2,-0.5] | clock 0.86 table 0.93 law 0.92 | clock 0.95 table 1.17 law 1.13 | by belt, law: -1.9 -0.5 -1.7
+  change of 1 km wind steps          table:  -11.0 [-11.2,-10.8]  law:  -11.0 [-11.2,-10.7] | clock 0.47 table 0.86 law 0.85 | clock 0.36 table 0.92 law 0.89 | by belt, law: -9.6 -11.1 -10.8
+  largest wind change 5-15 km        table:  -18.9 [-21.6,-15.9]  law:  -20.0 [-22.4,-17.5] | clock 0.77 table 0.80 law 0.80 | clock 0.69 table 1.00 law 0.95 | by belt, law: -24.1 -21.7 -12.7
+  largest wind change 0-5 km         table:  -30.4 [-34.6,-25.5]  law:  -32.1 [-36.0,-27.7] | clock 0.63 table 0.78 law 0.79 | clock 0.62 table 1.08 law 1.04 | by belt, law: -50.7 -34.7 -10.5
+  change of 1 km shear, each height  table:   -7.5 [-7.8,-7.2]  law:   -7.5 [-7.8,-7.3] | clock 0.56 table 0.88 law 0.88 | clock 0.43 table 1.00 law 0.98 | by belt, law: -6.9 -7.7 -7.0
+  largest change of a 1 km step      table:  -67.2 [-68.6,-65.9]  law:  -66.5 [-67.8,-65.2] | clock 0.07 table 0.84 law 0.83 | clock 0.37 table 0.91 law 0.89 | by belt, law: -62.2 -67.3 -64.5
+  landing change 5 km                table:   +2.4 [+1.7,+3.1]  law:   +1.5 [+1.0,+2.0] | clock 0.85 table 0.93 law 0.92 | clock 0.91 table 1.22 law 1.14 | by belt, law: +0.3 +1.5 +1.8
+  landing change 18 km               table:   +0.4 [+0.2,+0.6]  law:   -1.0 [-1.3,-0.8] | clock 0.93 table 0.95 law 0.93 | clock 1.21 table 1.27 law 1.16 | by belt, law: -1.0 -1.1 -0.9
+  mean: table -14.8 law -15.4
+== 9 h: 143 pairs, 31 stations, by belt [1, 126, 16]. CRPS against the clock | 90 % range holds | size against the balloons
+  wind change, each height           table:   -1.2 [-2.0,-0.4]  law:   -1.3 [-2.1,-0.6] | clock 0.77 table 0.90 law 0.90 | clock 0.82 table 1.06 law 1.03 | by belt, law: -4.1 -1.4 -0.9
+  T change, each height              table:   -2.0 [-2.8,-1.0]  law:   -1.9 [-2.8,-1.0] | clock 0.84 table 0.91 law 0.91 | clock 0.81 table 0.98 law 0.98 | by belt, law: -4.7 -2.3 +0.3
+  change of 1 km wind steps          table:   -9.5 [-10.2,-8.6]  law:   -9.4 [-10.1,-8.6] | clock 0.52 table 0.86 law 0.85 | clock 0.41 table 0.93 law 0.92 | by belt, law: -5.6 -9.3 -10.6
+  largest wind change 5-15 km        table:  -14.3 [-23.3,-0.4]  law:  -15.5 [-23.5,-3.5] | clock 0.85 table 0.85 law 0.86 | clock 0.76 table 1.04 law 1.02 | by belt, law: +38.7 -13.3 -23.9
+  largest wind change 0-5 km         table:  -35.1 [-42.3,-25.2]  law:  -35.6 [-42.4,-26.8] | clock 0.69 table 0.83 law 0.84 | clock 0.61 table 1.00 law 0.98 | by belt, law: -80.5 -36.5 -28.3
+  change of 1 km shear, each height  table:   -6.3 [-7.1,-5.5]  law:   -6.3 [-7.1,-5.5] | clock 0.61 table 0.89 law 0.88 | clock 0.52 table 1.03 law 1.02 | by belt, law: +0.7 -6.2 -7.7
+  largest change of a 1 km step      table:  -64.5 [-67.3,-61.2]  law:  -64.2 [-66.9,-61.0] | clock 0.10 table 0.83 law 0.82 | clock 0.42 table 0.92 law 0.91 | by belt, law: -78.4 -64.6 -60.7
+  landing change 5 km                table:   +0.4 [-1.4,+2.8]  law:   +0.1 [-1.4,+2.3] | clock 0.82 table 0.90 law 0.89 | clock 0.81 table 1.06 law 1.03 | by belt, law: -2.6 +0.5 -1.6
+  landing change 18 km               table:   -0.2 [-0.6,+0.3]  law:   -0.5 [-1.1,-0.1] | clock 0.93 table 0.93 law 0.92 | clock 1.07 table 1.12 law 1.08 | by belt, law: -9.9 -0.5 -0.4
+  mean: table -14.7 law -15.0
+== 12 h: 2166 pairs, 562 stations, by belt [510, 1012, 644]. CRPS against the clock | 90 % range holds | size against the balloons
+  wind change, each height           table:   -0.4 [-0.6,-0.2]  law:   -0.4 [-0.6,-0.3] | clock 0.81 table 0.91 law 0.91 | clock 0.84 table 1.03 law 1.02 | by belt, law: -0.9 -0.8 +0.3
+  T change, each height              table:   -0.8 [-1.1,-0.6]  law:   -0.5 [-0.8,-0.3] | clock 0.87 table 0.91 law 0.92 | clock 1.03 table 1.10 law 1.11 | by belt, law: -0.9 +0.2 -1.3
+  change of 1 km wind steps          table:   -6.8 [-7.0,-6.6]  law:   -6.8 [-7.0,-6.6] | clock 0.60 table 0.87 law 0.87 | clock 0.49 table 0.95 law 0.94 | by belt, law: -5.0 -7.4 -6.8
+  largest wind change 5-15 km        table:   -9.6 [-11.7,-7.5]  law:   -9.5 [-11.5,-7.5] | clock 0.82 table 0.80 law 0.80 | clock 0.74 table 0.95 law 0.95 | by belt, law: -5.2 -8.8 -11.7
+  largest wind change 0-5 km         table:  -19.1 [-21.8,-16.4]  law:  -19.3 [-21.8,-16.6] | clock 0.75 table 0.82 law 0.82 | clock 0.69 table 1.03 law 1.02 | by belt, law: -10.6 -25.0 -15.5
+  change of 1 km shear, each height  table:   -3.7 [-4.0,-3.5]  law:   -3.7 [-4.0,-3.5] | clock 0.68 table 0.88 law 0.88 | clock 0.57 table 1.01 law 1.01 | by belt, law: -2.3 -4.2 -3.9
+  largest change of a 1 km step      table:  -54.9 [-56.3,-53.3]  law:  -54.5 [-56.0,-52.9] | clock 0.33 table 0.81 law 0.82 | clock 0.50 table 0.94 law 0.94 | by belt, law: -45.0 -58.8 -52.1
+  landing change 5 km                table:   +1.1 [+0.7,+1.5]  law:   +1.0 [+0.7,+1.4] | clock 0.87 table 0.92 law 0.92 | clock 0.89 table 1.11 law 1.09 | by belt, law: +3.3 +0.9 +0.5
+  landing change 18 km               table:   -0.4 [-0.6,-0.3]  law:   -0.3 [-0.5,-0.2] | clock 0.91 table 0.92 law 0.92 | clock 1.04 table 1.07 law 1.07 | by belt, law: -1.8 -0.3 -0.0
+  mean: table -10.5 law -10.4

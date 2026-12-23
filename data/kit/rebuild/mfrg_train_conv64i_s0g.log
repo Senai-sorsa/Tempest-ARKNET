@@ -1,0 +1,33 @@
+rows RH convention: fix_rh (single conversion)
+rows 100 m wind: fixed 1.4 x 10 m
+epoch 0: train 0.4011 val 0.4042
+epoch 1: train 0.4076 val 0.4037
+epoch 2: train 0.3964 val 0.4038
+epoch 3: train 0.4024 val 0.4035
+epoch 4: train 0.4006 val 0.4037
+epoch 5: train 0.3958 val 0.4037
+epoch 6: train 0.4013 val 0.4035
+epoch 7: train 0.3940 val 0.4039
+epoch 8: train 0.3837 val 0.4038
+epoch 9: train 0.3864 val 0.4039
+epoch 10: train 0.3930 val 0.4037
+epoch 11: train 0.3877 val 0.4042
+epoch 12: train 0.3931 val 0.4039
+epoch 13: train 0.3931 val 0.4042
+epoch 14: train 0.4023 val 0.4044
+epoch 15: train 0.3984 val 0.4046
+epoch 16: train 0.3884 val 0.4048
+epoch 17: train 0.3916 val 0.4048
+epoch 18: train 0.3864 val 0.4045
+epoch 19: train 0.4054 val 0.4054
+epoch 20: train 0.4012 val 0.4052
+epoch 21: train 0.3956 val 0.4058
+epoch 22: train 0.3919 val 0.4059
+epoch 23: train 0.3863 val 0.4058
+epoch 24: train 0.3771 val 0.4065
+epoch 25: train 0.3918 val 0.4061
+epoch 26: train 0.3908 val 0.4069
+epoch 27: train 0.3980 val 0.4072
+epoch 28: train 0.4013 val 0.4071
+epoch 29: train 0.3877 val 0.4071
+wrote results/MF_global/mfr_conv64i_s0g.pt: best validation CRPS (standardised) 0.4035

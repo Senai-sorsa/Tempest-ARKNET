@@ -1,0 +1,8 @@
+selfcheck ok
+VD1b s2_gx19b_i17c + V3: stratum  nB5  nDEV  ssr_B5  ssr_DEV  k_fit
+  night-cold  111   210  1.048   0.918   0.95
+  night-warm  101   218  1.043   0.982   0.9
+  day-cold    156   308  0.994   1.010   1.1
+  day-warm    156   320  1.024   1.076   1.05
+DEV v 0-1 km fair CRPS 2.527; stratified-k vs model +0.20 % [+0.00, +0.41]
+persistent strata 0; RULE FAIL

@@ -1,0 +1,16 @@
+covariance blend (v3 form): largest step per .2 deg 0.85 m/s at lat 37.2 day 200 (tide alone 0.23) | per day 0.75
+cells blended after (v5): largest step per .2 deg 0.35 m/s at lat -49.2 day 20 (tide alone 0.23) | per day 0.42
+v3 one seed, single members, change per .2 deg: median 0.048 99.9 % 1.89 largest 6.77
+v5 one seed, single members, change per .2 deg: median 0.033 99.9 % 0.24 largest 0.29
+flights 9000
+inputs noisy | served member sd at 36/50/64 km [[8.2, 5.1, 2.9], [5.3, 3.1, 1.8]]
+spikes left out of the fit, share 0.0154
+cell 0 n 1021 share of variance explained at 36/40/50/60 km u [0.15, 0.13, 0.04, 0.06] size factor 10/50/90 % [0.62 0.89 1.36]
+cell 3 n 1713 share of variance explained at 36/40/50/60 km u [0.13, 0.09, 0.05, 0.01] size factor 10/50/90 % [0.55 0.87 1.45]
+cell 6 n 882 share of variance explained at 36/40/50/60 km u [0.11, 0.09, 0.07, 0.04] size factor 10/50/90 % [0.52 0.85 1.46]
+flights 9000 | between belt centres 5067
+cell over cov, step 0 km | u   0.21 [ 0.09, 0.33] % between centres   0.32 [ 0.14, 0.51] | v  -0.07 [-0.19, 0.06] % between centres  -0.01 [-0.19, 0.19]
+cell over cov, step 1 km | u   0.02 [-0.03, 0.08] % between centres   0.07 [-0.00, 0.14] | v   0.02 [-0.03, 0.07] % between centres   0.04 [-0.02, 0.10]
+cell over cov, step 2 km | u  -0.00 [-0.06, 0.06] % between centres   0.02 [-0.06, 0.10] | v  -0.00 [-0.06, 0.05] % between centres   0.00 [-0.06, 0.08]
+cov | range 40-66 u v [0.83, 0.826] | roughness 2 km, 40-62 km u [1.02 1.03 1.01 1.02 1.01 1.07 1.05 1.08 1.07 1.04 1.12 1.1 ] v [0.99 0.96 1.03 0.99 0.98 1.   1.   1.01 1.03 1.05 1.03 1.08] | 1 km vector step 50/90/99/99.9 % [1.1, 1.03, 0.95, 0.75]
+cell | range 40-66 u v [0.829, 0.824] | roughness 2 km, 40-62 km u [1.01 1.02 1.   1.01 1.01 1.05 1.05 1.07 1.07 1.04 1.11 1.09] v [0.99 0.97 1.03 1.   0.99 1.   1.   1.02 1.03 1.05 1.03 1.07] | 1 km vector step 50/90/99/99.9 % [1.09, 1.02, 0.93, 0.74]

@@ -1,0 +1,290 @@
+[
+ {
+  "site": "ksc",
+  "t": "2022-01-15 06:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "ksc",
+  "t": "2022-01-15 06:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "ksc",
+  "t": "2022-07-15 18:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "ksc",
+  "t": "2022-07-15 18:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "ksc",
+  "t": "2023-04-10 12:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "ksc",
+  "t": "2023-04-10 12:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "ksc",
+  "t": "2023-10-20 00:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "ksc",
+  "t": "2023-10-20 00:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "wsmr",
+  "t": "2022-01-15 06:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "wsmr",
+  "t": "2022-01-15 06:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "wsmr",
+  "t": "2022-07-15 18:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "wsmr",
+  "t": "2022-07-15 18:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "wsmr",
+  "t": "2023-04-10 12:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "wsmr",
+  "t": "2023-04-10 12:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "wsmr",
+  "t": "2023-10-20 00:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "wsmr",
+  "t": "2023-10-20 00:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "kiruna",
+  "t": "2022-01-15 06:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "kiruna",
+  "t": "2022-01-15 06:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "kiruna",
+  "t": "2022-07-15 18:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "kiruna",
+  "t": "2022-07-15 18:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "kiruna",
+  "t": "2023-04-10 12:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "kiruna",
+  "t": "2023-04-10 12:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "kiruna",
+  "t": "2023-10-20 00:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "kiruna",
+  "t": "2023-10-20 00:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "kourou",
+  "t": "2022-01-15 06:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "kourou",
+  "t": "2022-01-15 06:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "kourou",
+  "t": "2022-07-15 18:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "kourou",
+  "t": "2022-07-15 18:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "kourou",
+  "t": "2023-04-10 12:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "kourou",
+  "t": "2023-04-10 12:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "kourou",
+  "t": "2023-10-20 00:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "kourou",
+  "t": "2023-10-20 00:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "mcmurdo",
+  "t": "2022-01-15 06:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "mcmurdo",
+  "t": "2022-01-15 06:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "mcmurdo",
+  "t": "2022-07-15 18:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "mcmurdo",
+  "t": "2022-07-15 18:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "mcmurdo",
+  "t": "2023-04-10 12:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "mcmurdo",
+  "t": "2023-04-10 12:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "mcmurdo",
+  "t": "2023-10-20 00:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "mcmurdo",
+  "t": "2023-10-20 00:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "denver",
+  "t": "2022-01-15 06:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "denver",
+  "t": "2022-01-15 06:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "denver",
+  "t": "2022-07-15 18:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "denver",
+  "t": "2022-07-15 18:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "denver",
+  "t": "2023-04-10 12:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "denver",
+  "t": "2023-04-10 12:00",
+  "realism": "flight",
+  "bad": []
+ },
+ {
+  "site": "denver",
+  "t": "2023-10-20 00:00",
+  "realism": "tables",
+  "bad": []
+ },
+ {
+  "site": "denver",
+  "t": "2023-10-20 00:00",
+  "realism": "flight",
+  "bad": []
+ }
+]

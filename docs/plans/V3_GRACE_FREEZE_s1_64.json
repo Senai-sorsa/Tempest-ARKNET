@@ -1,0 +1,298 @@
+{
+ "commit": "e39d3c9f2a1de0be18ffec0e3c37bb08f49026f2",
+ "max_year": 2023,
+ "files": {
+  "configs/rebuild/gx22le_s100.toml": {
+   "size": 6948,
+   "sha256": "8cfc0c3bd811e42f204f98596bc544f3ae4992c45623e9ce4232dc7bb7f55006"
+  },
+  "configs/rebuild/gx22le_s200.toml": {
+   "size": 7140,
+   "sha256": "ea86c772a6ba737295dc35ac5455c1b8e387cb4e4e85d121388a3393e1e83114"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/1991.npz": {
+   "size": 14206088,
+   "max_year": 1991,
+   "overlay": false,
+   "sha256": "4b1730179c8e8227ea28fb4b6b54b4d014296a39b5e3c710e00455647c1f1d55"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/1992.npz": {
+   "size": 14206211,
+   "max_year": 1992,
+   "overlay": false,
+   "sha256": "a52abaa030f841c26ed61e28396b19c8aaab7253b4b830e85b40d8cc5bdef239"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/1993.npz": {
+   "size": 14204462,
+   "max_year": 1993,
+   "overlay": false,
+   "sha256": "3e118cb3e14b6e9bdf919fc83965bebda0d502d4867b6bf86e2d4e35ab1a2c1f"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/1994.npz": {
+   "size": 14204356,
+   "max_year": 1994,
+   "overlay": false,
+   "sha256": "cb07c9305be45ac47c56cd4a4c036246a6d3f280d246b767f371e4a4dd27022a"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/1995.npz": {
+   "size": 14208193,
+   "max_year": 1995,
+   "overlay": false,
+   "sha256": "c75ee90a0af0411d34f871220cb07d67179f38b71a64bcd5edf78c5f571c3370"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/1996.npz": {
+   "size": 14208874,
+   "max_year": 1996,
+   "overlay": false,
+   "sha256": "9e29ec87dfb2d6bde3a56ddac06e782458bc943e0d79380f38010f0aa05e1e0b"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/1997.npz": {
+   "size": 14206513,
+   "max_year": 1997,
+   "overlay": false,
+   "sha256": "73dd6787cf9766d44884c15d4385ad8e70c115e44b7d2f04fae5a92b9b6e3ef9"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/1998.npz": {
+   "size": 14209078,
+   "max_year": 1998,
+   "overlay": false,
+   "sha256": "6733a44319b596f2927ef07e19704e47e322f315277ab89146d93addea1a81e8"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/1999.npz": {
+   "size": 14200746,
+   "max_year": 1999,
+   "overlay": false,
+   "sha256": "57205003c354dc6e1583a76b432d6320a18665dffb876eb96c928b99ee56fd04"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2000.npz": {
+   "size": 14201922,
+   "max_year": 2000,
+   "overlay": false,
+   "sha256": "f5f20cfdf296dc2e16ccc9ad26204a9d0451f8d49cb15afa874ad4023c39220e"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2001.npz": {
+   "size": 14201410,
+   "max_year": 2001,
+   "overlay": false,
+   "sha256": "6f1450185f17a4f986e75227603a4314ae5cfa9b1b09783e5960b465540673b4"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2002.npz": {
+   "size": 14207693,
+   "max_year": 2002,
+   "overlay": false,
+   "sha256": "64f92e8447fff2f57579545ea8de7496a54ba93ca2cf2ea3ded067316a3472e3"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2003.npz": {
+   "size": 14206228,
+   "max_year": 2003,
+   "overlay": false,
+   "sha256": "646229b8fbb9061977350802e78862b00e444b5310e23c81e37d7c8a8f99ee77"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2004.npz": {
+   "size": 14196480,
+   "max_year": 2004,
+   "overlay": false,
+   "sha256": "7a4da17e96a1014e197a0bb43a86e12c70694448ae8f5f50b599914e67399c47"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2005.npz": {
+   "size": 14166666,
+   "max_year": 2005,
+   "overlay": false,
+   "sha256": "4bb2513759a45a9bb4d07daa1e5e6496a7f9f52847ac4c5fdd64e9cba0c6845e"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2006.npz": {
+   "size": 14149285,
+   "max_year": 2006,
+   "overlay": false,
+   "sha256": "abd676313f19b1d05f0d62113031fdfbaa4be9993b370f50ff05d1c507bf5850"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2007.npz": {
+   "size": 14153535,
+   "max_year": 2007,
+   "overlay": false,
+   "sha256": "d8e64106efe2a0bd6e1c2b314aac112dce0cae57b33fe836f3c12267a9194f88"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2008.npz": {
+   "size": 14136350,
+   "max_year": 2008,
+   "overlay": false,
+   "sha256": "dba2f65c77f072596c57bc6bfe8090e4a611394752d8a4acb4c810afcebdc3cc"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2009.npz": {
+   "size": 14134970,
+   "max_year": 2009,
+   "overlay": false,
+   "sha256": "542f3b5acab922665ac86ce778c8b604e8db243df17c5f8caaff0530d28db257"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2010.npz": {
+   "size": 14153698,
+   "max_year": 2010,
+   "overlay": false,
+   "sha256": "4e8bf2646b664f13f42687e95579086dc4d8790b038ff0e659348ce5c0805a4d"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2011.npz": {
+   "size": 14150473,
+   "max_year": 2011,
+   "overlay": false,
+   "sha256": "c3a399a7b579afb47f935197062e9e4ccf918b5b74cc54a49fda5043cc58a3fd"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2012.npz": {
+   "size": 14154748,
+   "max_year": 2012,
+   "overlay": false,
+   "sha256": "e7c1eb795bdb23b4eb67eddc5c6b0ca4562e78d2e2ff595860bb3a757d56530f"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2013.npz": {
+   "size": 14143942,
+   "max_year": 2013,
+   "overlay": false,
+   "sha256": "a071ff41591e86130b912ae45000588708582594f263ad5631ddb7bf280bfdd5"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2014.npz": {
+   "size": 14155166,
+   "max_year": 2014,
+   "overlay": false,
+   "sha256": "c3ca4f996f9753a5124317e8aad95dc5ebcd14d79a4bf12677648f9e12db4d83"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2015.npz": {
+   "size": 14151064,
+   "max_year": 2015,
+   "overlay": false,
+   "sha256": "547fc1855f8068e1615149224f23647cd321b29f467418fdb973e2fd65e1bcad"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2016.npz": {
+   "size": 14142730,
+   "max_year": 2016,
+   "overlay": false,
+   "sha256": "3b5ba4df68e2d1f7c67d36b5583b7456e520d4a9413aa4bbb7aeafcf1235a5fa"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2017.npz": {
+   "size": 14139030,
+   "max_year": 2017,
+   "overlay": false,
+   "sha256": "97c1fa69da776965c68714f6feb7571a8f24838c5fefa795a425c62c6318cedb"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2018.npz": {
+   "size": 14128886,
+   "max_year": 2018,
+   "overlay": false,
+   "sha256": "3d4fc6752d156f22356f316587803aff43178ef793c98b9fb0651a6af0fb7d99"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2019.npz": {
+   "size": 14124314,
+   "max_year": 2019,
+   "overlay": false,
+   "sha256": "7743fecb27ed0c5ffef357322e52da064dd80e478b10a967afacf5487b71e0bf"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2020.npz": {
+   "size": 14128107,
+   "max_year": 2020,
+   "overlay": false,
+   "sha256": "21d8a67212f21158d94dff0a551a098089637b1cc0dffd274ddd1d7900a05b88"
+  },
+  "data/kit/v3/f1a/cache_f16_s1_31/2021.npz": {
+   "size": 14122514,
+   "max_year": 2021,
+   "overlay": false,
+   "sha256": "d14550aee00fd010a62100966c2d98eca9f96fa70886a2aaf4f57365c5f580df"
+  },
+  "data/train/depart_bank.npz": {
+   "size": 141800746,
+   "max_year": null,
+   "overlay": false,
+   "sha256": "90e34b9fec6ba287972dca5cfe4b342717a419c56c0b9337287a29febea4b78a"
+  },
+  "data/train/rebuild_balloon_ft_uvrhT1kdb.npz": {
+   "size": 688727234,
+   "max_year": 2021,
+   "overlay": false,
+   "sha256": "bfcc8ceed6c4e9ec5ff2a74c24fd5760a43c4ae790370424538851bcbb2493e9"
+  },
+  "data/train/rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ple16_ix.npz": {
+   "size": 448483520,
+   "max_year": null,
+   "overlay": true,
+   "sha256": "41087477b34482ad15693070920380851b2c7ffcb9ed73b0d0dd1b947a802e52"
+  },
+  "models/rebuild/i5e_base.pt": {
+   "size": 53507033,
+   "sha256": "1fe24514a23e07824a6cbe0c07a81d89edc6fd6e598bb3282958aa59dc4e176b"
+  }
+ },
+ "jobs": {
+  "scripts/global/v3_grace_gx22le.slurm": {
+   "defaults": {
+    "DATA": "data/train/rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ple16_ix.npz",
+    "CFG0": "configs/rebuild/gx22le_s100.toml",
+    "CFG1": "configs/rebuild/gx22le_s200.toml",
+    "CKPT": "500"
+   },
+   "sbatch": [
+    "--job-name=v3-gx22le",
+    "--partition=gpu --gres=gpu:a100:1 --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=64G",
+    "--time=12:00:00",
+    "--array=0-1",
+    "--signal=USR1@300",
+    "--output=logs/%x-%A_%a.out"
+   ]
+  },
+  "scripts/global/v3_grace_f1a.slurm": {
+   "defaults": {
+    "CACHE": "data/kit/v3/f1a/cache_f16_s1_31",
+    "FLAGS": "--train 1991 2019 --check 2020 2021 --t-from 2005 --t-from-uv-above 60000 --time-feat lst --seed 0",
+    "TAG": "f1a_grace_${SLURM_JOB_ID:-local}"
+   },
+   "sbatch": [
+    "--job-name=v3-f1a",
+    "--partition=medium --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=64G",
+    "--time=04:00:00",
+    "--signal=USR1@300",
+    "--output=logs/%x-%j.out"
+   ]
+  }
+ },
+ "configs": {
+  "configs/rebuild/gx22le_s100.toml": {
+   "seed": 100,
+   "members": 4,
+   "member_seeds": [
+    100,
+    101,
+    102,
+    103
+   ],
+   "steps": 3000
+  },
+  "configs/rebuild/gx22le_s200.toml": {
+   "seed": 200,
+   "members": 4,
+   "member_seeds": [
+    200,
+    201,
+    202,
+    203
+   ],
+   "steps": 3000
+  }
+ },
+ "expected_outputs": [
+  "runs/v3_grace/gx22le_s100.pt",
+  "runs/v3_grace/gx22le_s200.pt",
+  "data/kit/v3/f1a/<TAG>.json (f1a_train.py)"
+ ],
+ "parity": {
+  "ref": "docs/plans/V3_GRACE_PARITY_s1_63.txt",
+  "rule": "4-member mean at step 50 within 1 %",
+  "gpu_step50": {
+   "train": 1.4496,
+   "val": 1.1291
+  },
+  "cpu_step50": {
+   "train": 1.4529,
+   "val": 1.1284
+  }
+ },
+ "dirty_tracked": [
+  "results/G5/run.log"
+ ]
+}

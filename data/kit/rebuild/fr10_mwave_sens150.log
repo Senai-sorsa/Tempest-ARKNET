@@ -1,0 +1,20 @@
+candidates: 122 mountain (sdor >= 250 m), 50 flat (sdor <= 25 m), non-holdout land
+mtn: 6 stations with >= 30 ETIME ascents in dev and judge: USM00072476(308), USM00072489(257), USM00072376(246), USM00072572(228), USM00072388(219), USM00072597(185)
+flat: 5 stations with >= 30 ETIME ascents in dev and judge: USM00072202(1), USM00072250(2), USM00072240(2), USM00072233(2), USM00070026(3)
+v3 dev: floor 0.40 m/s  R_med 0.73 [0.57, 0.88]  pred mtn 0.255 flat 0.007  rho_st 0.87 rho_fl 0.39  {'ratio': True, 'flat': True, 'st_rank': np.True_, 'flight_rank': True} -> PASS
+v3 judge: floor 0.41 m/s  R_med 0.76 [0.57, 0.87]  pred mtn 0.286 flat 0.007  rho_st 0.94 rho_fl 0.40  {'ratio': True, 'flat': True, 'st_rank': np.True_, 'flight_rank': True} -> PASS
+   USM00072476 sdor   308 n  400 obs_exc 0.408 pred 0.272
+   USM00072489 sdor   257 n  400 obs_exc 0.597 pred 0.515
+   USM00072376 sdor   246 n  400 obs_exc 0.570 pred 0.490
+   USM00072572 sdor   228 n  400 obs_exc 0.436 pred 0.203
+   USM00072388 sdor   219 n  400 obs_exc 0.494 pred 0.300
+   USM00072597 sdor   185 n  400 obs_exc 0.252 pred 0.224
+v0 dev: floor 0.40 m/s  R_med 0.45 [0.35, 0.53]  pred mtn 0.154 flat 0.004  rho_st 0.87 rho_fl 0.39  {'ratio': False, 'flat': True, 'st_rank': np.True_, 'flight_rank': True} -> FAIL
+v0 judge: floor 0.41 m/s  R_med 0.45 [0.35, 0.53]  pred mtn 0.179 flat 0.004  rho_st 0.95 rho_fl 0.41  {'ratio': False, 'flat': True, 'st_rank': np.True_, 'flight_rank': True} -> FAIL
+   USM00072476 sdor   308 n  400 obs_exc 0.408 pred 0.164
+   USM00072489 sdor   257 n  400 obs_exc 0.597 pred 0.332
+   USM00072376 sdor   246 n  400 obs_exc 0.570 pred 0.303
+   USM00072572 sdor   228 n  400 obs_exc 0.436 pred 0.130
+   USM00072388 sdor   219 n  400 obs_exc 0.494 pred 0.195
+   USM00072597 sdor   185 n  400 obs_exc 0.252 pred 0.126
+chosen on dev: v3 (|log R| 0.316); judge verdict: PASS

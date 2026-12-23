@@ -1,0 +1,10 @@
+
+real obs data/kit/rebuild/ra77_asos_pad_2023.csv: 82 paired cases; empirical obs-error sd u/v/T 2.09 / 1.88 / 1.41
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_obs_eval.py", line 157, in <module>
+    main(sys.argv[1], dict(a.split("=", 1) for a in sys.argv[2:]))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_obs_eval.py", line 134, in main
+    print(f"\n== {scen} (obs <= {ztop:g} m), arm {arm}, {len(used)} cases {year}; reweighting ESS median {np.median(ess):.0f} of {M}")
+                                                                                                                                  ^
+UnboundLocalError: cannot access local variable 'M' where it is not associated with a value

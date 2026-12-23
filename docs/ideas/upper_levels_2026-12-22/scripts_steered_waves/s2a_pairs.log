@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<home>/Tempest-ARKNET\docs\ideas\upper_levels_2026-12-22\scripts_steered_waves\s2a_pairs.py", line 16, in <module>
+    G["T"].append(T[i]); G["X"].append(R[h, :3][..., :30].astype(np.float32)[np.arange(len(i)), :, :, j * 144 + x] if R.shape[2] < R.shape[3] else None); G["lat"].append(la[i]); G["lon"].append(lo[i]); G["day"].append(np.full(len(i), d.astype("datetime64[D]").astype(int))); G["hr"].append(sec[i]); G["pair"].append(np_ + np.repeat(np.arange(len(a)), 2)); np_ += len(a)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 10053 is out of bounds for axis 3 with size 30

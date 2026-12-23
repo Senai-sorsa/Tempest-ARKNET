@@ -1,0 +1,14 @@
+   AYM00089611 [12.4 10.9 11.1 11.5 12. ] runs 10 m max 18.7
+all    n 1054 gain 10-100: balloon 1.49 sd 1.94 runs 1.11 sd 1.66 below 5 % 0.037 above 95 % 0.107
+all    n 1054 gain 10-300: balloon 2.95 sd 3.30 runs 2.59 sd 3.10 below 5 % 0.050 above 95 % 0.075
+        10 m under .5 / 1 / 2 m/s: balloon [0.035, 0.096, 0.253] runs [0.018, 0.067, 0.221]; exactly 0: 0.006; 1 km under 1 / 2: 0.029 0.083 runs 0.017 0.067
+night  n 374 gain 10-100: balloon 1.78 sd 2.13 runs 1.27 sd 1.73 below 5 % 0.040 above 95 % 0.107
+night  n 374 gain 10-300: balloon 3.54 sd 3.49 runs 2.94 sd 3.25 below 5 % 0.040 above 95 % 0.067
+        10 m under .5 / 1 / 2 m/s: balloon [0.045, 0.134, 0.297] runs [0.02, 0.076, 0.247]; exactly 0: 0.013; 1 km under 1 / 2: 0.024 0.072 runs 0.016 0.064
+day    n 680 gain 10-100: balloon 1.33 sd 1.80 runs 1.02 sd 1.62 below 5 % 0.035 above 95 % 0.107
+day    n 680 gain 10-300: balloon 2.63 sd 3.14 runs 2.40 sd 3.00 below 5 % 0.056 above 95 % 0.079
+        10 m under .5 / 1 / 2 m/s: balloon [0.029, 0.075, 0.229] runs [0.017, 0.063, 0.208]; exactly 0: 0.001; 1 km under 1 / 2: 0.032 0.090 runs 0.018 0.068
+stations above 95 %: [('CHM00051644', 23, 0.43), ('USM00070361', 24, 0.33), ('INM00042182', 24, 0.33), ('USM00091285', 24, 0.25), ('UKM00003005', 24, 0.25), ('USM00072233', 24, 0.21), ('USM00070026', 24, 0.21), ('KSM00047155', 24, 0.21), ('SFM00068816', 23, 0.17), ('USM00074794', 24, 0.17)] stations 44
+the impossible report: SFM00068816 2022-07-30 00:00 [[-48.4, -58.4], [-7.9, -12.6], [0.8, -3.9], [1.6, -3.6]]
+u 10 m: raises our mean error by 2.37 %
+v 10 m: raises our mean error by 2.97 %

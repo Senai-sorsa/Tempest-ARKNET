@@ -1,0 +1,48 @@
+2026-11-17 02:57 22.V5 copula templates: 800 cases (0 skipped), 50 members, template sets with repeats (fewer than 199 complete balloons): 0 of the station / month / hour groups used
+source                vertical-corr error     CRPS u    v     T     shear p99 ratio per band        Ri<1 share per band
+  shipped              0.055                  4.717  4.749  1.916   0.70 0.91 0.76 0.78      0.657 0.294 0.173 0.062
+  V5a maps on          0.044                  4.723  4.743  1.923   0.70 0.92 0.81 0.79      0.657 0.333 0.246 0.100
+  V5b maps off         0.045                  4.722  4.745  1.923   0.77 1.02 0.95 0.84      0.671 0.349 0.278 0.117
+  gaussfull            0.041                  4.915  4.747  2.074   0.65 0.84 0.82 0.74      0.596 0.294 0.253 0.084
+  balloons             -                      -                       1.00 1.00 1.00 1.00             0.738 0.351 0.199 0.149
+V5a maps on: error 0.044; vs shipped -0.0107 [-0.0219, +0.0027]; vs gaussfull +0.0026 [-0.0089, +0.0155]; CRPS vs shipped u +0.11 % v -0.13 % T +0.35 %; limits: error <= 0.045 ok; vs gaussfull includes 0 or below ok; CRPS not worse than shipped by over 0.3 % FAIL; p99 12-18 km not worse ok; Ri<1 12-18 km not worse ok
+V5b maps off: error 0.045; vs shipped -0.0098 [-0.0213, +0.0047]; vs gaussfull +0.0035 [-0.0081, +0.0159]; CRPS vs shipped u +0.11 % v -0.09 % T +0.33 %; limits: error <= 0.045 ok; vs gaussfull includes 0 or below ok; CRPS not worse than shipped by over 0.3 % FAIL; p99 12-18 km not worse ok; Ri<1 12-18 km not worse ok
+VERDICT (pre-set rule): MISS
+Notes: development window (2024-25), EPZ / MAF; the tool is balloon-corrected here and the templates come from the same station's 1991-2020 balloons, so this is not a blind test. Sites without balloons (k-nearest stations) and the 2026 window are not run here. The 90 % interval reads the day-bootstrap 2.5-97.5 band of B9.boot (a little wider).
+
+2026-11-17 03:13 22.V5 copula templates (seed 2025192): 800 cases (0 skipped), 50 members, template sets with repeats (fewer than 199 complete balloons): 0 of the station / month / hour groups used
+source                vertical-corr error     CRPS u    v     T     shear p99 ratio per band        Ri<1 share per band
+  shipped              0.063                  4.662  4.584  1.866   0.70 0.92 0.80 0.79      0.664 0.297 0.165 0.059
+  V5a maps on          0.058                  4.706  4.587  1.875   0.69 0.92 0.85 0.80      0.665 0.333 0.237 0.095
+  V5b maps off         0.048                  4.707  4.590  1.874   0.76 1.02 0.99 0.84      0.679 0.349 0.268 0.112
+  gaussfull            0.035                  4.828  4.627  2.008   0.66 0.85 0.87 0.75      0.602 0.296 0.247 0.083
+  balloons             -                      -                       1.00 1.00 1.00 1.00             0.743 0.348 0.193 0.146
+V5a maps on: error 0.058; vs shipped -0.0055 [-0.0215, +0.0086]; vs gaussfull +0.0231 [+0.0001, +0.0348]; CRPS vs shipped u +0.94 % v +0.06 % T +0.45 %; limits: error <= 0.045 FAIL; vs gaussfull includes 0 or below FAIL; CRPS not worse than shipped by over 0.3 % FAIL; p99 12-18 km not worse ok; Ri<1 12-18 km not worse ok
+V5b maps off: error 0.048; vs shipped -0.0150 [-0.0270, +0.0035]; vs gaussfull +0.0136 [-0.0021, +0.0214]; CRPS vs shipped u +0.95 % v +0.11 % T +0.41 %; limits: error <= 0.045 FAIL; vs gaussfull includes 0 or below ok; CRPS not worse than shipped by over 0.3 % FAIL; p99 12-18 km not worse ok; Ri<1 12-18 km not worse ok
+VERDICT (pre-set rule): MISS
+Notes: development window (2024-25), EPZ / MAF; the tool is balloon-corrected here and the templates come from the same station's 1991-2020 balloons, so this is not a blind test. Sites without balloons (k-nearest stations) and the 2026 window are not run here. The 90 % interval reads the day-bootstrap 2.5-97.5 band of B9.boot (a little wider).
+
+2026-11-19 17:26 22.V5 copula templates (seed 0): 1800 cases (0 skipped), 50 members, template sets with repeats (fewer than 199 complete balloons): 0 of the station / month / hour groups used
+source                vertical-corr error     CRPS u    v     T     shear p99 ratio per band        Ri<1 share per band
+  shipped              0.048                  4.762  4.669  1.905   0.69 0.89 0.87 0.91      0.659 0.296 0.193 0.117
+  V5a maps on          0.035                  4.774  4.665  1.912   0.69 0.89 0.93 0.92      0.661 0.335 0.274 0.185
+  V5b maps off         0.037                  4.776  4.668  1.911   0.76 0.99 1.08 0.96      0.674 0.351 0.309 0.208
+  gaussfull            0.039                  4.944  4.712  2.051   0.64 0.81 0.83 0.74      0.598 0.295 0.252 0.085
+  balloons             -                      -                       1.00 1.00 1.00 1.00             0.730 0.348 0.198 0.152
+V5a maps on: error 0.035; vs shipped -0.0131 [-0.0196, -0.0013]; vs gaussfull -0.0041 [-0.0100, +0.0055]; CRPS vs shipped u +0.24 % v -0.10 % T +0.32 %; limits: error <= 0.045 ok; vs gaussfull includes 0 or below ok; CRPS not worse than shipped by over 0.3 % FAIL; p99 12-18 km not worse ok; Ri<1 12-18 km not worse ok
+V5b maps off: error 0.037; vs shipped -0.0113 [-0.0185, -0.0024]; vs gaussfull -0.0023 [-0.0091, +0.0084]; CRPS vs shipped u +0.29 % v -0.02 % T +0.30 %; limits: error <= 0.045 ok; vs gaussfull includes 0 or below ok; CRPS not worse than shipped by over 0.3 % ok; p99 12-18 km not worse ok; Ri<1 12-18 km not worse FAIL
+VERDICT (pre-set rule): MISS
+Notes: development window (2024-25), EPZ / MAF; the tool is balloon-corrected here and the templates come from the same station's 1991-2020 balloons, so this is not a blind test. Sites without balloons (k-nearest stations) and the 2026 window are not run here. The 90 % interval reads the day-bootstrap 2.5-97.5 band of B9.boot (a little wider).
+
+2026-11-19 17:36 22.V5 copula templates (seed 1): 1800 cases (0 skipped), 50 members, template sets with repeats (fewer than 199 complete balloons): 0 of the station / month / hour groups used
+source                vertical-corr error     CRPS u    v     T     shear p99 ratio per band        Ri<1 share per band
+  shipped              0.041                  4.727  4.604  1.907   0.69 0.91 0.89 0.93      0.661 0.295 0.191 0.116
+  V5a maps on          0.038                  4.746  4.605  1.913   0.69 0.90 0.94 0.93      0.662 0.333 0.270 0.181
+  V5b maps off         0.040                  4.748  4.608  1.912   0.76 1.00 1.08 0.98      0.676 0.349 0.305 0.204
+  gaussfull            0.038                  4.929  4.626  2.047   0.65 0.83 0.84 0.75      0.599 0.295 0.249 0.084
+  balloons             -                      -                       1.00 1.00 1.00 1.00             0.735 0.347 0.194 0.151
+V5a maps on: error 0.038; vs shipped -0.0022 [-0.0104, +0.0061]; vs gaussfull +0.0003 [-0.0096, +0.0095]; CRPS vs shipped u +0.41 % v +0.03 % T +0.31 %; limits: error <= 0.045 ok; vs gaussfull includes 0 or below ok; CRPS not worse than shipped by over 0.3 % FAIL; p99 12-18 km not worse ok; Ri<1 12-18 km not worse ok
+V5b maps off: error 0.040; vs shipped -0.0001 [-0.0103, +0.0101]; vs gaussfull +0.0024 [-0.0073, +0.0101]; CRPS vs shipped u +0.44 % v +0.10 % T +0.27 %; limits: error <= 0.045 ok; vs gaussfull includes 0 or below ok; CRPS not worse than shipped by over 0.3 % FAIL; p99 12-18 km not worse ok; Ri<1 12-18 km not worse FAIL
+VERDICT (pre-set rule): MISS
+Notes: development window (2024-25), EPZ / MAF; the tool is balloon-corrected here and the templates come from the same station's 1991-2020 balloons, so this is not a blind test. Sites without balloons (k-nearest stations) and the 2026 window are not run here. The 90 % interval reads the day-bootstrap 2.5-97.5 band of B9.boot (a little wider).
+

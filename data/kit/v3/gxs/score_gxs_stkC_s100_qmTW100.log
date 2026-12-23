@@ -1,0 +1,51 @@
+
+### V3 E: gxs_stkC_s100_qmTW100 vs gxs_stkC_s100 - DEV 2022-23  (n = 1056)
+
+             metric  gxs_stkC_s100 gxs_stkC_s100_qmTW100
+      crps u 0-1 km          2.599             +0.0% tie
+      crps u 1-5 km          3.677             +0.0% tie
+     crps u 5-12 km          6.331           +0.3% worse
+    crps u 12-18 km          4.994             +0.0% tie
+            vario u        120.938             +0.2% tie
+      crps v 0-1 km          2.549             +0.0% tie
+      crps v 1-5 km          3.627             +0.0% tie
+     crps v 5-12 km          6.098             +0.0% tie
+    crps v 12-18 km          4.835             +0.0% tie
+            vario v        110.408             -0.1% tie
+      crps T 0-1 km          2.023             +0.0% tie
+      crps T 1-5 km          1.974             +0.0% tie
+     crps T 5-12 km          1.950             +0.0% tie
+    crps T 12-18 km          1.903           +3.0% worse
+            vario T         35.128           +1.5% worse
+          minT_5_18          1.962             +0.3% tie
+        jetmax_5_16          5.924             +0.2% tie
+         ushear_0_1          2.691             +0.0% tie
+         vshear_0_1          2.678             +0.0% tie
+        bwind u low          2.724             +0.0% tie
+       bwind u high          3.583             +0.1% tie
+        bwind v low          2.742             -0.0% tie
+       bwind v high          3.493             +0.0% tie
+  tw spd>q90 0-1 km          0.267             +0.0% tie
+  tw spd>q90 1-5 km          0.356             +0.0% tie
+ tw spd>q90 5-12 km          0.614             -0.3% tie
+tw spd>q90 12-18 km          0.529             +0.1% tie
+    tw T>q90 0-1 km          0.199             +0.0% tie
+    tw T>q90 1-5 km          0.181             +0.0% tie
+   tw T>q90 5-12 km          0.181             +0.0% tie
+  tw T>q90 12-18 km          0.169             +0.9% tie
+    tw T<q10 0-1 km          0.239             +0.0% tie
+    tw T<q10 1-5 km          0.223             +0.0% tie
+   tw T<q10 5-12 km          0.190             +0.0% tie
+  tw T<q10 12-18 km          0.195           +3.8% worse
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gxs_stkC_s100  gxs_stkC_s100_qmTW100
+miss5-95 u          0.116                  0.118
+miss1-99 u          0.036                  0.037
+miss5-95 v          0.127                  0.130
+miss1-99 v          0.040                  0.041
+miss5-95 T          0.119                  0.121
+miss1-99 T          0.039                  0.042
+RESULT gxs_stkC_s100_qmTW100: worse ['crps T 12-18 km +3.0%', 'tw T<q10 12-18 km +3.8%'], target better []
+DONE gxs_stkC_s100_qmTW100 FAIL

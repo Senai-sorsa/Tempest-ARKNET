@@ -1,0 +1,7 @@
+u max |g fit - g left-out| = 0.037 max |a diff| = 0.032
+u beta / a / g at 14.0 km +0.38 / 0.77 / +0.62, 16.0 km +0.12 / 0.83 / +0.44, 18.0 km +0.03 / 0.90 / +0.32
+v max |g fit - g left-out| = 0.031 max |a diff| = 0.035
+v beta / a / g at 14.0 km +0.44 / 0.86 / +0.55, 16.0 km +0.19 / 0.82 / +0.46, 18.0 km +0.13 / 0.92 / +0.28
+T max |g fit - g left-out| = 0.076 max |a diff| = 0.031
+T beta / a / g at 14.0 km -0.16 / 0.93 / -0.36, 16.0 km -0.13 / 0.95 / -0.30, 18.0 km -0.09 / 0.97 / -0.26
+wrote data/kit/rebuild/px4_s2c_14f1920.npz

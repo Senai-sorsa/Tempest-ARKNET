@@ -1,0 +1,51 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 22%]
+...........F
+================================== FAILURES ===================================
+________________________ test_flags_off_matches_golden ________________________
+
+    def test_flags_off_matches_golden():
+        got = run()
+        want = json.load(open(GOLDEN, encoding="utf-8"))
+>       assert got == want
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:52: AssertionError
+============================== warnings summary ===============================
+tests/test_audit_2026_11_21.py::test_11_copula_constant_column_is_not_fully_correlated
+  C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+    c /= stddev[:, None]
+
+tests/test_audit_2026_11_21.py::test_11_copula_constant_column_is_not_fully_correlated
+  C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+    c /= stddev[None, :]
+
+tests/test_build_wdata_times.py::test_row_times_round_trip
+  C:\Users\Senai\Tempest-ARKNET\tests\test_build_wdata_times.py:15: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+    cond = features(lats, lons, np.zeros(len(times)), np.zeros(len(times)), times.dayofyear.to_numpy(), sh, times.year.to_numpy(),
+
+tests/test_cross_vario.py::test_cross_corr_loss_is_small_for_matching_coupling_and_has_gradient
+  C:\Users\Senai\Tempest-ARKNET\tests\test_cross_vario.py:56: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
+    assert float(good) < 0.01 < float(bad)
+
+tests/test_eesc_extrap.py::test_eesc_old_range_unchanged_and_2025_extrapolates
+  C:\Users\Senai\Tempest-ARKNET\tests\test_eesc_extrap.py:19: RuntimeWarning: EESC extrapolated 1.40 yr past the ODGI table end (limit 5 yr); refetch the table
+    v = EE.values(np.array(["2025-01-02", "2025-07-01", "2026-06-01"], "datetime64[s]"))
+
+tests/test_era5_local_multi.py::test_day_and_night_stores_join_to_all_hours
+tests/test_era5_local_multi.py::test_day_and_night_stores_join_to_all_hours
+  C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\zarr\api\asynchronous.py:260: ZarrUserWarning: Consolidated metadata is currently not part in the Zarr format 3 specification. It may not be supported by other zarr implementations and may change in the future.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_flags_off.py::test_flags_off_matches_golden - AssertionErro...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 227 passed, 7 warnings in 141.18s (0:02:21)

@@ -1,0 +1,37 @@
+cases 627 stations 44
+sp median, members and balloons: 100467.1171875 100669.2381093381
+check: ln p 18 km summed from 16 km against reported, %: [-0.12 -0.01  0.11]
+served
+  surface p  bias +0.08 rmse 0.72 spread 0.72 err/spread 1.00 below5 0.062 above95 0.030 station bias sd 0.25 CRPS 0.353 %
+  p 5 km     bias -0.01 rmse 1.07 spread 1.21 err/spread 0.89 below5 0.030 above95 0.049 station bias sd 0.51 CRPS 0.517 %
+  p 10 km    bias -0.00 rmse 1.69 spread 1.93 err/spread 0.88 below5 0.026 above95 0.059 station bias sd 0.73 CRPS 0.852 %
+  p 16 km    bias +0.14 rmse 1.66 spread 1.98 err/spread 0.84 below5 0.018 above95 0.029 station bias sd 0.97 CRPS 0.805 %
+  p 18 km    bias +0.30 rmse 1.81 spread 2.14 err/spread 0.86 below5 0.014 above95 0.008 station bias sd 1.14 CRPS 0.812 %
+  rho 0.5 km bias +0.29 rmse 1.59 spread 1.45 err/spread 1.12 below5 0.099 above95 0.045 station bias sd 0.78 CRPS 0.847 %
+  rho 2 km   bias +0.26 rmse 1.25 spread 1.17 err/spread 1.08 below5 0.099 above95 0.029 station bias sd 0.52 CRPS 0.676 %
+  rho 5 km   bias +0.06 rmse 1.05 spread 0.83 err/spread 1.27 below5 0.105 above95 0.088 station bias sd 0.38 CRPS 0.561 %
+  rho 10 km  bias +0.00 rmse 2.22 spread 2.22 err/spread 1.00 below5 0.057 above95 0.072 station bias sd 0.87 CRPS 1.012 %
+  rho 16 km  bias -0.12 rmse 2.20 spread 2.33 err/spread 0.94 below5 0.051 above95 0.088 station bias sd 0.78 CRPS 1.238 %
+fixedps
+  surface p  bias +0.08 rmse 0.72 spread 0.00 err/spread 37850671131987.46 below5 0.534 above95 0.466 station bias sd 0.25 CRPS 0.498 % | vs served +41.2 [+39.0,+43.5]
+  p 5 km     bias -0.01 rmse 1.07 spread 0.82 err/spread 1.31 below5 0.077 above95 0.115 station bias sd 0.51 CRPS 0.524 % | vs served +1.4 [-0.3,+3.0]
+  p 10 km    bias -0.00 rmse 1.69 spread 1.61 err/spread 1.05 below5 0.045 above95 0.067 station bias sd 0.73 CRPS 0.849 % | vs served -0.4 [-1.3,+0.6]
+  p 16 km    bias +0.14 rmse 1.66 spread 1.80 err/spread 0.93 below5 0.026 above95 0.030 station bias sd 0.96 CRPS 0.797 % | vs served -0.9 [-1.6,-0.2]
+  p 18 km    bias +0.30 rmse 1.81 spread 2.01 err/spread 0.92 below5 0.022 above95 0.011 station bias sd 1.14 CRPS 0.805 % | vs served -0.8 [-1.4,-0.2]
+  rho 0.5 km bias +0.29 rmse 1.59 spread 1.24 err/spread 1.31 below5 0.161 above95 0.064 station bias sd 0.78 CRPS 0.858 % | vs served +1.4 [+0.6,+2.1]
+  rho 2 km   bias +0.26 rmse 1.25 spread 1.07 err/spread 1.19 below5 0.121 above95 0.062 station bias sd 0.52 CRPS 0.680 % | vs served +0.6 [-0.1,+1.3]
+  rho 5 km   bias +0.06 rmse 1.05 spread 0.79 err/spread 1.33 below5 0.129 above95 0.116 station bias sd 0.38 CRPS 0.570 % | vs served +1.6 [+0.7,+2.5]
+  rho 10 km  bias +0.00 rmse 2.22 spread 1.90 err/spread 1.17 below5 0.081 above95 0.107 station bias sd 0.87 CRPS 1.019 % | vs served +0.7 [-0.1,+1.4]
+  rho 16 km  bias -0.12 rmse 2.20 spread 2.08 err/spread 1.06 below5 0.057 above95 0.094 station bias sd 0.78 CRPS 1.230 % | vs served -0.6 [-1.2,-0.1]
+swap
+  surface p  bias +0.08 rmse 0.72 spread 0.72 err/spread 1.00 below5 0.062 above95 0.030 station bias sd 0.25 CRPS 0.353 % | vs served +0.0 [+0.0,+0.0]
+  p 5 km     bias -0.01 rmse 1.07 spread 1.10 err/spread 0.98 below5 0.035 above95 0.037 station bias sd 0.51 CRPS 0.516 % | vs served -0.1 [-1.1,+0.9]
+  p 10 km    bias -0.00 rmse 1.69 spread 1.77 err/spread 0.96 below5 0.032 above95 0.037 station bias sd 0.73 CRPS 0.849 % | vs served -0.4 [-1.0,+0.3]
+  p 16 km    bias +0.14 rmse 1.66 spread 1.94 err/spread 0.86 below5 0.019 above95 0.026 station bias sd 0.96 CRPS 0.802 % | vs served -0.3 [-1.0,+0.4]
+  p 18 km    bias +0.30 rmse 1.81 spread 2.14 err/spread 0.86 below5 0.018 above95 0.011 station bias sd 1.14 CRPS 0.815 % | vs served +0.4 [-0.2,+1.1]
+  rho 0.5 km bias +0.29 rmse 1.59 spread 1.44 err/spread 1.13 below5 0.093 above95 0.048 station bias sd 0.78 CRPS 0.846 % | vs served -0.0 [-0.7,+0.6]
+  rho 2 km   bias +0.26 rmse 1.25 spread 1.30 err/spread 0.98 below5 0.081 above95 0.038 station bias sd 0.52 CRPS 0.675 % | vs served -0.2 [-1.0,+0.6]
+  rho 5 km   bias +0.06 rmse 1.05 spread 1.07 err/spread 0.98 below5 0.072 above95 0.072 station bias sd 0.38 CRPS 0.557 % | vs served -0.6 [-1.7,+0.5]
+  rho 10 km  bias +0.00 rmse 2.22 spread 2.03 err/spread 1.09 below5 0.065 above95 0.072 station bias sd 0.87 CRPS 1.016 % | vs served +0.3 [-0.3,+0.9]
+  rho 16 km  bias -0.12 rmse 2.20 spread 2.20 err/spread 1.00 below5 0.049 above95 0.085 station bias sd 0.78 CRPS 1.233 % | vs served -0.3 [-0.8,+0.1]
+worst stations, surface p bias hPa (n, elev): [(9.6, 'AYM00089532', 1, 23.78920555114746), (6.4, 'AYM00089611', 2, 38.9730224609375), (6.4, 'AYM00089664', 5, 6.148898601531982), (4.5, 'GMM00010618', 9, 375.8589782714844), (4.2, 'BRM00083566', 12, 833.9450073242188), (4.1, 'USM00070361', 24, 15.000035285949707), (3.9, 'AYM00089062', 14, 6.720919132232666), (3.6, 'SHM00068906', 8, 52.58715057373047), (3.0, 'JAM00047582', 8, 5.875265598297119), (-2.8, 'RSM00024688', 4, 738.5634155273438)]

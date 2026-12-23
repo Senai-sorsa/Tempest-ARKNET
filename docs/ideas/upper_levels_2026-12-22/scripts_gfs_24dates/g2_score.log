@@ -1,0 +1,165 @@
+
+##### lead 24 h, dates 24, rows MLS 9600 SABER 8549 balloons 8257, winter-pole rows 2779
+T
+  MLS                    20-34 km dates 24 chain  1.87 cov 0.91 | gfs34  -51.0 [-53.7, -48.1] 100% cov 0.95 | blend  -51.3 [-53.7, -48.8] 100% cov 0.94 | blendpole  -53.4 [-55.6, -50.9] 100% cov 0.98
+  MLS                    34-50 km dates 24 chain  3.70 cov 0.92 | gfs34  -45.0 [-50.3, -39.6] 100% cov 0.91 | blend  -51.8 [-56.7, -47.0] 100% cov 0.89 | blendpole  -50.8 [-55.8, -45.9] 100% cov 0.90
+  MLS                    50-60 km dates 23 chain  5.12 cov 0.93 | gfs34  -17.6 [-22.3, -12.8] 100% cov 0.90 | blend  -18.1 [-22.7, -13.3] 100% cov 0.90 | blendpole  -17.4 [-21.9, -12.9] 100% cov 0.88
+  MLS                    60-70 km dates 23 chain  5.44 cov 0.92 | gfs34  -15.8 [-22.6, -8.9]  87% cov 0.90 | blend  -16.1 [-23.0, -9.3]  83% cov 0.89 | blendpole  -14.6 [-21.4, -7.8]  83% cov 0.87
+  MLS                    36-70 km dates 24 chain  5.26 cov 0.92 | gfs34  -25.5 [-31.2, -19.8] 100% cov 0.90 | blend  -29.9 [-35.6, -24.5] 100% cov 0.88 | blendpole  -29.1 [-34.7, -23.7] 100% cov 0.87
+  SABER                  20-34 km dates 24 chain  1.91 cov 0.91 | gfs34  -40.0 [-42.3, -37.5] 100% cov 0.87 | blend  -41.5 [-43.8, -39.0] 100% cov 0.87 | blendpole  -34.6 [-37.3, -31.7] 100% cov 0.89
+  SABER                  34-50 km dates 24 chain  3.70 cov 0.92 | gfs34  -45.6 [-51.4, -40.4] 100% cov 0.89 | blend  -50.0 [-55.5, -44.8] 100% cov 0.89 | blendpole  -49.6 [-55.2, -44.4] 100% cov 0.91
+  SABER                  50-60 km dates 20 chain  5.94 cov 0.89 | gfs34  -14.7 [-21.8, -6.8]  85% cov 0.82 | blend  -13.1 [-20.6, -4.4]  80% cov 0.81 | blendpole  -13.6 [-20.3, -5.8]  85% cov 0.80
+  SABER                  60-70 km dates 20 chain  6.61 cov 0.87 | gfs34  -12.7 [-20.4, -5.1]  65% cov 0.84 | blend   -9.4 [-19.2, +1.4]  75% cov 0.79 | blendpole   -9.2 [-17.8, +0.0]  70% cov 0.78
+  SABER                  36-70 km dates 20 chain  6.20 cov 0.90 | gfs34  -24.2 [-31.5, -17.6] 100% cov 0.86 | blend  -26.4 [-34.5, -18.8]  90% cov 0.84 | blendpole  -26.4 [-33.9, -19.2]  95% cov 0.82
+  balloons               20-34 km dates 24 chain  1.56 cov 0.94 | gfs34  -43.1 [-46.1, -39.4] 100% cov 0.93 | blend  -42.9 [-45.9, -39.4] 100% cov 0.93 | blendpole  -41.6 [-44.9, -37.9] 100% cov 0.96
+  balloons               34-50 km dates 24 chain  2.78 cov 0.92 | gfs34  -51.2 [-59.4, -42.9] 100% cov 0.84 | blend  -54.0 [-61.1, -46.4] 100% cov 0.86 | blendpole  -53.5 [-60.9, -45.7] 100% cov 0.93
+  balloons, test stations 20-34 km dates 24 chain  1.65 cov 0.94 | gfs34  -45.1 [-49.5, -40.3] 100% cov 0.93 | blend  -44.3 [-48.5, -39.8] 100% cov 0.93 | blendpole  -43.7 [-48.2, -38.7] 100% cov 0.96
+  balloons, test stations 34-50 km dates 23 chain  2.98 cov 0.89 | gfs34  -53.8 [-61.3, -43.2]  91% cov 0.82 | blend  -55.4 [-62.3, -46.0]  96% cov 0.86 | blendpole  -55.7 [-62.4, -45.9]  96% cov 0.92
+  MLS winter pole        20-34 km dates 20 chain  3.59 cov 0.72 | gfs34  -71.9 [-75.9, -66.9] 100% cov 0.92 | blend  -70.0 [-73.9, -65.1] 100% cov 0.90 | blendpole  -73.4 [-76.8, -69.3] 100% cov 0.96
+  MLS winter pole        34-50 km dates 20 chain  5.88 cov 0.90 | gfs34  -42.1 [-49.8, -33.5] 100% cov 0.91 | blend  -50.5 [-57.7, -42.8] 100% cov 0.89 | blendpole  -50.1 [-57.4, -42.3] 100% cov 0.89
+  MLS winter pole        50-60 km dates 19 chain  5.87 cov 0.95 | gfs34  -18.5 [-24.2, -13.0]  95% cov 0.94 | blend  -18.2 [-24.1, -12.5] 100% cov 0.94 | blendpole  -18.0 [-23.3, -12.7]  95% cov 0.92
+  MLS winter pole        60-70 km dates 19 chain  6.11 cov 0.94 | gfs34  -18.3 [-26.4, -10.1]  84% cov 0.93 | blend  -16.7 [-24.9, -8.9]  84% cov 0.92 | blendpole  -16.3 [-24.3, -8.2]  84% cov 0.91
+  MLS winter pole        36-70 km dates 20 chain  5.99 cov 0.94 | gfs34  -26.3 [-32.8, -19.5] 100% cov 0.93 | blend  -30.1 [-36.7, -23.5] 100% cov 0.91 | blendpole  -29.7 [-36.3, -23.2] 100% cov 0.90
+  SABER winter pole      20-34 km dates 20 chain  4.12 cov 0.65 | gfs34  -64.8 [-70.8, -57.4] 100% cov 0.79 | blend  -63.4 [-69.2, -56.6] 100% cov 0.76 | blendpole  -63.3 [-69.1, -56.4] 100% cov 0.82
+  SABER winter pole      34-50 km dates 20 chain  6.66 cov 0.89 | gfs34  -42.8 [-53.0, -34.8] 100% cov 0.89 | blend  -48.8 [-58.4, -40.8] 100% cov 0.87 | blendpole  -49.0 [-58.5, -41.2] 100% cov 0.88
+  SABER winter pole      50-60 km dates 14 chain  6.53 cov 0.94 | gfs34  -17.8 [-24.4, -11.8]  86% cov 0.91 | blend  -16.3 [-23.2, -10.0]  86% cov 0.91 | blendpole  -16.7 [-23.1, -10.5]  86% cov 0.89
+  SABER winter pole      60-70 km dates 14 chain  7.11 cov 0.91 | gfs34  -15.9 [-23.6, -8.4]  71% cov 0.90 | blend  -12.5 [-21.3, -4.3]  79% cov 0.87 | blendpole  -12.6 [-20.3, -5.1]  71% cov 0.86
+  SABER winter pole      36-70 km dates 14 chain  6.82 cov 0.93 | gfs34  -25.9 [-33.4, -20.4] 100% cov 0.91 | blend  -27.8 [-36.0, -21.6] 100% cov 0.89 | blendpole  -28.0 [-35.7, -22.2] 100% cov 0.87
+  blend weights, mean over dates: 20 km b -0.1 w1 0.94 w2 0.00; 28 km b +0.3 w1 0.94 w2 0.00; 36 km b -0.4 w1 0.60 w2 0.39; 44 km b +1.1 w1 0.65 w2 0.39; 52 km b +0.9 w1 0.13 w2 0.90; 60 km b -1.9 w1 -0.11 w2 1.01; 68 km b -1.9 w1 -0.15 w2 0.90; 76 km b +0.8 w1 -0.13 w2 0.89
+u balance
+  balance                20-34 km dates 24 chain  4.18 cov 0.90 | gfs34  -40.2 [-42.7, -37.3] 100% cov 0.90 | blend  -42.9 [-45.1, -40.4] 100% cov 0.90 | blendpole  -38.9 [-41.4, -36.3] 100% cov 0.96
+  balance                34-50 km dates 24 chain  8.44 cov 0.88 | gfs34  -48.4 [-53.0, -43.4] 100% cov 0.89 | blend  -54.4 [-58.4, -49.7] 100% cov 0.89 | blendpole  -52.8 [-56.9, -48.2] 100% cov 0.91
+  balance                50-60 km dates 20 chain  8.73 cov 0.94 | gfs34  -12.7 [-21.2, -2.8]  75% cov 0.92 | blend  -24.2 [-31.9, -17.9]  85% cov 0.89 | blendpole  -23.5 [-30.6, -17.5]  85% cov 0.88
+  balance                60-70 km dates 20 chain  6.83 cov 0.95 | gfs34   -4.1 [-14.7, +4.8]  55% cov 0.91 | blend   -8.1 [-15.1, -0.9]  90% cov 0.88 | blendpole   -5.9 [-12.9, +1.5]  75% cov 0.83
+  balance                36-70 km dates 24 chain  9.20 cov 0.90 | gfs34  -31.0 [-38.0, -24.0]  96% cov 0.90 | blend  -39.2 [-45.1, -33.6] 100% cov 0.88 | blendpole  -38.4 [-44.4, -32.3] 100% cov 0.87
+  balance winter pole    20-34 km dates 20 chain  6.50 cov 0.76 | gfs34  -43.0 [-49.0, -36.0]  95% cov 0.79 | blend  -43.1 [-48.5, -37.4] 100% cov 0.78 | blendpole  -44.8 [-50.2, -39.1] 100% cov 0.90
+  balance winter pole    34-50 km dates 20 chain 12.01 cov 0.85 | gfs34  -48.4 [-55.6, -41.5] 100% cov 0.87 | blend  -53.9 [-60.5, -46.7] 100% cov 0.86 | blendpole  -54.0 [-60.6, -46.9] 100% cov 0.88
+  balance winter pole    50-60 km dates 13 chain 10.71 cov 0.95 | gfs34  -15.0 [-21.7, -10.5]  85% cov 0.95 | blend  -24.1 [-33.6, -16.0]  77% cov 0.91 | blendpole  -22.7 [-30.6, -15.6]  77% cov 0.88
+  balance winter pole    60-70 km dates 13 chain  8.12 cov 0.96 | gfs34   -5.0 [-19.0, +6.3]  54% cov 0.96 | blend   -4.8 [-15.3, +7.5]  85% cov 0.88 | blendpole   -1.7 [-10.9, +8.3]  62% cov 0.84
+  balance winter pole    36-70 km dates 20 chain 11.11 cov 0.90 | gfs34  -34.0 [-41.0, -28.0] 100% cov 0.91 | blend  -40.0 [-47.4, -33.4] 100% cov 0.88 | blendpole  -39.0 [-46.4, -32.6] 100% cov 0.87
+u MERRA-2
+  MERRA-2                20-34 km dates 24 chain  4.31 cov 0.90 | gfs34  -62.9 [-65.4, -60.5] 100% cov 0.92 | blend  -62.9 [-64.9, -60.9] 100% cov 0.91 | blendpole  -63.2 [-65.5, -61.0] 100% cov 0.90
+  MERRA-2                34-50 km dates 24 chain  9.13 cov 0.89 | gfs34  -62.6 [-65.9, -58.9] 100% cov 0.91 | blend  -71.1 [-73.8, -67.8] 100% cov 0.90 | blendpole  -71.0 [-73.8, -67.6] 100% cov 0.88
+  MERRA-2                50-60 km dates 20 chain 10.46 cov 0.90 | gfs34  -17.5 [-25.5, -7.3]  80% cov 0.90 | blend  -29.1 [-37.5, -20.8]  95% cov 0.89 | blendpole  -28.5 [-37.0, -19.6]  90% cov 0.89
+  MERRA-2                60-70 km dates 20 chain  8.46 cov 0.91 | gfs34  -10.9 [-19.4, -0.7]  70% cov 0.86 | blend  -10.9 [-19.8, -1.6]  70% cov 0.85 | blendpole   -8.4 [-18.3, +2.4]  60% cov 0.82
+  MERRA-2                36-70 km dates 24 chain 10.55 cov 0.89 | gfs34  -37.4 [-43.8, -31.2]  96% cov 0.88 | blend  -49.8 [-57.0, -43.3] 100% cov 0.87 | blendpole  -49.0 [-56.3, -42.2] 100% cov 0.85
+  MERRA-2 winter pole    20-34 km dates 20 chain  6.05 cov 0.79 | gfs34  -76.9 [-79.6, -74.2] 100% cov 0.93 | blend  -75.1 [-77.5, -72.5] 100% cov 0.90 | blendpole  -76.7 [-79.0, -74.2] 100% cov 0.90
+  MERRA-2 winter pole    34-50 km dates 20 chain 12.92 cov 0.87 | gfs34  -59.0 [-64.5, -53.9] 100% cov 0.91 | blend  -73.5 [-77.9, -69.2] 100% cov 0.90 | blendpole  -73.3 [-77.7, -69.0] 100% cov 0.88
+  MERRA-2 winter pole    50-60 km dates 13 chain 13.06 cov 0.93 | gfs34  -17.8 [-25.6, -9.9]  92% cov 0.92 | blend  -26.5 [-35.9, -19.2]  92% cov 0.89 | blendpole  -24.7 [-33.8, -16.6]  92% cov 0.88
+  MERRA-2 winter pole    60-70 km dates 13 chain 10.04 cov 0.95 | gfs34  -10.3 [-21.7, +3.2]  77% cov 0.92 | blend   -8.5 [-19.6, +3.3]  69% cov 0.89 | blendpole   -4.7 [-18.2, +10.8]  62% cov 0.83
+  MERRA-2 winter pole    36-70 km dates 20 chain 12.62 cov 0.92 | gfs34  -39.3 [-46.8, -33.0] 100% cov 0.91 | blend  -51.5 [-60.6, -44.4] 100% cov 0.89 | blendpole  -50.4 [-59.9, -42.7] 100% cov 0.87
+u balloons
+  balloons               20-34 km dates 24 chain  3.44 cov 0.90 | gfs34  -47.4 [-51.4, -42.7] 100% cov 0.92 | blend  -47.7 [-51.3, -43.7] 100% cov 0.92 | blendpole  -47.6 [-51.5, -43.2] 100% cov 0.93
+  balloons               34-50 km dates 24 chain  5.84 cov 0.91 | gfs34  -60.0 [-65.9, -53.0] 100% cov 0.92 | blend  -58.9 [-64.5, -52.4] 100% cov 0.91 | blendpole  -59.4 [-65.1, -52.6] 100% cov 0.92
+  balloons, test st.     20-34 km dates 24 chain  3.70 cov 0.89 | gfs34  -50.0 [-54.6, -44.9] 100% cov 0.92 | blend  -49.4 [-53.7, -44.8] 100% cov 0.91 | blendpole  -49.9 [-54.4, -45.1] 100% cov 0.92
+  balloons, test st.     34-50 km dates 24 chain  6.19 cov 0.93 | gfs34  -63.3 [-72.0, -53.0] 100% cov 0.92 | blend  -57.2 [-67.5, -45.6] 100% cov 0.89 | blendpole  -58.5 [-69.0, -46.3] 100% cov 0.91
+v balance
+  balance                20-34 km dates 24 chain  2.94 cov 0.91 | gfs34  -18.9 [-24.1, -13.5]  83% cov 0.91 | blend  -24.6 [-28.0, -20.8] 100% cov 0.91 | blendpole  -13.4 [-17.9, -8.6]  83% cov 0.96
+  balance                34-50 km dates 24 chain  6.03 cov 0.84 | gfs34  -34.3 [-40.4, -28.8] 100% cov 0.88 | blend  -42.3 [-46.1, -38.3] 100% cov 0.87 | blendpole  -41.0 [-46.0, -36.2] 100% cov 0.89
+  balance                50-60 km dates 20 chain  7.62 cov 0.79 | gfs34  -13.4 [-18.0, -6.2]  55% cov 0.90 | blend  -26.1 [-32.1, -19.3]  75% cov 0.85 | blendpole  -27.0 [-34.4, -17.6]  65% cov 0.85
+  balance                60-70 km dates 20 chain  6.30 cov 0.77 | gfs34   -8.8 [-12.5, -3.1]  55% cov 0.91 | blend  -14.2 [-19.4, -7.5]  60% cov 0.84 | blendpole  -13.0 [-19.6, -3.9]  55% cov 0.85
+  balance                36-70 km dates 24 chain  7.83 cov 0.78 | gfs34  -26.5 [-32.0, -22.0] 100% cov 0.89 | blend  -34.8 [-39.6, -30.6] 100% cov 0.84 | blendpole  -36.5 [-42.3, -31.2] 100% cov 0.85
+  balance winter pole    20-34 km dates 20 chain  6.60 cov 0.72 | gfs34  -35.8 [-42.7, -27.6]  95% cov 0.77 | blend  -31.9 [-37.1, -26.1]  95% cov 0.73 | blendpole  -37.1 [-42.9, -30.3] 100% cov 0.89
+  balance winter pole    34-50 km dates 20 chain  9.99 cov 0.79 | gfs34  -38.4 [-46.7, -31.9] 100% cov 0.83 | blend  -44.0 [-48.9, -39.2] 100% cov 0.80 | blendpole  -47.6 [-53.8, -41.9] 100% cov 0.85
+  balance winter pole    50-60 km dates 13 chain 10.48 cov 0.78 | gfs34  -10.7 [-16.8, -0.1]  46% cov 0.85 | blend  -23.9 [-31.1, -14.9]  77% cov 0.80 | blendpole  -25.9 [-34.5, -13.4]  54% cov 0.80
+  balance winter pole    60-70 km dates 13 chain  8.74 cov 0.72 | gfs34   -7.8 [-11.7, -0.6]  54% cov 0.85 | blend  -12.9 [-19.2, -4.7]  54% cov 0.75 | blendpole  -12.2 [-19.6, -1.3]  54% cov 0.78
+  balance winter pole    36-70 km dates 20 chain  9.99 cov 0.78 | gfs34  -25.8 [-33.4, -20.3] 100% cov 0.85 | blend  -34.0 [-40.2, -29.0] 100% cov 0.80 | blendpole  -36.2 [-43.1, -30.3] 100% cov 0.82
+v MERRA-2
+  MERRA-2                20-34 km dates 24 chain  2.45 cov 0.91 | gfs34  -56.9 [-59.7, -53.6] 100% cov 0.90 | blend  -57.4 [-59.6, -54.9] 100% cov 0.90 | blendpole  -57.2 [-59.7, -54.4] 100% cov 0.92
+  MERRA-2                34-50 km dates 24 chain  5.89 cov 0.89 | gfs34  -53.0 [-56.5, -49.6] 100% cov 0.89 | blend  -67.3 [-70.1, -64.5] 100% cov 0.88 | blendpole  -66.9 [-69.8, -63.9] 100% cov 0.89
+  MERRA-2                50-60 km dates 20 chain  9.37 cov 0.87 | gfs34  -14.1 [-19.7, -7.0]  75% cov 0.86 | blend  -36.8 [-41.6, -31.3]  95% cov 0.88 | blendpole  -36.0 [-40.4, -31.2]  90% cov 0.85
+  MERRA-2                60-70 km dates 20 chain  9.74 cov 0.84 | gfs34   -8.0 [-12.4, -2.5]  70% cov 0.87 | blend  -15.4 [-21.9, -7.2]  80% cov 0.90 | blendpole  -11.5 [-18.6, -3.9]  70% cov 0.84
+  MERRA-2                36-70 km dates 24 chain  9.34 cov 0.87 | gfs34  -28.7 [-34.7, -23.6] 100% cov 0.87 | blend  -47.7 [-54.5, -41.9] 100% cov 0.88 | blendpole  -46.2 [-53.6, -40.6] 100% cov 0.85
+  MERRA-2 winter pole    20-34 km dates 20 chain  5.21 cov 0.75 | gfs34  -78.8 [-81.8, -74.9] 100% cov 0.89 | blend  -77.0 [-79.5, -73.6] 100% cov 0.86 | blendpole  -78.3 [-81.2, -74.6] 100% cov 0.91
+  MERRA-2 winter pole    34-50 km dates 20 chain 10.36 cov 0.87 | gfs34  -51.4 [-57.4, -46.3] 100% cov 0.87 | blend  -71.7 [-75.8, -67.6] 100% cov 0.88 | blendpole  -71.5 [-75.9, -67.2] 100% cov 0.88
+  MERRA-2 winter pole    50-60 km dates 13 chain 11.56 cov 0.94 | gfs34  -11.0 [-18.4, -1.3]  69% cov 0.90 | blend  -35.3 [-41.7, -27.0]  92% cov 0.92 | blendpole  -34.8 [-40.4, -27.6]  92% cov 0.89
+  MERRA-2 winter pole    60-70 km dates 13 chain 11.53 cov 0.90 | gfs34   -6.0 [-12.2, +0.6]  69% cov 0.91 | blend  -11.3 [-20.0, -0.7]  69% cov 0.90 | blendpole   -7.3 [-16.4, +2.0]  62% cov 0.86
+  MERRA-2 winter pole    36-70 km dates 20 chain 11.10 cov 0.91 | gfs34  -29.4 [-37.8, -23.3] 100% cov 0.89 | blend  -49.2 [-59.0, -41.9] 100% cov 0.90 | blendpole  -48.0 [-58.3, -40.7] 100% cov 0.87
+v balloons
+  balloons               20-34 km dates 24 chain  2.46 cov 0.91 | gfs34  -31.6 [-36.7, -26.2] 100% cov 0.91 | blend  -32.1 [-36.9, -26.9] 100% cov 0.91 | blendpole  -30.4 [-35.8, -24.8] 100% cov 0.94
+  balloons               34-50 km dates 24 chain  3.94 cov 0.91 | gfs34  -41.2 [-49.2, -33.4] 100% cov 0.90 | blend  -41.2 [-48.8, -33.7] 100% cov 0.89 | blendpole  -37.6 [-46.5, -28.2] 100% cov 0.95
+  balloons, test st.     20-34 km dates 24 chain  2.57 cov 0.90 | gfs34  -32.5 [-37.6, -27.2] 100% cov 0.90 | blend  -32.4 [-37.1, -27.8] 100% cov 0.90 | blendpole  -31.0 [-36.1, -26.0] 100% cov 0.95
+  balloons, test st.     34-50 km dates 24 chain  4.05 cov 0.93 | gfs34  -42.7 [-56.6, -24.1]  88% cov 0.95 | blend  -42.1 [-53.2, -27.5]  92% cov 0.89 | blendpole  -39.8 [-51.7, -26.5]  92% cov 0.97
+
+##### lead 120 h, dates 24, rows MLS 9600 SABER 8549 balloons 8257, winter-pole rows 2779
+T
+  MLS                    20-34 km dates 24 chain  1.88 cov 0.91 | gfs34  -42.0 [-45.3, -38.3] 100% cov 0.94 | blend  -41.6 [-44.5, -38.3] 100% cov 0.93 | blendpole  -40.9 [-43.5, -37.9] 100% cov 0.97
+  MLS                    34-50 km dates 24 chain  3.72 cov 0.92 | gfs34  -32.2 [-37.8, -26.1]  96% cov 0.91 | blend  -34.4 [-39.6, -28.9] 100% cov 0.90 | blendpole  -31.2 [-36.2, -25.7] 100% cov 0.92
+  MLS                    50-60 km dates 23 chain  5.18 cov 0.93 | gfs34  -15.7 [-20.2, -11.1] 100% cov 0.90 | blend  -14.7 [-19.2, -10.0]  91% cov 0.90 | blendpole  -13.5 [-17.5, -9.3]  87% cov 0.87
+  MLS                    60-70 km dates 23 chain  5.46 cov 0.92 | gfs34  -15.0 [-22.2, -8.6]  87% cov 0.90 | blend  -13.7 [-21.3, -6.6]  78% cov 0.89 | blendpole  -12.1 [-18.9, -5.5]  83% cov 0.87
+  MLS                    36-70 km dates 24 chain  5.30 cov 0.92 | gfs34  -20.5 [-25.9, -14.8]  92% cov 0.90 | blend  -20.1 [-25.7, -14.5]  92% cov 0.89 | blendpole  -19.3 [-24.5, -14.0]  92% cov 0.88
+  SABER                  20-34 km dates 24 chain  1.92 cov 0.91 | gfs34  -29.7 [-32.9, -26.2] 100% cov 0.87 | blend  -34.2 [-37.1, -31.0] 100% cov 0.88 | blendpole  -24.5 [-27.8, -20.9] 100% cov 0.92
+  SABER                  34-50 km dates 24 chain  3.72 cov 0.92 | gfs34  -34.7 [-40.0, -29.1] 100% cov 0.91 | blend  -35.4 [-40.3, -30.5] 100% cov 0.90 | blendpole  -32.2 [-36.9, -27.3] 100% cov 0.93
+  SABER                  50-60 km dates 19 chain  5.90 cov 0.89 | gfs34  -12.9 [-19.0, -6.8]  84% cov 0.83 | blend  -10.9 [-17.2, -4.7]  84% cov 0.82 | blendpole  -11.8 [-17.1, -6.9]  89% cov 0.81
+  SABER                  60-70 km dates 19 chain  6.62 cov 0.88 | gfs34  -12.3 [-19.3, -5.1]  79% cov 0.84 | blend   -7.5 [-16.8, +3.1]  68% cov 0.80 | blendpole   -7.4 [-14.9, +1.0]  68% cov 0.79
+  SABER                  36-70 km dates 19 chain  6.20 cov 0.89 | gfs34  -20.4 [-26.6, -14.5]  95% cov 0.86 | blend  -18.4 [-25.0, -11.6]  89% cov 0.85 | blendpole  -18.6 [-24.4, -13.1]  89% cov 0.84
+  balloons               20-34 km dates 24 chain  1.58 cov 0.94 | gfs34  -34.8 [-38.3, -31.3] 100% cov 0.93 | blend  -35.2 [-38.3, -31.8] 100% cov 0.93 | blendpole  -31.8 [-35.5, -27.8] 100% cov 0.97
+  balloons               34-50 km dates 24 chain  2.77 cov 0.92 | gfs34  -40.0 [-47.2, -32.6] 100% cov 0.92 | blend  -42.2 [-48.5, -36.0] 100% cov 0.91 | blendpole  -36.5 [-43.6, -28.6] 100% cov 0.97
+  balloons               36-70 km dates  5 chain  7.31 cov 0.80 | gfs34  -57.6 [-74.6, -36.7] 100% cov 0.80 | blend  -62.4 [-85.3, -36.6] 100% cov 0.80 | blendpole  -63.0 [-86.2, -36.9] 100% cov 0.80
+  balloons, test stations 20-34 km dates 24 chain  1.66 cov 0.94 | gfs34  -36.2 [-40.8, -31.2] 100% cov 0.93 | blend  -35.4 [-39.6, -30.8] 100% cov 0.93 | blendpole  -33.3 [-38.2, -28.2] 100% cov 0.97
+  balloons, test stations 34-50 km dates 23 chain  2.95 cov 0.89 | gfs34  -37.0 [-47.6, -25.4]  87% cov 0.89 | blend  -37.0 [-46.5, -25.8]  96% cov 0.87 | blendpole  -34.3 [-43.8, -22.5]  87% cov 0.96
+  MLS winter pole        20-34 km dates 20 chain  3.63 cov 0.72 | gfs34  -59.9 [-65.2, -52.9] 100% cov 0.86 | blend  -57.0 [-62.1, -50.2] 100% cov 0.82 | blendpole  -60.8 [-65.3, -55.0] 100% cov 0.94
+  MLS winter pole        34-50 km dates 20 chain  5.93 cov 0.90 | gfs34  -30.9 [-39.2, -21.3]  90% cov 0.89 | blend  -31.6 [-39.4, -22.6]  95% cov 0.87 | blendpole  -31.6 [-39.3, -22.6]  95% cov 0.90
+  MLS winter pole        50-60 km dates 19 chain  5.90 cov 0.95 | gfs34  -16.2 [-22.3, -10.7]  95% cov 0.94 | blend  -14.8 [-20.6, -9.4]  89% cov 0.93 | blendpole  -14.4 [-19.2, -9.6]  89% cov 0.91
+  MLS winter pole        60-70 km dates 19 chain  6.11 cov 0.93 | gfs34  -16.8 [-25.5, -9.0]  84% cov 0.93 | blend  -13.8 [-22.3, -5.6]  74% cov 0.92 | blendpole  -13.5 [-21.7, -5.5]  79% cov 0.90
+  MLS winter pole        36-70 km dates 20 chain  6.01 cov 0.94 | gfs34  -21.0 [-28.0, -14.2]  90% cov 0.93 | blend  -20.0 [-27.3, -13.1]  85% cov 0.91 | blendpole  -19.7 [-26.5, -13.2]  90% cov 0.90
+  SABER winter pole      20-34 km dates 20 chain  4.18 cov 0.65 | gfs34  -53.0 [-59.8, -44.0] 100% cov 0.73 | blend  -52.2 [-58.6, -43.9] 100% cov 0.71 | blendpole  -53.0 [-59.6, -44.9] 100% cov 0.82
+  SABER winter pole      34-50 km dates 20 chain  6.67 cov 0.89 | gfs34  -32.7 [-41.5, -24.9] 100% cov 0.88 | blend  -31.8 [-39.9, -24.9] 100% cov 0.86 | blendpole  -32.2 [-40.5, -25.3] 100% cov 0.88
+  SABER winter pole      50-60 km dates 14 chain  6.47 cov 0.94 | gfs34  -15.3 [-22.2, -9.0]  93% cov 0.92 | blend  -13.7 [-20.6, -7.5]  86% cov 0.91 | blendpole  -14.4 [-20.6, -8.4]  86% cov 0.90
+  SABER winter pole      60-70 km dates 14 chain  7.13 cov 0.91 | gfs34  -15.5 [-24.2, -7.9]  86% cov 0.90 | blend  -10.5 [-20.1, -1.8]  71% cov 0.87 | blendpole  -10.8 [-18.7, -3.5]  71% cov 0.86
+  SABER winter pole      36-70 km dates 14 chain  6.81 cov 0.93 | gfs34  -21.5 [-28.7, -15.9]  93% cov 0.91 | blend  -19.2 [-26.5, -13.3]  93% cov 0.89 | blendpole  -19.5 [-26.1, -14.2] 100% cov 0.88
+  blend weights, mean over dates: 20 km b +0.0 w1 0.88 w2 0.00; 28 km b +0.5 w1 0.88 w2 0.00; 36 km b -0.8 w1 0.44 w2 0.47; 44 km b +0.2 w1 0.19 w2 0.69; 52 km b +0.9 w1 0.06 w2 0.94; 60 km b -1.5 w1 -0.03 w2 0.92; 68 km b -1.5 w1 -0.06 w2 0.93; 76 km b +0.6 w1 -0.11 w2 0.83
+u balance
+  balance                20-34 km dates 24 chain  4.23 cov 0.90 | gfs34  -37.9 [-40.6, -35.1] 100% cov 0.90 | blend  -40.4 [-42.7, -37.9] 100% cov 0.90 | blendpole  -35.8 [-38.4, -33.2] 100% cov 0.96
+  balance                34-50 km dates 24 chain  8.49 cov 0.88 | gfs34  -43.5 [-48.3, -38.7] 100% cov 0.89 | blend  -46.3 [-50.5, -42.1] 100% cov 0.89 | blendpole  -44.5 [-48.9, -40.1] 100% cov 0.91
+  balance                50-60 km dates 22 chain  8.92 cov 0.95 | gfs34  -13.2 [-21.0, -4.5]  68% cov 0.92 | blend  -20.0 [-26.7, -13.7]  82% cov 0.89 | blendpole  -19.4 [-24.9, -13.5]  77% cov 0.88
+  balance                60-70 km dates 22 chain  6.83 cov 0.95 | gfs34   -4.9 [-14.1, +4.2]  55% cov 0.91 | blend   -9.2 [-14.9, -3.6]  86% cov 0.87 | blendpole   -7.9 [-12.7, -3.3]  86% cov 0.84
+  balance                36-70 km dates 24 chain  9.29 cov 0.91 | gfs34  -28.1 [-34.3, -21.3]  96% cov 0.90 | blend  -32.0 [-36.8, -27.8] 100% cov 0.88 | blendpole  -31.4 [-36.4, -26.9] 100% cov 0.87
+  balance winter pole    20-34 km dates 20 chain  6.70 cov 0.76 | gfs34  -40.7 [-46.3, -34.4] 100% cov 0.78 | blend  -40.7 [-45.9, -35.4] 100% cov 0.78 | blendpole  -42.5 [-47.4, -37.4] 100% cov 0.90
+  balance winter pole    34-50 km dates 20 chain 12.18 cov 0.85 | gfs34  -43.7 [-50.7, -36.9] 100% cov 0.87 | blend  -45.0 [-52.2, -38.2] 100% cov 0.85 | blendpole  -45.1 [-52.1, -38.1] 100% cov 0.87
+  balance winter pole    50-60 km dates 15 chain 10.84 cov 0.95 | gfs34  -15.2 [-21.5, -10.3]  80% cov 0.96 | blend  -20.0 [-28.6, -11.2]  67% cov 0.91 | blendpole  -18.4 [-25.5, -10.9]  73% cov 0.89
+  balance winter pole    60-70 km dates 15 chain  8.06 cov 0.96 | gfs34   -4.9 [-18.0, +7.1]  53% cov 0.96 | blend   -6.5 [-14.8, +3.0]  87% cov 0.88 | blendpole   -3.9 [-10.5, +3.2]  87% cov 0.84
+  balance winter pole    36-70 km dates 20 chain 11.21 cov 0.91 | gfs34  -31.1 [-37.4, -25.1]  95% cov 0.91 | blend  -33.2 [-39.2, -27.9] 100% cov 0.88 | blendpole  -32.2 [-38.1, -27.1] 100% cov 0.86
+u MERRA-2
+  MERRA-2                20-34 km dates 24 chain  4.38 cov 0.90 | gfs34  -53.3 [-55.9, -50.8] 100% cov 0.91 | blend  -53.5 [-55.5, -51.7] 100% cov 0.91 | blendpole  -52.9 [-55.2, -50.8] 100% cov 0.93
+  MERRA-2                34-50 km dates 24 chain  9.16 cov 0.89 | gfs34  -53.9 [-57.7, -49.9] 100% cov 0.90 | blend  -55.0 [-58.5, -51.5] 100% cov 0.90 | blendpole  -54.8 [-58.2, -51.2] 100% cov 0.91
+  MERRA-2                50-60 km dates 22 chain 10.60 cov 0.90 | gfs34  -17.3 [-25.3, -8.9]  68% cov 0.89 | blend  -19.5 [-26.8, -12.3]  73% cov 0.88 | blendpole  -19.5 [-27.6, -11.2]  64% cov 0.89
+  MERRA-2                60-70 km dates 22 chain  8.50 cov 0.90 | gfs34  -11.1 [-18.6, -2.3]  68% cov 0.85 | blend  -10.2 [-17.9, -1.9]  68% cov 0.84 | blendpole   -8.4 [-17.1, +1.0]  68% cov 0.81
+  MERRA-2                36-70 km dates 24 chain 10.62 cov 0.89 | gfs34  -33.5 [-39.6, -27.7] 100% cov 0.88 | blend  -35.2 [-41.2, -30.2] 100% cov 0.87 | blendpole  -34.7 [-41.2, -28.8] 100% cov 0.87
+  MERRA-2 winter pole    20-34 km dates 20 chain  6.37 cov 0.77 | gfs34  -64.4 [-67.8, -60.6] 100% cov 0.87 | blend  -62.5 [-66.1, -58.4] 100% cov 0.84 | blendpole  -63.8 [-67.0, -60.1] 100% cov 0.89
+  MERRA-2 winter pole    34-50 km dates 20 chain 13.04 cov 0.88 | gfs34  -52.0 [-57.8, -46.6] 100% cov 0.90 | blend  -53.5 [-59.3, -48.3] 100% cov 0.88 | blendpole  -53.1 [-58.8, -48.0] 100% cov 0.89
+  MERRA-2 winter pole    50-60 km dates 15 chain 13.21 cov 0.93 | gfs34  -17.5 [-24.9, -9.2]  87% cov 0.92 | blend  -17.2 [-25.0, -9.0]  80% cov 0.89 | blendpole  -15.8 [-23.9, -6.5]  73% cov 0.89
+  MERRA-2 winter pole    60-70 km dates 15 chain  9.95 cov 0.95 | gfs34  -10.2 [-21.1, +3.4]  80% cov 0.91 | blend   -8.2 [-19.0, +4.5]  67% cov 0.89 | blendpole   -4.5 [-17.2, +11.3]  73% cov 0.83
+  MERRA-2 winter pole    36-70 km dates 20 chain 12.68 cov 0.92 | gfs34  -35.6 [-43.5, -29.2] 100% cov 0.91 | blend  -36.2 [-44.4, -30.0] 100% cov 0.89 | blendpole  -35.1 [-43.8, -27.5] 100% cov 0.87
+u balloons
+  balloons               20-34 km dates 24 chain  3.49 cov 0.90 | gfs34  -38.8 [-43.0, -34.2] 100% cov 0.92 | blend  -39.6 [-42.9, -35.7] 100% cov 0.91 | blendpole  -38.9 [-42.7, -34.5] 100% cov 0.94
+  balloons               34-50 km dates 24 chain  5.81 cov 0.90 | gfs34  -51.3 [-57.6, -44.1] 100% cov 0.93 | blend  -50.6 [-56.0, -44.5] 100% cov 0.91 | blendpole  -50.1 [-56.3, -43.2] 100% cov 0.94
+  balloons, test st.     20-34 km dates 24 chain  3.76 cov 0.89 | gfs34  -42.7 [-47.4, -37.3] 100% cov 0.92 | blend  -42.5 [-46.7, -37.7] 100% cov 0.91 | blendpole  -42.6 [-47.1, -37.5] 100% cov 0.94
+  balloons, test st.     34-50 km dates 24 chain  6.37 cov 0.91 | gfs34  -57.1 [-64.4, -48.3] 100% cov 0.92 | blend  -52.6 [-63.1, -40.6] 100% cov 0.91 | blendpole  -52.4 [-62.3, -40.7] 100% cov 0.94
+v balance
+  balance                20-34 km dates 24 chain  2.91 cov 0.91 | gfs34  -15.6 [-21.0, -9.9]  83% cov 0.90 | blend  -22.7 [-26.5, -19.1] 100% cov 0.90 | blendpole  -10.7 [-15.6, -5.5]  79% cov 0.96
+  balance                34-50 km dates 24 chain  5.99 cov 0.84 | gfs34  -31.9 [-37.6, -26.5] 100% cov 0.88 | blend  -37.1 [-41.5, -32.8] 100% cov 0.86 | blendpole  -34.5 [-39.8, -29.2] 100% cov 0.90
+  balance                50-60 km dates 22 chain  7.67 cov 0.79 | gfs34  -14.0 [-19.0, -5.2]  55% cov 0.89 | blend  -17.0 [-22.0, -11.9]  73% cov 0.87 | blendpole  -14.6 [-20.9, -6.7]  68% cov 0.88
+  balance                60-70 km dates 22 chain  6.39 cov 0.77 | gfs34   -9.3 [-13.8, -1.8]  45% cov 0.90 | blend  -10.2 [-14.0, -5.2]  68% cov 0.86 | blendpole   -8.3 [-13.1, -0.8]  59% cov 0.86
+  balance                36-70 km dates 24 chain  7.84 cov 0.79 | gfs34  -25.9 [-31.1, -21.3]  96% cov 0.88 | blend  -28.2 [-34.3, -23.6] 100% cov 0.85 | blendpole  -28.1 [-35.0, -22.9] 100% cov 0.87
+  balance winter pole    20-34 km dates 20 chain  6.59 cov 0.71 | gfs34  -32.7 [-40.3, -23.4]  90% cov 0.75 | blend  -29.9 [-36.0, -23.3] 100% cov 0.72 | blendpole  -35.0 [-41.6, -27.2]  95% cov 0.89
+  balance winter pole    34-50 km dates 20 chain 10.02 cov 0.79 | gfs34  -37.0 [-43.8, -30.3] 100% cov 0.82 | blend  -38.2 [-44.4, -32.0] 100% cov 0.78 | blendpole  -40.0 [-47.2, -32.6] 100% cov 0.84
+  balance winter pole    50-60 km dates 15 chain 10.65 cov 0.78 | gfs34  -11.7 [-18.1, +0.4]  53% cov 0.84 | blend  -14.3 [-21.0, -7.4]  73% cov 0.80 | blendpole  -11.0 [-19.0, -0.9]  53% cov 0.82
+  balance winter pole    60-70 km dates 15 chain  8.81 cov 0.72 | gfs34   -9.3 [-14.1, -0.5]  60% cov 0.85 | blend   -9.7 [-14.9, -4.3]  67% cov 0.78 | blendpole   -7.9 [-13.3, +0.2]  60% cov 0.79
+  balance winter pole    36-70 km dates 20 chain 10.05 cov 0.78 | gfs34  -25.5 [-32.2, -19.8] 100% cov 0.84 | blend  -27.2 [-35.3, -21.5] 100% cov 0.80 | blendpole  -26.9 [-35.8, -20.2] 100% cov 0.82
+v MERRA-2
+  MERRA-2                20-34 km dates 24 chain  2.52 cov 0.91 | gfs34  -41.4 [-45.2, -37.0] 100% cov 0.91 | blend  -43.1 [-46.2, -39.7] 100% cov 0.91 | blendpole  -37.9 [-41.4, -34.2] 100% cov 0.97
+  MERRA-2                34-50 km dates 24 chain  5.91 cov 0.89 | gfs34  -42.7 [-47.0, -38.3] 100% cov 0.89 | blend  -47.2 [-51.5, -42.4] 100% cov 0.89 | blendpole  -44.6 [-49.3, -39.5] 100% cov 0.92
+  MERRA-2                50-60 km dates 22 chain  9.45 cov 0.86 | gfs34  -13.3 [-18.7, -5.3]  59% cov 0.85 | blend  -17.4 [-26.7, -6.2]  77% cov 0.88 | blendpole  -14.0 [-23.2, -3.0]  73% cov 0.85
+  MERRA-2                60-70 km dates 22 chain  9.66 cov 0.85 | gfs34   -8.0 [-12.5, -2.3]  68% cov 0.87 | blend   -9.5 [-15.4, -2.6]  77% cov 0.88 | blendpole   -4.8 [-12.1, +3.3]  64% cov 0.81
+  MERRA-2                36-70 km dates 24 chain  9.36 cov 0.87 | gfs34  -25.6 [-30.9, -20.4] 100% cov 0.87 | blend  -30.2 [-37.9, -22.8]  96% cov 0.88 | blendpole  -27.5 [-35.7, -19.8]  96% cov 0.86
+  MERRA-2 winter pole    20-34 km dates 20 chain  5.50 cov 0.73 | gfs34  -57.0 [-64.3, -49.0] 100% cov 0.77 | blend  -55.9 [-61.8, -49.0] 100% cov 0.76 | blendpole  -57.5 [-63.7, -50.3] 100% cov 0.89
+  MERRA-2 winter pole    34-50 km dates 20 chain 10.48 cov 0.87 | gfs34  -44.0 [-50.0, -38.1] 100% cov 0.86 | blend  -48.0 [-55.2, -41.4] 100% cov 0.84 | blendpole  -47.1 [-55.1, -39.6] 100% cov 0.87
+  MERRA-2 winter pole    50-60 km dates 15 chain 11.64 cov 0.94 | gfs34  -11.4 [-18.4, -1.7]  60% cov 0.89 | blend  -10.1 [-21.2, +2.9]  67% cov 0.87 | blendpole   -6.7 [-17.2, +5.4]  53% cov 0.86
+  MERRA-2 winter pole    60-70 km dates 15 chain 11.47 cov 0.91 | gfs34   -7.4 [-13.9, -0.8]  73% cov 0.91 | blend   -5.6 [-13.2, +2.6]  73% cov 0.90 | blendpole   -1.8 [-12.5, +7.6]  73% cov 0.85
+  MERRA-2 winter pole    36-70 km dates 20 chain 11.17 cov 0.91 | gfs34  -26.7 [-34.2, -21.0] 100% cov 0.89 | blend  -28.9 [-39.4, -19.8]  95% cov 0.87 | blendpole  -26.6 [-37.8, -16.9]  95% cov 0.86
+v balloons
+  balloons               20-34 km dates 24 chain  2.53 cov 0.91 | gfs34  -24.5 [-29.8, -19.1] 100% cov 0.91 | blend  -25.3 [-30.3, -20.2] 100% cov 0.91 | blendpole  -22.7 [-28.4, -16.8] 100% cov 0.96
+  balloons               34-50 km dates 24 chain  3.99 cov 0.91 | gfs34  -31.3 [-41.5, -22.1] 100% cov 0.90 | blend  -31.7 [-40.4, -23.8] 100% cov 0.90 | blendpole  -27.5 [-37.6, -17.6]  96% cov 0.94
+  balloons, test st.     20-34 km dates 24 chain  2.58 cov 0.91 | gfs34  -23.0 [-28.8, -17.4] 100% cov 0.90 | blend  -24.1 [-29.4, -19.3] 100% cov 0.91 | blendpole  -21.7 [-27.3, -16.5] 100% cov 0.96
+  balloons, test st.     34-50 km dates 24 chain  4.01 cov 0.93 | gfs34  -32.6 [-47.2, -14.4]  75% cov 0.94 | blend  -33.1 [-44.4, -18.3]  83% cov 0.91 | blendpole  -29.9 [-42.6, -15.9]  79% cov 0.95

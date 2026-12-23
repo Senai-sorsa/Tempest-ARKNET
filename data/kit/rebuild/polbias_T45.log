@@ -1,0 +1,19 @@
+columns: ['case', 'station', 'lat', 'lon', 'elev', 'time_utc', 'year']
+### t42_vortex_fast
+  N DJF n= 50  1-5km bias -0.08 sd/rmse 1.02 | 5-12km bias -0.12 sd/rmse 0.97 | 12-18km bias +0.05 sd/rmse 1.00 | 18-30km bias -1.84 sd/rmse 0.80
+  N MAM n= 52  1-5km bias +0.55 sd/rmse 1.06 | 5-12km bias +0.70 sd/rmse 0.89 | 12-18km bias -0.33 sd/rmse 0.84 | 18-30km bias -1.75 sd/rmse 0.78
+  N JJA n= 42  1-5km bias -0.35 sd/rmse 1.00 | 5-12km bias -0.07 sd/rmse 0.92 | 12-18km bias +0.26 sd/rmse 0.83 | 18-30km bias +0.14 sd/rmse 1.16
+  N SON n= 48  1-5km bias -0.41 sd/rmse 1.09 | 5-12km bias +0.32 sd/rmse 0.92 | 12-18km bias +0.24 sd/rmse 0.88 | 18-30km bias +0.31 sd/rmse 1.02
+  S DJF n= 33  1-5km bias +0.46 sd/rmse 1.03 | 5-12km bias +1.58 sd/rmse 0.89 | 12-18km bias +1.69 sd/rmse 0.64 | 18-30km bias -0.28 sd/rmse 0.85
+  S MAM n= 26  1-5km bias -0.65 sd/rmse 1.08 | 5-12km bias +0.24 sd/rmse 1.03 | 12-18km bias +0.03 sd/rmse 1.05 | 18-30km bias -0.11 sd/rmse 1.04
+  S JJA n= 45  1-5km bias -0.33 sd/rmse 0.92 | 5-12km bias -0.30 sd/rmse 1.03 | 12-18km bias +0.50 sd/rmse 1.11 | 18-30km bias +0.27 sd/rmse 1.05
+  S SON n= 40  1-5km bias +0.83 sd/rmse 0.99 | 5-12km bias +1.03 sd/rmse 1.00 | 12-18km bias +1.15 sd/rmse 1.01 | 18-30km bias +1.15 sd/rmse 1.08
+### t45_spd_tail
+  N DJF n= 50  1-5km bias -0.14 sd/rmse 1.02 | 5-12km bias -0.04 sd/rmse 0.97 | 12-18km bias +0.18 sd/rmse 1.01 | 18-30km bias -1.71 sd/rmse 0.81
+  N MAM n= 52  1-5km bias +0.34 sd/rmse 1.04 | 5-12km bias +0.69 sd/rmse 0.89 | 12-18km bias -0.17 sd/rmse 0.87 | 18-30km bias -1.65 sd/rmse 0.80
+  N JJA n= 42  1-5km bias -0.48 sd/rmse 0.98 | 5-12km bias -0.18 sd/rmse 0.91 | 12-18km bias +0.18 sd/rmse 0.84 | 18-30km bias +0.06 sd/rmse 1.29
+  N SON n= 48  1-5km bias -0.24 sd/rmse 1.07 | 5-12km bias +0.23 sd/rmse 0.92 | 12-18km bias +0.18 sd/rmse 0.87 | 18-30km bias +0.31 sd/rmse 1.04
+  S DJF n= 33  1-5km bias +0.44 sd/rmse 0.97 | 5-12km bias +1.58 sd/rmse 0.86 | 12-18km bias +1.77 sd/rmse 0.64 | 18-30km bias -0.27 sd/rmse 0.93
+  S MAM n= 26  1-5km bias -0.41 sd/rmse 1.05 | 5-12km bias +0.33 sd/rmse 1.00 | 12-18km bias +0.09 sd/rmse 1.04 | 18-30km bias -0.08 sd/rmse 1.08
+  S JJA n= 45  1-5km bias -0.22 sd/rmse 0.93 | 5-12km bias -0.13 sd/rmse 1.04 | 12-18km bias +0.60 sd/rmse 1.12 | 18-30km bias +0.19 sd/rmse 1.09
+  S SON n= 40  1-5km bias +0.90 sd/rmse 0.97 | 5-12km bias +1.11 sd/rmse 1.00 | 12-18km bias +1.33 sd/rmse 1.02 | 18-30km bias +1.27 sd/rmse 1.12

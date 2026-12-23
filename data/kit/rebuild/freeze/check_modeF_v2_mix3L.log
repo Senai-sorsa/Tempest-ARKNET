@@ -1,0 +1,2 @@
+arms ONNX vs torch max rel |d| 8.47e-07 on 50 DEV-2022 rows; lead bands match the eval rule; clim arm off 0-2 d
+PASS

@@ -1,0 +1,27 @@
+  truth from cache data/kit/v3/v3_17_truth_cache.npz
+  16 km extrapolated from 17-18 km in 10062 profiles (71% tropical)
+profiles 25280, complete 16-70 km 25280 (100.0%); dropped by |lat| < 23.5: 0
+  MSIS ...
+  H picked on Jan-Jun: E3 10.0 km, E4 10.0 km
+
+== T MAE (K), July-December 2023, by band (oracle 16-18 km state)
+  band          E0      E1      E2      E3      E4      E5
+  19-22       4.32    1.26    2.18    2.04    1.26    1.26
+  23-26       8.63    1.90    3.13    2.71    1.90    1.90
+  27-30      11.47    2.49    3.93    3.11    2.49    2.49
+  32-34      13.30    3.19    4.88    3.67    3.19    3.19
+  36-50      12.83    6.56    6.11    4.63    4.48    4.73
+  52-70      11.22   15.28   10.75   10.67   10.61   10.24
+  72-78      13.20   15.62    7.71    7.36    7.35    7.27
+
+  R1 T 19-34: E1 vs E0 -76.66 % (CI -77.76 .. -75.39)
+  R1 wind vector error 19-34: W1 vs W0 -55.44 % (CI -56.55 .. -54.45); W0 15.00 m/s, W1 6.68 m/s
+  strat_ext 20-member CRPS T: 1.489 vs default (deterministic MAE) 8.877
+  strat_ext 20-member CRPS u: 3.502 vs default (deterministic MAE) 13.234
+  strat_ext 20-member CRPS v: 2.513 vs default (deterministic MAE) 4.754
+  R2 36-70 km: best MSIS arm E5 vs E0 -34.74 % (CI -37.85 .. -31.21); vs E1 -31.68 % (CI -33.99 .. -29.24)
+  |lat|  0.0-23.5 (n 3691): 36-70 km MAE E0 9.61  E1 12.19  E5 7.23
+  |lat| 23.5-50.0 (n 3961): 36-70 km MAE E0 10.28  E1 10.59  E5 6.63
+  |lat| 50.0-90.0 (n 4978): 36-70 km MAE E0 14.92  E1 11.49  E5 9.05
+
+R1 PASS (strat_ext 19-34 km)   R2 PASS (lower MSIS splice; best E5)

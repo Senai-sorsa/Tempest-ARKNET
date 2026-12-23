@@ -1,0 +1,8 @@
+Second ranking (2026-12-22, after G1-G6 and before G7, G8). N new information, F fault size, M testable in minutes (0-2 each).
+8.3 three biased sensors: what rockets show beyond the smooth truths = real small waves (+ sensor noise): spread term by height   2 2 2 = 6  -> G7
+10.x cross-breed: F1a weight .5 for v with the five-number spread, one package, checked on both DEV truths and rockets            1 2 2 = 5  -> G8
+5.1 sorted (isotonic) sd: five numbers already equal the 336-number table, so little is left                                      0 1 2 = 3
+9.1 distance from climatology as dial: overlaps with |F1a - layer| and 34 km speed                                               0 1 2 = 3
+13.1 skewed quantiles: G5 showed the tail matters for the 99 % band, not for the score                                           1 0 2 = 3
+4.1 / 4.2 topology classes, 7.1 vine, 7.2 thickness noise, 11.1 mass reweighting, 2.2 tails from the top                        1 1 1 = 3
+1.1 1.2 3.1 3.2 6.2 9.2 11.2 14.1 5.2: overlap with failed or known results, or cannot be tested here                            <= 2

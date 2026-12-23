@@ -1,0 +1,13 @@
+I3 twin: vario weight 1.0, L=24, A smoothing width 2.0 levels, B noise 0.3, day bias max 0.8 above level 12, anchor below 8
+cols: truth CRPS (lower better) | spread/skill (1 = calibrated) | step variance ratio (1 = right small-scale power) | recovered W, sigma, bias rmse
+C:\Users\Senai\Tempest-ARKNET\scripts\global\innov_twin.py:96: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  return g, float(torch.exp(logw) + 0.05), (b * mask).detach().numpy(), float(sig())
+  naive    seed 0: CRPS 0.4823  ssr 0.829  stepvar 0.157
+  naive    seed 1: CRPS 0.4808  ssr 0.844  stepvar 0.153
+  naive    seed 2: CRPS 0.4796  ssr 0.845  stepvar 0.169
+  op_fix   seed 0: CRPS 0.4764  ssr 0.940  stepvar 0.788  W 2.13 (true 2.0)  sigma 0.300 (true 0.3)  bias rmse 0.017
+  op_fix   seed 1: CRPS 0.4762  ssr 0.936  stepvar 0.764  W 2.14 (true 2.0)  sigma 0.300 (true 0.3)  bias rmse 0.011
+  op_fix   seed 2: CRPS 0.4762  ssr 0.928  stepvar 0.793  W 2.10 (true 2.0)  sigma 0.300 (true 0.3)  bias rmse 0.024
+naive    mean CRPS 0.4809 (+0.0 % vs naive), seed sd 0.0011
+op_fix   mean CRPS 0.4763 (-1.0 % vs naive), seed sd 0.0001

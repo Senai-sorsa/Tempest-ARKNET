@@ -1,0 +1,15 @@
+selftest ok
+fit 12380 profiles, DEV 7100
+fit odd years k 0.6: crps 3.719 (no spread 4.993) ss 0.53
+fit odd years k 0.8: crps 3.595 (no spread 4.993) ss 0.70
+fit odd years k 1.0: crps 3.573 (no spread 4.993) ss 0.86
+fit odd years k 1.2: crps 3.606 (no spread 4.993) ss 1.02
+sd (all fit) 36 / 50 / 64 / 80 km, global mean: 2.24 5.06 6.89 8.17
+rho by band (annual mean): 0.91 0.90 0.90 0.89 0.86 0.85 0.85 0.87 0.89 0.90 0.92 0.92
+DEV 36-50 km: crps 2.552 vs no spread 3.541 (diff CI [-1.016, -0.963]) ss 0.87 rmse(mean) 5.40
+DEV 50-60 km: crps 3.488 vs no spread 4.925 (diff CI [-1.473, -1.401]) ss 0.85 rmse(mean) 6.96
+DEV 60-70 km: crps 4.199 vs no spread 5.969 (diff CI [-1.805, -1.734]) ss 0.89 rmse(mean) 7.97
+DEV 70-80 km: crps 4.673 vs no spread 6.649 (diff CI [-2.014, -1.939]) ss 0.93 rmse(mean) 8.60
+DEV 36-80 km: crps 3.616 vs no spread 5.106 (diff CI [-1.512, -1.467]) ss 0.87 rmse(mean) 7.18
+k 1.0: PASS (rule: 36-80 CRPS CI < 0, ss 0.8-1.2 per band; mean unchanged by construction)
+wrote data/kit/v3/e13/e13a_T_spread_v1.json

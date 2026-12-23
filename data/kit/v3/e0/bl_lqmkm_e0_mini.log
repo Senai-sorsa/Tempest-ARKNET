@@ -1,0 +1,13 @@
+v3_bl_score selftest ok
+truth inversion share (T200 > T10): 0.264 over 1056 DEV cases
+e0_mini: inv 0.192  T bias 10-1000 m -0.077 K  BLH CRPS 211.3 m  T CRPS 1-5 km 2.0136
+e0_mini_lqm70km: inv 0.227  T bias 10-1000 m -0.075 K  BLH CRPS 208.6 m  T CRPS 1-5 km 2.0136
+e0_mini_lqm100km: inv 0.235  T bias 10-1000 m -0.074 K  BLH CRPS 209.0 m  T CRPS 1-5 km 2.0136
+  e0_mini_lqm70km - e0_mini inv: +0.0348 [+0.0292, +0.0403]
+  e0_mini_lqm70km - e0_mini bias: +0.0023 [-0.0150, +0.0199]
+  e0_mini_lqm70km - e0_mini blh: -2.6921 [-8.2283, +2.1161] (-1.3%)
+  e0_mini_lqm70km - e0_mini crps: +0.0000 [+0.0000, +0.0000] (+0.0%)
+  e0_mini_lqm100km - e0_mini inv: +0.0429 [+0.0362, +0.0493]
+  e0_mini_lqm100km - e0_mini bias: +0.0033 [-0.0227, +0.0281]
+  e0_mini_lqm100km - e0_mini blh: -2.2994 [-10.3261, +4.7548] (-1.1%)
+  e0_mini_lqm100km - e0_mini crps: +0.0000 [+0.0000, +0.0000] (+0.0%)

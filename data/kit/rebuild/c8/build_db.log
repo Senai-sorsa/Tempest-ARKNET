@@ -1,0 +1,2 @@
+667,358 rows, 10,037 station-months; mean T departure profile before +0.14 +0.25 +0.35 +0.42 +0.47 +0.51 +0.51 +0.52 | after +0.00 +0.00 +0.00 -0.00 -0.00 -0.00 -0.00 -0.00
+wrote data/train/rebuild_balloon_ft_uvrhT1kdb_c8x.npz

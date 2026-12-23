@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\docs\ideas\deep_research_2026-12-21\scripts_ceiling_analysis\era5_estimators.py", line 7, in <module>
+    from sklearn.ensemble import HistGradientBoostingRegressor
+ModuleNotFoundError: No module named 'sklearn'

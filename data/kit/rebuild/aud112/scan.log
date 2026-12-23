@@ -1,0 +1,6 @@
+data/train\rebuild_obsop_mix.npz rows 1067358 years 1991 2021 >2021: 0 t>=CUTOFF: 0 max t: 2021-12-31T18 locked: 0
+data/train\rebuild_obsop_mix100k.npz rows 767358 years 1991 2021 >2021: 0 t>=CUTOFF: 0 max t: 2021-12-31T18 locked: 0
+data/train\rebuild_obsop_mix100k_ee.npz overlay of rebuild_obsop_mix100k.npz rows 767358 lat/lon match base: True locked: 0
+data/train\rebuild_obsop_mix100k_p3.npz rows 767358 years 1991 2021 >2021: 0 t>=CUTOFF: 0 max t: 2021-12-31T18 locked: 0
+data/train\rebuild_obsop_mix100k_p3_ee.npz overlay of rebuild_obsop_mix100k_p3.npz rows 767358 lat/lon match base: True locked: 0
+data/train\rebuild_obsop_mix_ee.npz overlay of rebuild_obsop_mix.npz rows 1067358 lat/lon match base: True locked: 0

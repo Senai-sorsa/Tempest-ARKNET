@@ -1,0 +1,14 @@
+spread 0.8                 afcrps 0.57024  es 0.65699  ssr 0.13858  xcorr 0.00024
+spread 0.9                 afcrps 0.56509  es 0.65105  ssr 0.03015  xcorr 0.00030
+spread 1.0                 afcrps 0.56232  es 0.64817  ssr 0.00071  xcorr 0.00029
+spread 1.1                 afcrps 0.56475  es 0.65084  ssr 0.02335  xcorr 0.00020
+spread 1.2                 afcrps 0.56935  es 0.65587  ssr 0.07875  xcorr 0.00022
+rho 0.7                    afcrps 0.56361  es 0.65625  ssr 0.00062  xcorr 0.06713
+rho 0.8                    afcrps 0.56338  es 0.65208  ssr 0.00061  xcorr 0.03681
+rho 0.85                   afcrps 0.56429  es 0.65127  ssr 0.00063  xcorr 0.01496
+rho 0.9                    afcrps 0.56520  es 0.65136  ssr 0.00058  xcorr 0.00020
+rho 0.95                   afcrps 0.56503  es 0.65355  ssr 0.00056  xcorr 0.03776
+rho 0.98                   afcrps 0.56536  es 0.66166  ssr 0.00075  xcorr 0.13591
+mean err .5, rho 0.85      afcrps 0.63257  es 0.72034  ssr 0.03323  xcorr 0.05253
+mean err .5, rho 0.9       afcrps 0.63356  es 0.71975  ssr 0.03502  xcorr 0.01162
+mean err .5, rho 0.95      afcrps 0.63212  es 0.71979  ssr 0.03491  xcorr 0.00946

@@ -1,0 +1,29 @@
+flights 9000 stations 23 years 1969 1988 inputs noisy
+members built 12 s | member sd u/v at 36/50/64 km [[8.2, 5.1, 2.9], [5.4, 3.4, 2.1]]
+spikes left out of the fit, share 0.0154
+C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_nanfunctions_impl.py:1215: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a, func=_nanmedian, keepdims=keepdims,
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1182_joint_wind_judge.py:103: RuntimeWarning: Mean of empty slice
+  mm = np.nanmean(np.where(np.abs(x - med) < 5 * 1.4826 * np.nanmedian(np.abs(x - med), 0), x, np.nan), 0); mm[iH] = 0
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1182_joint_wind_judge.py:102: RuntimeWarning: All-NaN slice encountered
+  m = tr & (be == b) & (SE == s); x = W[m].copy(); med = np.nanmedian(x, 0)
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1182_joint_wind_judge.py:103: RuntimeWarning: All-NaN slice encountered
+  mm = np.nanmean(np.where(np.abs(x - med) < 5 * 1.4826 * np.nanmedian(np.abs(x - med), 0), x, np.nan), 0); mm[iH] = 0
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1182_joint_wind_judge.py:104: RuntimeWarning: All-NaN slice encountered
+  rs_ = 1.4826 * np.nanmedian(np.abs(x - med), 0); x = np.where(np.abs(x - med) < 5 * rs_, x - mm, np.nan); cl[3 * b + s] = (mm, x)
+fold 0 flights 537 14 s
+fold 1 flights 2894 22 s
+fold 2 flights 2185 27 s
+fold 3 flights 566 29 s
+fold 4 flights 2818 36 s
+40-64 km wind   joint vs spread u [-1.71, -2.37, -0.97] v [-2.12, -2.87, -1.29] mean [-1.92, -2.47, -1.28] | served vs spread 12.26 | 5-95 % range {'served': [0.541, 0.379], 'spread': [0.802, 0.796], 'joint': [0.83, 0.824]}
+40-64 km step 1 joint vs spread u [-7.63, -8.18, -7.09] v [-10.91, -11.5, -10.31] mean [-9.27, -9.78, -8.76] | served vs spread 14.3 | 5-95 % range {'served': [0.276, 0.036], 'spread': [0.514, 0.406], 'joint': [0.828, 0.827]}
+40-64 km step 2 joint vs spread u [-5.64, -6.08, -5.17] v [-9.22, -9.79, -8.63] mean [-7.43, -7.85, -6.99] | served vs spread 16.65 | 5-95 % range {'served': [0.319, 0.041], 'spread': [0.579, 0.463], 'joint': [0.822, 0.818]}
+40-64 km step 5 joint vs spread u [-1.96, -2.45, -1.47] v [-4.15, -4.68, -3.56] mean [-3.05, -3.46, -2.62] | served vs spread 19.12 | 5-95 % range {'served': [0.431, 0.067], 'spread': [0.709, 0.611], 'joint': [0.826, 0.817]}
+energy score joint vs spread % [-1.64, -2.15, -1.04]
+roughness drawn/seen at 34/36/38/66 km {'spread': {'u': [1.152, 0.605, 0.387, 0.262], 'v': [0.98, 0.44, 0.273, 0.219]}, 'joint': {'u': [1.149, 0.997, 1.031, 1.189], 'v': [1.161, 0.973, 0.999, 1.134]}}
+v3 info (not judged) {"roughness_68_70_72_74_75": {"spread": {"u": [0.233, 0.21, 0.198, 0.381, 0.704], "v": [0.197, 0.193, 0.165, 0.353, 0.606]}, "joint": {"u": [1.255, 1.298, 1.315, 2.02, 2.642], "v": [1.143, 1.244, 1.327, 1.996, 2.59]}}, "above_64": {"64_70_wind": {"u": [-1.28, -2.51, -0.0], "v": [-1.73, -2.94, -0.53], "mean_uv": -1.51, "range90_joint": [0.807, 0.816]}, "64_70_step1": {"u": [-9.29, -10.29, -8.25], "v": [-10.08, -11.43, -8.53], "mean_uv": -9.69, "range90_joint": [0.859, 0.848]}, "64_70_step2": {"u": [-9.56, -10.7, -8.34], "v": [-10.55, -11.74, -9.2], "mean_uv": -10.05, "range90_joint": [0.835, 0.832]}, "70_76_wind": {"u": [-4.06, -5.51, -2.52], "v": [-1.91, -3.43, -0.36], "mean_uv": -2.99, "range90_joint": [0.8, 0.825]}, "70_76_step1": {"u": [-8.8, -10.8, -6.55], "v": [-7.32, -9.59, -4.79], "mean_uv": -8.06, "range90_joint": [0.85, 0.877]}, "70_76_step2": {"u": [-10.15, -12.12, -8.05], "v": [-9.56, -11.83, -7.27], "mean_uv": -9.85, "range90_joint": [0.806, 0.853]}}, "poleward_50_flights_with_data_above_66": 91}
+mean jump by sweep [A offset, hemisphere, kind, m/s, lat, doy]: [[0.0, 1, 'lat', 0.079, 37.3, 15.0], [0.0, 1, 'doy', 0.054, 45.0, 197.7], [0.0, -1, 'lat', 0.12, -37.3, 15.0], [0.0, -1, 'doy', 0.054, -45.0, 15.0], [10.0, 1, 'lat', 0.324, 37.5, 15.0], [10.0, 1, 'doy', 0.062, 45.0, 197.7], [10.0, -1, 'lat', 0.168, -37.3, 15.0], [10.0, -1, 'doy', 0.062, -45.0, 15.0], [-10.0, 1, 'lat', 0.295, 37.5, 15.0], [-10.0, 1, 'doy', 0.056, 45.0, 197.7], [-10.0, -1, 'lat', 0.409, -37.3, 15.0], [-10.0, -1, 'doy', 0.056, -45.0, 15.0]]
+largest change of the mean over one 0.1 deg / 0.1 day step 0.409 m/s
+rules {'1_steps_1_2_at_least_5pct_lower_ci_below_0': True, '2_step5_wind_not_worse_0p5_energy_not_worse': True, '3_ranges_78_88': True, '4_roughness_8_125': True, '5_no_jump_over_0p5': True} 
+VERDICT s1182 PASS

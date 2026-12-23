@@ -1,0 +1,17 @@
+block validation: 65,054 validation rows (9.7 %), years without validation rows: [2011]
+rv1m_f train      u 0-1  : anom slope 0.440  fair 0.701  rows 5915
+rv1m_f train      u 1-5  : anom slope 0.496  fair 0.832  rows 5915
+rv1m_f train      u 5-12 : anom slope 0.475  fair 0.782  rows 5915
+rv1m_f train      u 12-18: anom slope 0.593  fair 0.760  rows 5915
+rv1m_f train      v 0-1  : anom slope 0.435  fair 0.734  rows 5915
+rv1m_f train      v 1-5  : anom slope 0.409  fair 0.767  rows 5915
+rv1m_f train      v 5-12 : anom slope 0.358  fair 0.685  rows 5915
+rv1m_f train      v 12-18: anom slope 0.402  fair 0.717  rows 5915
+rv1m_f val-blocks u 0-1  : anom slope 0.454  fair 0.720  rows 5884
+rv1m_f val-blocks u 1-5  : anom slope 0.539  fair 0.891  rows 5884
+rv1m_f val-blocks u 5-12 : anom slope 0.596  fair 0.969  rows 5884
+rv1m_f val-blocks u 12-18: anom slope 0.686  fair 0.879  rows 5884
+rv1m_f val-blocks v 0-1  : anom slope 0.533  fair 0.912  rows 5884
+rv1m_f val-blocks v 1-5  : anom slope 0.572  fair 1.081  rows 5884
+rv1m_f val-blocks v 5-12 : anom slope 0.557  fair 1.069  rows 5884
+rv1m_f val-blocks v 12-18: anom slope 0.586  fair 1.043  rows 5884

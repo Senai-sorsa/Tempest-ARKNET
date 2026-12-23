@@ -1,0 +1,17 @@
+rows 6144 years 1991 2021 departures on 0.7
+|lat| 0-25
+  target raw (ERA5)    n   2328  v0-1 T0-1 +0.18  v1-5 T0-1 -0.13  u5-12 T1-5 -0.13  u0-1 v0-1 +0.18
+  target + departure   n   2328  v0-1 T0-1 +0.12  v1-5 T0-1 -0.09  u5-12 T1-5 -0.07  u0-1 v0-1 +0.15
+  departure alone      n   1632  v0-1 T0-1 -0.02  v1-5 T0-1 +0.04  u5-12 T1-5 +0.09  u0-1 v0-1 +0.01
+  members              n  37248  v0-1 T0-1 +0.03  v1-5 T0-1 -0.06  u5-12 T1-5 -0.04  u0-1 v0-1 +0.07
+|lat| 25-55
+  target raw (ERA5)    n   2694  v0-1 T0-1 +0.36  v1-5 T0-1 -0.01  u5-12 T1-5 -0.08  u0-1 v0-1 +0.06
+  target + departure   n   2694  v0-1 T0-1 +0.32  v1-5 T0-1 -0.03  u5-12 T1-5 -0.06  u0-1 v0-1 +0.07
+  departure alone      n   1925  v0-1 T0-1 +0.02  v1-5 T0-1 +0.01  u5-12 T1-5 +0.07  u0-1 v0-1 +0.04
+  members              n  43104  v0-1 T0-1 +0.13  v1-5 T0-1 -0.01  u5-12 T1-5 -0.11  u0-1 v0-1 +0.07
+|lat| 55-91
+  target raw (ERA5)    n   1122  v0-1 T0-1 +0.30  v1-5 T0-1 +0.08  u5-12 T1-5 +0.05  u0-1 v0-1 -0.06
+  target + departure   n   1122  v0-1 T0-1 +0.28  v1-5 T0-1 +0.09  u5-12 T1-5 +0.06  u0-1 v0-1 -0.07
+  departure alone      n    765  v0-1 T0-1 +0.03  v1-5 T0-1 +0.03  u5-12 T1-5 -0.00  u0-1 v0-1 -0.07
+  members              n  17952  v0-1 T0-1 +0.07  v1-5 T0-1 +0.00  u5-12 T1-5 -0.13  u0-1 v0-1 -0.04
+WRONG RUN: u and v were not summed from steps to levels (only T was). Use tie_in_targets.log.

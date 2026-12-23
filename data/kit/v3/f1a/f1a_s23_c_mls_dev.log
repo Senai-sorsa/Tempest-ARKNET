@@ -1,0 +1,81 @@
+f1a_mls_judge selftest ok
+  2022_001.npz: 63 collocated so far
+  2022_011.npz: 120 collocated so far
+  2022_021.npz: 176 collocated so far
+  2022_032.npz: 227 collocated so far
+  2022_042.npz: 289 collocated so far
+  2022_052.npz: 343 collocated so far
+  2022_060.npz: 399 collocated so far
+  2022_070.npz: 454 collocated so far
+  2022_080.npz: 505 collocated so far
+  2022_091.npz: 566 collocated so far
+  2022_101.npz: 616 collocated so far
+  2022_111.npz: 680 collocated so far
+  2022_121.npz: 731 collocated so far
+  2022_131.npz: 779 collocated so far
+  2022_141.npz: 836 collocated so far
+  2022_152.npz: 897 collocated so far
+  2022_162.npz: 962 collocated so far
+  2022_172.npz: 1018 collocated so far
+  2022_182.npz: 1079 collocated so far
+  2022_192.npz: 1136 collocated so far
+  2022_202.npz: 1201 collocated so far
+  2022_213.npz: 1262 collocated so far
+  2022_223.npz: 1322 collocated so far
+  2022_233.npz: 1369 collocated so far
+  2022_244.npz: 1415 collocated so far
+  2022_254.npz: 1469 collocated so far
+  2022_264.npz: 1527 collocated so far
+  2022_274.npz: 1575 collocated so far
+  2022_284.npz: 1626 collocated so far
+  2022_294.npz: 1681 collocated so far
+  2022_305.npz: 1741 collocated so far
+  2022_315.npz: 1805 collocated so far
+  2022_325.npz: 1864 collocated so far
+  2022_335.npz: 1918 collocated so far
+  2022_345.npz: 1977 collocated so far
+  2022_355.npz: 2033 collocated so far
+  2023_001.npz: 2094 collocated so far
+  2023_011.npz: 2145 collocated so far
+  2023_021.npz: 2196 collocated so far
+  2023_042.npz: 2259 collocated so far
+  2023_052.npz: 2310 collocated so far
+  2023_060.npz: 2375 collocated so far
+  2023_070.npz: 2425 collocated so far
+  2023_080.npz: 2478 collocated so far
+  2023_091.npz: 2537 collocated so far
+  2023_101.npz: 2600 collocated so far
+  2023_111.npz: 2665 collocated so far
+  2023_121.npz: 2715 collocated so far
+  2023_131.npz: 2765 collocated so far
+  2023_141.npz: 2827 collocated so far
+  2023_152.npz: 2889 collocated so far
+  2023_162.npz: 2939 collocated so far
+  2023_172.npz: 2994 collocated so far
+  2023_182.npz: 3056 collocated so far
+  2023_192.npz: 3115 collocated so far
+  2023_202.npz: 3178 collocated so far
+  2023_213.npz: 3237 collocated so far
+  2023_223.npz: 3286 collocated so far
+  2023_233.npz: 3340 collocated so far
+  2023_244.npz: 3392 collocated so far
+  2023_254.npz: 3445 collocated so far
+  2023_264.npz: 3504 collocated so far
+  2023_274.npz: 3564 collocated so far
+  2023_284.npz: 3621 collocated so far
+  2023_294.npz: 3676 collocated so far
+  2023_305.npz: 3734 collocated so far
+  2023_315.npz: 3798 collocated so far
+  2023_325.npz: 3850 collocated so far
+  2023_335.npz: 3909 collocated so far
+  2023_345.npz: 3960 collocated so far
+  2023_355.npz: 4043 collocated so far
+4043 collocated MLS profiles, years [2022, 2023]
+shipped  36-50 3.60/3.60  50-64 5.95/5.95  66-76 7.89/7.89  36-70 5.33/5.33  36-76 5.62/5.62
+relax    36-50 3.71/2.80  50-64 4.71/3.52  66-76 5.96/4.33  36-70 4.48/3.34  36-76 4.68/3.47
+net      36-50 2.90/2.08  50-64 3.95/2.85  66-76 5.23/3.80  36-70 3.68/2.65  36-76 3.90/2.82
+m2       36-50 1.57/1.57  50-64 2.42/2.42  66-76 3.67/3.67  36-70 2.20/2.20  36-76 2.43/2.43
+net - shipped 36-70 km CRPS: [-2.679651880909305, -2.745620178743895, -2.617137052246835]
+net - relax 36-70 km CRPS: [-0.6945636752733011, -0.742068336733784, -0.6482850976719755]
+net spread / skill vs MLS 0.68 (MLS noise inflates skill error)
+wrote data/kit/v3/f1a/f1a_s23_c_mls_dev.json

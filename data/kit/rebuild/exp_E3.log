@@ -1,0 +1,36 @@
+E3 mix_free weights (u/v/T x bands): u1.0 u1.0 u0.0 u0.2 v0.7 v0.5 v0.5 v0.5 T0.8 T0.3 T0.3 T0.6
+E3 mix_cap05 weights (u/v/T x bands): u0.5 u0.5 u0.0 u0.2 v0.5 v0.5 v0.5 v0.5 T0.5 T0.3 T0.3 T0.4
+E3 mix_pooled weights (u/v/T x bands): u0.3 v0.5 T0.4
+
+### E3 balloon-climatology mixture, fit 2022 - SELECT 2023  (n = 527)
+
+         metric   model      mix_free     mix_cap05    mix_pooled
+  crps u 0-1 km   2.733  -4.1% better  -4.5% better  -3.2% better
+  crps u 1-5 km   3.734     -1.1% tie     -0.8% tie     -0.6% tie
+ crps u 5-12 km   6.481     +0.0% tie     +0.0% tie     -0.0% tie
+crps u 12-18 km   5.337     -0.5% tie     -0.5% tie     -0.7% tie
+        vario u 133.672     +1.5% tie  -3.4% better  -4.1% better
+  crps v 0-1 km   2.701  -2.9% better  -3.1% better  -3.1% better
+  crps v 1-5 km   3.661     +0.1% tie     +0.1% tie     +0.1% tie
+ crps v 5-12 km   6.065     +0.7% tie     +0.7% tie     +0.7% tie
+crps v 12-18 km   4.813     +0.1% tie     +0.1% tie     +0.1% tie
+        vario v 130.674 -11.0% better -11.9% better -11.9% better
+  crps T 0-1 km   2.208  -6.0% better  -6.3% better  -5.2% better
+  crps T 1-5 km   2.078  -0.9% better  -0.9% better  -0.9% better
+ crps T 5-12 km   2.017     -0.4% tie     -0.4% tie     -0.4% tie
+crps T 12-18 km   2.168  -5.4% better  -3.9% better  -3.9% better
+        vario T  39.745  -4.2% better  -5.0% better  -5.5% better
+      minT_5_18   2.467 -12.8% better -10.2% better -10.1% better
+    jetmax_5_16   6.567  -3.2% better  -3.2% better  -2.3% better
+     ushear_0_1   2.834  -7.6% better  -5.9% better  -3.9% better
+     vshear_0_1   2.780  -3.8% better  -4.8% better  -4.8% better
+
+miss rates (nominal 0.10 / 0.02)
+
+            model  mix_free  mix_cap05  mix_pooled
+miss5-95 u  0.144     0.134      0.132       0.131
+miss1-99 u  0.054     0.047      0.046       0.045
+miss5-95 v  0.162     0.141      0.143       0.143
+miss1-99 v  0.068     0.053      0.054       0.054
+miss5-95 T  0.168     0.135      0.137       0.136
+miss1-99 T  0.065     0.045      0.046       0.046

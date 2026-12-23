@@ -1,0 +1,32 @@
+    cfit k=1 start ols: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 1.2861, it 11, |grad| 3.2e-09
+selfcheck ok (gradient, censored recovery)
+selfcheck ok (hour join)
+gust-report rate per year: 2016:7.08% 2017:7.31% 2018:7.20% 2019:6.38% 2020:6.43% 2021:6.95% 2022:7.72% 2023:7.20%
+  M1 in-sample FIT calib -0.0073
+    2016: M1 calib -0.0110
+    2017: M1 calib -0.0108
+    2018: M1 calib -0.0105
+    2019: M1 calib -0.0051
+    2020: M1 calib -0.0017
+    2021: M1 calib -0.0081
+  fit M1r on [2019, 2020, 2021] (2684791 rows)
+    cfit k=7 start ols: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.4634, it 3, |grad| 1.4e-01
+    cfit k=7 start M1: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.3285, it 1, |grad| 9.3e-03
+    cfit k=7 start us: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.3283, it 79, |grad| 2.1e-08
+
+== DEV 2022-23, model wind input
+  A0m: NLL 0.5594  Brier 0.11880  calib +0.1189
+  M1: NLL 0.3769  Brier 0.06371  calib -0.0130
+  M1r: NLL 0.3774  Brier 0.06385  calib -0.0154
+  M1r vs A0m: NLL -0.1820/row (CI -0.2423 .. -0.1344); Brier -46.26 % (CI -54.61 .. -38.04)
+  M1r vs M1: NLL +0.0005/row (CI -0.0006 .. +0.0015); Brier +0.22 % (CI +0.03 .. +0.36)
+  fit M1rh on half the sites
+    cfit k=7 start ols: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.5374, it 3, |grad| 1.7e-01
+    cfit k=7 start M1: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 0.3402, it 68, |grad| 5.3e-09
+    cfit k=7 start us: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 0.3402, it 69, |grad| 6.1e-09
+  M1rh (unseen sites) vs A0m: NLL -0.1809/row (CI -0.2618 .. -0.1087); calib -0.0092 vs +0.1238
+  |lat|  0.0-23.5: M1r - A0m NLL -0.3366/row (n 445744)
+  |lat| 23.5-45.0: M1r - A0m NLL -0.1753/row (n 696036)
+  |lat| 45.0-90.0: M1r - A0m NLL -0.0874/row (n 681597)
+
+RULE FAIL: chosen A0m

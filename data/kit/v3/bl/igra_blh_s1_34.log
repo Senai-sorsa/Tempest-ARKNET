@@ -1,0 +1,18 @@
+0 stations
+100 stations
+200 stations
+300 stations
+400 stations
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\eval_igra_blh.py", line 150, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\eval_igra_blh.py", line 128, in main
+    t, h, day = station(f, a.first_year, a.last_year)
+                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\eval_igra_blh.py", line 63, in station
+    d = load(path)
+  File "C:\Users\Senai\Tempest-ARKNET\tempest\ingest\igra_to_heights.py", line 155, in load
+    out[k] = np.where(x == MISSING, np.nan, x / np.float32(10)).astype(np.float32)
+             ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 4.55 MiB for an array with shape (14713, 81) and data type float32

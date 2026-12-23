@@ -1,0 +1,6 @@
+cases 875 form ['k15f', '.5', '.9', '0']
+  peak side pressure      +0.00 % [-0.05,+0.05] | above the 95 % level: before 0.054 after 0.054
+  height of it            -0.08 % [-0.29,+0.12] | above the 95 % level: before 0.040 after 0.040
+  climb peak, east        -0.10 % [-0.40,+0.23] | above the 95 % level: before 0.071 after 0.067
+  climb peak, north       +0.06 % [-0.20,+0.35] | above the 95 % level: before 0.070 after 0.061
+  mean rho V 8-14 km      +0.02 % [-0.02,+0.07] | above the 95 % level: before 0.075 after 0.078

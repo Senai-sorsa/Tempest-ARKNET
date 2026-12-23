@@ -1,0 +1,11 @@
+6 h, 36 cases, 9 stations, 21 s. CRPS of the change, tool+matrix against the tool | 90 % range holds | size against the balloons
+  wind change, each height             +0.9 [-0.5,+1.8] | tool 0.90 tool+matrix 0.90 | tool 1.25 tool+matrix 1.25
+  T change, each height                -4.6 [-9.0,-0.8] | tool 0.95 tool+matrix 0.91 | tool 1.73 tool+matrix 1.39
+  change of 1 km wind steps            -7.2 [-7.7,-6.6] | tool 0.40 tool+matrix 0.61 | tool 0.31 tool+matrix 0.54
+  largest wind change 5-15 km          -6.5 [-23.6,+4.0] | tool 0.94 tool+matrix 0.89 | tool 0.99 tool+matrix 1.05
+  largest wind change 0-5 km           -3.6 [-20.3,+7.0] | tool 0.83 tool+matrix 0.86 | tool 0.84 tool+matrix 1.08
+  change of 1 km shear, each height    -5.1 [-6.2,-4.3] | tool 0.53 tool+matrix 0.70 | tool 0.41 tool+matrix 0.69
+  largest change of a 1 km step       -41.3 [-46.3,-32.4] | tool 0.00 tool+matrix 0.50 | tool 0.31 tool+matrix 0.56
+  landing change 5 km                  +7.7 [+4.8,+9.5] | tool 0.97 tool+matrix 0.97 | tool 1.79 tool+matrix 2.05
+  landing change 18 km                 -4.2 [-6.0,-1.7] | tool 1.00 tool+matrix 0.99 | tool 2.07 tool+matrix 1.83
+  mean -7.1

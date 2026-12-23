@@ -1,0 +1,1 @@
+  qalpha pool 450000 tilt 2.0: truth 1.023e-03 mean 1.034e-03 (bias +1.1%), emp sd 1.20e-04, VR vs crude  15.7x, own-CI covers 94/100, ESS 175, log-CI covers 94/100, mean own sd / emp sd 0.98, truth-noise CI covers 94/100 (truth sd 3.2e-05)

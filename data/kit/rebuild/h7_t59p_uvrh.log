@@ -1,0 +1,5 @@
+H7 t59p_uvrh: DEV 2022-23, 1056 cases, 4 seeds x 25 draws; ratio = flagged-decile CRPS / rest (gate >= 1.5)
+  u: epistemic share median 0.012 (p90 0.036);  ratio epistemic flag 1.02, spread flag 1.42
+  v: epistemic share median 0.009 (p90 0.034);  ratio epistemic flag 0.98, spread flag 1.55
+  T: epistemic share median 0.015 (p90 0.040);  ratio epistemic flag 0.90, spread flag 1.63
+  all: ratio epistemic flag 0.96, spread flag 1.48 -> FAIL (gate 1.5); no better than the spread flag

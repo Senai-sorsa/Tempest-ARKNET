@@ -1,0 +1,58 @@
+
+### RA63 sb11s_i5f_rhmix025: k on ballistic u/v 0-18 km (CRPS, ss, miss5-95); fit 2022 / judge 2023
+k 1.0 | 2022 crps 4.0576 ss 0.92 miss 0.142 | 2023 crps 4.1661 ss 0.89 miss 0.155
+k 1.1 | 2022 crps 4.0501 ss 1.01 miss 0.122 | 2023 crps 4.1517 ss 0.98 miss 0.123
+k 1.2 | 2022 crps 4.0576 ss 1.10 miss 0.093 | 2023 crps 4.1526 ss 1.07 miss 0.092
+k 1.3 | 2022 crps 4.0786 ss 1.19 miss 0.071 | 2023 crps 4.1670 ss 1.15 miss 0.076
+k 1.5 | 2022 crps 4.1533 ss 1.37 miss 0.039 | 2023 crps 4.2295 ss 1.32 miss 0.043
+k 1.7 | 2022 crps 4.2632 ss 1.55 miss 0.020 | 2023 crps 4.3289 ss 1.49 miss 0.018
+chosen k = 1.1 (2022). 2023 general check, % vs k=1:
+  crps u 0-1 km          +0.00
+  crps u 1-5 km          +0.14
+  crps u 5-12 km         +0.03
+  crps u 12-18 km        -0.15
+  vario u                -0.01
+  crps v 0-1 km          +0.00
+  crps v 1-5 km          -0.01
+  crps v 5-12 km         +0.04
+  crps v 12-18 km        -0.10
+  vario v                +0.27
+  crps T 0-1 km          +0.00
+  crps T 1-5 km          +0.00
+  crps T 5-12 km         +0.00
+  crps T 12-18 km        +0.00
+  vario T                +0.00
+  bwind u low            +0.07
+  bwind u high           +0.06
+  bwind v low            -0.06
+  bwind v high           -0.09
+  miss5-95 u/v: 0.122->0.108 0.127->0.113
+
+### RA63 ra38_lso_ft: k on ballistic u/v 0-18 km (CRPS, ss, miss5-95); fit 2022 / judge 2023
+k 1.0 | 2022 crps 4.0714 ss 0.93 miss 0.144 | 2023 crps 4.1578 ss 0.90 miss 0.162
+k 1.1 | 2022 crps 4.0646 ss 1.02 miss 0.110 | 2023 crps 4.1437 ss 0.99 miss 0.127
+k 1.2 | 2022 crps 4.0722 ss 1.10 miss 0.088 | 2023 crps 4.1446 ss 1.07 miss 0.090
+k 1.3 | 2022 crps 4.0924 ss 1.19 miss 0.074 | 2023 crps 4.1594 ss 1.16 miss 0.077
+k 1.5 | 2022 crps 4.1679 ss 1.37 miss 0.044 | 2023 crps 4.2241 ss 1.33 miss 0.037
+k 1.7 | 2022 crps 4.2805 ss 1.55 miss 0.017 | 2023 crps 4.3265 ss 1.50 miss 0.020
+chosen k = 1.1 (2022). 2023 general check, % vs k=1:
+  crps u 0-1 km          +0.00
+  crps u 1-5 km          +0.19
+  crps u 5-12 km         +0.02
+  crps u 12-18 km        -0.13
+  vario u                -0.02
+  crps v 0-1 km          +0.00
+  crps v 1-5 km          -0.03
+  crps v 5-12 km         +0.05
+  crps v 12-18 km        -0.09
+  vario v                +0.26
+  crps T 0-1 km          +0.00
+  crps T 1-5 km          +0.00
+  crps T 5-12 km         +0.00
+  crps T 12-18 km        +0.00
+  vario T                +0.00
+  bwind u low            +0.09
+  bwind u high           +0.08
+  bwind v low            -0.14
+  bwind v high           -0.14
+  miss5-95 u/v: 0.120->0.107 0.133->0.120

@@ -1,0 +1,97 @@
+THINNED a_martingale heights [   10   200  1000  2500  4500  6500  8500 10500 12500 14500 16500]
+cases 61 60 NaN share 0.14831147540983605 0.14745
+served net vs dull        u -0.05 [-0.09,-0.01]  v -0.05 [-0.09,-0.01]  T +0.71 [+0.61,+0.82]  RH -0.20 [-0.26,-0.14]
+
+A2 ratio E(rev^2) / (E r_L^2 - E r_{L-1}^2), L = 2..10 (1 = efficient)
+2021 u [1.37 1.33 1.37 1.57 1.46 1.82 1.59 2.78 2.7 ]
+2021 v [1.37 1.29 1.4  1.41 1.42 1.59 1.52 2.96 2.88]
+2021 T [1.52 1.43 1.57 1.56 1.55 1.98 1.91 3.13 3.2 ]
+2021 RH [1.8  1.88 1.96 2.13 2.36 2.5  2.84 3.83 5.52]
+2022 u [1.45 1.43 1.43 1.43 1.52 1.69 1.87 2.41 2.93]
+2022 v [1.39 1.4  1.34 1.33 1.59 1.53 1.94 2.06 3.36]
+2022 T [1.67 1.48 1.56 1.44 1.71 1.93 1.91 2.99 2.92]
+2022 RH [1.84 1.84 2.04 2.07 2.44 2.5  2.92 3.58 4.94]
+
+slope on last revision u L=1..9 [-0.16  -0.155 -0.168 -0.191 -0.188 -0.252 -0.219 -0.333 -0.338]
+slope on last revision v L=1..9 [-0.166 -0.149 -0.18  -0.17  -0.173 -0.216 -0.207 -0.348 -0.347]
+slope on last revision T L=1..9 [-0.157 -0.141 -0.174 -0.177 -0.178 -0.238 -0.226 -0.342 -0.335]
+slope on last revision RH L=1..9 [-0.248 -0.264 -0.266 -0.271 -0.302 -0.304 -0.316 -0.372 -0.39 ]
+A1 lags 1 d1-9            u -1.41 [-1.55,-1.27]  v -1.16 [-1.33,-0.99]  T -1.81 [-1.99,-1.62]  RH -1.25 [-1.35,-1.16]
+A1 lags 1 d1-3            u -0.94 [-1.04,-0.83]  v -0.86 [-0.97,-0.76]  T -1.05 [-1.19,-0.92]  RH -1.17 [-1.30,-1.04]
+A1 lags 1 d7-9            u -1.88 [-2.13,-1.63]  v -1.47 [-1.81,-1.15]  T -2.43 [-2.75,-2.08]  RH -1.48 [-1.65,-1.34]
+   cells % {'u 0-1': -1.92, 'u 1-5': -1.31, 'u 5-12': -1.17, 'u 12-18': -1.57, 'v 0-1': -1.93, 'v 1-5': -1.06, 'v 5-12': -0.9, 'v 12-18': -1.19, 'T 0-1': -2.14, 'T 1-5': -1.46, 'T 5-12': -1.5, 'T 12-18': -1.95, 'RH 0-1': -2.15, 'RH 1-5': -1.03, 'RH 5-12': -0.75, 'RH 12-18': -1.13}
+A1 lags 3 d1-9            u -1.52 [-1.69,-1.35]  v -1.25 [-1.44,-1.03]  T -2.01 [-2.24,-1.76]  RH -1.36 [-1.51,-1.23]
+A1 lags 3 d1-3            u -1.02 [-1.15,-0.89]  v -0.92 [-1.05,-0.79]  T -1.20 [-1.38,-1.02]  RH -1.27 [-1.43,-1.09]
+A1 lags 3 d7-9            u -2.02 [-2.33,-1.72]  v -1.57 [-1.97,-1.17]  T -2.66 [-3.08,-2.20]  RH -1.59 [-1.81,-1.38]
+   cells % {'u 0-1': -2.15, 'u 1-5': -1.41, 'u 5-12': -1.21, 'u 12-18': -1.72, 'v 0-1': -2.22, 'v 1-5': -1.15, 'v 5-12': -0.94, 'v 12-18': -1.25, 'T 0-1': -2.48, 'T 1-5': -1.6, 'T 5-12': -1.61, 'T 12-18': -2.12, 'RH 0-1': -2.59, 'RH 1-5': -1.03, 'RH 5-12': -0.68, 'RH 12-18': -1.23}
+A1b k {'u': [0.1, 0.1, 0.1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2], 'v': [0.1, 0.2, 0.2, 0.1, 0.2, 0.2, 0.2, 0.4, 0.4], 'T': [0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.1, 0.2, 0.2], 'RH': [0.1, 0.2, 0.1, 0.1, 0.2, 0.2, 0.2, 0.2, 0.4]}
+A1b spread d1-9           u -0.16 [-0.18,-0.14]  v -0.15 [-0.20,-0.12]  T -0.15 [-0.18,-0.13]  RH -0.23 [-0.25,-0.21]
+
+A3 forecast of a later forecast, day i -> day j. dull = 2021 revision sd per level; fitted = sd x fitted factor
+day 2->1
+   u: theory/dull -3.3 [-3.4,-3.1] fitted/dull -3.2, cov 0.855 / dull 0.916 / fitted 0.910
+   v: theory/dull -3.2 [-3.3,-3.0] fitted/dull -3.2, cov 0.852 / dull 0.913 / fitted 0.910
+   T: theory/dull -2.4 [-2.6,-2.2] fitted/dull -2.4, cov 0.850 / dull 0.912 / fitted 0.906
+   RH: theory/dull -7.3 [-7.7,-6.9] fitted/dull -6.8, cov 0.825 / dull 0.909 / fitted 0.919
+day 3->2
+   u: theory/dull -3.4 [-3.6,-3.1] fitted/dull -3.3, cov 0.857 / dull 0.916 / fitted 0.910
+   v: theory/dull -3.7 [-3.9,-3.4] fitted/dull -3.7, cov 0.859 / dull 0.915 / fitted 0.909
+   T: theory/dull -4.0 [-4.2,-3.7] fitted/dull -4.0, cov 0.864 / dull 0.917 / fitted 0.908
+   RH: theory/dull -6.3 [-6.7,-5.9] fitted/dull -5.7, cov 0.799 / dull 0.909 / fitted 0.916
+day 5->4
+   u: theory/dull -4.6 [-5.0,-4.3] fitted/dull -4.5, cov 0.856 / dull 0.919 / fitted 0.918
+   v: theory/dull -5.4 [-5.7,-5.1] fitted/dull -5.2, cov 0.867 / dull 0.919 / fitted 0.915
+   T: theory/dull -7.8 [-8.2,-7.4] fitted/dull -7.6, cov 0.881 / dull 0.921 / fitted 0.918
+   RH: theory/dull -5.7 [-6.0,-5.3] fitted/dull -4.9, cov 0.806 / dull 0.911 / fitted 0.921
+day 7->6
+   u: theory/dull -3.7 [-4.2,-3.1] fitted/dull -4.3, cov 0.807 / dull 0.914 / fitted 0.912
+   v: theory/dull -5.6 [-6.1,-5.0] fitted/dull -5.7, cov 0.837 / dull 0.915 / fitted 0.911
+   T: theory/dull -8.3 [-8.9,-7.7] fitted/dull -8.7, cov 0.842 / dull 0.916 / fitted 0.916
+   RH: theory/dull -3.8 [-4.2,-3.3] fitted/dull -3.7, cov 0.763 / dull 0.909 / fitted 0.921
+day 10->9
+   u: theory/dull +1.1 [+0.5,+1.7] fitted/dull -3.0, cov 0.666 / dull 0.896 / fitted 0.896
+   v: theory/dull -0.4 [-1.2,+0.3] fitted/dull -4.8, cov 0.657 / dull 0.898 / fitted 0.897
+   T: theory/dull -4.4 [-5.3,-3.6] fitted/dull -8.0, cov 0.716 / dull 0.898 / fitted 0.901
+   RH: theory/dull +3.7 [+3.2,+4.2] fitted/dull -2.5, cov 0.602 / dull 0.898 / fitted 0.912
+day 5->2
+   u: theory/dull -4.2 [-4.5,-4.1] fitted/dull -4.2, cov 0.899 / dull 0.913 / fitted 0.912
+   v: theory/dull -5.0 [-5.2,-4.7] fitted/dull -4.9, cov 0.901 / dull 0.913 / fitted 0.910
+   T: theory/dull -6.6 [-7.0,-6.3] fitted/dull -6.7, cov 0.907 / dull 0.914 / fitted 0.910
+   RH: theory/dull -5.9 [-6.1,-5.7] fitted/dull -5.2, cov 0.868 / dull 0.903 / fitted 0.920
+day 7->3
+   u: theory/dull -4.6 [-5.0,-4.3] fitted/dull -4.6, cov 0.899 / dull 0.905 / fitted 0.906
+   v: theory/dull -5.8 [-6.1,-5.4] fitted/dull -5.8, cov 0.907 / dull 0.909 / fitted 0.907
+   T: theory/dull -8.5 [-9.0,-8.0] fitted/dull -8.6, cov 0.916 / dull 0.910 / fitted 0.910
+   RH: theory/dull -5.3 [-5.6,-5.0] fitted/dull -4.7, cov 0.878 / dull 0.902 / fitted 0.923
+
+A4 wait or decide; u at 8 heights 0-12 km; loss x 100
+heights [1.00e+01 2.00e+02 1.00e+03 2.50e+03 4.50e+03 6.50e+03 8.50e+03 1.05e+04]
+places used 160
+day 5->2 a=0.1: loss now 5.38, wait 4.10; promised gain 1.52, real 1.28
+   promised/real by fifth [(np.float64(0.0), np.float64(0.02)), (np.float64(0.05), np.float64(0.23)), (np.float64(0.59), np.float64(0.52)), (np.float64(2.14), np.float64(1.58)), (np.float64(4.83), np.float64(4.08))]
+   c=0.32 wait share 0.54: vs better fixed rule -2.1 [-2.6,-1.7] | 'p near limit' rule +5.0 [+4.1,+5.9] | ours vs that -6.8 [-7.6,-6.1]
+   c=0.64 wait share 0.48: vs better fixed rule -5.2 [-6.0,-4.5] | 'p near limit' rule +0.9 [-0.0,+1.7] | ours vs that -6.1 [-6.9,-5.2]
+   c=1.28 wait share 0.38: vs better fixed rule -11.7 [-12.8,-10.8] | 'p near limit' rule -7.5 [-8.3,-6.7] | ours vs that -4.5 [-5.5,-3.7]
+   c=1.93 wait share 0.31: vs better fixed rule -8.1 [-9.3,-6.9] | 'p near limit' rule -4.6 [-6.0,-3.3] | ours vs that -3.7 [-4.5,-2.9]
+   c=2.57 wait share 0.27: vs better fixed rule -5.0 [-6.1,-4.0] | 'p near limit' rule -1.9 [-3.2,-0.7] | ours vs that -3.2 [-3.9,-2.4]
+day 5->2 a=0.3: loss now 11.90, wait 9.77; promised gain 2.70, real 2.13
+   promised/real by fifth [(np.float64(0.0), np.float64(-0.01)), (np.float64(0.04), np.float64(0.11)), (np.float64(0.68), np.float64(0.62)), (np.float64(3.41), np.float64(2.42)), (np.float64(9.39), np.float64(7.52))]
+   c=0.53 wait share 0.51: vs better fixed rule -2.0 [-2.4,-1.7] | 'p near limit' rule -0.7 [-1.2,-0.3] | ours vs that -1.3 [-1.7,-0.9]
+   c=1.07 wait share 0.44: vs better fixed rule -4.5 [-5.0,-3.9] | 'p near limit' rule -3.5 [-4.0,-2.9] | ours vs that -1.0 [-1.4,-0.8]
+   c=2.13 wait share 0.36: vs better fixed rule -9.7 [-10.4,-8.9] | 'p near limit' rule -8.8 [-9.6,-8.1] | ours vs that -0.9 [-1.3,-0.6]
+   c=3.20 wait share 0.31: vs better fixed rule -7.0 [-7.9,-6.2] | 'p near limit' rule -6.2 [-7.2,-5.4] | ours vs that -0.9 [-1.3,-0.5]
+   c=4.27 wait share 0.25: vs better fixed rule -4.9 [-5.9,-4.1] | 'p near limit' rule -4.3 [-5.2,-3.4] | ours vs that -0.6 [-1.0,-0.3]
+day 7->3 a=0.1: loss now 6.66, wait 4.46; promised gain 2.20, real 2.20
+   promised/real by fifth [(np.float64(0.02), np.float64(0.27)), (np.float64(0.45), np.float64(0.78)), (np.float64(1.61), np.float64(1.68)), (np.float64(3.37), np.float64(3.08)), (np.float64(5.53), np.float64(5.17))]
+   c=0.55 wait share 0.67: vs better fixed rule -0.8 [-1.8,+0.2] | 'p near limit' rule +5.9 [+5.0,+7.0] | ours vs that -6.4 [-7.6,-5.4]
+   c=1.10 wait share 0.58: vs better fixed rule -4.2 [-5.4,-2.8] | 'p near limit' rule +3.8 [+2.9,+5.0] | ours vs that -7.7 [-8.9,-6.6]
+   c=2.20 wait share 0.43: vs better fixed rule -11.6 [-12.7,-10.5] | 'p near limit' rule -7.5 [-9.1,-5.9] | ours vs that -4.4 [-5.6,-3.4]
+   c=3.30 wait share 0.30: vs better fixed rule -5.9 [-6.8,-4.9] | 'p near limit' rule -3.5 [-4.8,-2.2] | ours vs that -2.5 [-3.4,-1.4]
+   c=4.40 wait share 0.20: vs better fixed rule -2.4 [-3.1,-1.6] | 'p near limit' rule -1.1 [-2.1,-0.0] | ours vs that -1.3 [-2.0,-0.7]
+day 7->3 a=0.3: loss now 13.97, wait 10.32; promised gain 3.91, real 3.65
+   promised/real by fifth [(np.float64(0.01), np.float64(0.21)), (np.float64(0.43), np.float64(0.85)), (np.float64(2.25), np.float64(2.34)), (np.float64(5.91), np.float64(5.1)), (np.float64(10.96), np.float64(9.76))]
+   c=0.91 wait share 0.62: vs better fixed rule -1.4 [-2.0,-0.8] | 'p near limit' rule +0.2 [-0.5,+0.8] | ours vs that -1.6 [-2.0,-1.2]
+   c=1.83 wait share 0.52: vs better fixed rule -4.5 [-5.3,-3.6] | 'p near limit' rule -3.0 [-3.9,-2.1] | ours vs that -1.5 [-2.0,-1.1]
+   c=3.65 wait share 0.41: vs better fixed rule -10.8 [-12.0,-9.7] | 'p near limit' rule -9.7 [-10.8,-8.5] | ours vs that -1.3 [-1.7,-0.9]
+   c=5.48 wait share 0.32: vs better fixed rule -6.5 [-7.4,-5.5] | 'p near limit' rule -5.6 [-6.7,-4.6] | ours vs that -1.0 [-1.3,-0.6]
+   c=7.30 wait share 0.24: vs better fixed rule -3.4 [-4.1,-2.6] | 'p near limit' rule -2.4 [-3.3,-1.6] | ours vs that -1.0 [-1.3,-0.6]

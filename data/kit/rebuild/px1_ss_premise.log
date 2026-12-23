@@ -1,0 +1,4 @@
+PX1 s2_gx19b_i17c, DEV 2022-23, n 1056 of 1056; median model width 4.10, ss_v_sd 4.06 m/s; mean gap -0.025
+rho(model width, ss_v_sd) +0.880 [+0.823, +0.916]
+rho(log ss/model width, gap) -0.074 [-0.141, -0.004]
+PX1 FAIL

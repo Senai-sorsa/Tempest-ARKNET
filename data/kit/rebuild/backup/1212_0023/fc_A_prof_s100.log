@@ -1,0 +1,45 @@
+  gx22k_tfade3_s100 V3=True: CM1c joint w 0.85
+  gx22k_tfade3_s100 V3=False: CM1c joint w 0.80
+  ra78h_tz1k V3=True: CM1c joint w 0.85
+
+### 0i9 stack gate gx22k_tfade3_s100 + RV1 V3 + CM1c vs ra78h_tz1k, DEV 2022-23  (n = 1056)
+
+         metric    base         full        -CM1c          -V3          -S2
+  crps u 0-1 km   2.623 -2.0% better -1.6% better -1.8% better -1.9% better
+  crps u 1-5 km   3.706 -1.3% better -1.2% better -1.1% better -0.7% better
+ crps u 5-12 km   6.352    -0.3% tie    -0.4% tie    -0.4% tie    -0.1% tie
+crps u 12-18 km   5.009    -0.3% tie    -0.3% tie    -0.4% tie    -0.2% tie
+        vario u 122.235 -1.7% better -1.3% better -1.8% better -1.0% better
+  crps v 0-1 km   2.566 -0.9% better    -0.6% tie -0.9% better    -0.6% tie
+  crps v 1-5 km   3.628 -0.7% better -0.4% better -0.6% better -0.7% better
+ crps v 5-12 km   6.098    -0.3% tie    -0.1% tie    -0.3% tie    -0.1% tie
+crps v 12-18 km   4.837 -0.5% better -0.6% better    -0.3% tie -0.3% better
+        vario v 111.469 -1.8% better -1.2% better -1.9% better -0.9% better
+  crps T 0-1 km   2.039 -1.4% better    +0.1% tie -1.7% better -1.4% better
+  crps T 1-5 km   1.990    -0.4% tie    -0.3% tie    -0.4% tie    -0.1% tie
+ crps T 5-12 km   1.962    -0.5% tie    -0.5% tie    -0.4% tie    -0.1% tie
+crps T 12-18 km   1.907    -0.5% tie    -0.4% tie    -0.4% tie    -0.3% tie
+        vario T  35.341 -1.2% better    -0.2% tie -1.4% better -1.0% better
+      minT_5_18   1.961    -0.8% tie    -0.5% tie    -0.7% tie -0.7% better
+    jetmax_5_16   5.962    -0.3% tie    -0.3% tie    -0.6% tie    -0.1% tie
+     ushear_0_1   2.718 -2.5% better -2.2% better -1.8% better -1.8% better
+     vshear_0_1   2.698 -1.4% better -1.2% better -0.8% better -2.0% better
+    bwind u low   2.748 -1.5% better -1.4% better -1.3% better -1.1% better
+   bwind u high   3.606    -0.6% tie -0.8% better    -0.5% tie    -0.1% tie
+    bwind v low   2.741    -0.5% tie    -0.3% tie    -0.3% tie    -0.4% tie
+   bwind v high   3.492    -0.4% tie    -0.3% tie    -0.2% tie    -0.3% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            base  full  -CM1c   -V3   -S2
+miss5-95 u 0.118 0.116  0.117 0.115 0.116
+miss1-99 u 0.036 0.036  0.037 0.035 0.034
+miss5-95 v 0.122 0.126  0.126 0.125 0.122
+miss1-99 v 0.037 0.038  0.039 0.039 0.036
+miss5-95 T 0.112 0.111  0.118 0.110 0.105
+miss1-99 T 0.034 0.035  0.039 0.034 0.030
+
+full vs base: worse cells none; 0-1 km >= 1 pt better 2/3, CI < 0 3/3; max |d miss5-95| 0.004  RULE FAIL
+leave-one-out -CM1c: largest cost +1.44% (crps T 0-1 km) -> layer KEPT
+leave-one-out -V3: largest cost +0.72% (ushear_0_1) -> layer KEPT
+leave-one-out -S2: largest cost +0.86% (vario v) -> layer KEPT

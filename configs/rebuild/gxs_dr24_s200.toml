@@ -1,0 +1,3 @@
+# dr.24 (taper stays 4500)
+base = "configs/rebuild/gxs_lr4nf4k_s200.toml"
+ft_anchor_pair = 1.0

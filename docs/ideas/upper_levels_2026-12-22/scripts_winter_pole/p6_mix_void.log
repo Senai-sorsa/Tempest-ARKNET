@@ -1,0 +1,13 @@
+rows 105216 pole rows 55790 winters fit N/S 17 16 dates 574
+
+MLS: rows 218 winters 10; how well the own column tells the state (0 none, 1 perfect): 0.20
+  T: two bells vs one, 36-70 km +13.96 [1.74, 23.60] | bands +11.5 +31.7 -0.5 +21.7 | DEV -6.96
+  u (MERRA-2): two bells vs one, 36-70 km +20.89 [-6.45, 63.63] | bands +0.2 +16.3 +29.3 +25.8 | DEV +1.62
+  joint T 40 + T 70 km: +10.93 [-1.88, 46.15]
+  joint u 40 + u 60 km: +10.93 [-3.03, 25.94]
+
+SABER: rows 254 winters 14; how well the own column tells the state (0 none, 1 perfect): 0.25
+  T: two bells vs one, 36-70 km +9.28 [4.40, 11.89] | bands +9.1 +11.7 +9.1 +16.5 | DEV +4.16
+  u (MERRA-2): two bells vs one, 36-70 km +12.74 [8.62, 20.62] | bands +14.5 +13.1 +12.4 +9.6 | DEV +3.54
+  joint T 40 + T 70 km: +7.95 [3.49, 9.91]
+  joint u 40 + u 60 km: +13.85 [9.67, 24.34]

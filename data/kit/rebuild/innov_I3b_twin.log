@@ -1,0 +1,14 @@
+I3 twin: L=24, A smoothing width 2.0 levels, B noise 0.3, day bias max 0.8 above level 12, anchor below 8
+cols: truth CRPS (lower better) | spread/skill (1 = calibrated) | step variance ratio (1 = right small-scale power) | recovered W, sigma, bias rmse
+  naive    seed 0: CRPS 0.4812  ssr 0.839  stepvar 0.590
+  naive    seed 1: CRPS 0.4815  ssr 0.845  stepvar 0.968
+  naive    seed 2: CRPS 0.4807  ssr 0.839  stepvar 0.950
+  op_fix   seed 0: CRPS 0.4762  ssr 0.960  stepvar 1.957  W 2.12 (true 2.0)  sigma 0.300 (true 0.3)  bias rmse 0.014
+  op_fix   seed 1: CRPS 0.4760  ssr 0.970  stepvar 1.951  W 2.09 (true 2.0)  sigma 0.300 (true 0.3)  bias rmse 0.009
+  op_fix   seed 2: CRPS 0.4757  ssr 0.984  stepvar 2.372  W 2.10 (true 2.0)  sigma 0.300 (true 0.3)  bias rmse 0.019
+  op_nosig seed 0: CRPS 0.4758  ssr 1.026  stepvar 2.894  W 2.15 (true 2.0)  sigma 0.000 (true 0.3)  bias rmse 0.014
+  op_nosig seed 1: CRPS 0.4759  ssr 1.018  stepvar 2.292  W 2.15 (true 2.0)  sigma 0.000 (true 0.3)  bias rmse 0.005
+  op_nosig seed 2: CRPS 0.4759  ssr 1.042  stepvar 3.043  W 2.07 (true 2.0)  sigma 0.000 (true 0.3)  bias rmse 0.021
+naive    mean CRPS 0.4811 (+0.0 % vs naive), seed sd 0.0003
+op_fix   mean CRPS 0.4760 (-1.1 % vs naive), seed sd 0.0002
+op_nosig mean CRPS 0.4759 (-1.1 % vs naive), seed sd 0.0000

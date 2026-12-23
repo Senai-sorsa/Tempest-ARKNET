@@ -1,0 +1,36 @@
+bank data/kit/v3/s1189/reorder_bank_lr4nf4k_s100.npz templates 875; DEV cases 1056; same-station templates left out
+re-ordered 1056 / 1056; largest change of a sorted member value 0.00e+00
+landing: cases per top {1000: 1055, 3000: 1037, 5000: 1027, 12000: 1009, 18000: 913}
+dev_model                                top   1000 n 1055 inside90 0.847 (stations 10-90 % 0.71-0.96) err/spread 1.06
+dev_model                                top   3000 n 1037 inside90 0.880 (stations 10-90 % 0.77-1.00) err/spread 1.01
+dev_model                                top   5000 n 1027 inside90 0.895 (stations 10-90 % 0.82-0.99) err/spread 0.99
+dev_model                                top  12000 n 1009 inside90 0.905 (stations 10-90 % 0.83-1.00) err/spread 0.97
+dev_model                                top  18000 n 913 inside90 0.915 (stations 10-90 % 0.84-1.00) err/spread 0.96
+reorder                                  top   1000 n 1055 inside90 0.823 (stations 10-90 % 0.67-0.95) err/spread 1.10 | energy score vs first +0.3 % [+0.0,+0.5]
+reorder                                  top   3000 n 1037 inside90 0.846 (stations 10-90 % 0.75-0.96) err/spread 1.08 | energy score vs first +0.4 % [+0.2,+0.7]
+reorder                                  top   5000 n 1027 inside90 0.860 (stations 10-90 % 0.78-0.96) err/spread 1.07 | energy score vs first +0.3 % [+0.0,+0.6]
+reorder                                  top  12000 n 1009 inside90 0.872 (stations 10-90 % 0.78-0.96) err/spread 1.06 | energy score vs first +0.2 % [-0.0,+0.5]
+reorder                                  top  18000 n 913 inside90 0.869 (stations 10-90 % 0.77-0.95) err/spread 1.06 | energy score vs first +0.3 % [-0.0,+0.6]
+peaks: full balloons 913
+dev_model n 913
+  shear 250 m, 0-3 km  balloon  17.34 runs   8.66 | below 5 % 0.002 above 95 % 0.525
+  shear 500 m, 0-5 km  balloon  14.93 runs   8.69 | below 5 % 0.000 above 95 % 0.450
+  shear 1 km, 0-18     balloon  14.82 runs   7.71 | below 5 % 0.000 above 95 % 0.643
+  shear 1 km, 8-18     balloon  13.48 runs   6.46 | below 5 % 0.000 above 95 % 0.659
+  shear 2 km, 0-18     balloon   9.56 runs   5.91 | below 5 % 0.000 above 95 % 0.464
+  top wind 0-3         balloon  12.73 runs  11.04 | below 5 % 0.022 above 95 % 0.106
+  top wind 0-18        balloon  33.00 runs  28.97 | below 5 % 0.007 above 95 % 0.095
+  height of top wind   balloon  11.70 runs  11.66 | below 5 % 0.077 above 95 % 0.079
+  load index           balloon  29.57 runs  26.18 | below 5 % 0.009 above 95 % 0.087
+reorder n 913
+  shear 250 m, 0-3 km  balloon  17.34 runs  15.08 | below 5 % 0.058 above 95 % 0.136 | score vs first -33.7 % [-38.1,-29.7]
+  shear 500 m, 0-5 km  balloon  14.93 runs  13.81 | below 5 % 0.069 above 95 % 0.110 | score vs first -32.0 % [-37.2,-26.6]
+  shear 1 km, 0-18     balloon  14.82 runs  13.63 | below 5 % 0.057 above 95 % 0.104 | score vs first -51.8 % [-55.3,-48.0]
+  shear 1 km, 8-18     balloon  13.48 runs  12.45 | below 5 % 0.042 above 95 % 0.101 | score vs first -53.9 % [-56.9,-50.2]
+  shear 2 km, 0-18     balloon   9.56 runs   8.75 | below 5 % 0.050 above 95 % 0.103 | score vs first -38.3 % [-41.5,-35.0]
+  top wind 0-3         balloon  12.73 runs  11.88 | below 5 % 0.050 above 95 % 0.096 | score vs first -2.5 % [-4.0,-0.9]
+  top wind 0-18        balloon  33.00 runs  31.29 | below 5 % 0.033 above 95 % 0.066 | score vs first -5.0 % [-6.4,-3.2]
+  height of top wind   balloon  11.70 runs  11.68 | below 5 % 0.064 above 95 % 0.046 | score vs first -3.7 % [-5.0,-2.4]
+  load index           balloon  29.57 runs  28.16 | below 5 % 0.036 above 95 % 0.066 | score vs first -3.8 % [-5.2,-2.2]
+rules {'0_sorted_unchanged_1e-3': True, '1_shears_25pct_below_ci_below_0': True, '2_above95_le_015': True, '3_landing_not_worse_0p5': True, '4_load_index_top_wind_better': True}
+VERDICT s1189b PASS

@@ -1,0 +1,42 @@
+V3 report rows (report-only, s1.132): gxs_dr25dr20_s200 vs gxs_dr25_s200 - DEV 2022-23, n 1056, 2019-21 thresholds for 1008 cases
+row                                                    gxs_dr25dr20_s200
+p18/p1                                               -3.82 [-5.76,-1.82]
+p12/p1                                               -0.45 [-1.28,+0.38]
+rho18/p1                                             +0.14 [-0.80,+1.07]
+rho12/p1                                             +0.42 [-0.24,+1.14]
+colmean T 1-18km                                     -2.63 [-4.16,-1.01]
+crps T 10-100m                                       +0.75 [-0.09,+1.55]
+tw spd>q90 0-1 km (loo)                              -0.29 [-0.96,+0.37]
+tw spd>q90 1-5 km (loo)                              -0.22 [-0.77,+0.33]
+tw spd>q90 5-12 km (loo)                             -0.14 [-0.97,+0.63]
+tw spd>q90 12-18 km (loo)                            +0.41 [-0.73,+1.61]
+tw spd>q90 0-1 km (2019-21)                          -0.07 [-0.87,+0.68]
+tw spd>q90 1-5 km (2019-21)                          +0.19 [-0.36,+0.74]
+tw spd>q90 5-12 km (2019-21)                         +0.07 [-0.80,+0.92]
+tw spd>q90 12-18 km (2019-21)                        +0.32 [-0.73,+1.44]
+tw T>q90 0-1 km (loo)                                +0.04 [-1.09,+1.20]
+tw T>q90 1-5 km (loo)                                +0.59 [-0.45,+1.70]
+tw T>q90 5-12 km (loo)                               -0.22 [-1.26,+0.83]
+tw T>q90 12-18 km (loo)                              +1.38 [-0.33,+3.06]
+tw T>q90 0-1 km (2019-21)                            +0.10 [-1.31,+1.49]
+tw T>q90 1-5 km (2019-21)                            +1.12 [-0.15,+2.54]
+tw T>q90 5-12 km (2019-21)                           +0.28 [-1.20,+1.58]
+tw T>q90 12-18 km (2019-21)                          +1.12 [-0.60,+2.96]
+tw T<q10 0-1 km (loo)                                +0.44 [-1.92,+2.36]
+tw T<q10 1-5 km (loo)                                +0.71 [-0.45,+1.83]
+tw T<q10 5-12 km (loo)                               +0.47 [-0.55,+1.46]
+tw T<q10 12-18 km (loo)                              -0.17 [-1.35,+0.94]
+tw T<q10 0-1 km (2019-21)                            +0.94 [-1.21,+2.94]
+tw T<q10 1-5 km (2019-21)                            +1.15 [-0.19,+2.43]
+tw T<q10 5-12 km (2019-21)                           +0.27 [-0.72,+1.29]
+tw T<q10 12-18 km (2019-21)                          -0.24 [-1.48,+0.90]
+upper T 12-18 | lower 1-5                            -3.08 [-4.75,-1.44]
+upper T 12-18 (no cond.)                             +0.26 [-0.99,+1.54]
+  gxs_dr25_s200: upper T given lower vs unconditioned -3.64 % (negative: members carry the low/high tie)
+  gxs_dr25_s200: corr low/high T (m members, o balloons minus ens mean): 5-10/12.5-17 trop m+0.18 o-0.72; 5-10/12.5-17 mid m-0.12 o-0.70; 5-10/12.5-17 polar m+0.01 o-0.09; 1-5/12-18 trop m+0.12 o-0.47; 1-5/12-18 mid m-0.21 o-0.64; 1-5/12-18 polar m-0.15 o-0.24
+  gxs_dr25_s200: error/spread (rmse of ens mean / mean spread, 1 ideal): u 0-1 km 1.01 1-5 km 1.00 5-12 km 1.04 12-18 km 1.07 | v 0-1 km 1.03 1-5 km 1.02 5-12 km 1.02 12-18 km 1.07 | T 0-1 km 0.98 1-5 km 1.01 5-12 km 1.02 12-18 km 1.13
+  gxs_dr25_s200: share steeper than 10.5 K/km: 500-750 m 3.98 % o 0.57 %; 500-1000 m 3.71 % o 0.47 %
+  gxs_dr25dr20_s200: upper T given lower vs unconditioned -6.85 % (negative: members carry the low/high tie)
+  gxs_dr25dr20_s200: corr low/high T (m members, o balloons minus ens mean): 5-10/12.5-17 trop m-0.09 o-0.71; 5-10/12.5-17 mid m-0.30 o-0.72; 5-10/12.5-17 polar m-0.07 o-0.07; 1-5/12-18 trop m-0.07 o-0.47; 1-5/12-18 mid m-0.36 o-0.66; 1-5/12-18 polar m-0.27 o-0.24
+  gxs_dr25dr20_s200: error/spread (rmse of ens mean / mean spread, 1 ideal): u 0-1 km 1.01 1-5 km 0.99 5-12 km 1.04 12-18 km 1.04 | v 0-1 km 1.03 1-5 km 1.03 5-12 km 1.03 12-18 km 1.07 | T 0-1 km 0.99 1-5 km 1.00 5-12 km 1.03 12-18 km 1.15
+  gxs_dr25dr20_s200: share steeper than 10.5 K/km: 500-750 m 3.99 % o 0.57 %; 500-1000 m 3.80 % o 0.47 %

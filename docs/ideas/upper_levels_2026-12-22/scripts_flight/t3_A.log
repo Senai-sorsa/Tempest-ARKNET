@@ -1,0 +1,9 @@
+  epoch 1/8: val CRPS (standardised) 0.3366
+  epoch 2/8: val CRPS (standardised) 0.3057
+  epoch 3/8: val CRPS (standardised) 0.2991
+  epoch 4/8: val CRPS (standardised) 0.2966
+  epoch 5/8: val CRPS (standardised) 0.2964
+  epoch 6/8: val CRPS (standardised) 0.2949
+  epoch 7/8: val CRPS (standardised) 0.2948
+  epoch 8/8: val CRPS (standardised) 0.2944
+A 0 rows 1000000 val 0.2944 spread check (rms z) u v T levels: 1.057 1.054 1.009 | steps: 1.031 1.039 0.996

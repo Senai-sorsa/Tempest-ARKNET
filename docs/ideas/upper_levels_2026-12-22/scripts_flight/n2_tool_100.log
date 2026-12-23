@@ -1,0 +1,11 @@
+100-300 km: 400 cases, 138 station pairs, 216 s. CRPS tool+law against the tool | 90 % range holds tool/law | size against balloons tool/law
+  wind difference, each height         -1.9 [-2.3,-1.3] | 0.70 0.80 | 0.68 0.80
+  T difference, each height            +0.2 [-0.2,+0.7] | 0.79 0.79 | 0.92 0.92
+  difference of 1 km wind steps        -7.3 [-7.8,-6.7] | 0.34 0.55 | 0.27 0.44
+  largest wind difference 5-15 km     -22.3 [-26.5,-17.8] | 0.65 0.75 | 0.59 0.72
+  largest wind difference 0-5 km      -33.8 [-37.1,-30.8] | 0.40 0.69 | 0.49 0.69
+  difference of 1 km shear             -6.7 [-7.2,-6.2] | 0.40 0.61 | 0.31 0.50
+  largest difference of a 1 km step   -29.9 [-32.7,-27.0] | 0.01 0.27 | 0.26 0.44
+  landing difference 5 km              +0.3 [-0.7,+1.6] | 0.80 0.90 | 0.80 1.04
+  landing difference 18 km             +0.0 [-0.8,+0.9] | 0.88 0.91 | 0.90 0.97
+  mean -11.3

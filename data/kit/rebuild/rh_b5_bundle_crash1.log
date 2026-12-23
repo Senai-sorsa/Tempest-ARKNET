@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_rh.py", line 127, in <module>
+    {"truth": cmd_truth, "clim": cmd_clim, "model": cmd_model, "score": cmd_score}[a.cmd](a)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_rh.py", line 69, in cmd_model
+    RB.cmd_model(a)
+    ~~~~~~~~~~~~^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_bench.py", line 261, in cmd_model
+    if a.ztrop:   # AUD-105 (0mg), opt-in: the ztrop_clim input from this tropopause table instead of the bundle's tropo_clim.npz
+       ^^^^^^^
+AttributeError: 'Namespace' object has no attribute 'ztrop'

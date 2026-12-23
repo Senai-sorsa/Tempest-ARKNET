@@ -1,0 +1,28 @@
+    cfit k=1 start ols: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 1.2861, it 11, |grad| 3.2e-09
+selfcheck ok (gradient, censored recovery)
+selfcheck ok (hour join)
+selfcheck ok (latcal) [-0.892  0.017  0.903]
+    latmle: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 1.34119, it 16, |grad| 1.2e-06
+selfcheck ok (latmle) [-0.832  0.06   0.814 -0.314  0.06   0.349]
+    latmle: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 1.33513, it 15, |grad| 1.3e-05
+selfcheck ok (hybrid) [-0.926  0.012  0.95  -0.331  0.052  0.348]
+    latmle: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.33149, it 22, |grad| 1.2e-07
+    latmle: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.33260, it 27, |grad| 7.5e-07
+  knots [11.75 34.25 67.5 ] deg: M1H d_mu [-2.3424  0.592   2.7198] m/s, d_logbeta [-0.3108 -0.1383  0.1745]; M1hH d_mu [-3.7807  0.9721  2.5126], d_logbeta [-0.1884 -0.1712  0.1639] (FIT 2000000 rows)
+
+== DEV 2022-23, model wind input
+  A0m: NLL 0.5594  Brier 0.11880  calib +0.1189
+  M1c: NLL 0.3767  Brier 0.06408  calib -0.0054
+  M1H: NLL 0.3654  Brier 0.06290  calib -0.0042
+  M1c band calib (0-23.5 / 23.5-45 / 45-90): +0.0532 / -0.0018 / -0.0470
+  M1H band calib (0-23.5 / 23.5-45 / 45-90): -0.0060 / -0.0069 / -0.0003
+  M1H vs M1c: NLL -0.0113/row (CI -0.0234 .. +0.0012); Brier -1.85 % (CI -5.53 .. +2.21)
+  M1H vs A0m: NLL -0.1940/row (CI -0.2561 .. -0.1428); Brier -47.05 % (CI -55.44 .. -39.17)
+    2022: M1H calib -0.0064
+    2023: M1H calib -0.0020
+  M1hH (unseen sites) vs A0m: NLL -0.1937/row (CI -0.2736 .. -0.1242); calib -0.0034
+  M1hH vs M1hc (unseen sites, info): NLL -0.0134/row (CI -0.0350 .. +0.0074)
+  M1hc unseen band calib: +0.0579 / +0.0118 / -0.0461
+  M1hH unseen band calib: -0.0185 / +0.0060 / -0.0019
+
+RULE PASS: chosen M1H

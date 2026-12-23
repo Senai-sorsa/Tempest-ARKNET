@@ -1,0 +1,24 @@
+member sd of sp, hPa, by belt; balloon departure from member mean
+|lat| 0-25 n 151 member sd 2.7; balloon rmse 3.8, mean +2.2, station mean taken off 2.4
+   T 0-1.5 km: members corr -0.18 sd 1.26 | balloons corr -0.14 sd 1.05 (raw err 1.12, mean +0.24)
+   T 1.5-5 km: members corr -0.05 sd 1.24 | balloons corr -0.12 sd 1.26 (raw err 1.35, mean +0.09)
+   T 5-9 km: members corr -0.04 sd 1.59 | balloons corr -0.06 sd 1.54 (raw err 1.65, mean -0.07)
+   T 9-13 km: members corr -0.12 sd 1.46 | balloons corr -0.10 sd 1.43 (raw err 1.53, mean -0.04)
+   T 13-18 km: members corr +0.06 sd 1.54 | balloons corr +0.09 sd 1.60 (raw err 1.79, mean -0.45)
+|lat| 25-50 n 318 member sd 5.8; balloon rmse 5.5, mean +0.2, station mean taken off 5.3
+   T 0-1.5 km: members corr -0.16 sd 3.34 | balloons corr -0.30 sd 3.26 (raw err 3.57, mean +0.44)
+   T 1.5-5 km: members corr +0.11 sd 3.36 | balloons corr -0.07 sd 2.90 (raw err 3.09, mean +0.49)
+   T 5-9 km: members corr +0.17 sd 3.31 | balloons corr +0.01 sd 2.90 (raw err 3.06, mean +0.22)
+   T 9-13 km: members corr -0.16 sd 2.70 | balloons corr -0.25 sd 2.39 (raw err 2.53, mean -0.09)
+   T 13-18 km: members corr -0.24 sd 2.84 | balloons corr -0.13 sd 2.39 (raw err 2.64, mean -0.83)
+|lat| 50-90 n 158 member sd 11.2; balloon rmse 11.7, mean -1.8, station mean taken off 11.2
+   T 0-1.5 km: members corr +0.15 sd 4.21 | balloons corr -0.02 sd 3.84 (raw err 4.35, mean +0.94)
+   T 1.5-5 km: members corr +0.43 sd 4.76 | balloons corr +0.31 sd 4.41 (raw err 4.59, mean +0.33)
+   T 5-9 km: members corr +0.42 sd 4.11 | balloons corr +0.29 sd 4.08 (raw err 4.22, mean -0.03)
+   T 9-13 km: members corr -0.22 sd 4.17 | balloons corr -0.34 sd 4.28 (raw err 4.52, mean -0.28)
+   T 13-18 km: members corr -0.21 sd 4.69 | balloons corr -0.18 sd 4.55 (raw err 5.04, mean -0.58)
+[np.str_('lat'), np.str_('lon'), np.str_('elev_site'), np.str_('elev_grid'), np.str_('doy_sin'), np.str_('doy_cos'), np.str_('hour_sin'), np.str_('hour_cos'), np.str_('year'), np.str_('oni'), np.str_('wwv'), np.str_('qbo30'), np.str_('qbo50'), np.str_('oro_m'), np.str_('sdor'), np.str_('slor'), np.str_('anor'), np.str_('lsm'), np.str_('coast_km'), np.str_('tpi_m')]
+years 1991 2021
+training rows used 47843 station months 5988
+[np.str_('lat')]
+training rows, all belts, departure from own station-month mean: sd sp 6.4 {'0-1.5': -0.08, '1.5-5': 0.28, '5-9': -0.13, '9-13': -0.19, '13-18': 0.2}

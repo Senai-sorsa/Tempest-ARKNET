@@ -1,0 +1,4 @@
+V3 s2.15 profile-coupled Dryden on DEV 2022-23 members (M 50); 305 day / 195 night cases of 32 stations
+sigma_w below the BLH: day median 0.771 m/s (BLH median 250 m); night median 0.126 m/s (stable-layer top median 200 m)
+day - night +0.645 m/s, station block bootstrap 95 % CI [+0.540, +0.682]
+RULE PASS

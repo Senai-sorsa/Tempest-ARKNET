@@ -1,0 +1,16 @@
+ra78h_tz1k u 0-1  : raw slope 1.044  anom slope 0.429  anom var share 0.17
+ra78h_tz1k u 1-5  : raw slope 0.945  anom slope 0.472  anom var share 0.11
+ra78h_tz1k u 5-12 : raw slope 0.939  anom slope 0.662  anom var share 0.07
+ra78h_tz1k u 12-18: raw slope 1.017  anom slope 0.828  anom var share 0.08
+ra78h_tz1k v 0-1  : raw slope 0.984  anom slope 0.619  anom var share 0.33
+ra78h_tz1k v 1-5  : raw slope 0.982  anom slope 0.504  anom var share 0.46
+ra78h_tz1k v 5-12 : raw slope 0.790  anom slope 0.513  anom var share 0.57
+ra78h_tz1k v 12-18: raw slope 0.813  anom slope 0.489  anom var share 0.35
+rv1m_d u 0-1  : raw slope 1.029  anom slope 0.434  anom var share 0.17
+rv1m_d u 1-5  : raw slope 0.941  anom slope 0.471  anom var share 0.11
+rv1m_d u 5-12 : raw slope 0.937  anom slope 0.645  anom var share 0.07
+rv1m_d u 12-18: raw slope 1.018  anom slope 0.830  anom var share 0.08
+rv1m_d v 0-1  : raw slope 0.975  anom slope 0.629  anom var share 0.32
+rv1m_d v 1-5  : raw slope 0.979  anom slope 0.531  anom var share 0.43
+rv1m_d v 5-12 : raw slope 0.795  anom slope 0.555  anom var share 0.52
+rv1m_d v 12-18: raw slope 0.814  anom slope 0.500  anom var share 0.34

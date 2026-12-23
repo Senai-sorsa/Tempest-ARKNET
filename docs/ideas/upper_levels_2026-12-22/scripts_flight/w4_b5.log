@@ -1,0 +1,44 @@
+== as it is 6 s; ln p spread check 10/12/14/16/18 km by belt [[0.84, 0.85, 0.83, 0.67, 0.5], [0.94, 0.87, 0.76, 0.64, 0.52], [0.97, 0.89, 0.87, 0.91, 0.97]] mean |1 - z| 0.198; density 5/10/12/15 [[1.19, 1.18, 1.0, 1.35], [1.1, 1.15, 1.18, 1.14], [1.14, 1.1, 1.08, 0.91]] ; steeper than 9.8 K/km above 1 km 13.13 per 1000 (balloons 1.67)
+belt 0-23.5 1000-2000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.05, 0.36]
+belt 0-23.5 2000-4000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.0, 0.0]
+belt 0-23.5 4000-8000 m: share of members kept below 8 / 9 / 9.5 K/km [0.11, 0.27, 0.75]
+belt 0-23.5 8000-12000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.16, 0.8]
+belt 0-23.5 12000-18000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.3, 0.88]
+belt 23.5-50 1000-2000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.01, 0.31]
+belt 23.5-50 2000-4000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.0, 0.54]
+belt 23.5-50 4000-8000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.11, 0.76]
+belt 23.5-50 8000-12000 m: share of members kept below 8 / 9 / 9.5 K/km [0.09, 0.46, 0.9]
+belt 23.5-50 12000-18000 m: share of members kept below 8 / 9 / 9.5 K/km [0.47, 0.83, 0.97]
+belt 50-91 1000-2000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.17, 0.45]
+belt 50-91 2000-4000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.43, 0.77]
+belt 50-91 4000-8000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.25, 0.76]
+belt 50-91 8000-12000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.22, 0.8]
+belt 50-91 12000-18000 m: share of members kept below 8 / 9 / 9.5 K/km [0.71, 0.93, 0.96]
+members touched 0.63, mean |change| 0.054 K, 99 % 1.49 K
+  2000-4000 m steeper than 9.0: before 37.9 after 35.6 balloons 33.4 per 1000
+  2000-4000 m steeper than 9.5: before 25.6 after 11.2 balloons 11.1 per 1000
+  4000-8000 m steeper than 9.0: before 50.5 after 45.0 balloons 25.4 per 1000
+  4000-8000 m steeper than 9.5: before 30.2 after 7.3 balloons 7.0 per 1000
+  8000-12000 m steeper than 9.0: before 97.2 after 69.8 balloons 37.6 per 1000
+  8000-12000 m steeper than 9.5: before 60.9 after 8.2 balloons 7.3 per 1000
+  12000-18000 m steeper than 9.0: before 36.1 after 16.4 balloons 9.3 per 1000
+  12000-18000 m steeper than 9.5: before 25.5 after 1.7 balloons 1.6 per 1000
+rule 1: summed |log ratio| 10.29 -> 2.02, worse cells []
+== before 10 s; ln p spread check 10/12/14/16/18 km by belt [[0.84, 0.85, 0.83, 0.67, 0.5], [0.94, 0.87, 0.76, 0.64, 0.52], [0.97, 0.89, 0.87, 0.91, 0.97]] mean |1 - z| 0.198; density 5/10/12/15 [[1.19, 1.18, 1.0, 1.35], [1.1, 1.15, 1.18, 1.14], [1.14, 1.1, 1.08, 0.91]] ; steeper than 9.8 K/km above 1 km 13.13 per 1000 (balloons 1.67)
+== after 10 s; ln p spread check 10/12/14/16/18 km by belt [[0.84, 0.86, 0.83, 0.67, 0.5], [0.94, 0.87, 0.76, 0.64, 0.52], [0.97, 0.89, 0.87, 0.91, 0.97]] mean |1 - z| 0.197; density 5/10/12/15 [[1.18, 1.2, 1.02, 1.37], [1.11, 1.17, 1.2, 1.15], [1.14, 1.11, 1.08, 0.91]] ; steeper than 9.8 K/km above 1 km 0.00 per 1000 (balloons 1.67)
+   ln p 10-18 km              +0.06 % [-0.01,+0.15]
+   ln p 2-5 km                -0.01 % [-0.02,+0.01]
+   density 5 km               -0.08 % [-0.29,+0.08]
+   density 10 km              +0.17 % [-0.00,+0.37]
+   density 12 km              +0.31 % [+0.11,+0.55]
+   density 15 km              +0.25 % [+0.03,+0.48]
+   1 km T steps               +0.04 % [-0.06,+0.14]
+   largest 1 km T rise 5-18   -0.18 % [-0.67,+0.16]
+   T(16)-T(8)                 +0.34 % [-0.06,+0.81]
+   coldest T                  +0.35 % [+0.13,+0.71]
+   T 0-1 km                   -0.00 % [-0.01,+0.01]
+   T 1-5 km                   -0.01 % [-0.06,+0.02]
+   T 5-12 km                  +0.14 % [-0.01,+0.30]
+   T 12-18 km                 +0.30 % [+0.10,+0.54]
+   T energy                   +0.18 % [+0.08,+0.31]
+   u-v-T energy               +0.01 % [+0.01,+0.02]

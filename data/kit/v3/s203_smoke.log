@@ -1,0 +1,16 @@
+fp32 graph: opset [('ai.onnx', 17)], Asinh False, ops ['Add', 'Cast', 'Clip', 'Concat', 'Constant', 'ConstantOfShape', 'Div', 'Einsum', 'Equal', 'Expand', 'Gather', 'Gemm', 'Identity', 'LayerNormalization', 'MatMul', 'Mul', 'Reshape', 'Shape', 'Sigmoid', 'Slice', 'Sqrt', 'Sub', 'Unsqueeze', 'Where']
+int8_dyn vs fp32 on b5 rows: |diff|/member-sd median 0.0157 p99 0.1056
+int8_static vs fp32 on b5 rows: |diff|/member-sd median 0.0280 p99 0.1829
+fp32: 52.8 MB, 5.29 ms / 100 rows
+int8_dyn: 32.3 MB, 4.23 ms / 100 rows
+int8_static: 33.7 MB, 5.02 ms / 100 rows
+int8_dyn: rows bit-identical 200-row call vs 2048-row call: 0.0 %
+int8_static: rows bit-identical 200-row call vs 2048-row call: 100.0 %
+0/20 1 s
+int8_dyn u: CRPS fp32 4.3491 rel -0.013 %  0-1km -0.032 %  1-5km -0.036 %  5-12km -0.016 %  12-18km +0.013 %
+int8_static u: CRPS fp32 4.3491 rel -0.051 %  0-1km +0.062 %  1-5km -0.176 %  5-12km -0.170 %  12-18km +0.146 %
+int8_dyn v: CRPS fp32 5.4112 rel -0.008 %  0-1km -0.007 %  1-5km +0.007 %  5-12km +0.003 %  12-18km -0.031 %
+int8_static v: CRPS fp32 5.4112 rel +0.085 %  0-1km +0.020 %  1-5km +0.102 %  5-12km +0.145 %  12-18km +0.007 %
+int8_dyn T: CRPS fp32 2.2059 rel -0.112 %  0-1km +0.128 %  1-5km -0.121 %  5-12km -0.149 %  12-18km -0.254 %
+int8_static T: CRPS fp32 2.2059 rel +0.162 %  0-1km -0.020 %  1-5km +0.564 %  5-12km +0.410 %  12-18km -0.149 %
+RESULT s2.03 static INT8 vs FP32 on DEV (20 cases): PASS

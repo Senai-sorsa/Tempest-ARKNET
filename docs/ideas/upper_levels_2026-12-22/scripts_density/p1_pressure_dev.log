@@ -1,0 +1,37 @@
+years (2022, 2023) rows 46015
+p   24 km all          n  46015 | seen rms 0.63 % mean -0.06 % | seen / drawn: served 1.03 learned 1.06 | beyond 99.8 %: 0.54 / 0.52 % | CRPS learned vs served -0.2 %
+p   24 km <25          n   8375 | seen rms 0.55 % mean +0.04 % | seen / drawn: served 0.83 learned 1.05 | beyond 99.8 %: 0.10 / 0.47 % | CRPS learned vs served -1.1 %
+p   24 km 25-50 winter n   8283 | seen rms 0.82 % mean -0.03 % | seen / drawn: served 1.15 learned 1.09 | beyond 99.8 %: 1.06 / 0.85 % | CRPS learned vs served -0.1 %
+p   24 km 25-50 rest   n  20904 | seen rms 0.54 % mean -0.11 % | seen / drawn: served 1.03 learned 1.08 | beyond 99.8 %: 0.43 / 0.45 % | CRPS learned vs served -0.1 %
+p   24 km >50 winter   n   2423 | seen rms 0.95 % mean -0.01 % | seen / drawn: served 1.12 learned 0.95 | beyond 99.8 %: 0.83 / 0.41 % | CRPS learned vs served -0.0 %
+p   24 km >50 rest     n   6030 | seen rms 0.53 % mean -0.06 % | seen / drawn: served 1.06 learned 0.99 | beyond 99.8 %: 0.73 / 0.45 % | CRPS learned vs served +0.1 %
+rho 24 km all          n  46015 | seen rms 0.83 % mean +0.06 % | seen / drawn: served 1.03 learned 1.00 | beyond 99.8 %: 0.56 / 0.36 % | CRPS learned vs served -0.7 %
+rho 24 km <25          n   8375 | seen rms 0.92 % mean +0.11 % | seen / drawn: served 1.19 learned 1.01 | beyond 99.8 %: 1.06 / 0.25 % | CRPS learned vs served -0.7 %
+rho 24 km 25-50 winter n   8283 | seen rms 0.99 % mean +0.10 % | seen / drawn: served 0.98 learned 1.03 | beyond 99.8 %: 0.46 / 0.59 % | CRPS learned vs served -0.6 %
+rho 24 km 25-50 rest   n  20904 | seen rms 0.72 % mean +0.00 % | seen / drawn: served 1.07 learned 1.01 | beyond 99.8 %: 0.60 / 0.37 % | CRPS learned vs served -0.2 %
+rho 24 km >50 winter   n   2423 | seen rms 1.11 % mean +0.09 % | seen / drawn: served 0.74 learned 0.93 | beyond 99.8 %: 0.04 / 0.33 % | CRPS learned vs served -2.5 %
+rho 24 km >50 rest     n   6030 | seen rms 0.66 % mean +0.12 % | seen / drawn: served 0.84 learned 0.92 | beyond 99.8 %: 0.08 / 0.18 % | CRPS learned vs served -1.3 %
+p   30 km all          n  46015 | seen rms 1.50 % mean -0.24 % | seen / drawn: served 1.02 learned 1.09 | beyond 99.8 %: 0.44 / 0.56 % | CRPS learned vs served -0.5 %
+p   30 km <25          n   8375 | seen rms 0.94 % mean -0.21 % | seen / drawn: served 0.76 learned 1.05 | beyond 99.8 %: 0.04 / 0.45 % | CRPS learned vs served -2.6 %
+p   30 km 25-50 winter n   8283 | seen rms 2.00 % mean -0.27 % | seen / drawn: served 1.16 learned 1.14 | beyond 99.8 %: 0.74 / 0.87 % | CRPS learned vs served -0.1 %
+p   30 km 25-50 rest   n  20904 | seen rms 1.12 % mean -0.24 % | seen / drawn: served 1.01 learned 1.11 | beyond 99.8 %: 0.39 / 0.59 % | CRPS learned vs served -0.1 %
+p   30 km >50 winter   n   2423 | seen rms 3.12 % mean -0.13 % | seen / drawn: served 1.22 learned 0.99 | beyond 99.8 %: 1.16 / 0.41 % | CRPS learned vs served -0.9 %
+p   30 km >50 rest     n   6030 | seen rms 1.53 % mean -0.25 % | seen / drawn: served 1.12 learned 1.03 | beyond 99.8 %: 0.51 / 0.27 % | CRPS learned vs served -0.5 %
+rho 30 km all          n  46015 | seen rms 1.20 % mean -0.02 % | seen / drawn: served 0.99 learned 0.96 | beyond 99.8 %: 0.42 / 0.30 % | CRPS learned vs served -0.8 %
+rho 30 km <25          n   8375 | seen rms 1.19 % mean +0.13 % | seen / drawn: served 1.05 learned 1.00 | beyond 99.8 %: 0.50 / 0.33 % | CRPS learned vs served -0.1 %
+rho 30 km 25-50 winter n   8283 | seen rms 1.63 % mean +0.02 % | seen / drawn: served 1.03 learned 1.02 | beyond 99.8 %: 0.91 / 0.72 % | CRPS learned vs served -0.3 %
+rho 30 km 25-50 rest   n  20904 | seen rms 1.02 % mean -0.07 % | seen / drawn: served 1.01 learned 0.95 | beyond 99.8 %: 0.33 / 0.17 % | CRPS learned vs served +0.1 %
+rho 30 km >50 winter   n   2423 | seen rms 1.58 % mean -0.12 % | seen / drawn: served 0.62 learned 0.83 | beyond 99.8 %: 0.00 / 0.33 % | CRPS learned vs served -7.5 %
+rho 30 km >50 rest     n   6030 | seen rms 0.91 % mean -0.03 % | seen / drawn: served 0.88 learned 0.91 | beyond 99.8 %: 0.13 / 0.13 % | CRPS learned vs served -2.0 %
+p   34 km all          n  14794 | seen rms 2.14 % mean -0.21 % | seen / drawn: served 1.02 learned 1.07 | beyond 99.8 %: 0.52 / 0.54 % | CRPS learned vs served -0.7 %
+p   34 km <25          n   2599 | seen rms 1.21 % mean -0.33 % | seen / drawn: served 0.76 learned 1.06 | beyond 99.8 %: 0.00 / 0.35 % | CRPS learned vs served -2.3 %
+p   34 km 25-50 winter n   1858 | seen rms 2.83 % mean -0.00 % | seen / drawn: served 1.12 learned 1.08 | beyond 99.8 %: 0.38 / 0.38 % | CRPS learned vs served -0.1 %
+p   34 km 25-50 rest   n   6089 | seen rms 1.48 % mean -0.29 % | seen / drawn: served 1.00 learned 1.12 | beyond 99.8 %: 0.56 / 0.85 % | CRPS learned vs served -0.1 %
+p   34 km >50 winter   n    954 | seen rms 4.56 % mean +0.74 % | seen / drawn: served 1.26 learned 0.99 | beyond 99.8 %: 1.57 / 0.42 % | CRPS learned vs served -1.0 %
+p   34 km >50 rest     n   3294 | seen rms 2.20 % mean -0.36 % | seen / drawn: served 1.11 learned 1.01 | beyond 99.8 %: 0.64 / 0.24 % | CRPS learned vs served -1.1 %
+rho 34 km all          n  14794 | seen rms 1.71 % mean -0.17 % | seen / drawn: served 0.99 learned 1.03 | beyond 99.8 %: 0.43 / 0.51 % | CRPS learned vs served -0.3 %
+rho 34 km <25          n   2599 | seen rms 1.41 % mean -0.18 % | seen / drawn: served 0.93 learned 1.02 | beyond 99.8 %: 0.23 / 0.35 % | CRPS learned vs served -0.2 %
+rho 34 km 25-50 winter n   1858 | seen rms 2.43 % mean -0.05 % | seen / drawn: served 1.07 learned 1.11 | beyond 99.8 %: 0.75 / 0.91 % | CRPS learned vs served -0.2 %
+rho 34 km 25-50 rest   n   6089 | seen rms 1.42 % mean -0.27 % | seen / drawn: served 1.03 learned 1.05 | beyond 99.8 %: 0.54 / 0.59 % | CRPS learned vs served +0.0 %
+rho 34 km >50 winter   n    954 | seen rms 2.61 % mean +0.09 % | seen / drawn: served 0.73 learned 0.85 | beyond 99.8 %: 0.00 / 0.00 % | CRPS learned vs served -2.8 %
+rho 34 km >50 rest     n   3294 | seen rms 1.57 % mean -0.12 % | seen / drawn: served 0.99 learned 1.02 | beyond 99.8 %: 0.30 / 0.43 % | CRPS learned vs served +0.1 %

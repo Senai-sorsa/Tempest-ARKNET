@@ -1,0 +1,17 @@
+lidar 04 UTC May-Sep: 2010-17 155 nights, 2018-21 130 nights
+IGRA pool near SGP at 04+-3 UTC: < 2018 3665, < 2022 4850 soundings
+VAL 2018-21 (templates/QM targets 2010-17, IGRA < 2018; QM member reference = these VAL members, in-sample):
+  none          freq ratio 0.42  nose diff +200 m  Vmax ratio 0.92  {'freq': False, 'nose': True, 'vmax': True}  dist 1.749 -> FAIL
+  igra_rand     freq ratio 0.55  nose diff +200 m  Vmax ratio 0.94  {'freq': False, 'nose': True, 'vmax': True}  dist 1.456 -> FAIL
+  igra_ana      freq ratio 1.36  nose diff +200 m  Vmax ratio 0.96  {'freq': False, 'nose': True, 'vmax': True}  dist 1.152 -> FAIL
+  lid_rand      freq ratio 0.60  nose diff +200 m  Vmax ratio 0.90  {'freq': False, 'nose': True, 'vmax': True}  dist 1.413 -> FAIL
+  lid_ana       freq ratio 1.01  nose diff +200 m  Vmax ratio 0.97  {'freq': True, 'nose': True, 'vmax': True}  dist 0.843 -> PASS
+  qm            freq ratio 0.98  nose diff +0 m  Vmax ratio 0.95  {'freq': True, 'nose': True, 'vmax': True}  dist 0.075 -> PASS
+  qm+lid_rand   freq ratio 1.13  nose diff +0 m  Vmax ratio 0.94  {'freq': True, 'nose': True, 'vmax': True}  dist 0.182 -> PASS
+  qm+igra_rand  freq ratio 1.05  nose diff +0 m  Vmax ratio 1.01  {'freq': True, 'nose': True, 'vmax': True}  dist 0.057 -> PASS
+chosen on VAL: qm+igra_rand; apply once to DEV 2022-23 with pools <= 2021
+DEV seed 0: qm+igra_rand: freq ratio 0.90  nose diff +0 m  Vmax ratio 0.97  {'freq': True, 'nose': True, 'vmax': True} -> PASS
+   mean speed obs/members: 100:8.5/8.2  150:9.6/9.4  200:10.5/10.2  300:11.6/11.0  500:11.7/10.8  750:10.8/10.1  1000:9.8/9.3  1250:9.1/8.4  1500:8.4/7.7  2000:7.8/7.2
+DEV seed 1: qm+igra_rand: freq ratio 0.88  nose diff +0 m  Vmax ratio 0.99  {'freq': True, 'nose': True, 'vmax': True} -> PASS
+   mean speed obs/members: 100:8.5/8.2  150:9.6/9.4  200:10.5/10.2  300:11.6/11.0  500:11.7/10.8  750:10.8/10.2  1000:9.8/9.3  1250:9.1/8.5  1500:8.4/7.7  2000:7.8/7.3
+verdict: PASS (seed-1 twin same)

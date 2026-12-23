@@ -1,0 +1,146 @@
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:33: RuntimeWarning: All-NaN slice encountered
+  return {"minT_5_18": np.nanmin(e["T"][..., TROP], -1)[..., None],
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:34: RuntimeWarning: All-NaN slice encountered
+  "jetmax_5_16": np.nanmax(spd[..., JET], -1)[..., None],
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:63: RuntimeWarning: Mean of empty slice
+  out[f"crps {v} {b}"] = np.nanmean(cr[:, j], 1)
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:22: RuntimeWarning: Mean of empty slice
+  t = w * (np.abs(y[:, i] - y[:, j]) ** p - np.nanmean(np.abs(x[:, :, i] - x[:, :, j]) ** p, 1)) ** 2
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:87: RuntimeWarning: Mean of empty slice
+  out[f"tw {name} {b}"] = np.nanmean(cr[:, j], 1)
+C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+C:\Users\Senai\Tempest-ARKNET\scripts\global\cmp_score.py:59: RuntimeWarning: Mean of empty slice
+  out[(v, b)] = np.nanmean(cr[:, j], 1)
+C:\Users\Senai\Tempest-ARKNET\scripts\global\cmp_score.py:95: RuntimeWarning: Mean of empty slice
+  mu, sd = np.nanmean(x, 1), np.nanstd(x, 1, ddof=1)
+C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+CMP dev: 1043 cases, sources ['V2', 'V2raw', 'V1', 'clim', 'G24m', 'G24n', 'G16n', 'G26m', 'G26n']; years [np.int64(2022), np.int64(2023)]
+
+### CMP_dev vs V2  (n = 1043)
+
+             metric      V2       V2raw           V1         clim         G24m         G24n         G16n         G26m         G26n
+      crps u 0-1 km   2.567 +1.6% worse  +5.0% worse    -0.6% tie +10.0% worse  +9.2% worse  +9.2% worse +10.0% worse  +9.2% worse
+      crps u 1-5 km   3.662 +0.7% worse  +1.7% worse    -0.0% tie  +1.8% worse  +2.1% worse  +2.1% worse  +1.8% worse  +2.1% worse
+     crps u 5-12 km   6.313   +0.3% tie    +0.8% tie  +2.7% worse  +2.4% worse  +2.7% worse  +2.7% worse  +2.4% worse  +2.7% worse
+    crps u 12-18 km   5.003   +0.3% tie  +3.2% worse  +6.1% worse  +5.0% worse  +5.5% worse  +5.5% worse  +5.0% worse  +5.5% worse
+            vario u 119.973 +0.8% worse  +8.7% worse  +1.0% worse  +9.0% worse  +7.8% worse  +7.8% worse  +9.0% worse  +7.8% worse
+      crps v 0-1 km   2.553   +0.7% tie  +2.9% worse    -0.3% tie  +7.1% worse  +7.3% worse  +7.3% worse  +7.4% worse  +7.3% worse
+      crps v 1-5 km   3.608   +0.2% tie    +0.0% tie    +0.6% tie  +1.2% worse  +2.1% worse  +2.1% worse  +1.3% worse  +2.1% worse
+     crps v 5-12 km   6.066   -0.0% tie    +0.0% tie    +0.5% tie    +0.6% tie    +0.9% tie    +0.9% tie    +0.6% tie    +0.9% tie
+    crps v 12-18 km   4.766 +0.6% worse    +0.3% tie    +0.4% tie    +0.1% tie    +0.6% tie    +0.6% tie    +0.0% tie    +0.6% tie
+            vario v 109.183 +0.6% worse +19.4% worse    -0.5% tie +15.9% worse +12.7% worse +12.7% worse +15.9% worse +12.7% worse
+      crps T 0-1 km   2.000 +1.4% worse  +8.4% worse    +2.7% tie +16.4% worse +21.5% worse +21.5% worse +16.3% worse +21.5% worse
+      crps T 1-5 km   1.983 +0.5% worse  +2.6% worse  +4.1% worse  +5.2% worse  +6.1% worse  +6.1% worse  +5.1% worse  +6.1% worse
+     crps T 5-12 km   1.965   +0.1% tie  +2.6% worse  +6.0% worse  +5.9% worse  +6.9% worse  +6.9% worse  +5.9% worse  +6.9% worse
+    crps T 12-18 km   1.908   +0.2% tie +12.9% worse +11.8% worse +11.8% worse +11.9% worse +11.9% worse +11.8% worse +11.9% worse
+            vario T  35.000 +0.8% worse +11.3% worse    +2.3% tie +12.4% worse +14.3% worse +14.3% worse +12.1% worse +14.3% worse
+          minT_5_18   1.951 +0.6% worse +24.1% worse +10.7% worse  +9.6% worse +10.7% worse +10.7% worse  +9.6% worse +10.7% worse
+        jetmax_5_16   5.924   +0.3% tie  +8.3% worse  +3.9% worse  +3.9% worse  +4.2% worse  +4.2% worse  +3.9% worse  +4.2% worse
+         ushear_0_1   2.650 +1.6% worse  +8.3% worse    -0.8% tie  +8.9% worse  +6.9% worse  +6.9% worse  +9.0% worse  +6.9% worse
+         vshear_0_1   2.637 +1.9% worse  +6.2% worse    -0.4% tie  +6.0% worse  +7.1% worse  +7.1% worse  +7.2% worse  +7.1% worse
+        bwind u low   2.703 +0.8% worse  +2.2% worse    +0.9% tie  +3.7% worse  +3.8% worse  +3.8% worse  +3.7% worse  +3.8% worse
+       bwind u high   3.586   +0.2% tie    +1.1% tie  +6.4% worse  +4.4% worse  +4.8% worse  +4.8% worse  +4.4% worse  +4.8% worse
+        bwind v low   2.739   -0.1% tie    +0.1% tie    +0.9% tie  +1.8% worse  +2.7% worse  +2.7% worse  +1.9% worse  +2.7% worse
+       bwind v high   3.478   +0.0% tie    -0.4% tie  +1.4% worse  +2.1% worse  +3.2% worse  +3.2% worse  +2.1% worse  +3.2% worse
+  tw spd>q90 0-1 km   0.263 +1.6% worse  +3.2% worse -2.3% better +38.1% worse  +8.2% worse  +8.2% worse +39.5% worse  +8.2% worse
+  tw spd>q90 1-5 km   0.355 +1.1% worse    -0.2% tie    +0.3% tie    -0.2% tie    -1.0% tie    -1.0% tie    -0.2% tie    -1.0% tie
+ tw spd>q90 5-12 km   0.622   +0.2% tie    +0.4% tie  +2.4% worse    +1.0% tie    +0.8% tie    +0.8% tie    +1.0% tie    +0.8% tie
+tw spd>q90 12-18 km   0.528   +0.3% tie    +0.9% tie    +1.4% tie  +5.2% worse  +3.7% worse  +3.7% worse  +5.3% worse  +3.7% worse
+    tw T>q90 0-1 km   0.191 +3.4% worse    +4.4% tie    -4.0% tie    +7.0% tie +21.7% worse +21.7% worse    +6.9% tie +21.7% worse
+    tw T>q90 1-5 km   0.179 +0.8% worse    -0.9% tie    +1.3% tie    +0.8% tie    +1.4% tie    +1.4% tie    +0.8% tie    +1.4% tie
+   tw T>q90 5-12 km   0.180 +1.5% worse    +1.9% tie    -2.6% tie    +0.3% tie    -0.8% tie    -0.8% tie    +0.3% tie    -0.8% tie
+  tw T>q90 12-18 km   0.166   +0.3% tie +15.2% worse  +8.2% worse    +3.0% tie  +7.7% worse  +7.7% worse    +3.0% tie  +7.7% worse
+    tw T<q10 0-1 km   0.236 +1.3% worse    +4.4% tie    -2.4% tie +15.2% worse +17.1% worse +17.1% worse +15.4% worse +17.1% worse
+    tw T<q10 1-5 km   0.222   +0.1% tie  +4.2% worse    +2.2% tie  +5.0% worse  +8.0% worse  +8.0% worse  +5.0% worse  +8.0% worse
+   tw T<q10 5-12 km   0.189   -0.5% tie    +1.4% tie  +7.6% worse    +0.6% tie    +2.4% tie    +2.4% tie    +0.6% tie    +2.4% tie
+  tw T<q10 12-18 km   0.192   -0.2% tie    +6.4% tie +16.8% worse +13.2% worse    +8.4% tie    +8.4% tie +13.2% worse    +8.4% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+              V2  V2raw    V1  clim  G24m  G24n  G16n  G26m  G26n
+miss5-95 u 0.118  0.122 0.140 0.133 0.141 0.163 0.163 0.140 0.163
+miss1-99 u 0.036  0.038 0.051 0.048 0.065 0.084 0.084 0.065 0.084
+miss5-95 v 0.125  0.128 0.156 0.133 0.139 0.166 0.166 0.138 0.166
+miss1-99 v 0.038  0.040 0.067 0.049 0.069 0.087 0.087 0.069 0.087
+miss5-95 T 0.112  0.120 0.164 0.138 0.186 0.197 0.197 0.185 0.197
+miss1-99 T 0.035  0.040 0.064 0.056 0.101 0.113 0.113 0.101 0.113
+
+### strata: mean CRPS ratio vs base over the 12 var x band cells (each cell its own mean ratio; < 1 = better than V2)
+      stratum   n  V2raw    V1  clim  G24m  G24n  G16n  G26m  G26n
+ zone=mid-lat 549  1.006 1.020 1.016 1.033 1.042 1.042 1.034 1.042
+   zone=polar 329  1.004 1.054 1.045 1.083 1.096 1.096 1.083 1.096
+ zone=tropics 165  1.007 1.033 1.029 1.077 1.056 1.056 1.077 1.056
+season=autumn 257  1.009 1.020 1.025 1.043 1.051 1.051 1.042 1.051
+season=spring 270  1.006 1.038 1.032 1.058 1.063 1.063 1.058 1.063
+season=summer 256  1.004 1.034 1.027 1.059 1.066 1.066 1.059 1.066
+season=winter 260  1.003 1.042 1.029 1.066 1.076 1.076 1.066 1.076
+  hour=06-18Z 537  1.005 1.032 1.026 1.055 1.059 1.059 1.055 1.059
+  hour=18-06Z 506  1.006 1.036 1.031 1.058 1.069 1.069 1.058 1.069
+  elev=<=500m 899  1.005 1.033 1.032 1.059 1.065 1.065 1.060 1.065
+   elev=>500m 144  1.010 1.036 1.005 1.034 1.056 1.056 1.033 1.056
+
+### per cell: CRPS ratio vs base, station-block 95% CI (* = CI excludes 1)
+      cell  V2raw     V1   clim   G24m   G24n   G16n   G26m   G26n
+  u 0-1 km 1.016* 1.050* 0.994  1.100* 1.092* 1.092* 1.100* 1.092*
+  u 1-5 km 1.007* 1.017* 1.000  1.018* 1.021* 1.021* 1.018* 1.021*
+ u 5-12 km 1.003  1.008  1.027* 1.024* 1.027* 1.027* 1.024* 1.027*
+u 12-18 km 1.003  1.032* 1.061* 1.050* 1.055* 1.055* 1.050* 1.055*
+  v 0-1 km 1.007  1.029* 0.997  1.071* 1.073* 1.073* 1.074* 1.073*
+  v 1-5 km 1.002  1.000  1.006  1.012* 1.021* 1.021* 1.013* 1.021*
+ v 5-12 km 1.000  1.000  1.005  1.006  1.009  1.009* 1.006  1.009 
+v 12-18 km 1.006* 1.003  1.004  1.001  1.006  1.006  1.000  1.006 
+  T 0-1 km 1.014* 1.084* 1.027* 1.164* 1.215* 1.215* 1.163* 1.215*
+  T 1-5 km 1.005* 1.026* 1.041* 1.052* 1.061* 1.061* 1.051* 1.061*
+ T 5-12 km 1.001  1.026* 1.060* 1.059* 1.069* 1.069* 1.059* 1.069*
+T 12-18 km 1.002  1.129* 1.118* 1.118* 1.119* 1.119* 1.118* 1.119*
+
+### bias (ensemble mean - truth) per var x band; spread/skill = mean member sd / RMSE of the ensemble mean (1 = matched)
+
+bias:
+source       G16n   G24m   G24n   G26m   G26n     V1     V2  V2raw   clim
+cell                                                                     
+u 0-1 km    0.081 -0.320  0.081 -0.304  0.081 -0.017  0.023 -0.067  0.088
+u 1-5 km   -0.360 -0.387 -0.360 -0.391 -0.360 -0.031 -0.180 -0.220 -0.133
+u 5-12 km  -0.915 -0.778 -0.915 -0.780 -0.915 -0.484 -0.621 -0.621 -0.672
+u 12-18 km -0.774 -0.721 -0.774 -0.722 -0.774 -0.791 -0.701 -0.740 -0.609
+v 0-1 km    0.289  0.169  0.289  0.186  0.289  0.105  0.087  0.011  0.167
+v 1-5 km    0.230  0.094  0.230  0.090  0.230  0.052  0.203  0.241  0.129
+v 5-12 km   0.225  0.191  0.225  0.191  0.225  0.214  0.369  0.392  0.193
+v 12-18 km  0.312  0.254  0.312  0.253  0.312  0.240  0.292  0.293  0.278
+T 0-1 km   -0.239 -0.646 -0.239 -0.665 -0.239 -0.367 -0.065  0.003 -0.436
+T 1-5 km   -0.425 -0.151 -0.425 -0.151 -0.425 -0.327  0.009  0.051 -0.245
+T 5-12 km  -0.043  0.187 -0.043  0.187 -0.043  0.202  0.123  0.180 -0.238
+T 12-18 km  0.436  0.027  0.436  0.027  0.436  0.842  0.120  0.157 -0.114
+
+ss:
+source      G16n  G24m  G24n  G26m  G26n    V1    V2  V2raw  clim
+cell                                                             
+u 0-1 km   0.806 0.984 0.806 0.996 0.806 0.925 1.003  0.998 0.971
+u 1-5 km   0.906 0.955 0.906 0.954 0.906 0.960 1.017  1.014   NaN
+u 5-12 km  0.919 0.957 0.919 0.957 0.919 0.969 0.999  0.992   NaN
+u 12-18 km 0.942 0.947 0.942 0.946 0.942 0.958 0.980  0.959   NaN
+v 0-1 km   0.792 0.950 0.792 0.954 0.792 0.871 0.971  0.971 0.960
+v 1-5 km   0.868 0.916 0.868 0.915 0.868 0.912 0.984  0.985   NaN
+v 5-12 km  0.925 0.974 0.925 0.974 0.925 0.937 1.010  1.013   NaN
+v 12-18 km 0.940 0.962 0.940 0.962 0.940 0.925 0.970  0.959   NaN
+T 0-1 km   0.802 0.826 0.802 0.831 0.802 0.869 1.036  1.020 0.966
+T 1-5 km   0.899 0.929 0.899 0.928 0.899 0.988 1.033  1.017   NaN
+T 5-12 km  0.830 0.871 0.830 0.871 0.830 0.946 1.017  1.004 0.978
+T 12-18 km 0.888 0.904 0.888 0.904 0.888 0.894 0.931  0.893   NaN
+
+### rank histogram (truth rank among members, 10 bins; ideal 0.10 each): low tail / high tail / middle-4 share per var
+         low              high              mid4            
+var        T     u     v     T     u     v     T     u     v
+source                                                      
+G16n   0.133 0.104 0.125 0.143 0.140 0.119 0.386 0.402 0.408
+G24m   0.114 0.087 0.107 0.152 0.130 0.105 0.396 0.421 0.434
+G24n   0.133 0.104 0.125 0.143 0.140 0.119 0.386 0.402 0.408
+G26m   0.113 0.087 0.106 0.152 0.130 0.105 0.397 0.421 0.435
+G26n   0.133 0.104 0.125 0.143 0.140 0.119 0.386 0.402 0.408
+V1     0.131 0.102 0.121 0.131 0.130 0.125 0.366 0.382 0.379
+V2     0.091 0.094 0.107 0.107 0.122 0.109 0.410 0.393 0.395
+V2raw  0.106 0.090 0.111 0.107 0.124 0.111 0.394 0.392 0.386
+clim   0.083 0.121 0.109 0.146 0.107 0.115 0.383 0.389 0.386
+EXIT 0

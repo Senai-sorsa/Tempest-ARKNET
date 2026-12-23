@@ -1,0 +1,11 @@
+nights 892 {44.0: 558, 47.8: 334} months coded 0 11
+  Nov-Mar  24 h pairs 134 link 40/50/60/70 km [0.83, 0.73, 0.5, 0.65] site mean out [0.75, 0.7, 0.5, 0.64]
+  Nov-Mar  48 h pairs 96 link 40/50/60/70 km [0.62, 0.38, 0.51, 0.56] site mean out [0.44, 0.29, 0.49, 0.53]
+  Nov-Mar  72 h pairs 91 link 40/50/60/70 km [0.6, 0.26, 0.31, 0.56] site mean out [0.38, 0.14, 0.3, 0.54]
+  Nov-Mar 120 h pairs 79 link 40/50/60/70 km [0.57, 0.23, 0.19, 0.19] site mean out [0.29, 0.13, 0.14, 0.18]
+  Nov-Mar 240 h pairs 77 link 40/50/60/70 km [0.59, 0.27, 0.04, 0.19] site mean out [0.26, 0.14, 0.01, 0.13]
+  rest  24 h pairs 202 link 40/50/60/70 km [0.86, 0.62, 0.5, 0.26] site mean out [0.83, 0.59, 0.36, 0.23]
+  rest  48 h pairs 148 link 40/50/60/70 km [0.72, 0.57, 0.52, 0.21] site mean out [0.65, 0.53, 0.34, 0.19]
+  rest  72 h pairs 133 link 40/50/60/70 km [0.61, 0.44, 0.54, 0.09] site mean out [0.51, 0.4, 0.36, 0.09]
+  rest 120 h pairs 151 link 40/50/60/70 km [0.51, 0.36, 0.5, 0.2] site mean out [0.38, 0.29, 0.33, 0.17]
+  rest 240 h pairs 126 link 40/50/60/70 km [0.44, 0.4, 0.47, 0.17] site mean out [0.29, 0.36, 0.23, 0.14]

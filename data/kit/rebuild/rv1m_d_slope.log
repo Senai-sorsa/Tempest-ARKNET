@@ -1,0 +1,10 @@
+selfcheck ok (slope 0.62, r 0.63, expect ~0.64)
+rv1m_d: members 100
+rv1m_d u 0-1  : DEV slope 0.612 r 0.807 ratio 0.76
+rv1m_d u 1-5  : DEV slope 0.522 r 0.817 ratio 0.64
+rv1m_d u 5-12 : DEV slope 0.696 r 0.827 ratio 0.84
+rv1m_d u 12-18: DEV slope 0.863 r 0.929 ratio 0.93
+rv1m_d v 0-1  : DEV slope 0.761 r 0.806 ratio 0.94
+rv1m_d v 1-5  : DEV slope 0.548 r 0.797 ratio 0.69
+rv1m_d v 5-12 : DEV slope 0.531 r 0.757 ratio 0.70
+rv1m_d v 12-18: DEV slope 0.489 r 0.827 ratio 0.59

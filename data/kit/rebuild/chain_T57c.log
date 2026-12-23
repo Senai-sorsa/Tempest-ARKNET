@@ -1,0 +1,5 @@
+t57c_gate_p100 train start 17:12
+epoch 13: train 0.3732 val 0.3936
+epoch 14: train 0.3619 val 0.3936
+wrote results/MF_global/t57c_gate_p100.pt: best validation CRPS (standardised) 0.3936
+T57c done 17:14

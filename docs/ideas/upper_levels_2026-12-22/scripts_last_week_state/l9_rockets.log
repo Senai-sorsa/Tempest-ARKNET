@@ -1,0 +1,25 @@
+stations 10 launches fit/judge 11573 4455
+u 36-50 km 5 d    launches  2325 station-years  77 base 6.59 m/s  arm -9.6 % [-12.2, -6.7]  cov90 0.896
+u 36-50 km 10 d   launches  2867 station-years  79 base 6.53 m/s  arm -6.5 % [-8.0, -5.0]  cov90 0.902
+u 36-50 km 40 d   launches  3724 station-years  81 base 6.54 m/s  arm -0.3 % [-0.9, +0.4]  cov90 0.891
+u 36-50 km 365 d  launches  3628 station-years  80 base 6.59 m/s  arm -1.0 % [-1.7, -0.4]  cov90 0.896
+u 50-65 km 5 d    launches  2263 station-years  76 base 9.70 m/s  arm -8.6 % [-11.1, -5.9]  cov90 0.898
+u 50-65 km 10 d   launches  2790 station-years  79 base 9.54 m/s  arm -4.5 % [-5.7, -3.1]  cov90 0.904
+u 50-65 km 40 d   launches  3619 station-years  81 base 9.58 m/s  arm -0.1 % [-0.6, +0.6]  cov90 0.901
+u 50-65 km 365 d  launches  3541 station-years  80 base 9.67 m/s  arm -0.8 % [-1.3, -0.3]  cov90 0.908
+u 65-77 km 5 d    launches   840 station-years  51 base 12.47 m/s  arm -3.3 % [-6.7, +0.2]  cov90 0.868
+u 65-77 km 10 d   launches  1058 station-years  53 base 11.94 m/s  arm -1.2 % [-3.0, +0.7]  cov90 0.897
+u 65-77 km 40 d   launches  1532 station-years  59 base 12.43 m/s  arm +1.8 % [+0.7, +3.0]  cov90 0.870
+u 65-77 km 365 d  launches  1693 station-years  58 base 12.55 m/s  arm +2.0 % [+1.1, +3.0]  cov90 0.884
+v 36-50 km 5 d    launches  2325 station-years  77 base 3.93 m/s  arm -0.7 % [-1.5, -0.1]  cov90 0.893
+v 36-50 km 10 d   launches  2867 station-years  79 base 3.86 m/s  arm -0.4 % [-0.7, -0.1]  cov90 0.906
+v 36-50 km 40 d   launches  3724 station-years  81 base 3.90 m/s  arm +0.3 % [+0.1, +0.4]  cov90 0.901
+v 36-50 km 365 d  launches  3628 station-years  80 base 3.96 m/s  arm +0.4 % [+0.0, +0.7]  cov90 0.900
+v 50-65 km 5 d    launches  2263 station-years  76 base 6.07 m/s  arm -0.4 % [-1.1, +0.5]  cov90 0.904
+v 50-65 km 10 d   launches  2790 station-years  79 base 5.99 m/s  arm +0.1 % [-0.2, +0.5]  cov90 0.908
+v 50-65 km 40 d   launches  3619 station-years  81 base 6.06 m/s  arm +0.2 % [+0.0, +0.3]  cov90 0.903
+v 50-65 km 365 d  launches  3541 station-years  80 base 6.13 m/s  arm +0.0 % [-0.3, +0.4]  cov90 0.908
+v 65-77 km 5 d    launches   840 station-years  51 base 9.19 m/s  arm +0.8 % [+0.3, +1.2]  cov90 0.889
+v 65-77 km 10 d   launches  1058 station-years  53 base 9.14 m/s  arm +1.3 % [+0.5, +2.4]  cov90 0.894
+v 65-77 km 40 d   launches  1532 station-years  59 base 9.35 m/s  arm +0.3 % [-0.0, +0.6]  cov90 0.891
+v 65-77 km 365 d  launches  1693 station-years  58 base 9.45 m/s  arm +0.4 % [-0.0, +1.0]  cov90 0.893

@@ -1,0 +1,4 @@
+# dr.20: table written by fit_splice_gain.py for this init
+base = "configs/rebuild/gxs_lr4nf4k_s200.toml"
+ft_anchor_taper = 0.0
+ft_anchor_gain = "data/train/splice_gain_i5e_base.npz"

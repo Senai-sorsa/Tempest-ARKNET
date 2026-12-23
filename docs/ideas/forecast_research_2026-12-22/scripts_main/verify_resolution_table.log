@@ -1,0 +1,41 @@
+2021 soundings 2337
+2022 soundings 2405
+table from balloons | u tropics  half 0:    3    4    4    6    6 none none none none none
+table from balloons | u tropics  half 1:    3    4    6    6    6 none none none none none
+table from balloons | u middle   half 0:    2    2    3    3    4    6 none none none none
+table from balloons | u middle   half 1:    2    2    3    4    6 none none none none none
+table from balloons | u polar    half 0:    2    2    3    4 none none none none none none
+table from balloons | u polar    half 1:    2    2    3    4    6 none none none none none
+table from balloons | v tropics  half 0:    4    6 none none none none none none none none
+table from balloons | v tropics  half 1:    4 none none none none none none none none none
+table from balloons | v middle   half 0:    2    2    3    3    6 none none none none none
+table from balloons | v middle   half 1:    2    2    3    3    6 none none none none none
+table from balloons | v polar    half 0:    2    2    3    4 none none none none none none
+table from balloons | v polar    half 1:    2    2    3    6 none none none none none none
+table from balloons | T tropics  half 0:    3    3    4    4    6 none none none none none
+table from balloons | T tropics  half 1:    4    4    6 none none none none none none none
+table from balloons | T middle   half 0:    1    1    1    2    2    3    4 none none none
+table from balloons | T middle   half 1:    1    1    2    2    2    3    6 none none none
+table from balloons | T polar    half 0:    1    1    1    2    2    6    6 none none none
+table from balloons | T polar    half 1:  0.5  0.5    1    1    2    4    4 none none none
+== chosen on balloons: kept 87/87 = 100%, lower bound >= .40 82; one step thinner would reach .50: 22/85; broken: []
+table from ERA5 | u tropics  half 0:  0.5  0.5  0.5    2    3    3    6    6 none none
+table from ERA5 | u tropics  half 1:  0.5  0.5  0.5    2    3    4    6    6 none none
+table from ERA5 | u middle   half 0:  0.5  0.5  0.5  0.5    2    3    6 none none none
+table from ERA5 | u middle   half 1:  0.5  0.5  0.5  0.5    2    3    6 none none none
+table from ERA5 | u polar    half 0:  0.5  0.5  0.5    2    6 none none none none none
+table from ERA5 | u polar    half 1:  0.5  0.5  0.5    2    6 none none none none none
+table from ERA5 | v tropics  half 0:  0.5  0.5    2    4    6 none none none none none
+table from ERA5 | v tropics  half 1:  0.5  0.5    3    6 none none none none none none
+table from ERA5 | v middle   half 0:  0.5  0.5  0.5    2    3    6 none none none none
+table from ERA5 | v middle   half 1:  0.5  0.5  0.5    1    3    6 none none none none
+table from ERA5 | v polar    half 0:  0.5  0.5  0.5    2    6 none none none none none
+table from ERA5 | v polar    half 1:  0.5  0.5  0.5    2    6 none none none none none
+table from ERA5 | T tropics  half 0:  0.5  0.5  0.5    1    2    3    4    6 none none
+table from ERA5 | T tropics  half 1:  0.5  0.5    1    2    2    3    4    6 none none
+table from ERA5 | T middle   half 0:  0.5  0.5  0.5  0.5  0.5  0.5    2    4 none none
+table from ERA5 | T middle   half 1:  0.5  0.5  0.5  0.5  0.5  0.5    2    6 none none
+table from ERA5 | T polar    half 0:  0.5  0.5  0.5  0.5  0.5  0.5  0.5 none none none
+table from ERA5 | T polar    half 1:  0.5  0.5  0.5  0.5  0.5  0.5    6 none none none
+== chosen on ERA5: kept 35/117 = 30%, lower bound >= .40 16; one step thinner would reach .50: 1/51; broken: ['u tropics day 1 0.5 km: 0.20', 'u tropics day 2 0.5 km: 0.17', 'u tropics day 3 0.5 km: 0.15', 'u tropics day 4 2 km: 0.33', 'u tropics day 6 3 km: 0.38', 'u tropics day 1 0.5 km: 0.16', 'u tropics day 2 0.5 km: 0.14', 'u tropics day 3 0.5 km: 0.13', 'u tropics day 4 2 km: 0.32', 'u tropics day 5 3 km: 0.39', 'u middle day 1 0.5 km: 0.27', 'u middle day 2 0.5 km: 0.23']
+RULE MET

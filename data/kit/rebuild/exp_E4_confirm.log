@@ -1,0 +1,66 @@
+
+### E4 stacks, fit 2022 - SELECT 2023  (n = 527)
+
+         metric   model       schaake     mix_cap05   mix_schaake mix_pitz_schaake
+  crps u 0-1 km   2.733     +0.0% tie  -4.5% better  -4.5% better     -4.4% better
+  crps u 1-5 km   3.734     +0.0% tie     -0.8% tie     -0.8% tie        -0.5% tie
+ crps u 5-12 km   6.481     +0.0% tie     +0.0% tie     +0.0% tie        -0.0% tie
+crps u 12-18 km   5.337     +0.0% tie     -0.5% tie     -0.5% tie        +0.4% tie
+        vario u 133.672  -6.1% better  -3.4% better  -6.4% better     -6.4% better
+  crps v 0-1 km   2.701     +0.0% tie  -3.1% better  -3.1% better     -3.2% better
+  crps v 1-5 km   3.661     +0.0% tie     +0.1% tie     +0.1% tie        +0.3% tie
+ crps v 5-12 km   6.065     +0.0% tie     +0.7% tie     +0.7% tie      +0.9% worse
+crps v 12-18 km   4.813     +0.0% tie     +0.1% tie     +0.1% tie        +0.6% tie
+        vario v 130.674 -14.7% better -11.9% better -16.3% better    -16.2% better
+  crps T 0-1 km   2.208     +0.0% tie  -6.3% better  -6.3% better     -6.1% better
+  crps T 1-5 km   2.078     +0.0% tie  -0.9% better  -0.9% better        -0.6% tie
+ crps T 5-12 km   2.017     +0.0% tie     -0.4% tie     -0.4% tie        +0.4% tie
+crps T 12-18 km   2.168     +0.0% tie  -3.9% better  -3.9% better     -4.8% better
+        vario T  39.745  -3.5% better  -5.0% better  -6.6% better     -6.8% better
+      minT_5_18   2.467  -7.0% better -10.2% better -10.6% better    -13.1% better
+    jetmax_5_16   6.567  -4.3% better  -3.2% better  -5.8% better     -5.0% better
+     ushear_0_1   2.834  -2.4% better  -5.9% better  -6.0% better     -5.7% better
+     vshear_0_1   2.780  -3.3% better  -4.8% better  -5.4% better     -5.0% better
+
+miss rates (nominal 0.10 / 0.02)
+
+            model  schaake  mix_cap05  mix_schaake  mix_pitz_schaake
+miss5-95 u  0.144    0.144      0.132        0.132             0.133
+miss1-99 u  0.054    0.054      0.046        0.046             0.050
+miss5-95 v  0.162    0.162      0.143        0.143             0.151
+miss1-99 v  0.068    0.068      0.054        0.054             0.060
+miss5-95 T  0.168    0.168      0.137        0.137             0.142
+miss1-99 T  0.065    0.065      0.046        0.046             0.054
+
+### E4 confirmation 2024 (once)  (n = 526)
+
+         metric   model       schaake     mix_cap05   mix_schaake mix_pitz_schaake
+  crps u 0-1 km   2.688     +0.0% tie  -6.0% better  -6.0% better     -6.1% better
+  crps u 1-5 km   3.659     +0.0% tie     -0.6% tie     -0.6% tie        -0.5% tie
+ crps u 5-12 km   6.474     +0.0% tie     +0.0% tie     +0.0% tie        +0.1% tie
+crps u 12-18 km   5.334     +0.0% tie     -0.1% tie     -0.1% tie        +0.3% tie
+        vario u 139.449  -6.4% better  -3.5% better  -6.5% better     -6.6% better
+  crps v 0-1 km   2.623     +0.0% tie  -2.9% better  -2.9% better     -2.6% better
+  crps v 1-5 km   3.524     +0.0% tie     -0.5% tie     -0.5% tie        -0.2% tie
+ crps v 5-12 km   5.922     +0.0% tie     -0.5% tie     -0.5% tie        -0.2% tie
+crps v 12-18 km   4.813     +0.0% tie     -0.3% tie     -0.3% tie        +0.7% tie
+        vario v 133.629 -16.0% better -12.3% better -17.4% better    -17.1% better
+  crps T 0-1 km   2.009     +0.0% tie  -5.6% better  -5.6% better     -5.1% better
+  crps T 1-5 km   2.098     +0.0% tie  -1.2% better  -1.2% better        -0.7% tie
+ crps T 5-12 km   2.024     +0.0% tie   +1.1% worse   +1.1% worse      +2.8% worse
+crps T 12-18 km   2.017     +0.0% tie     -1.7% tie     -1.7% tie        -0.4% tie
+        vario T  38.951  -3.4% better  -4.9% better  -6.0% better     -5.9% better
+      minT_5_18   2.454  -5.4% better  -8.9% better  -8.8% better    -10.0% better
+    jetmax_5_16   7.232  -5.6% better  -4.0% better  -7.3% better     -6.4% better
+     ushear_0_1   2.641  -1.6% better  -6.3% better  -6.6% better     -6.9% better
+     vshear_0_1   2.864  -3.0% better  -5.6% better  -5.8% better     -5.5% better
+
+miss rates (nominal 0.10 / 0.02)
+
+            model  schaake  mix_cap05  mix_schaake  mix_pitz_schaake
+miss5-95 u  0.143    0.143      0.132        0.132             0.132
+miss1-99 u  0.054    0.054      0.046        0.046             0.050
+miss5-95 v  0.151    0.151      0.131        0.131             0.142
+miss1-99 v  0.061    0.061      0.048        0.048             0.055
+miss5-95 T  0.169    0.169      0.140        0.140             0.149
+miss1-99 T  0.075    0.075      0.051        0.051             0.062

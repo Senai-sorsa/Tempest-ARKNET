@@ -1,0 +1,20 @@
+station |lat| max: fit 79.99440002441406 DEV 79.99440002441406 | truth >9.81 0-1 km 20.74, 1-5 0.38
+c kernel 10 deg                            p18/p1 -6.39 [-8.99,-4.22] | -13.33 [-16.96,-9.89] -11.01 [-14.52,-7.83] +0.14 [-0.81,+0.85] | rmse/spread 0.97 | vario T -0.04 [-0.13,+0.04] | >9.81 0-1 km 21.98 1-5 3.05
+  control, stack p18/p1 only rescaled to the re-ordered spread: -6.33 [-8.86,-4.21] ; mean shift of p18/p1 by re-ordering, in spreads: -0.004
+c kernel, faded out over 45-55 deg         p18/p1 -6.34 [-8.86,-4.21] | -13.33 [-16.96,-9.89] -10.62 [-14.21,-7.26] +0.00 [+0.00,+0.00] | rmse/spread 0.90 | vario T -0.01 [-0.08,+0.05] | >9.81 0-1 km 21.38 1-5 2.90
+c kernel, no change below 1 km (ramp 1-2 km) p18/p1 -6.35 [-8.94,-4.19] | -13.27 [-16.85,-9.85] -10.93 [-14.40,-7.77] +0.13 [-0.81,+0.83] | rmse/spread 0.97 | vario T -0.03 [-0.11,+0.04] | >9.81 0-1 km 20.75 1-5 2.93
+c kernel, fade + no change below 1 km      p18/p1 -6.30 [-8.80,-4.18] | -13.27 [-16.85,-9.85] -10.53 [-14.09,-7.20] +0.00 [+0.00,+0.00] | rmse/spread 0.90 | vario T -0.01 [-0.08,+0.04] | >9.81 0-1 km 20.75 1-5 2.84
+  fit cases with partial profiles allowed: 0.65
+c kernel, partial profiles in the fit      p18/p1 -6.43 [-9.04,-4.24] | -13.46 [-17.20,-9.93] -11.04 [-14.59,-7.84] +0.14 [-0.78,+0.82] | rmse/spread 0.97 | vario T -0.03 [-0.12,+0.05] | >9.81 0-1 km 21.93 1-5 3.04
+  most poleward stations (|lat| >= 69, n 7), map from stations > 5 deg equatorward: +1.74 [-0.17,+3.90] ; own-latitude kernel: +0.48 [-0.32,+1.23]
+  corr T-u 5-10 km: stack +0.039 re-ordered +0.037, observed error +0.090
+  corr T-u 12-17 km: stack +0.044 re-ordered +0.038, observed error -0.075
+  corr T-v 5-10 km: stack -0.006 re-ordered -0.014, observed error +0.031
+  corr T-v 12-17 km: stack +0.016 re-ordered +0.012, observed error -0.018
+base members 100 stack 100
+c blend u 12-18 km: raw -0.26 [-0.55,+0.03] fair -0.29 [-0.59,-0.00] | mean part +0.14 [-0.15,+0.42] spread part -0.41 [-0.54,-0.29] | 2022 -0.66 [-1.09,-0.23] 2023 +0.06 [-0.40,+0.50] | lat -0.04 [-0.66,+0.44] -0.09 [-0.55,+0.41] -0.81 [-1.26,-0.36]
+   weight scan (diagnostic): 0.25 -0.25 [-0.40,-0.10] 0.50 -0.29 [-0.59,-0.00] 0.75 -0.15 [-0.59,+0.28] 1.00 +0.19 [-0.39,+0.75] | spread blend/stack 1.028, mean-noise^2 of base/stack mean if iid: 1/100 vs 1/300
+c blend v 12-18 km: raw -0.32 [-0.54,-0.08] fair -0.36 [-0.58,-0.12] | mean part -0.03 [-0.23,+0.20] spread part -0.32 [-0.44,-0.19] | 2022 -0.38 [-0.72,-0.05] 2023 -0.33 [-0.62,-0.03] | lat -0.38 [-0.61,-0.15] -0.23 [-0.60,+0.14] -0.45 [-0.92,+0.10]
+   weight scan (diagnostic): 0.25 -0.26 [-0.37,-0.14] 0.50 -0.36 [-0.58,-0.12] 0.75 -0.32 [-0.65,+0.04] 1.00 -0.14 [-0.59,+0.34] | spread blend/stack 1.033, mean-noise^2 of base/stack mean if iid: 1/100 vs 1/300
+c blend T 12-18 km: raw -0.88 [-1.15,-0.61] fair -0.93 [-1.20,-0.66] | mean part -0.39 [-0.69,-0.07] spread part -0.54 [-0.62,-0.44] | 2022 -0.75 [-1.11,-0.40] 2023 -1.10 [-1.50,-0.70] | lat -1.16 [-1.55,-0.72] -0.86 [-1.28,-0.46] -0.82 [-1.32,-0.26]
+   weight scan (diagnostic): 0.25 -0.57 [-0.71,-0.43] 0.50 -0.93 [-1.20,-0.66] 0.75 -1.08 [-1.48,-0.67] 1.00 -1.03 [-1.56,-0.49] | spread blend/stack 1.041, mean-noise^2 of base/stack mean if iid: 1/100 vs 1/300

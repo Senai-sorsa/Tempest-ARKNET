@@ -1,0 +1,35 @@
+block validation: 94,980 validation rows (10.1 %), years without validation rows: [2011]
+balance_groups: 5 groups, 112,269 to 214,849 training rows each
+depart_bank: 200,000 departures, 72 of 72 zone x month cells, scale 1.0, per variable {'u': 1.3, 'v': 1.3, 'T': 1.4}, row share 0.7, per-variable scale on the anomaly only up to 16000.0 m, x1 below {'T': [4000.0, 0.0, 0.0]}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Senai\Tempest-ARKNET\tempest\generator\train.py", line 757, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\tempest\generator\train.py", line 750, in main
+    train(cond, target, np.asarray(year), cfg, out=a.out, meta=meta, members=int(cfg.pop("members", 1)),
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          fill_top_idx=d["fill_top_idx"][keep] if cfg.get("fill_mask") and "fill_top_idx" in d else None,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          groups=np.asarray(d["row_group"][keep]) if cfg.get("balance_groups") else None)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\tempest\generator\train.py", line 644, in train
+    loss = score(s.float(), t, top_b)
+  File "C:\Users\Senai\Tempest-ARKNET\tempest\generator\train.py", line 518, in score
+    loss = loss + cfg["derived_weight"] * derived_loss(samples, t)
+                                          ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\tempest\generator\train.py", line 386, in derived_loss
+    return sum(afcrps(a_, b_, cfg["crps_alpha"]) for a_, b_ in zip(ext(samples), ext(t))) / 2
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\tempest\generator\train.py", line 386, in <genexpr>
+    return sum(afcrps(a_, b_, cfg["crps_alpha"]) for a_, b_ in zip(ext(samples), ext(t))) / 2
+               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\tempest\generator\model.py", line 435, in afcrps
+    spread = (samples.unsqueeze(1) - samples.unsqueeze(2)).abs().sum(dim=(1, 2))
+torch.AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+

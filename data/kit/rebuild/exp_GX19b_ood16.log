@@ -1,0 +1,5 @@
+ra78h_tz1k     x2: mean shift RMS 1.085, spread ratio 1.005
+ra78h_tz1k     x3: mean shift RMS 1.811, spread ratio 1.006
+gx19b_ple16    x2: mean shift RMS 1.069, spread ratio 1.009
+gx19b_ple16    x3: mean shift RMS 1.795, spread ratio 1.018
+OOD rule (gx19b_ple16 vs ra78h_tz1k): PASS

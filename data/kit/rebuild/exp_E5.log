@@ -1,0 +1,67 @@
+nearest borrowed station: median 1520 km, 90th pct 3476 km
+
+### E5 Schaake with borrowed templates (no own balloon record) - DEV 2022-23  (n = 1039)
+
+         metric   model   schaake_own schaake_nearest  schaake_far
+  crps u 0-1 km   2.690     +0.0% tie       +0.0% tie    +0.0% tie
+  crps u 1-5 km   3.724     +0.0% tie       +0.0% tie    +0.0% tie
+ crps u 5-12 km   6.364     +0.0% tie       +0.0% tie    +0.0% tie
+crps u 12-18 km   5.154     +0.0% tie       +0.0% tie    +0.0% tie
+        vario u 130.561  -6.1% better    -4.9% better -1.9% better
+  crps v 0-1 km   2.627     +0.0% tie       +0.0% tie    +0.0% tie
+  crps v 1-5 km   3.615     +0.0% tie       +0.0% tie    +0.0% tie
+ crps v 5-12 km   6.078     +0.0% tie       +0.0% tie    +0.0% tie
+crps v 12-18 km   4.788     +0.0% tie       +0.0% tie    +0.0% tie
+        vario v 130.572 -14.5% better   -11.4% better -6.6% better
+  crps T 0-1 km   2.165     +0.0% tie       +0.0% tie    +0.0% tie
+  crps T 1-5 km   2.028     +0.0% tie       +0.0% tie    +0.0% tie
+ crps T 5-12 km   2.014     +0.0% tie       +0.0% tie    +0.0% tie
+crps T 12-18 km   2.151     +0.0% tie       +0.0% tie    +0.0% tie
+        vario T  38.824  -3.4% better    -2.3% better  +2.3% worse
+      minT_5_18   2.421  -7.0% better    -5.1% better -4.5% better
+    jetmax_5_16   6.417  -4.1% better    -3.5% better -3.4% better
+     ushear_0_1   2.871  -2.4% better    -1.5% better -1.7% better
+     vshear_0_1   2.798  -2.7% better    -1.6% better -1.6% better
+
+miss rates (nominal 0.10 / 0.02)
+
+            model  schaake_own  schaake_nearest  schaake_far
+miss5-95 u  0.140        0.140            0.140        0.140
+miss1-99 u  0.050        0.050            0.050        0.050
+miss5-95 v  0.157        0.157            0.157        0.157
+miss1-99 v  0.067        0.067            0.067        0.067
+miss5-95 T  0.164        0.164            0.164        0.164
+miss1-99 T  0.064        0.064            0.064        0.064
+
+### E5 subset: nearest station < 1000 km - DEV 2022-23  (n = 164)
+
+         metric   model   schaake_own schaake_nearest  schaake_far
+  crps u 0-1 km   2.409     +0.0% tie       +0.0% tie    +0.0% tie
+  crps u 1-5 km   3.349     +0.0% tie       +0.0% tie    +0.0% tie
+ crps u 5-12 km   5.981     +0.0% tie       +0.0% tie    +0.0% tie
+crps u 12-18 km   5.169     +0.0% tie       +0.0% tie    +0.0% tie
+        vario u 134.344  -8.3% better    -7.9% better -5.5% better
+  crps v 0-1 km   2.303     +0.0% tie       +0.0% tie    +0.0% tie
+  crps v 1-5 km   3.296     +0.0% tie       +0.0% tie    +0.0% tie
+ crps v 5-12 km   5.713     +0.0% tie       +0.0% tie    +0.0% tie
+crps v 12-18 km   4.815     +0.0% tie       +0.0% tie    +0.0% tie
+        vario v 133.805 -15.5% better   -14.8% better -8.4% better
+  crps T 0-1 km   2.173     +0.0% tie       +0.0% tie    +0.0% tie
+  crps T 1-5 km   1.812     +0.0% tie       +0.0% tie    +0.0% tie
+ crps T 5-12 km   1.767     +0.0% tie       +0.0% tie    +0.0% tie
+crps T 12-18 km   1.930     +0.0% tie       +0.0% tie    +0.0% tie
+        vario T  35.148  -6.0% better    -5.0% better    -0.7% tie
+      minT_5_18   2.410  -8.3% better    -7.3% better    -1.3% tie
+    jetmax_5_16   6.491  -5.2% better    -5.1% better -5.0% better
+     ushear_0_1   2.528     -1.1% tie       -0.7% tie    -0.7% tie
+     vshear_0_1   2.837  -2.0% better       -1.8% tie    -0.6% tie
+
+miss rates (nominal 0.10 / 0.02)
+
+            model  schaake_own  schaake_nearest  schaake_far
+miss5-95 u  0.162        0.162            0.162        0.162
+miss1-99 u  0.062        0.062            0.062        0.062
+miss5-95 v  0.153        0.153            0.153        0.153
+miss1-99 v  0.070        0.070            0.070        0.070
+miss5-95 T  0.163        0.163            0.163        0.163
+miss1-99 T  0.068        0.068            0.068        0.068

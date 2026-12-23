@@ -1,0 +1,40 @@
+== abl_0,0,1.log
+variant k=0 chi_tilt=0 member_tilt=1 fullcov=0
+  shear03: truth 9.630e-04; joint n=4500: mean 8.249e-04 (bias -14.3%), emp sd 7.10e-04, VR vs crude   0.4x, own-CI covers 7/10, ESS 1384
+  qalpha: truth 1.023e-03; joint n=4500: mean 1.431e-03 (bias +39.9%), emp sd 1.16e-03, VR vs crude   0.2x, own-CI covers 10/10, ESS 1423
+== abl_0,1,0.log
+variant k=0 chi_tilt=1 member_tilt=0 fullcov=0
+  shear03: truth 9.630e-04; joint n=4500: mean 7.753e-04 (bias -19.5%), emp sd 4.73e-04, VR vs crude   1.0x, own-CI covers 9/10, ESS 1333
+  qalpha: truth 1.023e-03; joint n=4500: mean 8.684e-04 (bias -15.1%), emp sd 5.87e-04, VR vs crude   0.7x, own-CI covers 8/10, ESS 1204
+== abl_0,1,1.log
+variant k=0 chi_tilt=1 member_tilt=1 fullcov=0
+  shear03: truth 9.630e-04; joint n=4500: mean 1.502e-03 (bias +55.9%), emp sd 1.26e-03, VR vs crude   0.1x, own-CI covers 9/10, ESS 1150
+  qalpha: truth 1.023e-03; joint n=4500: mean 7.758e-04 (bias -24.2%), emp sd 7.99e-04, VR vs crude   0.4x, own-CI covers 6/10, ESS 1170
+== abl_8,0,0.log
+variant k=8 chi_tilt=0 member_tilt=0 fullcov=0
+  shear03: truth 9.630e-04; joint n=4500: mean 2.405e-03 (bias +149.7%), emp sd 1.79e-03, VR vs crude   0.1x, own-CI covers 3/4, ESS 1067
+  qalpha: truth 1.023e-03; joint n=4500: mean 7.672e-04 (bias -25.0%), emp sd 4.97e-04, VR vs crude   0.9x, own-CI covers 3/4, ESS 906
+== abl_8,0,1.log
+variant k=8 chi_tilt=0 member_tilt=1 fullcov=0
+  shear03: truth 9.630e-04; joint n=4500: mean 9.111e-04 (bias -5.4%), emp sd 7.83e-04, VR vs crude   0.3x, own-CI covers 3/4, ESS 1096
+  qalpha: truth 1.023e-03; joint n=4500: mean 8.567e-04 (bias -16.3%), emp sd 5.74e-04, VR vs crude   0.7x, own-CI covers 3/4, ESS 838
+== abl_8,1,0.log
+variant k=8 chi_tilt=1 member_tilt=0 fullcov=0
+  shear03: truth 9.630e-04; joint n=4500: mean 9.248e-04 (bias -4.0%), emp sd 9.94e-04, VR vs crude   0.2x, own-CI covers 3/4, ESS 1031
+  qalpha: truth 1.023e-03; joint n=4500: mean 1.119e-03 (bias +9.4%), emp sd 1.28e-03, VR vs crude   0.1x, own-CI covers 2/4, ESS 633
+== sus_1500_0.9.log
+subset simulation n_lv=1500 rho=0.9
+  shear03: truth 9.630e-04; SuS mean n=4605: mean 1.077e-03 (bias +11.9%), emp sd 2.91e-04, VR vs crude   2.5x, own-CI(g=2) covers 17/20
+  qalpha: truth 1.023e-03; SuS mean n=4942: mean 9.910e-04 (bias -3.1%), emp sd 2.79e-04, VR vs crude   2.7x, own-CI(g=2) covers 17/20
+== sus_1500_0.95.log
+subset simulation n_lv=1500 rho=0.95
+  shear03: truth 9.630e-04; SuS mean n=5078: mean 9.310e-04 (bias -3.3%), emp sd 2.77e-04, VR vs crude   2.5x, own-CI(g=2) covers 17/20
+  qalpha: truth 1.023e-03; SuS mean n=5010: mean 9.592e-04 (bias -6.2%), emp sd 2.35e-04, VR vs crude   3.7x, own-CI(g=2) covers 18/20
+== sus_1500_05.log
+subset simulation n_lv=1500 rho=0.5
+  shear03: truth 9.630e-04; SuS mean n=4942: mean 9.543e-04 (bias -0.9%), emp sd 3.76e-04, VR vs crude   1.4x, own-CI(g=2) covers 13/20
+  qalpha: truth 1.023e-03; SuS mean n=4942: mean 9.172e-04 (bias -10.3%), emp sd 4.44e-04, VR vs crude   1.0x, own-CI(g=2) covers 13/20
+== sus_1500_08.log
+subset simulation n_lv=1500 rho=0.8
+  shear03: truth 9.630e-04; SuS mean n=5145: mean 9.307e-04 (bias -3.4%), emp sd 2.99e-04, VR vs crude   2.1x, own-CI(g=2) covers 17/20
+  qalpha: truth 1.023e-03; SuS mean n=4875: mean 1.014e-03 (bias -0.9%), emp sd 2.88e-04, VR vs crude   2.5x, own-CI(g=2) covers 17/20

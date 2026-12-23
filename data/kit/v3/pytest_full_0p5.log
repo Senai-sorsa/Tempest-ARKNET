@@ -1,0 +1,244 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 28%]
+.....F.FFFFF..FFFFF.F................................................... [ 38%]
+........................................................................ [ 48%]
+........................................................................ [ 57%]
+........................................................................ [ 67%]
+..........................F............................................. [ 77%]
+........................................................................ [ 86%]
+...ss...........s....................................................... [ 96%]
+.........................s                                               [100%]
+================================== FAILURES ===================================
+________________________ test_flags_off_matches_golden ________________________
+
+    def test_flags_off_matches_golden():
+        got = run()
+        want = json.load(open(GOLDEN, encoding="utf-8"))
+>       assert got == want
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:52: AssertionError
+_________ test_shear_tail_flag_runs_changes_results_and_off_is_golden _________
+
+    def test_shear_tail_flag_runs_changes_results_and_off_is_golden():
+        got = run(dict(shear_tail_weight=0.3))
+        assert np.isfinite(got["member0"]["val"]).all() and got != run()
+>       assert run(dict(shear_tail_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:79: AssertionError
+___________ test_bwind_flag_runs_changes_results_and_off_is_golden ____________
+
+    def test_bwind_flag_runs_changes_results_and_off_is_golden():        # T18
+        got = run(dict(bwind_weight=0.3))
+        assert np.isfinite(got["member0"]["val"]).all() and got != run()
+>       assert run(dict(bwind_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:85: AssertionError
+__________ test_spd_tail_flag_runs_changes_results_and_off_is_golden __________
+
+    def test_spd_tail_flag_runs_changes_results_and_off_is_golden():     # T45
+        got = run(dict(spd_tail_weight=0.5))
+        assert np.isfinite(got["member0"]["val"]).all() and got != run()
+>       assert run(dict(spd_tail_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:91: AssertionError
+__________ test_low_level_flags_run_change_results_and_off_is_golden __________
+
+    def test_low_level_flags_run_change_results_and_off_is_golden():       # C4b
+        for extra in (dict(low_weight=3.0), dict(wind_vec_weight=0.5), dict(low_weight=3.0, wind_vec_weight=0.5, m=6)):
+            got = run(extra)
+            assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all(), extra
+            assert got != run(), extra
+>       assert run(dict(low_weight=1.0, wind_vec_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:99: AssertionError
+______ test_conv_refinement_flag_runs_changes_results_and_off_is_golden _______
+
+    def test_conv_refinement_flag_runs_changes_results_and_off_is_golden():     # L26
+        got = run(dict(conv_c=8, conv_layers=2, conv_k=3))
+        assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run()
+>       assert run(dict(conv_c=0)) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:105: AssertionError
+___ test_lowrank_noise_starts_plain_then_adds_smooth_level_correlated_noise ___
+
+    def test_lowrank_noise_starts_plain_then_adds_smooth_level_correlated_noise():     # REBUILD T3
+        from tempest.generator.model import Generator
+        kw = dict(noise_dim=4, width=16, depth=1)
+        torch.manual_seed(0)
+        a = Generator(10, 3 * 5 + 2, **kw)
+        torch.manual_seed(0)
+        b = Generator(10, 3 * 5 + 2, **kw, lowrank=dict(K=2, L=3, n_var=3, height=[0, 100, 300, 1000, 3000]))
+        b.load_state_dict(a.state_dict(), strict=False)
+        x = torch.randn(6, 10)
+        torch.manual_seed(1)
+        ya = a(x, 3)
+        torch.manual_seed(1)
+        yb = b(x, 3)
+        assert torch.allclose(ya, yb, atol=1e-6)                       # zero-initialised: the plain network at the start
+        with torch.no_grad():
+            b.lr_net.bias.normal_()
+        d = b._lowrank(torch.zeros(6, 3, 16), 17)
+        assert d.shape == (6, 3, 17) and (d[..., 15:] == 0).all()        # only the profile columns move
+        prof = d[..., :15].view(6, 3, 3, 5).cumsum(-1)                   # step columns back to the profile
+        assert torch.linalg.matrix_rank(prof.reshape(-1, 15)) <= 2       # K = 2 noise numbers -> rank-2 perturbation
+>       assert run(dict(lowrank_k=0)) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:170: AssertionError
+__________ test_inv_tail_flag_runs_changes_results_and_off_is_golden __________
+
+    def test_inv_tail_flag_runs_changes_results_and_off_is_golden():     # RA78d
+        got = run(dict(inv_tail_weight=0.5))
+        assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run()
+>       assert run(dict(inv_tail_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:176: AssertionError
+_____________ test_ri_flag_runs_changes_results_and_off_is_golden _____________
+
+    def test_ri_flag_runs_changes_results_and_off_is_golden():     # BR5
+        got = run(dict(ri_weight=0.3))
+        assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run()
+>       assert run(dict(ri_weight=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:182: AssertionError
+_______________ test_ri_wind_only_runs_and_differs_from_full_ri _______________
+
+    def test_ri_wind_only_runs_and_differs_from_full_ri():     # BR5c
+        got = run(dict(ri_weight=0.3, ri_wind_only=True))
+        assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run(dict(ri_weight=0.3))
+>       assert run(dict(ri_wind_only=True)) == json.load(open(GOLDEN, encoding="utf-8"))   # inert while ri_weight = 0
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:188: AssertionError
+___ test_br2_bridge_input_starts_plain_is_constant_at_inference_and_trains ____
+
+    def test_br2_bridge_input_starts_plain_is_constant_at_inference_and_trains():     # BR2
+        from tempest.generator.model import Generator
+        torch.manual_seed(0)
+        a = Generator(10, 17, noise_dim=4, width=16, depth=1)
+        torch.manual_seed(0)
+        b = Generator(10, 17, noise_dim=4, width=16, depth=1, ddm=dict(n=17))
+        b.load_state_dict(a.state_dict(), strict=False)
+        x = torch.randn(6, 10)
+        torch.manual_seed(1); ya = a(x, 3)
+        torch.manual_seed(1); yb = b(x, 3)
+        assert torch.allclose(ya, yb, atol=1e-6)                                     # zero-init: the plain network at the start
+        with torch.no_grad():
+            b.ddm_in.weight.normal_()
+        end = torch.cat([torch.zeros(6, 17), torch.ones(6, 1)], -1)
+        torch.manual_seed(1); y0 = b(x, 3)
+        torch.manual_seed(1); y1 = b(x, 3, xs=end)
+        torch.manual_seed(1); y2 = b(x, 3, xs=torch.cat([torch.randn(6, 17), torch.zeros(6, 1)], -1))
+        assert torch.allclose(y0, y1) and not torch.allclose(y0, y2)                 # default = the s = 1 end; a target state moves the output
+        got = run(dict(ddm_p=0.5))
+        assert np.isfinite(got["member0"]["val"] + got["member0"]["train"]).all() and got != run()
+>       assert run(dict(ddm_p=0.0)) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:211: AssertionError
+__ test_br16b_lr_mult_unit_factor_is_bit_identical_and_other_factor_changes ___
+
+    def test_br16b_lr_mult_unit_factor_is_bit_identical_and_other_factor_changes():
+        want = json.load(open(GOLDEN, encoding="utf-8"))
+>       assert run({"lr_mult": {"no_such_prefix": 10.0}}) == want   # nothing matches: one x1 group, same order as before
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_flags_off.py:234: AssertionError
+___________ test_s25_keys_at_defaults_are_byte_identical_to_golden ____________
+
+    def test_s25_keys_at_defaults_are_byte_identical_to_golden():
+>       assert run(S25_DEFAULTS) == json.load(open(GOLDEN, encoding="utf-8"))
+E       AssertionError: assert {'member0': {...66337354592'}} == {'member0': {...da78d76afaf'}}
+E         
+E         Differing items:
+E         {'member1': {'val': [0.5981265306472778, 0.5100958347320557], 'train': [0.6065419912338257, 0.4774332046508789], 'sha': '8b95666337354592'}} != {'member1': {'val': [0.5981265306472778, 0.5100961923599243], 'train': [0.6065419912338257, 0.4774335026741028], 'sha': 'd05d6da78d76afaf'}}
+E         {'member0': {'val': [0.5355497598648071, 0.46721524000167847], 'train': [0.5337139368057251, 0.5008302330970764], 'sha': '8dff0bfcf4dc0e72'}} != {'member0': {'val': [0.5355497598648071, 0.4672147333621979], 'train': [0.5337139368057251, 0.5008301138877869], 'sha': '35663d30a250f281'}}
+E         Use -v to get more diff
+
+tests\test_s25.py:22: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_flags_off.py::test_flags_off_matches_golden - AssertionErro...
+FAILED tests/test_flags_off.py::test_shear_tail_flag_runs_changes_results_and_off_is_golden
+FAILED tests/test_flags_off.py::test_bwind_flag_runs_changes_results_and_off_is_golden
+FAILED tests/test_flags_off.py::test_spd_tail_flag_runs_changes_results_and_off_is_golden
+FAILED tests/test_flags_off.py::test_low_level_flags_run_change_results_and_off_is_golden
+FAILED tests/test_flags_off.py::test_conv_refinement_flag_runs_changes_results_and_off_is_golden
+FAILED tests/test_flags_off.py::test_lowrank_noise_starts_plain_then_adds_smooth_level_correlated_noise
+FAILED tests/test_flags_off.py::test_inv_tail_flag_runs_changes_results_and_off_is_golden
+FAILED tests/test_flags_off.py::test_ri_flag_runs_changes_results_and_off_is_golden
+FAILED tests/test_flags_off.py::test_ri_wind_only_runs_and_differs_from_full_ri
+FAILED tests/test_flags_off.py::test_br2_bridge_input_starts_plain_is_constant_at_inference_and_trains
+FAILED tests/test_flags_off.py::test_br16b_lr_mult_unit_factor_is_bit_identical_and_other_factor_changes
+FAILED tests/test_s25.py::test_s25_keys_at_defaults_are_byte_identical_to_golden
+13 failed, 729 passed, 4 skipped in 954.47s (0:15:54)

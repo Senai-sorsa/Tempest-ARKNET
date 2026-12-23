@@ -1,0 +1,17 @@
+168 inputs ['lat', 'lon', 'elev_site', 'elev_grid', 'doy_sin', 'doy_cos', 'hour_sin', 'hour_cos', 'year', 'oni', 'wwv', 'qbo30', 'qbo50', 'oro_m', 'sdor', 'slor', 'anor', 'lsm', 'coast_km', 'tpi_m', 'ztrop_clim', 'clim_mum0', 'clim_mum1', 'clim_mum2', 'clim_mum3', 'clim_mum4', 'clim_mum5', 'clim_mum6', 'clim_mum7', 'clim_mum8', 'clim_mum9', 'clim_mum10', 'clim_mum11', 'clim_muh0', 'clim_muh1', 'clim_muh2', 'clim_muh3', 'clim_muh4', 'clim_muh5', 'clim_muh6', 'clim_muh7', 'clim_muh8', 'clim_muh9', 'clim_muh10', 'clim_muh11', 'clim_lvm0', 'clim_lvm1', 'clim_lvm2', 'clim_lvm3', 'clim_lvm4', 'clim_lvm5', 'clim_lvm6', 'clim_lvm7', 'clim_lvm8', 'clim_lvm9', 'clim_lvm10', 'clim_lvm11', 'clim_lvh0', 'clim_lvh1', 'clim_lvh2', 'clim_lvh3', 'clim_lvh4', 'clim_lvh5', 'clim_lvh6', 'clim_lvh7', 'clim_lvh8', 'clim_lvh9', 'clim_lvh10', 'clim_lvh11', 'clim_t2m', 'clim_sp_off', 'clim_rh2m', 'vf50', 'ad', 'tf_sd2', 'tf_sd8', 'tf_tpi8', 'eesc', 'tfd_gx8', 'tfd_gy8', 'tfd_sx8', 'tfd_sy8', 'tfd_gx25', 'tfd_gy25', 'tfd_sx25', 'tfd_sy25', 'ple_elev_site_0', 'ple_elev_site_1', 'ple_elev_site_2', 'ple_elev_site_3', 'ple_elev_site_4', 'ple_elev_site_5', 'ple_elev_site_6', 'ple_elev_site_7', 'ple_elev_site_8', 'ple_elev_site_9', 'ple_elev_site_10', 'ple_elev_site_11', 'ple_elev_site_12', 'ple_elev_site_13', 'ple_elev_site_14', 'ple_elev_site_15', 'ple_oro_m_0', 'ple_oro_m_1', 'ple_oro_m_2', 'ple_oro_m_3', 'ple_oro_m_4', 'ple_oro_m_5', 'ple_oro_m_6', 'ple_oro_m_7', 'ple_oro_m_8', 'ple_oro_m_9', 'ple_oro_m_10', 'ple_oro_m_11', 'ple_oro_m_12', 'ple_oro_m_13', 'ple_oro_m_14', 'ple_oro_m_15', 'ple_sdor_0', 'ple_sdor_1', 'ple_sdor_2', 'ple_sdor_3', 'ple_sdor_4', 'ple_sdor_5', 'ple_sdor_6', 'ple_sdor_7', 'ple_sdor_8', 'ple_sdor_9', 'ple_sdor_10', 'ple_sdor_11', 'ple_sdor_12', 'ple_sdor_13', 'ple_sdor_14', 'ple_slor_0', 'ple_slor_1', 'ple_slor_2', 'ple_slor_3', 'ple_slor_4', 'ple_slor_5', 'ple_slor_6', 'ple_slor_7', 'ple_slor_8', 'ple_slor_9', 'ple_slor_10', 'ple_slor_11', 'ple_slor_12', 'ple_slor_13', 'ple_slor_14', 'ple_tpi_m_0', 'ple_tpi_m_1', 'ple_tpi_m_2', 'ple_tpi_m_3', 'ple_tpi_m_4', 'ple_tpi_m_5', 'ple_tpi_m_6', 'ple_tpi_m_7', 'ple_tpi_m_8', 'ple_tpi_m_9', 'ple_tpi_m_10', 'ple_tpi_m_11', 'ple_tpi_m_12', 'ple_tpi_m_13', 'ple_tpi_m_14', 'ple_tpi_m_15', 'ixnao', 'ixpna', 'ixrmm1', 'ixrmm2']
+slow ['oni', 'wwv', 'qbo30', 'qbo50'] 
+daily / vortex ['vf50', 'ad', 'ixnao', 'ixpna', 'ixrmm1', 'ixrmm2'] 
+trend ['year', 'eesc']
+0 1.8 s
+20 9.9 s
+300 113.4 s
+600 223.6 s
+900 333.3 s
+1200 443.7 s
+1500 553.7 s
+gap to the saved GPU bench in units of two independent 100-member draws (1 = only the noise differs): rms [1.015 1.032] mean [-0.005  0.035]
+against the saved bench: mean |difference of ensemble means| m/s 0.9092 max 6.996
+neutral slow rms change of the mean, u v, m/s, 1-12 km [0.664 0.343]
+neutral daily rms change of the mean, u v, m/s, 1-12 km [2.054 1.076]
+neutral both rms change of the mean, u v, m/s, 1-12 km [2.137 1.142]
+saved 568 s

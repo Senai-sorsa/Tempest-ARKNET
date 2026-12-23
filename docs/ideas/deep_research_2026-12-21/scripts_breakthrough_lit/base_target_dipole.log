@@ -1,0 +1,21 @@
+rows 6144 years 1991 2021 departures on 0.7
+all
+  target raw           corr(lo,hi) -0.467 (se 0.018)  var / member var: lo 0.86 hi 0.93 col 0.59
+  target + departure   corr(lo,hi) -0.335 (se 0.019)  var / member var: lo 1.03 hi 1.07 col 0.79
+  departure alone      corr(lo,hi) +0.403 (se 0.024)  var / member var: lo 0.23 hi 0.23 col 0.30
+  members              corr(lo,hi) -0.110  var / member var: lo 1.00 hi 1.00 col 1.00
+0-25
+  target raw           corr(lo,hi) -0.415 (se 0.025)  var / member var: lo 0.58 hi 0.42 col 0.34
+  target + departure   corr(lo,hi) +0.106 (se 0.037)  var / member var: lo 1.13 hi 0.95 col 0.99
+  departure alone      corr(lo,hi) +0.599 (se 0.025)  var / member var: lo 0.85 hi 0.83 col 1.03
+  members              corr(lo,hi) +0.099  var / member var: lo 1.00 hi 1.00 col 1.00
+25-55
+  target raw           corr(lo,hi) -0.663 (se 0.014)  var / member var: lo 0.88 hi 0.98 col 0.53
+  target + departure   corr(lo,hi) -0.566 (se 0.017)  var / member var: lo 1.01 hi 1.08 col 0.70
+  departure alone      corr(lo,hi) +0.255 (se 0.042)  var / member var: lo 0.17 hi 0.15 col 0.24
+  members              corr(lo,hi) -0.226  var / member var: lo 1.00 hi 1.00 col 1.00
+55-90
+  target raw           corr(lo,hi) -0.128 (se 0.040)  var / member var: lo 0.91 hi 1.05 col 0.75
+  target + departure   corr(lo,hi) -0.078 (se 0.034)  var / member var: lo 1.02 hi 1.11 col 0.85
+  departure alone      corr(lo,hi) +0.295 (se 0.070)  var / member var: lo 0.15 hi 0.09 col 0.15
+  members              corr(lo,hi) +0.026  var / member var: lo 1.00 hi 1.00 col 1.00

@@ -1,0 +1,11 @@
+fit (2002, 2021): 7192 days, 8699421 vectors
+dev (2022, 2023): 694 days, 868561 vectors
+u zero       82.5 km rmse_nc 57.1 mae 46.7 bias +6.5 (n 45474)  85 km rmse_nc 51.6 mae 42.3 bias +1.3 (n 292622)  87.5 km rmse_nc 51.3 mae 40.9 bias -3.8 (n 372136)  90 km rmse_nc 52.5 mae 41.0 bias -8.0 (n 394574)
+u clim_ml    82.5 km rmse_nc 55.8 mae 45.7 bias +9.9 (n 45474)  85 km rmse_nc 50.1 mae 41.2 bias +2.2 (n 292622)  87.5 km rmse_nc 49.5 mae 39.5 bias +0.2 (n 372136)  90 km rmse_nc 49.7 mae 38.8 bias -1.5 (n 394574)
+u clim_mlt   82.5 km rmse_nc 51.8 mae 42.8 bias +6.3 (n 45474)  85 km rmse_nc 47.4 mae 39.3 bias +1.2 (n 292622)  87.5 km rmse_nc 46.6 mae 37.3 bias -0.4 (n 372136)  90 km rmse_nc 47.1 mae 36.7 bias -1.9 (n 394574)
+u clim_mlt_s 82.5 km rmse_nc 52.1 mae 43.0 bias +6.8 (n 45474)  85 km rmse_nc 47.5 mae 39.3 bias +1.4 (n 292622)  87.5 km rmse_nc 46.7 mae 37.3 bias -0.3 (n 372136)  90 km rmse_nc 47.1 mae 36.7 bias -1.8 (n 394574)
+v zero       82.5 km rmse_nc 56.9 mae 47.4 bias -7.5 (n 45473)  85 km rmse_nc 53.1 mae 43.6 bias +2.3 (n 292625)  87.5 km rmse_nc 55.7 mae 44.4 bias +3.5 (n 372129)  90 km rmse_nc 59.0 mae 46.2 bias +3.4 (n 394566)
+v clim_ml    82.5 km rmse_nc 55.4 mae 46.2 bias -4.6 (n 45473)  85 km rmse_nc 52.3 mae 42.9 bias +2.2 (n 292625)  87.5 km rmse_nc 55.0 mae 44.0 bias +3.1 (n 372129)  90 km rmse_nc 58.5 mae 46.0 bias +3.3 (n 394566)
+v clim_mlt   82.5 km rmse_nc 51.4 mae 43.1 bias +0.4 (n 45473)  85 km rmse_nc 47.6 mae 39.4 bias +3.2 (n 292625)  87.5 km rmse_nc 48.6 mae 38.9 bias +3.3 (n 372129)  90 km rmse_nc 50.3 mae 39.4 bias +2.9 (n 394566)
+v clim_mlt_s 82.5 km rmse_nc 51.3 mae 43.1 bias -0.4 (n 45473)  85 km rmse_nc 47.8 mae 39.5 bias +3.1 (n 292625)  87.5 km rmse_nc 48.8 mae 39.1 bias +3.3 (n 372129)  90 km rmse_nc 50.6 mae 39.7 bias +3.0 (n 394566)
+wrote data/kit/v3/e12/e12b_tidi_v1.json

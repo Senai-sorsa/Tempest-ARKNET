@@ -1,0 +1,5 @@
+v3_pool_recal selftest ok
+u: gamma 1.075 (b5 crps 4.7138 -> 4.7093)
+v: gamma 1.050 (b5 crps 4.5007 -> 4.4986)
+T: gamma 1.075 (b5 crps 1.9756 -> 1.9728)
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\lr4nf_prc3g.npz and b5_lr4nf_prc3g: 3 seeds pooled, gamma global, 100 members

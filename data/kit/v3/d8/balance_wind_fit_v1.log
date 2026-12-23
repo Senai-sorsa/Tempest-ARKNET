@@ -1,0 +1,16 @@
+1/286 2004_234 u0 range at 1 hPa -32..63
+21/286 2005_202 u0 range at 1 hPa -50..115
+41/286 2007_060 u0 range at 1 hPa nan..nan
+61/286 2009_213 u0 range at 1 hPa -40..106
+81/286 2010_052 u0 range at 1 hPa -34..59
+101/286 2010_274 u0 range at 1 hPa 7..44
+121/286 2011_233 u0 range at 1 hPa -31..89
+141/286 2016_112 u0 range at 1 hPa 1..64
+161/286 2016_326 u0 range at 1 hPa -27..67
+181/286 2017_162 u0 range at 1 hPa -38..97
+201/286 2018_001 u0 range at 1 hPa -62..89
+221/286 2018_223 u0 range at 1 hPa -34..95
+241/286 2019_060 u0 range at 1 hPa -33..70
+261/286 2019_264 u0 range at 1 hPa -7..28
+281/286 2020_102 u0 range at 1 hPa 4..49
+wrote data/kit/v3/d8/balance_wind_fit_v1.npz: 286 days, 37 levels 100-0.001 hPa

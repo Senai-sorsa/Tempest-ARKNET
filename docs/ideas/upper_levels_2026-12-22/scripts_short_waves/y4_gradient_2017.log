@@ -1,0 +1,30 @@
+<25 n 582 links per 100 m: T [ 0.11 -0.04 -0.09 -0.1  -0.09 -0.08 -0.06 -0.04 -0.03 -0.02] / [ 0.3   0.04 -0.   -0.02 -0.07 -0.05 -0.08 -0.11 -0.13 -0.12] wind [ 0.42 -0.15 -0.25 -0.21 -0.16 -0.11 -0.07 -0.04 -0.    0.01] / [ 0.58  0.02 -0.19 -0.22 -0.18 -0.15 -0.12 -0.09 -0.08 -0.09] | stability with shear size 0.09 | balloon cells unstable 0.0012
+25-50 n 2338 links per 100 m: T [ 0.06 -0.05 -0.08 -0.08 -0.07 -0.06 -0.05 -0.03 -0.02 -0.  ] / [ 0.18  0.04 -0.02 -0.04 -0.06 -0.07 -0.07 -0.08 -0.07 -0.08] wind [ 0.42 -0.18 -0.3  -0.24 -0.14 -0.07 -0.03 -0.01  0.01  0.02] / [ 0.5  -0.1  -0.28 -0.26 -0.16 -0.07 -0.02 -0.02 -0.04 -0.05] | stability with shear size 0.06 | balloon cells unstable 0.0015
+>50 n 1827 links per 100 m: T [ 0.03 -0.05 -0.07 -0.08 -0.07 -0.06 -0.05 -0.03 -0.02 -0.01] / [ 0.16  0.02 -0.03 -0.05 -0.07 -0.08 -0.08 -0.08 -0.08 -0.07] wind [ 0.45 -0.16 -0.3  -0.25 -0.16 -0.09 -0.04 -0.01  0.02  0.02] / [ 0.56 -0.03 -0.25 -0.26 -0.2  -0.14 -0.09 -0.06 -0.05 -0.05] | stability with shear size 0.04 | balloon cells unstable 0.0007
+size factors, belt x (wind, T) x band: [[[1.025, 1.019, 0.998], [1.031, 1.027, 1.038]], [[1.024, 1.019, 0.998], [1.024, 1.017, 0.998]], [[1.022, 1.022, 0.998], [1.017, 1.012, 1.005]]]
+wind 18-24 all   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.99 0.98 0.98 0.97 0.98 1.10 | rare steps x1.42 | skew -0.04 / 0.00 | largest 100 m step 3.27 / 3.39 ok
+wind 18-24 <25   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.10 1.09 1.10 1.09 1.05 1.02 | rare steps x1.54 | skew 0.07 / 0.02 | largest 100 m step 3.81 / 3.95 ok
+wind 18-24 25-50 D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.01 1.01 1.00 0.99 0.99 1.13 | rare steps x1.46 | skew -0.05 / 0.00 | largest 100 m step 3.35 / 3.50 ok
+wind 18-24 >50   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.92 0.91 0.91 0.91 0.95 1.11 | rare steps x1.20 | skew -0.05 / 0.01 | largest 100 m step 3.11 / 3.13 ok
+wind 24-30 all   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.99 0.97 0.95 0.94 0.92 0.96 | rare steps x1.64 | skew -0.01 / 0.01 | largest 100 m step 2.98 / 3.10 ok
+wind 24-30 <25   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.36 1.33 1.27 1.21 1.11 0.96 | rare steps x3.05 | skew -0.08 / -0.04 | largest 100 m step 2.77 / 3.22 OUT
+wind 24-30 25-50 D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.93 0.92 0.90 0.89 0.89 0.95 | rare steps x1.17 | skew -0.01 / 0.01 | largest 100 m step 3.03 / 3.06 OUT
+wind 24-30 >50   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.98 0.97 0.95 0.93 0.92 0.97 | rare steps x1.94 | skew -0.01 / 0.02 | largest 100 m step 2.96 / 3.11 ok
+wind 30-34 all   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.97 0.96 0.96 0.97 0.99 1.16 | rare steps x1.33 | skew -0.01 / 0.02 | largest 100 m step 2.88 / 2.93 ok
+wind 30-34 <25   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.97 2.01 2.07 2.06 1.84 1.50 | rare steps x19.31 | skew 0.01 / -0.07 | largest 100 m step 2.03 / 3.19 OUT
+wind 30-34 25-50 D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.90 0.89 0.89 0.89 0.91 1.03 | rare steps x0.61 | skew -0.02 / 0.06 | largest 100 m step 2.95 / 2.95 OUT
+wind 30-34 >50   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.99 0.99 0.98 0.99 1.02 1.24 | rare steps x1.64 | skew 0.01 / -0.01 | largest 100 m step 2.86 / 2.92 ok
+T    18-24 all   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.07 1.08 1.06 1.04 1.01 1.00 | rare steps x1.25 | skew 0.97 / 1.06 | largest 100 m step 1.29 / 1.40 ok
+T    18-24 <25   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.04 1.05 1.04 1.03 0.99 0.97 | rare steps x0.93 | skew 0.94 / 1.06 | largest 100 m step 2.37 / 2.40 ok
+T    18-24 25-50 D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.07 1.08 1.07 1.05 1.02 1.01 | rare steps x1.35 | skew 0.69 / 0.81 | largest 100 m step 1.42 / 1.54 ok
+T    18-24 >50   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.07 1.09 1.07 1.05 1.03 1.04 | rare steps x1.29 | skew 0.59 / 0.65 | largest 100 m step 0.99 / 1.14 ok
+T    24-30 all   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.05 1.04 0.99 0.96 0.93 0.93 | rare steps x1.03 | skew 0.64 / 0.72 | largest 100 m step 1.13 / 1.29 ok
+T    24-30 <25   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.92 0.90 0.87 0.86 0.87 0.91 | rare steps x0.79 | skew 0.81 / 0.92 | largest 100 m step 1.72 / 1.64 OUT
+T    24-30 25-50 D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.01 1.01 0.98 0.95 0.91 0.92 | rare steps x1.04 | skew 0.55 / 0.62 | largest 100 m step 1.18 / 1.29 ok
+T    24-30 >50   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.18 1.16 1.09 1.04 0.98 0.95 | rare steps x2.45 | skew 0.41 / 0.63 | largest 100 m step 1.01 / 1.20 OUT
+T    30-34 all   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.01 1.05 1.04 1.03 1.01 1.01 | rare steps x1.04 | skew 0.64 / 0.66 | largest 100 m step 1.08 / 1.28 ok
+T    30-34 <25   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.18 1.14 1.05 0.98 0.93 1.02 | rare steps x1.02 | skew 0.94 / 0.88 | largest 100 m step 1.56 / 1.57 OUT
+T    30-34 25-50 D drawn/seen at [50, 100, 200, 300, 500, 1000]: 0.96 0.98 0.98 0.97 0.96 0.97 | rare steps x1.01 | skew 0.58 / 0.64 | largest 100 m step 1.14 / 1.25 ok
+T    30-34 >50   D drawn/seen at [50, 100, 200, 300, 500, 1000]: 1.05 1.12 1.12 1.11 1.09 1.05 | rare steps x0.53 | skew 0.59 / 0.60 | largest 100 m step 1.03 / 1.25 OUT
+cells with Ri < .25, seen / drawn / straight line: 0.030 / 0.035 / 0.000; unstable 0.0026 / 0.0000
+RULE: PASS

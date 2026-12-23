@@ -1,0 +1,37 @@
+
+### T37 vs T34b - DEV 2022-23  (n = 1056)
+
+         metric  t34b_vortex_l1 t37_vortex_am
+  crps u 0-1 km           2.734     +0.2% tie
+  crps u 1-5 km           3.722     +0.2% tie
+ crps u 5-12 km           6.409     +0.1% tie
+crps u 12-18 km           5.089     +0.2% tie
+        vario u         121.304     +0.3% tie
+  crps v 0-1 km           2.621     -0.1% tie
+  crps v 1-5 km           3.631     -0.2% tie
+ crps v 5-12 km           6.130     -0.3% tie
+crps v 12-18 km           4.851  -0.7% better
+        vario v         110.923     -0.2% tie
+  crps T 0-1 km           2.121     -0.1% tie
+  crps T 1-5 km           2.022     -0.2% tie
+ crps T 5-12 km           1.983     -0.6% tie
+crps T 12-18 km           1.974     -0.3% tie
+        vario T          36.074     +0.2% tie
+      minT_5_18           2.017     -0.6% tie
+    jetmax_5_16           5.996     +0.4% tie
+     ushear_0_1           2.828     -0.4% tie
+     vshear_0_1           2.719     +0.0% tie
+    bwind u low           2.766     +0.6% tie
+   bwind u high           3.638     +0.3% tie
+    bwind v low           2.749     -0.2% tie
+   bwind v high           3.515  -0.7% better
+
+miss rates (nominal 0.10 / 0.02)
+
+            t34b_vortex_l1  t37_vortex_am
+miss5-95 u           0.118          0.114
+miss1-99 u           0.035          0.034
+miss5-95 v           0.115          0.113
+miss1-99 v           0.033          0.035
+miss5-95 T           0.124          0.124
+miss1-99 T           0.041          0.041

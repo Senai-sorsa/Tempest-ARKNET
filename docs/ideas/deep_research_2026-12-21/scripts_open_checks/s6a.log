@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\docs\ideas\deep_research_2026-12-21\scripts_open_checks\s6a_trunkgrad.py", line 7, in <module>
+    from tempest.generator.features import HEIGHTS
+ImportError: cannot import name 'HEIGHTS' from 'tempest.generator.features' (C:\Users\Senai\Tempest-ARKNET\tempest\generator\features.py)

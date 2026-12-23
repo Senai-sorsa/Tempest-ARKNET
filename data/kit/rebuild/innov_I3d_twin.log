@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\innov_twin.py", line 144, in <module>
+    _selftest()
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\innov_twin.py", line 140, in _selftest
+    assert float(crps_ens(s, y)) == 0.0 and float(vario(s, y)) == 0.0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

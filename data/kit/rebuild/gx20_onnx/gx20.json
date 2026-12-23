@@ -1,0 +1,18 @@
+{
+ "tensor": {
+  "int8_crps_rel": 1.635123507368223e-05,
+  "int8_crps_rel_abs": 9.126807703989373e-05,
+  "int8_crps_rel_worst_col": 0.0007158249457583921,
+  "int8_tail_rel": 0.0010129322043048727,
+  "int8_mb": 32.579236,
+  "pass": true
+ },
+ "channel": {
+  "int8_crps_rel": 2.010784502522372e-06,
+  "int8_crps_rel_abs": 8.10518531542008e-05,
+  "int8_crps_rel_worst_col": 0.0003538979797990116,
+  "int8_tail_rel": 0.0008980203237725082,
+  "int8_mb": 32.735096,
+  "pass": true
+ }
+}

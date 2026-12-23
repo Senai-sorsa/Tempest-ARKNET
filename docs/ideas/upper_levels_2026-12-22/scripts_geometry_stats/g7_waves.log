@@ -1,0 +1,28 @@
+
+u: extra sd m/s at 40 50 60 70 km, two halves: 3.5 5.8 9.5 15.7 / 4.1 6.6 10.6 17.0
+ rockets 1979-88, station not used, |lat|>=15: 4220 soundings 13 stations
+  waves vs five           -0.43 % [ -0.54,  -0.31] |   -0.3    0.2   -0.7   -3.7 | cover90 0.87 0.92 0.91 0.88
+  five | cover90 0.84 0.89 0.83 0.71 | % outside 99 % band five 3.7 1.9 3.9 10.8 waves 2.4 1.0 1.3 1.7
+ rockets 1979-88, station not used, |lat|<15: 1067 soundings 3 stations
+  waves vs five           -0.83 % [ -1.03,  -0.62] |   -0.3   -0.4   -1.4   -4.6 | cover90 0.86 0.89 0.88 0.86
+  five | cover90 0.84 0.85 0.80 0.68 | % outside 99 % band five 3.3 3.0 3.9 13.3 waves 2.4 1.8 1.0 2.4
+  DEV MERRA-2              1.29 % [  1.05,   1.52] |   -0.2    0.7    1.9    6.8 | cover90 0.89 0.94 0.96 0.99
+  DEV balance              2.07 % [  1.74,   2.37] |   -0.4    1.3    3.4    9.6 | cover90 0.87 0.96 0.97 0.99
+
+v: extra sd m/s at 40 50 60 70 km, two halves: 3.4 5.1 7.6 11.4 / 4.0 6.0 9.0 13.6
+ rockets 1979-88, station not used, |lat|>=15: 4220 soundings 13 stations
+  waves vs five           -1.05 % [ -1.20,  -0.90] |   -0.8   -0.2   -1.5   -4.4 | cover90 0.88 0.91 0.90 0.87
+  five | cover90 0.81 0.84 0.78 0.67 | % outside 99 % band five 5.6 3.7 6.5 13.1 waves 2.5 1.4 1.6 2.2
+ rockets 1979-88, station not used, |lat|<15: 1067 soundings 3 stations
+  waves vs five           -0.86 % [ -1.12,  -0.56] |    0.1    0.1   -1.8   -6.2 | cover90 0.92 0.94 0.93 0.89
+  five | cover90 0.87 0.85 0.78 0.63 | % outside 99 % band five 2.5 2.6 5.9 16.1 waves 0.9 0.6 0.7 1.4
+  DEV MERRA-2              2.43 % [  2.13,   2.72] |    0.2    1.7    3.6    6.6 | cover90 0.92 0.96 0.97 0.99
+  DEV balance              5.57 % [  4.97,   6.16] |   -0.0    3.3    9.5   21.1 | cover90 0.90 0.98 0.99 0.99
+
+G8 v: w .5 five vs w .25 table
+  rockets |lat|>=15       -3.03 % [ -3.32,  -2.77] |   -2.5   -4.8   -2.1    2.5 
+  rockets |lat|<15        -5.08 % [ -5.47,  -4.70] |   -8.2   -5.8    0.0    1.4 
+  DEV MERRA-2             -8.10 % [ -8.56,  -7.62] |   -6.2   -9.0   -8.2  -10.2 | cover90 0.86 0.91 0.91 0.89
+  DEV MERRA-2 vs served  -29.29 % [-29.85, -28.76] |  -19.0  -29.9  -32.6  -38.0 
+  DEV balance             -1.09 % [ -1.76,  -0.31] |   -1.9   -1.0   -0.5    0.8 | cover90 0.84 0.95 0.97 0.97
+  DEV balance vs served   -9.09 % [-11.03,  -7.12] |  -11.5  -10.6   -7.4    1.7 

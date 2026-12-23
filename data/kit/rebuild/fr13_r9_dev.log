@@ -1,0 +1,38 @@
+24 h increments of u, v every 6 h; bins [25.0, 50.0, 100.0, 150.0, 200.0] km; levels [925, 850, 700, 500, 300, 200, 100, 50] hPa
+  canaveral 2010-2017 done
+  fairbanks 2010-2017 done
+  hilo 2010-2017 done
+  lamont 2010-2017 done
+  saltlake 2010-2017 done
+  vandenberg 2010-2017 done
+  canaveral 2018-2021 done
+  fairbanks 2018-2021 done
+  hilo 2018-2021 done
+  lamont 2018-2021 done
+  saltlake 2018-2021 done
+  vandenberg 2018-2021 done
+  matern32 L/level [232, 246, 309, 411, 461, 555, 442, 342]  VAL max err 0.051
+  exp      L/level [468, 510, 718, 1119, 1367, 1872, 1272, 841]  VAL max err 0.034
+  gauss    L/level [249, 257, 313, 400, 442, 517, 423, 342]  VAL max err 0.069
+  canaveral 2010-2021 done
+  fairbanks 2010-2021 done
+  hilo 2010-2021 done
+  lamont 2010-2021 done
+  saltlake 2010-2021 done
+  vandenberg 2010-2021 done
+chosen on VAL: exp; refit 2010-21 L (km) per level: 925: 475, 850: 517, 700: 708, 500: 1119, 300: 1367, 200: 1872, 100: 1272, 50: 829
+  canaveral 2022-2023 done
+  fairbanks 2022-2023 done
+  hilo 2022-2023 done
+  lamont 2022-2023 done
+  saltlake 2022-2023 done
+  vandenberg 2022-2023 done
+DEV  925 hPa truth 0.95 0.85 0.74 0.66  model 0.92 0.85 0.77 0.69  max err 0.030 (pairs/bin 2838)
+DEV  850 hPa truth 0.95 0.86 0.77 0.69  model 0.93 0.86 0.79 0.71  max err 0.023 (pairs/bin 3204)
+DEV  700 hPa truth 0.97 0.91 0.83 0.75  model 0.95 0.90 0.84 0.78  max err 0.026 (pairs/bin 3718)
+DEV  500 hPa truth 0.99 0.95 0.89 0.83  model 0.97 0.94 0.89 0.86  max err 0.023 (pairs/bin 3718)
+DEV  300 hPa truth 0.99 0.97 0.92 0.86  model 0.97 0.95 0.91 0.88  max err 0.020 (pairs/bin 3718)
+DEV  200 hPa truth 0.99 0.97 0.94 0.90  model 0.98 0.96 0.94 0.91  max err 0.015 (pairs/bin 3718)
+DEV  100 hPa truth 0.99 0.96 0.91 0.85  model 0.97 0.94 0.91 0.87  max err 0.018 (pairs/bin 3718)
+DEV   50 hPa truth 0.98 0.94 0.85 0.78  model 0.96 0.91 0.86 0.81  max err 0.034 (pairs/bin 3718)
+verdict: PASS (max err 0.034)

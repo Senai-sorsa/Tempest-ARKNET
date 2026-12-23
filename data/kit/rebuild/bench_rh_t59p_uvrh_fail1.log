@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_rh.py", line 107, in <module>
+    {"truth": cmd_truth, "clim": cmd_clim, "model": cmd_model, "score": cmd_score}[a.cmd](a)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_rh.py", line 55, in cmd_model
+    RB.cmd_model(a)
+    ~~~~~~~~~~~~^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_bench.py", line 88, in cmd_model
+    if a.site_elev_input:
+       ^^^^^^^^^^^^^^^^^
+AttributeError: 'Namespace' object has no attribute 'site_elev_input'

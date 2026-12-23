@@ -1,0 +1,34 @@
+Written 2026-12-22 before any test and before reading any other idea file. [d#] = from the random draw. [C] forced constraint, [R] reversed assumption.
+What the chain uses above 18 km: own 16-18 km values, place, date, hour, QBO now (30, 50 hPa); above 34 km its own 18-34 km column, ozone climatology.
+What it does not use: other longitudes and latitudes, any past day, older QBO months, the wave field, the known state a few days ago.
+
+ 1 [d2] Wave ring: planetary waves climb from the troposphere and arrive with a phase shift. Feed waves 1-3 (amplitude, phase) of the whole latitude circle at 16-18 km.
+ 2 [d12][R one day at a time] Charged battery: polar vortex state = decaying sum of past wave pushes (heat flux near 100 hPa over 40 days). Feed that sum.
+ 3 [d12][R] Late analysis: ERA5T exists about 5-6 days late to 80 km. Start 18-80 km from the state 5-10 days ago and let it decay to climatology (damped persistence).
+ 4 [d3] Koopman: linear step operator on zonal-mean u,T + waves 1-2, 5-day step; use it to carry the late analysis forward (repair or upgrade of 3).
+ 5 [C one observation] One number, u at 60N 10 hPa (published daily), corrects every column on the globe (pole warm = tropics cold = mesosphere cold).
+ 6 [d9][d1] Two poles talk: winter stratosphere state shifts the summer polar mesosphere a few days later.
+ 7 [d12][C no input from below 18 km][C no network] Tropical clock: QBO now + 3, 6, 9, 12 months ago (delay embedding) gives the wind at 25-45 km by a linear fit.
+ 8 [d14][d7] Percolation of critical layers: small wave variance at 50-80 km is let through only for phase speeds not met by the wind below. Spread = share of open phase speeds.
+ 9 [d11] Echo: partial reflection at the stratopause leaves a ripple in the 18-30 km balloon; cepstrum peak gives stratopause height.
+10 [C top down][R bottom-to-top] Downward control: draw the 60-80 km state first (it is mostly season, SAO, tide), then fill down to meet 18 km as a bridge.
+11 [d15] Backus-Gilbert: which mix of 36-80 km is really seen by the 18-34 km column? Score and predict only those combinations; give climatology for the null space.
+12 [d8][R height as coordinate] Vortex coordinate: use PV or equivalent latitude in place of latitude in the climatology (inside or outside the vortex).
+13 [d6] Slowing down: rising autocorrelation and wave-1 variance before a warming widens the spread honestly.
+14 [d16] Bred vectors: spread from the growing directions of the Koopman step rather than from the residual covariance.
+15 [d10][R Gaussian] Large deviations: warmings are the rare branch; two-branch mixture with weight from the wave push.
+16 [d13][R Gaussian] Kramers-Moyal: measured drift and noise of the 10 hPa wind; state-dependent noise gives the skewed winter spread.
+17 [d5] Tides: Hough-mode shaped 24 h and 12 h terms for T and u above 40 km, from local time; judged on SABER, which sees all local times.
+18 [d4] Lagrangian: tracers (ozone) mark where the air came from; real ozone column in place of climatological ozone.
+19 [d2] Charney-Drazin gate: product (wave at 18 km) x (window 0<u<Uc), not the plain inputs.
+20 [R reanalysis as truth] Fit on ERA5, but correct with MLS minus ERA5 as a function of the state (bias depends on the vortex).
+21 [C no network][C no input from below 18 km] Whole-day lottery: draw one real past day for the full globe near this date and phase of QBO; all columns share it (coherent paths and pairs).
+22 [d12] Final-warming clock: in spring use days since the vortex broke in place of the calendar.
+23 [C top down] Sound path: output the effective sound speed duct height only; check with infrasound statistics.
+24 Global forecast fields that already reach 0.01 hPa (open GFS): use them directly for forecasts; correct with MLS bias.
+
+Ranking side by side (new information? / fault size / minutes?)
+ A  1 yes/large/yes   2 yes/large in winter/yes   3 yes/large/yes   4 repair of 3   5 yes/medium/yes   7 yes/tropics/yes
+ B  24 yes/large/only if data on disk   8 half/spread only/yes   6 yes/small region/yes   20 yes/bias/yes   13,15,16 half   21 new ability
+ C  9 reshuffle   10 reshuffle   11 reshuffle   12 needs 1   14 reshuffle   17 small   18 data   19 reshuffle of 1   22 part of 2   23 no truth
+Tests: T1 = ideas 1, 2, 3, 5 side by side on one ERA5 cache; T2 = idea 7; T3 = idea 8 on instruments; then 4 as repair or upgrade. Best result judged on MLS or SABER.

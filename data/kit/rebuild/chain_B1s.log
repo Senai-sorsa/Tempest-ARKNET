@@ -1,0 +1,4 @@
+start _b1a_s1 06:52 flags: --conv 64 --seed 1
+_b1a_s1 exists, skip train
+judged _b1a_s1 07:23: 8-10 d better (CI < 0): 16/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.35 %  RULE PASS
+chain done 07:23

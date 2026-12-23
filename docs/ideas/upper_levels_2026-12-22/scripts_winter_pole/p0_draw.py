@@ -1,0 +1,7 @@
+"""Step 1 (idea_methods.md): random draw of topics, written before any link to the winter-pole fault was looked for."""
+import random
+T = """river flood routing|avalanche forecasting|heart rhythm (escape beats)|tide gauges and storm surge|epidemic waves between cities|ship wake detection|credit default contagion|traffic jam propagation|sourdough starter rhythm|lake turnover in autumn|glacier surge cycles|earthquake aftershock laws|submarine sonar shadow zones|bee waggle dance|power grid frequency droop|soil moisture memory|forest fire spotting|pulsar timing arrays|tree rings|CT scan from few angles|exchange-rate carry trades|chess opening books|bus bunching|sea-ice edge drift|volcano tilt meters|metronomes on one board|pendulum clock escapement|predator and prey|tomato ripening|railway timetables with delays|speech formants|barometer in a mine|dam release rules|noise-cancelling headphones|queueing at a bridge toll|tornado outbreak analogs|muscle fatigue and recovery|weather proverbs|hourglass|double-entry bookkeeping""".split("|")
+r = random.Random(20261223); print("seed 20261223, list of", len(T))
+for i, t in enumerate(r.sample(T, 12), 1): print(i, t)
+A = "each launch is alone|the input is today|errors are noise|one bell per level|the site is the place|height is the coordinate|the calendar date tells the season|the vortex is symmetric|the net's own spread is known|the reference is right".split("|")
+print("assumption to reverse:", r.sample(A, 2))

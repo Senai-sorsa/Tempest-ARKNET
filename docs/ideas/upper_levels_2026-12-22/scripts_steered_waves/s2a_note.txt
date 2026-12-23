@@ -1,0 +1,3 @@
+s2a_pairs.py first run stopped with an index error (wrong axis); its log is s2a_pairs.log, the working run is s2a_pairs2.log
+s2a_pairs2.log: second stop (an empty day); the working run is s2a_pairs3.log
+s2_saber.log: stopped on missing values at the MERRA-2 top, no score printed; the working run is s2_saber2.log

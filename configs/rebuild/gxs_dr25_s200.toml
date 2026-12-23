@@ -1,0 +1,4 @@
+# V3 s1.140 / dr.25 (2026-12-22), config only. Rule (set before, dr.25 + s1.140): two seeds vs gxs_lr4nf4k same seed, E_WORSE_ALL=1: members above 10.5 K/km at 500-750 m at most 4.5 %; no gate cell FAIL; T crps 10-100 m not worse than 0.5 %. Refuted if the share stays above 7 %.
+base = "configs/rebuild/gxs_lr4nf4k_s200.toml"
+depart_stab_n2 = 2e-5
+depart_stab_zmin = 500.0

@@ -1,0 +1,129 @@
+pairs 716 rows skipped 39360
+pairs with all 12 CRPS cells 716
+
+cell | best-ever rel % (CI) base -> variant | n better >2 % | n better CI<0 | n worse CI>0
+crps u 0-1 km | -5.4 [-7.7, -3.1] i5e_base -> clim | 205 | 249 | 24
+crps u 1-5 km | -1.8 [-3.5, 0.0] i5e_base -> clim | 0 | 49 | 33
+crps u 5-12 km | -2.3 [-4.1, -0.7] station_clim -> t59c_balloon_low | 4 | 23 | 19
+crps u 12-18 km | -6.1 [-8.7, -3.7] station_clim -> t59c_balloon_low | 10 | 63 | 23
+crps v 0-1 km | -4.2 [-7.9, -1.3] dev_m2clim -> t46c_wind_half | 3 | 262 | 34
+crps v 1-5 km | -1.2 [-1.9, -0.6] t1_base -> t37_vortex_am | 0 | 34 | 27
+crps v 5-12 km | -0.7 [-1.4, -0.0] t1_base -> t33_wind13 | 0 | 9 | 42
+crps v 12-18 km | -1.5 [-2.3, -0.7] t1_base -> t37_vortex_am | 0 | 47 | 39
+crps T 0-1 km | -17.7 [-33.2, -6.7] dev_m2clim -> t46c_wind_half | 177 | 246 | 29
+crps T 1-5 km | -4.5 [-7.9, -1.5] dev_m2clim -> t46c_wind_half | 4 | 50 | 39
+crps T 5-12 km | -5.3 [-7.4, -3.3] station_clim -> t54_cw | 9 | 36 | 77
+crps T 12-18 km | -9.8 [-14.9, -5.0] station_clim -> t54_cw | 33 | 62 | 90
+
+bases ranked by number of variants; mean over 12 cells
+mean12 % | cells < -2 % | cells worse | date | base -> variant
+-4.13 | 7 | 1 | 2026-12-03 | dev_m2clim -> t46c_wind_half
+-1.64 | 4 | 1 | 2026-12-04 | station_clim -> t59h_balloon_uv_tbank
+-1.57 | 2 | 0 | 2026-12-03 | t1_base -> t34_vortex
+-1.48 | 2 | 0 | 2026-12-03 | t1_base -> t37_vortex_am
+-1.36 | 4 | 1 | 2026-12-03 | station_clim -> t59c_balloon_low
+-1.35 | 5 | 1 | 2026-12-03 | station_clim -> t59d_balloon_uv
+-1.34 | 3 | 0 | 2026-12-03 | t1_base -> t34b_vortex_l1
+-1.31 | 5 | 1 | 2026-12-03 | station_clim -> t59e_low_distill
+-1.13 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22k_tfade3_s200
+-1.09 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22k_tfade3_s100
+-1.08 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22k_tfade3
+-1.07 | 2 | 0 | 2026-12-09 | t43_am_daily -> gxcs1b_q
+-1.05 | 2 | 0 | 2026-12-09 | t43_am_daily -> gxcs1
+-1.05 | 3 | 0 | 2026-12-10 | t43_am_daily -> s2_gx19b_i17c_s200
+-1.04 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22i_ssruv01
+-1.04 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22h_ssruv
+-1.03 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22j_bluv03
+-1.03 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22h_ssruv_s100
+-1.03 | 2 | 0 | 2026-12-10 | t43_am_daily -> s2_gx19b_i17c_s100
+-1.02 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22d_ccd03_s100
+-1.02 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx17c_ds003
+-1.02 | 2 | 0 | 2026-12-10 | t43_am_daily -> s2_gx19b_i17c
+-1.01 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22_xv03
+-1.01 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22f_ccd01
+-1.00 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22g_ssr01
+-1.00 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx17c_ds003_s100
+-1.00 | 2 | 0 | 2026-12-09 | t43_am_daily -> gx_i17c
+-1.00 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22e_ccduv
+-0.99 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22d_ccd03
+-0.99 | 2 | 0 | 2026-12-09 | t43_am_daily -> gx_i17c_s100
+-0.97 | 2 | 0 | 2026-12-09 | t43_am_daily -> gx17b_ds01
+-0.95 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22c_ccd10
+-0.95 | 3 | 1 | 2026-12-03 | station_clim -> t59a_balloon_ft
+-0.92 | 2 | 0 | 2026-12-10 | t43_am_daily -> gx22b_cc10
+-0.92 | 2 | 0 | 2026-12-09 | t43_am_daily -> gx19c_ple16_s100
+-0.91 | 2 | 0 | 2026-12-09 | t43_am_daily -> gx19b_ple16
+-0.91 | 2 | 0 | 2026-12-09 | t43_am_daily -> ra78h_tz1k_s100
+-0.91 | 2 | 0 | 2026-12-08 | t43_am_daily -> gx19_ple
+-0.87 | 2 | 0 | 2026-12-07 | t43_am_daily -> br1a_tfull
+-0.86 | 2 | 0 | 2026-12-06 | t43_am_daily -> i5e_ft_s100
+-0.86 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra40_sqrt
+-0.86 | 2 | 0 | 2026-12-08 | t43_am_daily -> gx14_sol
+-0.86 | 3 | 0 | 2026-12-06 | t43_am_daily -> ra75a_flowhead
+-0.86 | 2 | 0 | 2026-12-07 | t43_am_daily -> br4c_attn_full
+-0.86 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra75b_flowhead
+-0.86 | 2 | 0 | 2026-12-09 | t43_am_daily -> gx17_ds
+-0.86 | 2 | 0 | 2026-12-08 | t43_am_daily -> gx5a_vidx
+-0.86 | 2 | 0 | 2026-12-09 | t43_am_daily -> ra78h_tz1k
+-0.86 | 2 | 0 | 2026-12-08 | t43_am_daily -> rv1m_c
+-0.86 | 2 | 0 | 2026-12-07 | t43_am_daily -> br17_lqm50
+-0.86 | 2 | 0 | 2026-12-08 | t43_am_daily -> gx5c_vphys500
+-0.86 | 2 | 0 | 2026-12-07 | t43_am_daily -> br17b_s4w50
+-0.85 | 2 | 0 | 2026-12-08 | t43_am_daily -> gx5b_vphys250
+-0.85 | 2 | 0 | 2026-12-07 | t43_am_daily -> wt6_qm50
+-0.85 | 2 | 0 | 2026-12-08 | t43_am_daily -> gx5e_w1phys250
+-0.85 | 2 | 0 | 2026-12-07 | t43_am_daily -> fin4a_anti
+-0.85 | 2 | 0 | 2026-12-07 | t43_am_daily -> br5b_ri01
+-0.85 | 2 | 0 | 2026-12-07 | t43_am_daily -> br4b_attn
+-0.85 | 2 | 0 | 2026-12-07 | t43_am_daily -> br17b_w70
+-0.85 | 2 | 0 | 2026-12-07 | t43_am_daily -> br4_attn
+-0.85 | 2 | 0 | 2026-12-08 | t43_am_daily -> gx5f_w1uni
+-0.85 | 2 | 0 | 2026-12-07 | t43_am_daily -> br17b_s4w70
+-0.85 | 3 | 3 | 2026-12-04 | station_clim -> t46c_wind_half
+-0.84 | 2 | 0 | 2026-12-07 | t43_am_daily -> wt6b_taper
+-0.84 | 2 | 0 | 2026-12-07 | t43_am_daily -> wt6_qm100
+-0.84 | 2 | 0 | 2026-12-06 | t43_am_daily -> i5e_ft
+-0.84 | 2 | 0 | 2026-12-07 | t43_am_daily -> br16_regime
+-0.84 | 2 | 0 | 2026-12-08 | t43_am_daily -> gx5g_w1vphys
+-0.84 | 2 | 0 | 2026-12-07 | t43_am_daily -> ra78g_tdb
+-0.84 | 2 | 0 | 2026-12-07 | t43_am_daily -> br1b_invtail
+-0.84 | 2 | 0 | 2026-12-07 | t43_am_daily -> wt6b_shift
+-0.84 | 2 | 0 | 2026-12-07 | t43_am_daily -> br5c_riw
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> ra75c_flowhead
+-0.83 | 2 | 0 | 2026-12-08 | t43_am_daily -> gx5d_w1idx
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> br16b_regime_lr30
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> ra75d_flowhead
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> br17_lqm
+-0.83 | 2 | 0 | 2026-12-06 | t43_am_daily -> i5m_z6k
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> i5f_ft_sa100_nf10
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> i5f_ft_sa0_nf10
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> i5f_ft_kri1800_z3000_mom
+-0.83 | 2 | 0 | 2026-12-06 | t43_am_daily -> i5f_ft_lclip
+-0.83 | 2 | 0 | 2026-12-06 | t43_am_daily -> i5f_ft_ca
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> i5f_ft_kri7200_z3000_mom
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> ra75e_flowhead
+-0.83 | 2 | 0 | 2026-12-09 | t43_am_daily -> i5f_ft
+-0.83 | 2 | 0 | 2026-12-07 | t43_am_daily -> i5f_ft_sa100
+-0.83 | 2 | 0 | 2026-12-06 | t43_am_daily -> i5f_ft_deprot1.0
+-0.82 | 2 | 0 | 2026-12-07 | t43_am_daily -> i5f_ft_s100
+-0.82 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra23f_superad03_mean
+-0.82 | 1 | 0 | 2026-12-02 | t1_base -> t19_p07_12k
+-0.82 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra24_shearves03
+-0.82 | 2 | 0 | 2026-12-07 | t43_am_daily -> i5f_ft_kri600
+-0.81 | 1 | 0 | 2026-12-03 | t1_base -> t33_wind13
+-0.81 | 2 | 0 | 2026-12-09 | t43_am_daily -> rv1m_d
+-0.81 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra24_shearves01
+-0.81 | 2 | 0 | 2026-12-05 | t43_am_daily -> i9d_ft_s100
+-0.81 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra23e_superad01_z1k
+-0.80 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra23a_superad01
+-0.80 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra23c_superad03
+-0.80 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra24c_shearves10
+-0.80 | 2 | 0 | 2026-12-06 | t43_am_daily -> ra23d_superad03_z1k
+-0.80 | 2 | 0 | 2026-12-07 | t43_am_daily -> ra78c_vario
+-0.80 | 2 | 0 | 2026-12-06 | t43_am_daily -> i5m_z3k
+-0.80 | 2 | 0 | 2026-12-06 | t43_am_daily -> i5n_z3k
+-0.80 | 3 | 2 | 2026-12-03 | station_clim -> t54_cw
+-0.80 | 2 | 0 | 2026-12-06 | t43_am_daily -> i9b_ft
+-0.79 | 2 | 0 | 2026-12-06 | t43_am_daily -> sb11q_i5f_rhfade2k
+-0.79 | 2 | 0 | 2026-12-06 | t43_am_daily -> sb11p_i5f_rhfade3k
+-0.79 | 2 | 0 | 2026-12-06 | t43_am_daily -> sb11r_i5f_rhmix05

@@ -1,0 +1,12 @@
+10:30:13 kernel gauss L 956.0 km
+10:30:30 triple 0/90 gap 237 km  CRPS T own 2.622 vp 2.576 near 2.620
+10:30:54 triple 10/90 gap 181 km  CRPS T own 2.628 vp 2.608 near 2.676
+10:31:19 triple 20/90 gap 198 km  CRPS T own 2.287 vp 2.284 near 2.282
+10:31:44 triple 30/90 gap 392 km  CRPS T own 3.338 vp 5.270 near 5.577
+10:32:08 triple 40/90 gap 349 km  CRPS T own 0.616 vp 0.614 near 0.602
+10:32:35 triple 50/90 gap 280 km  CRPS T own 2.808 vp 2.775 near 2.429
+10:32:59 triple 60/90 gap 561 km  CRPS T own 1.818 vp 1.802 near 1.762
+10:33:22 triple 70/90 gap 553 km  CRPS T own 2.042 vp 2.067 near 2.048
+10:33:46 triple 80/90 gap 532 km  CRPS T own 1.304 vp 1.338 near 1.236
+10:34:07 RESULT {"kernel": {"kind": "gauss", "L_km": 956.0}, "triples": 90, "by_bin": {"120-250": {"n": 30, "gap_mean": 186.88249728495506, "rel_vp": [1.0013, 1.0012, 1.0191, 1.0042], "rel_nearest": [1.0079, 1.0021, 1.0034, 1.0002], "pen_uvT": 0.0072, "vp_minus_nearest_ci": [0.002745334361069713, -0.005916450188958036, 0.011831964260503943], "cov90": {"own": [0.911, 0.918, 0.899, 0.951], "vp": [0.909, 0.918, 0.886, 0.951], "nearest": [0.902, 0.919, 0.896, 0.954]}}, "250-400": {"n": 30, "gap_mean": 330.97646417487, "rel_vp": [1.0021, 1.0016, 1.042, 1.0047], "rel_nearest": [1.0144, 1.0003, 1.0649, 1.0141], "pen_uvT": 0.0152, "vp_minus_nearest_ci": [-0.011308370084243641, -0.02206056854675186, -0.0004055147301067979], "cov90": {"own": [0.909, 0.885, 0.891, 0.95], "vp": [0.907, 0.887, 0.88, 0.952], "nearest": [0.895, 0.888, 0.871, 0.944]}}, "400-600": {"n": 30, "gap_mean": 501.9783192648651, "rel_vp": [1.01, 1.0059, 1.2471, 1.0229], "rel_nearest": [1.0474, 1.0108, 1.7456, 1.0574], "pen_uvT": 0.0877, "vp_minus_nearest_ci": [-0.18029248652440594, -0.3024634270937277, -0.08296779838626996], "cov90": {"own": [0.909, 0.88, 0.914, 0.945], "vp": [0.907, 0.878, 0.831, 0.948], "nearest": [0.892, 0.874, 0.715, 0.93]}}}, "slope_per_km": 0.00012710979036749018, "anchor_km": 200.0, "extrapolated": false, "vp_beats_nearest": false}
+10:34:07 DONE anchor_km 200 (slope 1.27e-04 / km, extrapolated False); vp beats nearest in every bin: False

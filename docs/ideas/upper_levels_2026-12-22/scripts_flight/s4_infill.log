@@ -1,0 +1,5 @@
+stations 70 rows 4069
+gain 10-100: real mean 1.76 sd 1.81 | drawn 1.67 1.80 | line 0.89 1.00
+  u 50 m: draws against line -36.4 %  v 50 m: draws against line -36.4 % | mean speed 50 m real 3.70 drawn 3.65 line 3.24
+  u 100 m: draws against line -39.6 %  v 100 m: draws against line -40.0 % | mean speed 100 m real 4.64 drawn 4.55 line 3.78
+  u 200 m: draws against line -43.9 %  v 200 m: draws against line -43.4 % | mean speed 200 m real 5.73 drawn 5.68 line 5.01

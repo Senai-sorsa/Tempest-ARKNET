@@ -1,0 +1,19 @@
+selfcheck ok (slope 0.62, r 0.63, expect ~0.64)
+ra78h_tz1k: members 100
+ra78h_tz1k u 0-1  : B5 slope 0.455 r 0.779 ratio 0.58 | DEV slope 0.608 r 0.797 ratio 0.76
+ra78h_tz1k u 1-5  : B5 slope 0.712 r 0.795 ratio 0.90 | DEV slope 0.524 r 0.815 ratio 0.64
+ra78h_tz1k u 5-12 : B5 slope 0.732 r 0.842 ratio 0.87 | DEV slope 0.713 r 0.844 ratio 0.84
+ra78h_tz1k u 12-18: B5 slope 0.880 r 0.936 ratio 0.94 | DEV slope 0.861 r 0.931 ratio 0.92
+ra78h_tz1k v 0-1  : B5 slope 0.148 r 0.743 ratio 0.20 | DEV slope 0.742 r 0.768 ratio 0.97
+ra78h_tz1k v 1-5  : B5 slope 0.447 r 0.681 ratio 0.66 | DEV slope 0.525 r 0.762 ratio 0.69
+ra78h_tz1k v 5-12 : B5 slope 0.771 r 0.677 ratio 1.14 | DEV slope 0.492 r 0.729 ratio 0.68
+ra78h_tz1k v 12-18: B5 slope 0.575 r 0.789 ratio 0.73 | DEV slope 0.474 r 0.809 ratio 0.59
+gx19b_ple16: members 100
+gx19b_ple16 u 0-1  : B5 slope 0.452 r 0.788 ratio 0.57 | DEV slope 0.624 r 0.795 ratio 0.78
+gx19b_ple16 u 1-5  : B5 slope 0.710 r 0.809 ratio 0.88 | DEV slope 0.542 r 0.811 ratio 0.67
+gx19b_ple16 u 5-12 : B5 slope 0.717 r 0.846 ratio 0.85 | DEV slope 0.714 r 0.839 ratio 0.85
+gx19b_ple16 u 12-18: B5 slope 0.869 r 0.935 ratio 0.93 | DEV slope 0.866 r 0.929 ratio 0.93
+gx19b_ple16 v 0-1  : B5 slope 0.133 r 0.742 ratio 0.18 | DEV slope 0.730 r 0.766 ratio 0.95
+gx19b_ple16 v 1-5  : B5 slope 0.438 r 0.678 ratio 0.65 | DEV slope 0.515 r 0.757 ratio 0.68
+gx19b_ple16 v 5-12 : B5 slope 0.762 r 0.673 ratio 1.13 | DEV slope 0.493 r 0.720 ratio 0.69
+gx19b_ple16 v 12-18: B5 slope 0.583 r 0.780 ratio 0.75 | DEV slope 0.472 r 0.814 ratio 0.58

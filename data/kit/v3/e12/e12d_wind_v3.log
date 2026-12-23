@@ -1,0 +1,12 @@
+fit days 619, dev days 71
+zero       fit sel 18.60  DEV sel 18.34  DEV u  29.2  35.1  33.6  26.3  v   6.5   6.8   5.9   4.9
+held       fit sel 14.11  DEV sel 13.60  DEV u  10.4  21.4  26.4  27.9  v   3.4   6.7   7.7   8.3
+clim       fit sel  8.57  DEV sel  8.23  DEV u  10.6  11.9  11.3  10.4  v   5.7   6.1   5.5   4.7
+clim_off   fit sel  8.44  DEV sel  8.25  DEV u   5.7  11.2  13.3  14.2  v   3.1   6.1   6.9   7.5
+clim_e5    fit sel  8.04  DEV sel  7.71  DEV u   8.5  11.9  11.3  10.4  v   4.5   6.1   5.5   4.7
+clim_e10   fit sel  7.61  DEV sel  7.30  DEV u   7.2  11.4  11.3  10.4  v   3.7   5.8   5.4   4.7
+clim_e15   fit sel  7.38  DEV sel  7.10  DEV u   6.6  11.1  11.2  10.4  v   3.4   5.6   5.3   4.8
+clim_e20   fit sel  7.28  DEV sel  7.02  DEV u   6.3  10.8  11.2  10.5  v   3.2   5.5   5.3   4.8
+clim_e30   fit sel  7.25  DEV sel  7.02  DEV u   6.0  10.7  11.3  10.8  v   3.1   5.5   5.5   5.1
+pick (fit) clim_e30: DEV 7.02 vs held 13.60
+wrote data/kit/v3/e12/e12d_wind_v3.json

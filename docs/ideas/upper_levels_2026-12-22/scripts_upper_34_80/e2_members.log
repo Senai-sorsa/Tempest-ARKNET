@@ -1,0 +1,12 @@
+E8 error correlation, noise removed, lag 2 4 6 8 12 16 24 km: 0.78 0.44 0.23 0.10 -0.04 -0.10 -0.15
+second-difference sd SABER  6.4 7.0 7.4 8.4 11.3 15.7
+  L6   d2 sd 4.2 4.4 4.1 4.3 5.7 6.7 | rho z sd by band 2.38 1.30 1.08 1.09 | energy vs L6 0.00 [0.00, 0.00] | rho CRPS vs L6 0.00 [0.00, 0.00]
+  L4   d2 sd 6.0 7.0 7.0 7.5 9.3 10.9 | rho z sd by band 2.07 1.26 1.17 1.16 | energy vs L6 -0.58 [-0.73, -0.44] | rho CRPS vs L6 -0.44 [-0.56, -0.32]
+  emp  d2 sd 7.4 8.3 8.2 9.5 12.7 16.6 | rho z sd by band 1.97 1.35 1.08 1.09 | energy vs L6 -0.85 [-1.08, -0.61] | rho CRPS vs L6 -0.52 [-0.68, -0.35]
+E9 winter rows 772 own sd by row, CRPS % vs student: -0.31 [-0.68, 0.07] all rows -0.22 [-0.30, -0.13]
+   mixture chosen on 2020-21: wide share 0.2 widths 1.2 / 0.8; CRPS % vs student: -0.57 [-0.97, -0.21]
+   kurtosis of winter z-scores 3.61, other rows 4.64 (Gaussian 3)
+E10 stratopause model CRPS % vs student: 16.02 [14.64, 17.31]
+E11 rows with an older pass 6459 of 7920 | lag-10-day correlation of band errors by band: 0.15 0.14 0.14 0.12
+   T CRPS % vs student: -1.03 [-1.51, -0.55] bands -0.82 -0.86 -1.26 -0.92
+   density mean abs error %, student 1.39 2.09 3.15 4.74 with the older pass 1.38 2.08 3.13 4.72

@@ -1,0 +1,13 @@
+coarse flow (12053, 1929) 1991-01-01 00:00:00 2023-12-31 04:00:00 [42 s]
+20 patterns hold 0.44 of the 5-day variance [46 s]
+S missing share 0.0003 [47 s]
+I missing share 0.0001 [47 s]
+I0 missing share 0.0000 [47 s]
+P5 missing share 0.0006 [47 s]
+P2 missing share 0.0003 [47 s]
+P0 missing share 0.0000 [47 s]
+sums done (7, 252, 32424) [100 s]
+
+real	1m43.723s
+user	0m0.031s
+sys	0m0.077s

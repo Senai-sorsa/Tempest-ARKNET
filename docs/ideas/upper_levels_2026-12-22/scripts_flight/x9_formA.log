@@ -1,0 +1,17 @@
+cases 875 form ['k15f', '.5', '.9', '0']
+  10 m speed / T gain to 300 m     belt 0-23.5: before -0.07 after -0.01 balloons -0.12 (+-0.09)
+  10 m speed / T gain to 300 m     belt 23.5-50: before -0.06 after -0.04 balloons -0.41 (+-0.05)
+  10 m speed / T gain to 300 m     belt 50-91: before -0.05 after -0.03 balloons -0.27 (+-0.07)
+  wind change / T gain 10-300 m    belt 0-23.5: before +0.10 after -0.02 balloons +0.17 (+-0.09)
+  wind change / T gain 10-300 m    belt 23.5-50: before +0.11 after -0.05 balloons -0.05 (+-0.05)
+  wind change / T gain 10-300 m    belt 50-91: before +0.13 after -0.04 balloons +0.13 (+-0.08)
+  wind change / T gain 300-1000 m  belt 0-23.5: before +0.08 after -0.00 balloons +0.04 (+-0.06)
+  wind change / T gain 300-1000 m  belt 23.5-50: before +0.12 after -0.06 balloons +0.36 (+-0.05)
+  wind change / T gain 300-1000 m  belt 50-91: before +0.07 after -0.04 balloons +0.10 (+-0.06)
+  10 m speed / T gain 1-3 km       belt 0-23.5: before +0.07 after +0.02 balloons +0.02 (+-0.07)
+  10 m speed / T gain 1-3 km       belt 23.5-50: before +0.05 after +0.07 balloons -0.00 (+-0.05)
+  10 m speed / T gain 1-3 km       belt 50-91: before +0.09 after +0.13 balloons -0.08 (+-0.07)
+  10 m speed / 10 m T              belt 0-23.5: before +0.04 after -0.05 balloons +0.01 (+-0.06)
+  10 m speed / 10 m T              belt 23.5-50: before +0.01 after -0.06 balloons +0.14 (+-0.05)
+  10 m speed / 10 m T              belt 50-91: before -0.03 after -0.14 balloons +0.29 (+-0.06)
+mean |link error| 0.128 -> 0.175, largest single rise +0.174 FAIL

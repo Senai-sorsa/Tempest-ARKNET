@@ -1,0 +1,42 @@
+self-check ok
+seed 0: in band adj (52, 160) gauss (71, 160) pair (59, 160)
+  Ri<0.25_250      0-1km    adj 0.868 pair 0.966 |dlog| 0.107  OUT
+  superadiab_250   0-1km    adj 0.808 pair 0.802 |dlog| 0.007
+  Ri<0.25_250      1-5km    adj 0.651 pair 1.100 |dlog| 0.524  OUT
+  superadiab_250   1-5km    adj 0.712 pair 0.726 |dlog| 0.020
+  Ri<0.25_500      0-1km    adj 1.605 pair 1.700 |dlog| 0.057  OUT
+  superadiab_500   0-1km    adj 1.943 pair 1.931 |dlog| 0.006
+  Ri<0.25_500      1-5km    adj 0.887 pair 1.122 |dlog| 0.235  OUT
+  superadiab_500   1-5km    adj 1.643 pair 1.579 |dlog| 0.039
+  Ri<0.25_500      5-12km   adj 0.938 pair 1.703 |dlog| 0.596  OUT
+  superadiab_500   5-12km   adj 0.000 pair 0.001 |dlog| 1.099  OUT
+  Ri<0.25_500      12-18km  adj 0.341 pair 1.740 |dlog| 1.630  OUT
+  superadiab_500   12-18km  adj 0.000 pair 0.000 |dlog| nan
+  lag4km_u         1-5km    gauss -0.031 pair -0.034 |d| 0.003
+  lag4km_u         5-12km   gauss -0.040 pair -0.030 |d| 0.010
+  lag4km_T         1-5km    gauss -0.010 pair -0.088 |d| 0.078  OUT
+  lag4km_T         5-12km   gauss -0.076 pair -0.042 |d| 0.034  OUT
+  energy_score     adj 7.026 gauss 7.022 pair 7.022 vs best -0.00 %
+  variogram_score  adj 190.112 gauss 187.339 pair 187.911 vs best +0.31 %
+seed 0: loses a gain
+seed 1: in band adj (52, 160) gauss (68, 160) pair (59, 160)
+  Ri<0.25_250      0-1km    adj 0.865 pair 0.966 |dlog| 0.110  OUT
+  superadiab_250   0-1km    adj 0.809 pair 0.802 |dlog| 0.008
+  Ri<0.25_250      1-5km    adj 0.659 pair 1.100 |dlog| 0.512  OUT
+  superadiab_250   1-5km    adj 0.717 pair 0.726 |dlog| 0.012
+  Ri<0.25_500      0-1km    adj 1.599 pair 1.700 |dlog| 0.061  OUT
+  superadiab_500   0-1km    adj 1.960 pair 1.931 |dlog| 0.015
+  Ri<0.25_500      1-5km    adj 0.886 pair 1.122 |dlog| 0.237  OUT
+  superadiab_500   1-5km    adj 1.668 pair 1.579 |dlog| 0.054  OUT
+  Ri<0.25_500      5-12km   adj 0.939 pair 1.703 |dlog| 0.595  OUT
+  superadiab_500   5-12km   adj 0.000 pair 0.001 |dlog| 1.099  OUT
+  Ri<0.25_500      12-18km  adj 0.357 pair 1.740 |dlog| 1.584  OUT
+  superadiab_500   12-18km  adj 0.000 pair 0.000 |dlog| nan
+  lag4km_u         1-5km    gauss -0.035 pair -0.034 |d| 0.001
+  lag4km_u         5-12km   gauss -0.041 pair -0.030 |d| 0.011
+  lag4km_T         1-5km    gauss -0.007 pair -0.088 |d| 0.081  OUT
+  lag4km_T         5-12km   gauss -0.070 pair -0.042 |d| 0.028  OUT
+  energy_score     adj 7.033 gauss 7.030 pair 7.022 vs best -0.11 %
+  variogram_score  adj 189.975 gauss 187.468 pair 187.911 vs best +0.24 %
+seed 1: loses a gain
+RULE FAIL

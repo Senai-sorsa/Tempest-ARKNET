@@ -1,0 +1,53 @@
+RUN {"run": "28dbf8673bcc", "event": "start", "kind": "score", "out": null, "time": "2026-12-22T13:33:09", "git": {"commit": "77cb6062b75a", "dirty": 2, "dirty_files": ["docs/results/evidence/ledger.jsonl", "results/G5/run.log"]}, "argv": ["scripts/global/v3_e_score.py", "lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blro", "lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blrocap"], "inputs": [], "seed": null, "slurm_job": null, "base": "lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blro", "arms": ["lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blrocap"], "gate": "all", "targets": ["crps T 0-1 km"]}
+
+### V3 E: lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blrocap vs lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blro - DEV 2022-23  (n = 1056)
+
+             metric  lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blro lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blrocap
+      crps u 0-1 km                                     2.585                                   +0.0% tie
+      crps u 1-5 km                                     3.650                                   +0.0% tie
+     crps u 5-12 km                                     6.296                                   +0.0% tie
+    crps u 12-18 km                                     4.942                                   +0.0% tie
+            vario u                                   119.776                                   +0.0% tie
+      crps v 0-1 km                                     2.535                                   +0.0% tie
+      crps v 1-5 km                                     3.629                                   +0.0% tie
+     crps v 5-12 km                                     6.114                                   +0.0% tie
+    crps v 12-18 km                                     4.811                                   +0.0% tie
+            vario v                                   109.391                                   +0.0% tie
+      crps T 0-1 km                                     2.003                                   -0.0% tie
+      crps T 1-5 km                                     1.960                                   +0.0% tie
+     crps T 5-12 km                                     1.932                                   -0.0% tie
+    crps T 12-18 km                                     1.895                                -0.0% better
+            vario T                                    34.913                                -0.0% better
+          minT_5_18                                     1.954                                   -0.0% tie
+        jetmax_5_16                                     5.895                                   +0.0% tie
+         ushear_0_1                                     2.682                                   +0.0% tie
+         vshear_0_1                                     2.674                                   +0.0% tie
+        bwind u low                                     2.702                                   +0.0% tie
+       bwind u high                                     3.559                                   +0.0% tie
+        bwind v low                                     2.737                                   +0.0% tie
+       bwind v high                                     3.497                                   +0.0% tie
+  tw spd>q90 0-1 km                                     0.265                                   +0.0% tie
+  tw spd>q90 1-5 km                                     0.355                                   +0.0% tie
+ tw spd>q90 5-12 km                                     0.609                                   +0.0% tie
+tw spd>q90 12-18 km                                     0.522                                   +0.0% tie
+    tw T>q90 0-1 km                                     0.200                                -0.1% better
+    tw T>q90 1-5 km                                     0.180                                   +0.0% tie
+   tw T>q90 5-12 km                                     0.180                                -0.1% better
+  tw T>q90 12-18 km                                     0.166                                   -0.1% tie
+    tw T<q10 0-1 km                                     0.233                                   +0.0% tie
+    tw T<q10 1-5 km                                     0.222                                -0.0% better
+   tw T<q10 5-12 km                                     0.187                                   -0.0% tie
+  tw T<q10 12-18 km                                     0.194                                -0.1% better
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blro  lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blrocap
+miss5-95 u                                     0.121                                        0.121
+miss1-99 u                                     0.035                                        0.035
+miss5-95 v                                     0.127                                        0.127
+miss1-99 v                                     0.040                                        0.040
+miss5-95 T                                     0.115                                        0.116
+miss1-99 T                                     0.035                                        0.036
+RESULT lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blrocap: worse [], target better []
+DONE lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blrocap TIE
+RUN {"run": "28dbf8673bcc", "event": "end", "kind": "score", "out": null, "time": "2026-12-22T13:34:39", "seconds": 89.5, "status": "ok", "output": null, "versions": {"python": "3.14.8", "numpy": "2.5.4", "pandas": "3.1.0"}, "verdicts": {"lr4nf4k_msw3c_lqm70s50_sshigh_uv_a16blrocap": "TIE"}}

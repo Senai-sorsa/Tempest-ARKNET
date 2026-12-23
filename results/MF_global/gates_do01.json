@@ -1,0 +1,16 @@
+{
+ "status": "pass",
+ "served_lead_h": [0, 240],
+ "decided": "2026-12-01: 2021 decision (written before 2022), confirmed once on 2022",
+ "candidate": "results/MF_global/v4p300_do01.pt",
+ "gates": {
+  "a_beats_B3_uvT_leads_1_10": "pass (2021 and 2022: global CI < 0 in 30/30, every zone point < 0)",
+  "b_not_worse_than_B4": "pass (0/176 cells significantly worse, 2021 and 2022; no crossover in 0-240 h)",
+  "c_holdout_sectors_keep_half": "pass (2021, sectors 1 4 7 10: min ratio 0.66, median 0.82-0.95)",
+  "d_balloons_2022_band_x_var": "pass (12/12 all-lead cells better than B3, CI < 0; 6 short-lead cells worse by 1-2 %)",
+  "e_coherence_vs_B2_corr": "pass (24/24 cells, 2021 and 2022)"
+ },
+ "evidence": ["results/MF_global/eval_do01_p100_2021_b4", "results/MF_global/eval_q2_holdout_s1_4_7_10",
+              "results/MF_global/test2022_do01", "results/MF_global/balloons_do01_2022",
+              "docs/agent/handovers/PROGRESS_2026-12-01_global_modeF.md"]
+}

@@ -1,0 +1,5 @@
+selfcheck ok
+u 0-1 km: Tempest/clim CRPS 1.005 [0.987,1.022]  n=1972 pairs  | 271 day blocks
+u 1-2 km: Tempest/clim CRPS 0.971 [0.948,0.996]  n=447 pairs  | 271 day blocks
+v 0-1 km: Tempest/clim CRPS 1.003 [0.984,1.024]  n=1972 pairs  | 271 day blocks
+v 1-2 km: Tempest/clim CRPS 1.016 [0.982,1.049]  n=447 pairs  | 271 day blocks

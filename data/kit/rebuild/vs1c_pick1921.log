@@ -1,0 +1,6 @@
+selfcheck ok
+VS1 s2_gx19b_i17c: B5 [2019, 2020, 2021] cases 1538, stations picked (clim <= 0.95 x model, v 0-1 km): 1 ['SPM00008383']
+DEV cases 1056, routed cases 24; v 0-1 km fair CRPS model 2.527, clim 2.561
+routed vs model: +0.01 % [+0.00, +0.04]; picked stations clim-better on DEV: 0/1 []
+  SPM00008383: DEV n 24 model 2.054 clim 2.070
+RULE FAIL

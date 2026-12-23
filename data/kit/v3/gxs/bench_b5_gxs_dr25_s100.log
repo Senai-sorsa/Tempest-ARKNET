@@ -1,0 +1,11 @@
+RUN {"run": "df194c2b3385", "event": "start", "kind": "bench_model", "out": "data/kit/rebuild/b5_gxs_dr25_s100.npz", "time": "2026-12-22T09:17:33", "git": {"commit": "7a8fbb47d1a6", "dirty": 1, "dirty_files": ["results/G5/run.log"]}, "argv": ["scripts/global/rebuild_bench.py", "model", "--tag", "b5", "--pt", "models/rebuild/gxs_dr25_s100.pt", "--raw", "--ix-fill0", "--ztrop", "data/kit/rebuild/aud105/tropo_clim_v1_le2021.npz", "--model-out", "b5_gxs_dr25_s100"], "inputs": [{"path": "models/rebuild/gxs_dr25_s100.pt", "size": 54355475, "mtime": "2026-12-22T09:14:33", "sha256": "37883075bbc2f433559cf9a672555af696255561c233df361b7150b2d27f7b24", "full": true}, {"path": "data/kit/rebuild/aud105/tropo_clim_v1_le2021.npz", "size": 480403, "mtime": "2026-12-11T14:58:35", "sha256": "d37e00b18e355ac874e3c0b69746a1f080129404cabf2105aa21ccad78d053c5", "full": true}], "seed": null, "slurm_job": null, "tag": "b5", "model_out": "b5_gxs_dr25_s100", "ideas": ["stable-target-500m"]}
+0/1538
+200/1538
+400/1538
+600/1538
+800/1538
+1000/1538
+1200/1538
+1400/1538
+wrote b5_gxs_dr25_s100.npz
+RUN {"run": "df194c2b3385", "event": "end", "kind": "bench_model", "out": "data/kit/rebuild/b5_gxs_dr25_s100.npz", "time": "2026-12-22T09:20:13", "seconds": 159.9, "status": "ok", "output": {"path": "data/kit/rebuild/b5_gxs_dr25_s100.npz", "size": 72474810, "mtime": "2026-12-22T09:20:13", "sha256": "3582f3d99b9bcece2b4fa5c93c74ef943ef6bf367f11eb6495e0bf706e55167e", "full": true}, "versions": {"python": "3.14.8", "numpy": "2.5.4", "torch": "2.11.0+cu128", "onnxruntime": "1.32.0", "pandas": "3.1.0", "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"}}

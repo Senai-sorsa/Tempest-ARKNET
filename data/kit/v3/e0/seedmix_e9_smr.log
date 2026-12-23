@@ -1,0 +1,19 @@
+v3_seed_mix selftest ok
+seed mixture e9_smr + e9_smr_s1 on DEV 2022-23, n = 1056
+  cov90 u: mix 0.879  e9_smr 0.878  e9_smr_s1 0.877
+  crps u 0-1 km   mix 2.7093 | vs e9_smr -0.13% [-0.71%, +0.46%] | vs e9_smr_s1 -0.26% [-0.95%, +0.44%]
+  crps u 1-5 km   mix 3.7190 | vs e9_smr +0.04% [-0.47%, +0.54%] | vs e9_smr_s1 +0.03% [-0.61%, +0.69%]
+  crps u 5-12 km  mix 6.3687 | vs e9_smr -0.09% [-0.78%, +0.56%] | vs e9_smr_s1 +0.10% [-0.50%, +0.72%]
+  crps u 12-18 km mix 5.0233 | vs e9_smr -0.51% [-1.13%, +0.07%] | vs e9_smr_s1 -0.14% [-0.74%, +0.45%]
+  cov90 v: mix 0.874  e9_smr 0.877  e9_smr_s1 0.873
+  crps v 0-1 km   mix 2.6330 | vs e9_smr +0.56% [+0.08%, +1.04%] | vs e9_smr_s1 -0.01% [-0.57%, +0.57%]
+  crps v 1-5 km   mix 3.6415 | vs e9_smr +0.36% [-0.23%, +0.96%] | vs e9_smr_s1 -0.07% [-0.62%, +0.43%]
+  crps v 5-12 km  mix 6.1041 | vs e9_smr +0.30% [-0.16%, +0.79%] | vs e9_smr_s1 -0.13% [-0.68%, +0.43%]
+  crps v 12-18 km mix 4.8491 | vs e9_smr +0.42% [-0.06%, +0.90%] | vs e9_smr_s1 -0.02% [-0.50%, +0.42%]
+  cov90 T: mix 0.884  e9_smr 0.880  e9_smr_s1 0.883
+  crps T 0-1 km   mix 2.1270 | vs e9_smr -0.03% [-0.59%, +0.50%] | vs e9_smr_s1 +0.25% [-0.69%, +1.19%]
+  crps T 1-5 km   mix 2.0274 | vs e9_smr -0.08% [-0.84%, +0.63%] | vs e9_smr_s1 +0.42% [-0.34%, +1.18%]
+  crps T 5-12 km  mix 1.9820 | vs e9_smr -0.10% [-0.62%, +0.45%] | vs e9_smr_s1 +0.31% [-0.22%, +0.88%]
+  crps T 12-18 km mix 1.9123 | vs e9_smr +0.01% [-0.45%, +0.46%] | vs e9_smr_s1 +0.04% [-0.53%, +0.64%]
+RESULT vs e9_smr: cells with CI below 0 0/12, worst cell +0.56%
+RESULT vs e9_smr_s1: cells with CI below 0 0/12, worst cell +0.42%

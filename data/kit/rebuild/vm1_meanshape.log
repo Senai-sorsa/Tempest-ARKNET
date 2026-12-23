@@ -1,0 +1,7 @@
+selfcheck ok
+VM1 s2_gx19b_i17c + V3, v 0-1 km fair CRPS: B5 2021 model 2.472 clim 2.458; DEV model 2.527 clim 2.561
+  arm A : B5 2021 +0.06 %; DEV +0.93 % [+0.39, +1.59]
+  arm B : B5 2021 -0.92 %; DEV -0.70 % [-1.20, -0.22]  PASS
+  arm Bs: B5 2021 -0.21 %; DEV +0.08 % [-0.25, +0.44]
+  arm W : B5 2021 -0.17 %; DEV -0.33 % [-0.76, +0.12]
+RULE PASS B

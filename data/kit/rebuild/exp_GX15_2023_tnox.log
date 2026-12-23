@@ -1,0 +1,16 @@
+GX15 2023: 82 paired cases, obs-minus-truth sd u/v/T 2.09 / 1.88 / 1.41, c [4.  4.  1.5], 20 spike draws
+clean pairs: CRPS % vs prior, EnKF / EnKF+Huber, and Huber vs EnKF % [90 % paired CI]
+  u    50-1000    -26.1 /  -25.8   Huber vs EnKF +0.31 [-0.98,+1.62]
+  u  1000-5000     -7.7 /   -7.3   Huber vs EnKF +0.43 [-0.23,+1.22]
+  u  5000-18000    -0.6 /   -0.5   Huber vs EnKF +0.04 [-0.05,+0.13]
+  v    50-1000    -25.8 /  -26.2   Huber vs EnKF -0.52 [-2.39,+1.06]
+  v  1000-5000     -5.2 /   -5.5   Huber vs EnKF -0.36 [-1.12,+0.41]
+  v  5000-18000    -0.3 /   -0.2   Huber vs EnKF +0.01 [-0.07,+0.09]
+  T    50-1000    -17.7 /  -20.3   Huber vs EnKF -3.07 [-7.55,+1.26]
+  T  1000-5000     -3.6 /   -3.7   Huber vs EnKF -0.00 [-0.89,+0.95]
+  T  5000-18000    -0.0 /   -0.1   Huber vs EnKF -0.03 [-0.07,+0.01]
+spikes (8 sigma, 5 % of cases): growth of mean 50-1000 m CRPS, EnKF / EnKF+Huber, ratio (rule < 0.5)
+  u: +0.6125 / +0.2349   ratio 0.38
+  v: +0.6114 / +0.2074   ratio 0.34
+  T: +0.3572 / +0.1524   ratio 0.43
+GX15 EnKF path 2023: PASS (clean band worse: False; ratios [0.38, 0.34, 0.43])

@@ -1,0 +1,16 @@
+1 | oceanography | surface-to-depth projection (gravest empirical modes)
+2 | genetics | polygenic shrinkage
+3 | control/tracking | covariance intersection (unknown correlation)
+4 | seismology | ground motion model with station terms (kappa, site response)
+5 | survey sampling | mode effects between interview types
+6 | weather typing | regime dependent errors
+7 | guidance | ballistic wind / ballistic density weighting
+8 | metrology | Youden pairs
+9 | super-resolution/texture | perception-distortion trade-off
+10 | insurance | credibility (Buhlmann) blending of own and group experience
+11 | speech | vocoder phase generation
+12 | audio restoration | bandwidth extension by envelope + excitation
+13 | materials | multi-fidelity (cheap model + few accurate) delta learning
+14 | forecasting contests | quantile averaging
+15 | language models | retrieval at run time
+16 | finance | filtered historical simulation

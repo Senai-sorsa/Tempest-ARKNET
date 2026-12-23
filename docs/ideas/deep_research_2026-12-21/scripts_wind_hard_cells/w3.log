@@ -1,0 +1,20 @@
+harmonic anomalies 28 s; stations without fit years: [np.str_('SPM00008383')]
+
+A. autocorrelation of the anomaly at lag (days), pooled over stations
+all
+Traceback (most recent call last):
+  File "docs\ideas\deep_research_2026-12-21\scripts_wind_hard_cells\w3_signal.py", line 28, in <module>
+    for g, m in G.items(): print(g); print(pd.DataFrame(acc[:, m, :, 0].sum(1) / acc[:, m, :, 1].sum(1), L, cells).T.round(3).to_string())
+                                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv\Lib\site-packages\pandas\core\frame.py", line 578, in __init__
+    mgr = ndarray_to_mgr(
+        data,
+    ...<3 lines>...
+        copy=copy,
+    )
+  File ".venv\Lib\site-packages\pandas\core\internals\construction.py", line 302, in ndarray_to_mgr
+    _check_values_indices_shape_match(values, index, columns)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv\Lib\site-packages\pandas\core\internals\construction.py", line 375, in _check_values_indices_shape_match
+    raise ValueError(f"Shape of passed values is {passed}, indices imply {implied}")
+ValueError: Shape of passed values is (44, 4), indices imply (13, 4)

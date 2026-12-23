@@ -1,0 +1,25 @@
+selftest ok
+  mf2g_plain_ens2              all 78 cases: -0.97 % (mean of 36 cells vs shipped)
+  mf2g_plain_s0                all 78 cases: -0.70 % (mean of 36 cells vs shipped)
+  mf2g_plain_s1                all 78 cases: -0.54 % (mean of 36 cells vs shipped)
+  mf2q_mix3L_mm                all 78 cases: -1.55 % (mean of 36 cells vs shipped)
+  mf2q_mix3L_noQ02_mm          all 78 cases: -1.51 % (mean of 36 cells vs shipped)
+  mf2q_mix3L_qrec_mm           all 78 cases: -1.52 % (mean of 36 cells vs shipped)
+  mf2q_mix3L_qrec_noQ02_mm     all 78 cases: -1.52 % (mean of 36 cells vs shipped)
+  mf2q_mix3L_qs1_noQ02_mm      all 78 cases: -1.51 % (mean of 36 cells vs shipped)
+  mf2q_mix3_mm                 all 78 cases: -1.57 % (mean of 36 cells vs shipped)
+  mf2r_all4                    all 78 cases: -1.04 % (mean of 36 cells vs shipped)
+  mf2r_rec_ens2                all 78 cases: -1.04 % (mean of 36 cells vs shipped)
+  mf2r_rec_s0                  all 78 cases: -0.62 % (mean of 36 cells vs shipped)
+  mf2r_rec_s1                  all 78 cases: -0.80 % (mean of 36 cells vs shipped)
+  mf2r_rh15_ens2               all 78 cases: -1.04 % (mean of 36 cells vs shipped)
+  mf2r_rh15_s0                 all 78 cases: -0.63 % (mean of 36 cells vs shipped)
+  mf2r_rh15_s1                 all 78 cases: -0.82 % (mean of 36 cells vs shipped)
+  mf2r_scr_s0                  all 78 cases: -0.59 % (mean of 36 cells vs shipped)
+  mf2r_x_rec0rh1               all 78 cases: -1.04 % (mean of 36 cells vs shipped)
+  mf2r_x_rh0rec1               all 78 cases: -1.04 % (mean of 36 cells vs shipped)
+
+pick frequency on half A: mf2q_mix3_mm 32%, mf2q_mix3L_qs1_noQ02_mm 26%, mf2q_mix3L_qrec_noQ02_mm 14%, mf2q_mix3L_mm 13%, mf2q_mix3L_qrec_mm 10%, mf2q_mix3L_noQ02_mm 1%, mf2g_plain_ens2 1%, mf2r_rec_ens2 1%
+A-pick score: in-half -1.63 %, out-of-half -1.37 % [-2.05, -0.55]; optimism -0.27 pt; share out-of-half < 0: 99.7%
+mf2r_rec_ens2 on half B: -1.01 % [-1.77, -0.18]; share < 0: 99.0%
+RULE PASS (A-pick out-of-half better share 99.7%, rec_ens2 half-B better share 99.0%)

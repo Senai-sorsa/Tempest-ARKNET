@@ -1,0 +1,57 @@
+arm configs: keys that differ from their parent
+  gxs_dr20_s100 {'ft_anchor_taper': 0.0, 'ft_anchor_gain': 'data/train/splice_gain_i5e_base.npz'}
+  gxs_dr20_s200 {'ft_anchor_taper': 0.0, 'ft_anchor_gain': 'data/train/splice_gain_i5e_base.npz'}
+  gxs_dr24_s100 {'ft_anchor_pair': 1.0}
+  gxs_dr24_s200 {'ft_anchor_pair': 1.0}
+  gxs_dr25_s100 {'depart_stab_n2': 2e-05, 'depart_stab_zmin': 500.0}
+  gxs_dr25_s200 {'depart_stab_n2': 2e-05, 'depart_stab_zmin': 500.0}
+  i5e_dr00_s0 {}
+  i5e_dr00_s100 {'seed': 100}
+  i5e_dr14_s0 {'depart_bank': 'data/train/depart_bank_resid.npz', 'depart_cond': 'data/train/depart_cond.npz'}
+  i5e_dr14_s100 {'seed': 100, 'depart_bank': 'data/train/depart_bank_resid.npz', 'depart_cond': 'data/train/depart_cond.npz'}
+  i5e_dr22a23_s0 {'depart_station_demean': ['T'], 'depart_col_trim': 0.99, 'layer_weight': 0.3, 'layer_vars': ['T']}
+  i5e_dr22a23_s100 {'seed': 100, 'depart_station_demean': ['T'], 'depart_col_trim': 0.99, 'layer_weight': 0.3, 'layer_vars': ['T']}
+  i5e_dr22a_s0 {'depart_station_demean': ['T'], 'depart_col_trim': 0.99}
+  i5e_dr22a_s100 {'seed': 100, 'depart_station_demean': ['T'], 'depart_col_trim': 0.99}
+  i5e_dr22b_s0 {'depart_station_demean': ['T'], 'depart_col_trim': 0.99, 'depart_lowmode_gain': {'T': [0.5, 1.0, 1.0]}}
+  i5e_dr22b_s100 {'seed': 100, 'depart_station_demean': ['T'], 'depart_col_trim': 0.99, 'depart_lowmode_gain': {'T': [0.5, 1.0, 1.0]}}
+  i5e_dr23_s0 {'layer_weight': 0.3, 'layer_vars': ['T']}
+  i5e_dr23_s100 {'seed': 100, 'layer_weight': 0.3, 'layer_vars': ['T']}
+
+dr.20, residual from the base mean: corr of 5-11 with 12-18 km (u, v, T); level sd at 12.5-18 km / that of a base draw
+  all latitudes
+    data              [ 0.7   0.74 -0.47] [1.005 0.977 0.961]
+    data + departure  [ 0.69  0.73 -0.37] [1.053 1.021 1.063]
+    now               [0.42 0.46 0.12] [0.972 0.949 1.013]
+    ft_anchor_gain    [ 0.63  0.72 -0.51] [1.018 1.008 1.024]
+    base draw         [ 0.6   0.74 -0.17] [1. 1. 1.]
+  0-30
+    data              [ 0.63  0.65 -0.57] [1.004 0.952 0.755]
+    data + departure  [ 0.62  0.63 -0.14] [1.083 1.033 1.054]
+    now               [0.33 0.34 0.31] [0.974 0.947 1.04 ]
+    ft_anchor_gain    [ 0.56  0.56 -0.65] [1.034 0.988 1.024]
+    base draw         [0.55 0.66 0.02] [1. 1. 1.]
+  30-50
+    data              [ 0.71  0.78 -0.65] [1.007 1.002 0.987]
+    data + departure  [ 0.71  0.77 -0.57] [1.038 1.038 1.062]
+    now               [0.43 0.51 0.13] [0.958 0.951 1.03 ]
+    ft_anchor_gain    [ 0.65  0.75 -0.67] [1.    1.02  1.025]
+    base draw         [ 0.64  0.75 -0.25] [1. 1. 1.]
+  50-90
+    data              [ 0.75  0.75 -0.29] [1.001 0.962 1.019]
+    data + departure  [ 0.74  0.75 -0.25] [1.036 0.99  1.068]
+    now               [0.48 0.48 0.03] [0.99  0.948 0.983]
+    ft_anchor_gain    [ 0.68  0.76 -0.31] [1.027 1.009 1.022]
+    base draw         [ 0.62  0.79 -0.13] [1. 1. 1.]
+
+dr.14: conditional part + own residual gives back the own departure within 6.8e-06
+sd of (ERA5 + departure) / sd of the real sounding, inside zone x month, unscaled departures: random departure now -> conditional
+  tropics u {100: '1.16 -> 0.97', 5000: '1.00 -> 1.00', 10000: '1.00 -> 0.99', 15000: '0.97 -> 1.00', 16000: '0.98 -> 1.01', 18000: '1.27 -> 1.04'}
+  tropics v {100: '1.19 -> 1.02', 5000: '1.02 -> 1.02', 10000: '1.00 -> 1.00', 15000: '1.04 -> 1.02', 16000: '1.04 -> 1.02', 18000: '1.32 -> 1.03'}
+  tropics T {100: '1.09 -> 1.02', 5000: '1.03 -> 1.00', 10000: '1.01 -> 1.00', 15000: '0.96 -> 0.96', 16000: '1.00 -> 1.00', 18000: '1.08 -> 1.04'}
+  30-60   u {100: '1.19 -> 1.01', 5000: '1.00 -> 1.00', 10000: '1.00 -> 1.00', 15000: '1.00 -> 1.00', 16000: '1.01 -> 1.00', 18000: '1.06 -> 1.00'}
+  30-60   v {100: '1.16 -> 0.98', 5000: '1.01 -> 1.00', 10000: '1.00 -> 1.00', 15000: '1.02 -> 1.00', 16000: '1.02 -> 1.00', 18000: '1.07 -> 0.99'}
+  30-60   T {100: '1.02 -> 1.00', 5000: '1.02 -> 1.00', 10000: '1.00 -> 1.00', 15000: '0.98 -> 0.99', 16000: '0.97 -> 1.00', 18000: '0.95 -> 1.00'}
+  polar   u {100: '1.16 -> 1.02', 5000: '1.00 -> 1.00', 10000: '1.00 -> 1.00', 15000: '1.01 -> 0.99', 16000: '1.00 -> 0.99', 18000: '1.02 -> 1.00'}
+  polar   v {100: '1.16 -> 1.02', 5000: '1.01 -> 1.00', 10000: '0.99 -> 1.00', 15000: '1.01 -> 1.00', 16000: '1.01 -> 1.00', 18000: '1.00 -> 0.98'}
+  polar   T {100: '0.99 -> 1.00', 5000: '1.00 -> 0.99', 10000: '1.00 -> 1.01', 15000: '1.00 -> 1.00', 16000: '1.00 -> 1.01', 18000: '0.99 -> 1.00'}

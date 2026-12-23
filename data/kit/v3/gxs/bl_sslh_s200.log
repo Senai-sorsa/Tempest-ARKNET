@@ -1,0 +1,18 @@
+v3_bl_score selftest ok
+truth inversion share (T200 > T10): 0.264 over 1056 DEV cases
+gxs_lr4nf_s200_lqm70s50: inv 0.264  T bias 10-1000 m -0.007 K  BLH CRPS 191.3 m  T CRPS 1-5 km 1.9734
+gxs_lr4nf_s200_lqm70s50_sshigh: inv 0.264  T bias 10-1000 m -0.007 K  BLH CRPS 191.3 m  T CRPS 1-5 km 1.9734
+gxs_lr4nf_s200_lqm70s50_sslow_sshigh: inv 0.306  T bias 10-1000 m -0.007 K  BLH CRPS 189.7 m  T CRPS 1-5 km 1.9734
+gxs_lr4nf_s200_lqm70s50_sslow_sshigh: inv 0.306  T bias 10-1000 m -0.007 K  BLH CRPS 189.7 m  T CRPS 1-5 km 1.9734
+  gxs_lr4nf_s200_lqm70s50_sshigh - gxs_lr4nf_s200_lqm70s50 inv: +0.0000 [+0.0000, +0.0000]
+  gxs_lr4nf_s200_lqm70s50_sshigh - gxs_lr4nf_s200_lqm70s50 bias: +0.0000 [+0.0000, +0.0000]
+  gxs_lr4nf_s200_lqm70s50_sshigh - gxs_lr4nf_s200_lqm70s50 blh: +0.0000 [+0.0000, +0.0000] (+0.0%)
+  gxs_lr4nf_s200_lqm70s50_sshigh - gxs_lr4nf_s200_lqm70s50 crps: +0.0000 [+0.0000, +0.0000] (+0.0%)
+  gxs_lr4nf_s200_lqm70s50_sslow_sshigh - gxs_lr4nf_s200_lqm70s50 inv: +0.0416 [+0.0269, +0.0568]
+  gxs_lr4nf_s200_lqm70s50_sslow_sshigh - gxs_lr4nf_s200_lqm70s50 bias: +0.0000 [+0.0000, +0.0000]
+  gxs_lr4nf_s200_lqm70s50_sslow_sshigh - gxs_lr4nf_s200_lqm70s50 blh: -1.6265 [-6.0596, +2.3330] (-0.9%)
+  gxs_lr4nf_s200_lqm70s50_sslow_sshigh - gxs_lr4nf_s200_lqm70s50 crps: +0.0000 [+0.0000, +0.0000] (+0.0%)
+  gxs_lr4nf_s200_lqm70s50_sslow_sshigh - gxs_lr4nf_s200_lqm70s50 inv: +0.0416 [+0.0270, +0.0566]
+  gxs_lr4nf_s200_lqm70s50_sslow_sshigh - gxs_lr4nf_s200_lqm70s50 bias: +0.0000 [+0.0000, +0.0000]
+  gxs_lr4nf_s200_lqm70s50_sslow_sshigh - gxs_lr4nf_s200_lqm70s50 blh: -1.6265 [-5.9461, +2.3727] (-0.9%)
+  gxs_lr4nf_s200_lqm70s50_sslow_sshigh - gxs_lr4nf_s200_lqm70s50 crps: +0.0000 [+0.0000, +0.0000] (+0.0%)

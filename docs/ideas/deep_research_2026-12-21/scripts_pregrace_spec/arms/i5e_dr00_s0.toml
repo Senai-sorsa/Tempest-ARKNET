@@ -1,0 +1,3 @@
+# control of the 2x2, same length
+base = "configs/rebuild/i5e_base.toml"
+seed = 0

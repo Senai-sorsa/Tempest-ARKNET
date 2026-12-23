@@ -1,0 +1,26 @@
+{
+ "days": 0,
+ "u": {
+  "mae_off": NaN,
+  "mae_on": NaN,
+  "d_ci": [
+   NaN,
+   NaN,
+   NaN
+  ],
+  "bias_off": NaN,
+  "bias_on": NaN
+ },
+ "v": {
+  "mae_off": NaN,
+  "mae_on": NaN,
+  "d_ci": [
+   NaN,
+   NaN,
+   NaN
+  ],
+  "bias_off": NaN,
+  "bias_on": NaN
+ },
+ "pass": true
+}

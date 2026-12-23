@@ -1,0 +1,9 @@
+variance kept ERA5 0.87 chain 0.90
+age  5: rms error / rms anomaly of the maps, 2004-14: damped persistence 0.741 | L 0.721 (ridge 0.3) | J 0.662 (ridge 0.3)
+age 10: rms error / rms anomaly of the maps, 2004-14: damped persistence 0.863 | L 0.847 (ridge 1.0) | J 0.762 (ridge 1.0)
+age 20: rms error / rms anomaly of the maps, 2004-14: damped persistence 0.942 | L 0.908 (ridge 1.0) | J 0.810 (ridge 1.0)
+age 40: rms error / rms anomaly of the maps, 2004-14: damped persistence 0.978 | L 0.963 (ridge 3.0) | J 0.849 (ridge 1.0)
+
+real	0m23.328s
+user	0m0.138s
+sys	0m0.358s

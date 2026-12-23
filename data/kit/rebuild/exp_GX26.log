@@ -1,0 +1,17 @@
+u  0- 1 km n 1693490 corr 0.904 std ratio 1.021 | mean obs-ERA5 by lat:  S<-30 -0.16  trop +0.09  N30-60 -0.03  N>60 -0.01
+u  1- 5 km n 1477522 corr 0.967 std ratio 1.026 | mean obs-ERA5 by lat:  S<-30 -0.13  trop +0.01  N30-60 -0.04  N>60 +0.00
+u  5-12 km n 2300708 corr 0.986 std ratio 1.017 | mean obs-ERA5 by lat:  S<-30 -0.12  trop +0.01  N30-60 +0.02  N>60 +0.01
+u 12-18 km n 1618297 corr 0.975 std ratio 1.033 | mean obs-ERA5 by lat:  S<-30 +0.05  trop +0.05  N30-60 +0.18  N>60 -0.04
+v  0- 1 km n 1693545 corr 0.887 std ratio 1.028 | mean obs-ERA5 by lat:  S<-30 +0.01  trop -0.02  N30-60 +0.00  N>60 +0.04
+v  1- 5 km n 1477602 corr 0.951 std ratio 1.040 | mean obs-ERA5 by lat:  S<-30 +0.12  trop +0.03  N30-60 +0.02  N>60 -0.00
+v  5-12 km n 2301614 corr 0.974 std ratio 1.027 | mean obs-ERA5 by lat:  S<-30 +0.08  trop +0.00  N30-60 +0.01  N>60 -0.08
+v 12-18 km n 1618991 corr 0.931 std ratio 1.051 | mean obs-ERA5 by lat:  S<-30 +0.04  trop +0.01  N30-60 +0.05  N>60 -0.05
+T  0- 1 km n 1633366 corr 0.990 std ratio 1.004 | mean obs-ERA5 by lat:  S<-30 +0.37  trop +0.27  N30-60 +0.51  N>60 +0.28
+T  1- 5 km n 1490937 corr 0.993 std ratio 0.997 | mean obs-ERA5 by lat:  S<-30 +0.46  trop +0.35  N30-60 +0.55  N>60 +0.45
+T  5-12 km n 2388546 corr 0.989 std ratio 1.007 | mean obs-ERA5 by lat:  S<-30 +0.15  trop +0.34  N30-60 +0.34  N>60 +0.10
+T 12-18 km n 1512120 corr 0.973 std ratio 1.067 | mean obs-ERA5 by lat:  S<-30 -0.16  trop -0.67  N30-60 -0.12  N>60 +0.12
+FLAGGED: 3
+T 0-1000 N30-60 mean dep +0.51 (n 845569)
+T 1000-5000 N30-60 mean dep +0.55 (n 767720)
+T 12000-18000 trop mean dep -0.67 (n 551717)
+GX26 FLAGS -> follow-up

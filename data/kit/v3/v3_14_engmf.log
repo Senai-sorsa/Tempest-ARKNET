@@ -1,0 +1,30 @@
+== fit on B5 2021: 524 cases, 156 inversion
+  EnKF Lz    500: u+v+T 0-1 km 4.2272
+  EnKF Lz   1000: u+v+T 0-1 km 3.9792
+  EnKF Lz   2000: u+v+T 0-1 km 3.9337
+  EnKF Lz   4000: u+v+T 0-1 km 3.9264
+  EnKF Lz    inf: u+v+T 0-1 km 3.9245
+  chosen Lz inf; EnKF inversion T 0-1 km 1.8354
+  EnGMF beta 0.05: inversion T 0-1 km 2.0371   all u+v+T 0-1 km 4.4300
+  EnGMF beta 0.10: inversion T 0-1 km 1.9404   all u+v+T 0-1 km 4.1751
+  EnGMF beta 0.20: inversion T 0-1 km 1.8460   all u+v+T 0-1 km 4.0118
+  EnGMF beta 0.30: inversion T 0-1 km 1.8108   all u+v+T 0-1 km 3.9605
+  EnGMF beta 0.50: inversion T 0-1 km 1.7776   all u+v+T 0-1 km 3.9418
+  EnGMF beta 0.70: inversion T 0-1 km 1.7623   all u+v+T 0-1 km 3.9583
+  EnGMF beta 1.00: inversion T 0-1 km 1.7711   all u+v+T 0-1 km 4.0124
+  chosen beta 0.70
+
+selfcheck ok. DEV 1056 cases, 44 stations, 281 inversion
+  V2 (no update)   inversion T 0-1 km 2.6239   u 0-1 2.679 v 0-1 2.667 T 0-1 1.994
+  EnKF             inversion T 0-1 km 1.8794   u 0-1 1.491 v 0-1 1.515 T 0-1 0.981
+  EnGMF b 0.70     inversion T 0-1 km 1.7952   u 0-1 1.500 v 0-1 1.522 T 0-1 0.972
+
+inversion-case T 0-1 km EnGMF - EnKF: -4.48 % (CI -7.25 .. -2.32)
+
+== EnGMF beta 0.70 vs EnKF, all cases: % CRPS vs V2 (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    +0.58     +1.97!    +1.81!    +1.90!
+v    +0.49     +1.74!    +1.23!    +1.23!
+T    -0.93     +2.32!    +2.61!    +1.51!
+
+RULE FAIL: inversion T 0-1 km CI < 0; cells worse: [('u', '1-5 km'), ('u', '5-12 km'), ('u', '12-18 km'), ('v', '1-5 km'), ('v', '5-12 km'), ('v', '12-18 km'), ('T', '1-5 km'), ('T', '5-12 km'), ('T', '12-18 km')]

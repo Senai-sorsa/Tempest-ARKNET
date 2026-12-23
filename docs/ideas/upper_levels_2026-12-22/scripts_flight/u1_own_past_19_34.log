@@ -1,0 +1,167 @@
+rows 1170995 7 s
+cases 859 stations 208 11 s
+== all
+  u 19 km                    n   859 own vs served   +3.3 [+0.7,+6.2]    own vs links   +3.3 [+0.7,+6.3]    in 5-95 own/served/links 0.84 0.85 0.86 | mean seen    7.53 own    6.55 links    6.44
+  u 22 km                    n   859 own vs served  +11.5 [+4.9,+19.0]    own vs links  +11.6 [+5.0,+19.1]    in 5-95 own/served/links 0.85 0.83 0.84 | mean seen    4.59 own    2.91 links    2.88
+  u 25 km                    n   859 own vs served  +15.2 [+8.3,+23.5]    own vs links  +15.3 [+8.5,+23.7]    in 5-95 own/served/links 0.86 0.82 0.82 | mean seen    3.72 own    2.01 links    1.55
+  u 28 km                    n   859 own vs served   +4.9 [+1.0,+8.6]    own vs links   +5.1 [+1.3,+8.9]    in 5-95 own/served/links 0.86 0.80 0.80 | mean seen    4.77 own    2.66 links    1.98
+  u 30 km                    n   859 own vs served   +5.6 [+2.4,+10.0]    own vs links   +5.6 [+2.3,+9.8]    in 5-95 own/served/links 0.88 0.83 0.83 | mean seen    5.43 own    3.71 links    3.01
+  u 32 km                    n   604 own vs served   +nan [+nan,+nan]    own vs links   +nan [+nan,+nan]    in 5-95 own/served/links 0.00 0.83 0.83 | mean seen    5.94 own     nan links    4.31
+  u 34 km                    n   258 own vs served   +nan [+nan,+nan]    own vs links   +nan [+nan,+nan]    in 5-95 own/served/links 0.00 0.80 0.78 | mean seen    6.49 own     nan links    5.82
+  u change 19-20             n   859 own vs served   +1.7 [-0.6,+4.0]    own vs links   +2.0 [-0.3,+4.2]    in 5-95 own/served/links 0.83 0.82 0.84 | mean seen   -1.41 own   -1.54 links   -1.50
+  u change 24-25             n   859 own vs served   +0.5 [-1.5,+2.7]    own vs links   +2.4 [+0.5,+4.5]    in 5-95 own/served/links 0.82 0.84 0.84 | mean seen    0.01 own   -0.03 links   -0.28
+  u change 29-30             n   859 own vs served   -2.3 [-4.9,+0.1]    own vs links   +1.8 [-0.4,+3.9]    in 5-95 own/served/links 0.82 0.87 0.84 | mean seen    0.52 own    0.53 links    0.60
+  u change 19-24             n   859 own vs served  +21.9 [+13.3,+31.4]    own vs links  +22.3 [+13.7,+31.7]    in 5-95 own/served/links 0.84 0.83 0.86 | mean seen   -3.82 own   -4.51 links   -4.62
+  u change 24-30             n   859 own vs served  +14.7 [+8.1,+21.9]    own vs links  +15.0 [+8.2,+22.7]    in 5-95 own/served/links 0.85 0.85 0.86 | mean seen    1.72 own    1.67 links    1.19
+  v 19 km                    n   859 own vs served   +0.1 [-1.1,+1.4]    own vs links   +0.1 [-1.1,+1.4]    in 5-95 own/served/links 0.84 0.83 0.85 | mean seen   -0.32 own   -0.09 links   -0.16
+  v 22 km                    n   859 own vs served   +0.4 [-1.2,+1.9]    own vs links   +0.2 [-1.3,+1.8]    in 5-95 own/served/links 0.86 0.85 0.87 | mean seen   -0.46 own   -0.24 links   -0.32
+  v 25 km                    n   859 own vs served   -0.8 [-2.4,+0.9]    own vs links   -1.2 [-2.8,+0.6]    in 5-95 own/served/links 0.84 0.84 0.85 | mean seen   -0.81 own   -0.49 links   -0.57
+  v 28 km                    n   859 own vs served   -0.5 [-2.4,+1.6]    own vs links   -0.8 [-2.7,+1.4]    in 5-95 own/served/links 0.85 0.84 0.86 | mean seen   -0.81 own   -0.65 links   -0.67
+  v 30 km                    n   859 own vs served   -1.2 [-3.3,+0.7]    own vs links   -1.4 [-3.5,+0.5]    in 5-95 own/served/links 0.87 0.86 0.86 | mean seen   -0.68 own   -0.76 links   -0.71
+  v 32 km                    n   604 own vs served   +nan [+nan,+nan]    own vs links   +nan [+nan,+nan]    in 5-95 own/served/links 0.00 0.83 0.84 | mean seen   -1.31 own     nan links   -1.11
+  v 34 km                    n   258 own vs served   +nan [+nan,+nan]    own vs links   +nan [+nan,+nan]    in 5-95 own/served/links 0.00 0.83 0.85 | mean seen   -0.81 own     nan links   -1.36
+  v change 19-20             n   859 own vs served   +0.0 [-1.7,+1.7]    own vs links   +0.2 [-1.6,+2.0]    in 5-95 own/served/links 0.82 0.79 0.82 | mean seen   -0.01 own   -0.03 links   -0.00
+  v change 24-25             n   859 own vs served   -3.3 [-4.7,-1.6] << own vs links   -1.4 [-2.9,+0.1]    in 5-95 own/served/links 0.83 0.83 0.85 | mean seen   -0.40 own   -0.09 links   -0.09
+  v change 29-30             n   859 own vs served   -3.6 [-5.4,-1.6] << own vs links   -0.6 [-2.1,+1.0]    in 5-95 own/served/links 0.83 0.82 0.86 | mean seen    0.02 own   -0.05 links    0.00
+  v change 19-24             n   859 own vs served   +0.2 [-1.5,+2.0]    own vs links   +0.1 [-1.7,+1.9]    in 5-95 own/served/links 0.85 0.86 0.87 | mean seen   -0.08 own   -0.31 links   -0.33
+  v change 24-30             n   859 own vs served   -2.3 [-4.2,-0.5]    own vs links   -2.1 [-3.8,-0.4]    in 5-95 own/served/links 0.84 0.83 0.86 | mean seen   -0.27 own   -0.35 links   -0.22
+  T 19 km                    n   859 own vs served   +0.5 [-1.1,+2.3]    own vs links   +0.5 [-1.1,+2.3]    in 5-95 own/served/links 0.87 0.86 0.86 | mean seen  210.90 own  210.67 links  210.73
+  T 22 km                    n   859 own vs served   +0.9 [-1.7,+3.6]    own vs links   +0.7 [-2.1,+3.6]    in 5-95 own/served/links 0.86 0.87 0.86 | mean seen  215.19 own  215.03 links  215.12
+  T 25 km                    n   859 own vs served   +1.1 [-1.5,+4.1]    own vs links   +1.1 [-1.3,+4.1]    in 5-95 own/served/links 0.85 0.84 0.84 | mean seen  218.51 own  218.86 links  218.83
+  T 28 km                    n   859 own vs served   +2.3 [-0.8,+5.3]    own vs links   +2.6 [-0.4,+5.6]    in 5-95 own/served/links 0.87 0.85 0.84 | mean seen  222.22 own  222.86 links  222.79
+  T 30 km                    n   859 own vs served   +1.8 [-1.4,+4.7]    own vs links   +2.3 [-0.6,+5.1]    in 5-95 own/served/links 0.88 0.84 0.83 | mean seen  225.20 own  225.85 links  225.56
+  T 32 km                    n   572 own vs served   +nan [+nan,+nan]    own vs links   +nan [+nan,+nan]    in 5-95 own/served/links 0.01 0.84 0.84 | mean seen  228.55 own     nan links  228.53
+  T 34 km                    n   243 own vs served   +nan [+nan,+nan]    own vs links   +nan [+nan,+nan]    in 5-95 own/served/links 0.00 0.87 0.88 | mean seen  231.26 own     nan links  231.21
+  T change 19-20             n   859 own vs served   +0.1 [-1.8,+2.1]    own vs links   -0.7 [-2.5,+1.2]    in 5-95 own/served/links 0.86 0.87 0.85 | mean seen    1.55 own    1.57 links    1.60
+  T change 24-25             n   859 own vs served   -1.2 [-3.2,+1.2]    own vs links   +0.0 [-1.9,+2.1]    in 5-95 own/served/links 0.87 0.87 0.86 | mean seen    1.14 own    1.28 links    1.24
+  T change 29-30             n   859 own vs served   -2.8 [-4.9,-0.5]    own vs links   -0.2 [-2.0,+1.6]    in 5-95 own/served/links 0.88 0.87 0.88 | mean seen    1.52 own    1.52 links    1.46
+  T change 19-24             n   859 own vs served   +4.8 [+2.3,+7.4]    own vs links   +4.9 [+2.4,+7.4]    in 5-95 own/served/links 0.85 0.85 0.84 | mean seen    6.48 own    6.91 links    6.86
+  T change 24-30             n   859 own vs served   +4.0 [+1.6,+6.4]    own vs links   +4.8 [+2.5,+7.2]    in 5-95 own/served/links 0.86 0.85 0.88 | mean seen    7.83 own    8.28 links    7.97
+  largest 1 km wind change   n   859 own vs served  -22.2 [-28.0,-17.6] << own vs links   +8.6 [+5.3,+12.1]    in 5-95 own/served/links 0.87 0.68 0.88 | mean seen   11.31 own   10.61 links   11.02
+  steepest lapse             n   859 own vs served  -23.7 [-27.9,-18.3] << own vs links   -0.7 [-3.4,+2.0]    in 5-95 own/served/links 0.84 0.77 0.88 | mean seen   -1.91 own   -1.89 links   -2.05
+  strongest inversion        n   859 own vs served   -8.7 [-14.0,-2.9] << own vs links   +1.4 [-1.6,+4.5]    in 5-95 own/served/links 0.83 0.79 0.84 | mean seen    4.85 own    5.03 links    4.85
+  T roughness                n   859 own vs served  -19.3 [-25.2,-13.1] << own vs links   -1.6 [-5.1,+2.2]    in 5-95 own/served/links 0.82 0.75 0.84 | mean seen    2.50 own    2.59 links    2.52
+  u roughness                n   859 own vs served  -18.3 [-23.8,-12.3] << own vs links   +4.1 [+0.5,+8.1]    in 5-95 own/served/links 0.85 0.69 0.83 | mean seen    5.53 own    5.05 links    5.34
+  coldest T                  n   859 own vs served   -0.6 [-3.2,+2.1]    own vs links   +1.0 [-1.2,+3.6]    in 5-95 own/served/links 0.87 0.86 0.86 | mean seen  209.59 own  209.38 links  209.45
+  top speed                  n   859 own vs served   +5.3 [+2.0,+8.9]    own vs links   +4.4 [+1.5,+7.6]    in 5-95 own/served/links 0.89 0.84 0.85 | mean seen   22.60 own   21.96 links   22.01
+  ln p drop 19-30 x100       n   859 own vs served   -1.6 [-4.5,+1.0]    own vs links   -1.1 [-3.7,+1.5]    in 5-95 own/served/links 0.85 0.85 0.82 | mean seen  172.53 own  172.37 links  172.38
+== 0-15
+  u 22 km                    n    90 own vs served +163.1 [+127.2,+214.1]    own vs links +162.0 [+127.1,+211.8]    in 5-95 own/served/links 0.78 0.82 0.83 | mean seen   -2.28 own   -5.88 links   -3.02
+  u 28 km                    n    90 own vs served  +32.4 [+12.5,+59.4]    own vs links  +32.8 [+13.3,+58.5]    in 5-95 own/served/links 0.83 0.60 0.60 | mean seen   -4.44 own   -9.39 links  -13.01
+  u change 19-20             n    90 own vs served   +9.8 [-1.3,+22.8]    own vs links  +10.5 [-0.7,+23.8]    in 5-95 own/served/links 0.83 0.77 0.81 | mean seen    0.54 own   -0.53 links    0.39
+  u change 24-25             n    90 own vs served   +6.5 [-3.6,+17.6]    own vs links   +9.0 [-0.8,+19.4]    in 5-95 own/served/links 0.84 0.73 0.78 | mean seen   -1.20 own   -0.53 links   -2.10
+  u change 29-30             n    90 own vs served  +18.3 [+6.6,+31.4]    own vs links  +18.8 [+7.2,+32.0]    in 5-95 own/served/links 0.84 0.89 0.90 | mean seen    0.09 own   -0.20 links   -0.33
+  u change 19-24             n    90 own vs served +167.5 [+128.8,+206.6]    own vs links +168.4 [+132.1,+204.3]    in 5-95 own/served/links 0.72 0.79 0.88 | mean seen   -2.64 own   -4.97 links   -4.74
+  u change 24-30             n    90 own vs served  +76.2 [+48.3,+108.0]    own vs links  +80.9 [+52.1,+113.1]    in 5-95 own/served/links 0.78 0.68 0.77 | mean seen   -1.86 own   -3.01 links   -7.82
+  v 22 km                    n    90 own vs served   +2.4 [-2.2,+6.8]    own vs links   +3.0 [-2.5,+7.8]    in 5-95 own/served/links 0.86 0.90 0.90 | mean seen    0.01 own    0.07 links   -0.06
+  v 28 km                    n    90 own vs served   -3.3 [-10.6,+4.2]    own vs links   -2.0 [-8.8,+4.7]    in 5-95 own/served/links 0.86 0.83 0.86 | mean seen    0.02 own   -0.34 links   -0.18
+  v change 19-20             n    90 own vs served   +4.7 [-0.9,+11.4]    own vs links   +4.9 [-1.6,+12.1]    in 5-95 own/served/links 0.89 0.87 0.93 | mean seen   -0.24 own   -0.03 links   -0.01
+  v change 24-25             n    90 own vs served   -2.5 [-7.4,+2.2]    own vs links   -1.5 [-7.5,+4.5]    in 5-95 own/served/links 0.88 0.78 0.87 | mean seen   -0.88 own   -0.06 links   -0.05
+  v change 29-30             n    90 own vs served   +1.3 [-3.0,+5.9]    own vs links   +1.5 [-2.7,+5.7]    in 5-95 own/served/links 0.82 0.72 0.87 | mean seen   -0.48 own    0.10 links    0.02
+  v change 19-24             n    90 own vs served   +2.9 [-2.0,+9.7]    own vs links   +2.1 [-3.9,+9.6]    in 5-95 own/served/links 0.83 0.89 0.93 | mean seen    0.11 own    0.01 links   -0.02
+  v change 24-30             n    90 own vs served   -1.6 [-7.3,+5.2]    own vs links   -2.7 [-8.5,+4.1]    in 5-95 own/served/links 0.86 0.81 0.90 | mean seen   -0.63 own   -0.14 links    0.16
+  T 22 km                    n    90 own vs served  +21.0 [+4.9,+42.2]    own vs links  +19.6 [+3.3,+42.2]    in 5-95 own/served/links 0.78 0.84 0.80 | mean seen  211.19 own  210.29 links  210.27
+  T 28 km                    n    90 own vs served  +27.0 [+17.1,+38.0]    own vs links  +26.2 [+16.0,+37.8]    in 5-95 own/served/links 0.80 0.83 0.80 | mean seen  223.29 own  224.30 links  224.03
+  T change 19-20             n    90 own vs served   -2.6 [-8.1,+4.0]    own vs links   -4.3 [-9.8,+2.4]    in 5-95 own/served/links 0.92 0.90 0.91 | mean seen    3.65 own    4.09 links    4.09
+  T change 24-25             n    90 own vs served   -2.2 [-9.2,+5.5]    own vs links   -1.1 [-8.0,+6.4]    in 5-95 own/served/links 0.84 0.76 0.86 | mean seen    2.18 own    2.34 links    2.37
+  T change 29-30             n    90 own vs served   +1.0 [-5.5,+9.6]    own vs links   +0.7 [-5.6,+6.7]    in 5-95 own/served/links 0.91 0.82 0.91 | mean seen    1.84 own    1.79 links    2.00
+  T change 19-24             n    90 own vs served  +17.2 [+4.9,+32.6]    own vs links  +17.9 [+6.0,+31.5]    in 5-95 own/served/links 0.82 0.82 0.81 | mean seen   14.23 own   15.79 links   14.99
+  T change 24-30             n    90 own vs served   +9.5 [-0.8,+20.3]    own vs links  +10.0 [+0.7,+19.1]    in 5-95 own/served/links 0.89 0.78 0.86 | mean seen   11.81 own   12.37 links   12.83
+  largest 1 km wind change   n    90 own vs served  +20.8 [+1.8,+48.4]    own vs links  +21.5 [+11.5,+32.8]    in 5-95 own/served/links 0.84 0.76 0.86 | mean seen   14.82 own   15.63 links   15.65
+  steepest lapse             n    90 own vs served  -19.1 [-30.1,-5.6] << own vs links   +4.0 [-2.3,+10.2]    in 5-95 own/served/links 0.87 0.78 0.90 | mean seen   -1.76 own   -1.75 links   -1.93
+  strongest inversion        n    90 own vs served  +17.4 [+1.1,+38.5]    own vs links  +10.5 [+0.9,+20.2]    in 5-95 own/served/links 0.83 0.83 0.80 | mean seen    6.59 own    7.55 links    7.20
+  T roughness                n    90 own vs served   -7.0 [-22.7,+15.2]    own vs links   -0.6 [-8.1,+8.3]    in 5-95 own/served/links 0.84 0.71 0.83 | mean seen    3.01 own    3.36 links    3.29
+  u roughness                n    90 own vs served   +6.2 [-11.5,+30.6]    own vs links   +2.1 [-13.7,+22.0]    in 5-95 own/served/links 0.93 0.81 0.87 | mean seen    6.62 own    6.66 links    7.23
+  coldest T                  n    90 own vs served  +11.7 [-1.8,+26.7]    own vs links  +11.3 [-2.6,+26.6]    in 5-95 own/served/links 0.88 0.90 0.84 | mean seen  200.89 own  199.66 links  199.95
+  top speed                  n    90 own vs served  +70.7 [+39.1,+107.3]    own vs links  +69.2 [+37.6,+104.0]    in 5-95 own/served/links 0.87 0.87 0.91 | mean seen   26.00 own   25.84 links   26.92
+  ln p drop 19-30 x100       n    90 own vs served  +19.5 [+5.7,+33.8]    own vs links  +21.7 [+9.3,+34.1]    in 5-95 own/served/links 0.82 0.98 0.86 | mean seen  174.37 own  174.33 links  174.46
+== 15-35
+  u 22 km                    n   237 own vs served   -4.2 [-9.4,+2.4]    own vs links   -4.2 [-9.4,+2.6]    in 5-95 own/served/links 0.88 0.85 0.86 | mean seen   -1.19 own   -2.31 links   -2.87
+  u 28 km                    n   237 own vs served   -1.1 [-7.3,+6.0]    own vs links   -0.7 [-6.9,+6.4]    in 5-95 own/served/links 0.87 0.83 0.83 | mean seen   -1.63 own   -3.49 links   -3.91
+  u change 19-20             n   237 own vs served   +0.2 [-3.3,+4.4]    own vs links   +0.7 [-2.6,+4.6]    in 5-95 own/served/links 0.84 0.82 0.85 | mean seen   -2.65 own   -2.56 links   -2.66
+  u change 24-25             n   237 own vs served   +0.1 [-3.4,+3.4]    own vs links   +1.8 [-2.0,+5.0]    in 5-95 own/served/links 0.81 0.84 0.86 | mean seen   -0.12 own   -0.12 links   -0.18
+  u change 29-30             n   237 own vs served   -0.7 [-4.4,+3.0]    own vs links   +2.4 [-1.1,+5.8]    in 5-95 own/served/links 0.79 0.84 0.84 | mean seen    0.64 own    0.38 links    0.60
+  u change 19-24             n   237 own vs served   +3.0 [-2.9,+10.1]    own vs links   +3.6 [-2.1,+10.6]    in 5-95 own/served/links 0.83 0.82 0.86 | mean seen   -6.18 own   -7.02 links   -7.32
+  u change 24-30             n   237 own vs served   +1.9 [-2.8,+7.0]    own vs links   +0.6 [-4.0,+5.4]    in 5-95 own/served/links 0.89 0.84 0.86 | mean seen    1.41 own    1.23 links    1.45
+  v 22 km                    n   237 own vs served   -1.1 [-4.6,+2.4]    own vs links   -0.8 [-4.6,+2.8]    in 5-95 own/served/links 0.86 0.85 0.87 | mean seen    0.13 own    0.02 links   -0.01
+  v 28 km                    n   237 own vs served   -1.7 [-5.4,+2.3]    own vs links   -2.1 [-5.9,+1.7]    in 5-95 own/served/links 0.86 0.86 0.88 | mean seen   -0.39 own   -0.13 links   -0.20
+  v change 19-20             n   237 own vs served   -1.5 [-4.4,+1.8]    own vs links   -1.3 [-4.4,+1.8]    in 5-95 own/served/links 0.84 0.80 0.85 | mean seen    0.25 own   -0.03 links   -0.01
+  v change 24-25             n   237 own vs served   -2.6 [-5.8,+0.7]    own vs links   -2.1 [-5.1,+1.0]    in 5-95 own/served/links 0.82 0.75 0.82 | mean seen   -0.28 own   -0.09 links   -0.03
+  v change 29-30             n   237 own vs served   -0.3 [-3.0,+2.8]    own vs links   +1.0 [-2.0,+4.3]    in 5-95 own/served/links 0.82 0.79 0.89 | mean seen   -0.03 own   -0.07 links    0.06
+  v change 19-24             n   237 own vs served   +1.9 [-1.7,+5.4]    own vs links   +1.8 [-2.0,+5.2]    in 5-95 own/served/links 0.85 0.84 0.85 | mean seen   -0.07 own   -0.44 links   -0.45
+  v change 24-30             n   237 own vs served   -2.1 [-5.5,+1.2]    own vs links   -2.4 [-5.8,+1.0]    in 5-95 own/served/links 0.83 0.78 0.84 | mean seen   -0.36 own   -0.15 links    0.07
+  T 22 km                    n   237 own vs served   +0.3 [-5.4,+7.1]    own vs links   +0.4 [-5.3,+7.3]    in 5-95 own/served/links 0.86 0.87 0.88 | mean seen  213.63 own  213.37 links  213.67
+  T 28 km                    n   237 own vs served   +3.9 [-2.1,+10.7]    own vs links   +3.3 [-2.6,+9.7]    in 5-95 own/served/links 0.86 0.86 0.85 | mean seen  223.65 own  224.44 links  224.49
+  T change 19-20             n   237 own vs served   -0.4 [-4.2,+3.8]    own vs links   -0.8 [-4.7,+3.0]    in 5-95 own/served/links 0.85 0.87 0.84 | mean seen    3.29 own    3.13 links    3.21
+  T change 24-25             n   237 own vs served   +0.4 [-3.4,+4.7]    own vs links   +0.6 [-3.4,+5.0]    in 5-95 own/served/links 0.89 0.84 0.89 | mean seen    1.58 own    1.89 links    1.77
+  T change 29-30             n   237 own vs served   +0.3 [-2.9,+3.4]    own vs links   +0.9 [-1.7,+3.5]    in 5-95 own/served/links 0.89 0.83 0.89 | mean seen    1.68 own    1.69 links    1.57
+  T change 19-24             n   237 own vs served   +7.7 [+3.7,+11.9]    own vs links   +7.1 [+3.3,+11.2]    in 5-95 own/served/links 0.84 0.84 0.86 | mean seen   12.11 own   12.29 links   12.53
+  T change 24-30             n   237 own vs served  +12.7 [+7.0,+18.8]    own vs links  +12.9 [+7.1,+18.7]    in 5-95 own/served/links 0.84 0.83 0.89 | mean seen    9.45 own   10.43 links    9.81
+  largest 1 km wind change   n   237 own vs served  -12.7 [-20.7,-4.8] << own vs links  +11.7 [+3.6,+19.9]    in 5-95 own/served/links 0.88 0.73 0.86 | mean seen   10.88 own   10.34 links   10.83
+  steepest lapse             n   237 own vs served  -12.1 [-17.9,-6.3] << own vs links   -3.4 [-8.2,+1.4]    in 5-95 own/served/links 0.84 0.80 0.89 | mean seen   -1.42 own   -1.35 links   -1.51
+  strongest inversion        n   237 own vs served   -5.3 [-10.4,+1.2]    own vs links   -2.9 [-7.1,+1.6]    in 5-95 own/served/links 0.84 0.80 0.84 | mean seen    5.67 own    5.86 links    5.71
+  T roughness                n   237 own vs served  -15.0 [-22.0,-7.7] << own vs links   -7.9 [-15.0,-1.6] << in 5-95 own/served/links 0.84 0.78 0.86 | mean seen    2.56 own    2.65 links    2.59
+  u roughness                n   237 own vs served  -12.4 [-23.9,-0.8] << own vs links   +9.6 [+2.1,+17.2]    in 5-95 own/served/links 0.83 0.72 0.84 | mean seen    5.16 own    4.77 links    5.11
+  coldest T                  n   237 own vs served   +0.6 [-3.2,+4.9]    own vs links   +0.2 [-3.7,+4.2]    in 5-95 own/served/links 0.86 0.87 0.85 | mean seen  205.21 own  204.93 links  205.06
+  top speed                  n   237 own vs served   -3.4 [-8.0,+1.3]    own vs links   -6.2 [-10.6,-1.4] << in 5-95 own/served/links 0.91 0.86 0.85 | mean seen   18.75 own   19.39 links   19.49
+  ln p drop 19-30 x100       n   237 own vs served   -5.5 [-10.4,-0.5] << own vs links   -6.3 [-11.7,-1.1] << in 5-95 own/served/links 0.85 0.88 0.80 | mean seen  172.89 own  172.75 links  172.61
+== 35-55
+  u 22 km                    n   428 own vs served   -1.5 [-3.5,+0.6]    own vs links   -1.2 [-3.4,+0.9]    in 5-95 own/served/links 0.84 0.82 0.83 | mean seen    7.82 own    6.21 links    6.01
+  u 28 km                    n   428 own vs served   +1.2 [-2.1,+4.3]    own vs links   +1.4 [-1.9,+4.4]    in 5-95 own/served/links 0.85 0.82 0.82 | mean seen    8.88 own    7.19 links    6.96
+  u change 19-20             n   428 own vs served   +0.3 [-1.8,+2.2]    own vs links   +0.4 [-1.7,+2.4]    in 5-95 own/served/links 0.82 0.82 0.84 | mean seen   -1.53 own   -1.53 links   -1.55
+  u change 24-25             n   428 own vs served   -2.3 [-5.2,+0.7]    own vs links   +0.2 [-2.1,+2.8]    in 5-95 own/served/links 0.84 0.87 0.86 | mean seen    0.27 own    0.13 links    0.04
+  u change 29-30             n   428 own vs served   -7.4 [-10.5,-4.1] << own vs links   -1.6 [-3.9,+0.8]    in 5-95 own/served/links 0.82 0.89 0.83 | mean seen    0.47 own    0.85 links    0.88
+  u change 19-24             n   428 own vs served   +1.3 [-1.2,+3.6]    own vs links   +1.5 [-1.0,+3.7]    in 5-95 own/served/links 0.85 0.84 0.85 | mean seen   -3.75 own   -3.91 links   -3.92
+  u change 24-30             n   428 own vs served   +2.1 [-1.2,+5.5]    own vs links   +2.8 [-0.3,+6.1]    in 5-95 own/served/links 0.86 0.88 0.87 | mean seen    2.94 own    3.21 links    3.11
+  v 22 km                    n   428 own vs served   +1.1 [-1.0,+3.1]    own vs links   +0.8 [-1.3,+2.9]    in 5-95 own/served/links 0.86 0.86 0.86 | mean seen   -1.10 own   -0.54 links   -0.63
+  v 28 km                    n   428 own vs served   -0.6 [-2.7,+1.5]    own vs links   -0.4 [-2.7,+1.9]    in 5-95 own/served/links 0.84 0.82 0.84 | mean seen   -1.04 own   -0.61 links   -0.65
+  v change 19-20             n   428 own vs served   +0.6 [-1.6,+2.9]    own vs links   +0.8 [-1.6,+3.0]    in 5-95 own/served/links 0.80 0.77 0.79 | mean seen   -0.06 own    0.04 links    0.08
+  v change 24-25             n   428 own vs served   -3.1 [-5.8,-0.8] << own vs links   -1.4 [-3.5,+1.0]    in 5-95 own/served/links 0.82 0.86 0.85 | mean seen   -0.23 own   -0.02 links   -0.03
+  v change 29-30             n   428 own vs served   -6.4 [-8.8,-4.1] << own vs links   -3.6 [-5.6,-1.6] << in 5-95 own/served/links 0.83 0.85 0.84 | mean seen    0.19 own    0.05 links    0.05
+  v change 19-24             n   428 own vs served   -2.1 [-4.3,+0.2]    own vs links   -1.5 [-3.9,+1.0]    in 5-95 own/served/links 0.86 0.85 0.86 | mean seen    0.16 own    0.07 links    0.02
+  v change 24-30             n   428 own vs served   -3.5 [-5.9,-1.1] << own vs links   -2.6 [-5.0,+0.1]    in 5-95 own/served/links 0.86 0.86 0.87 | mean seen    0.31 own    0.01 links    0.03
+  T 22 km                    n   428 own vs served   -2.0 [-4.6,+0.6]    own vs links   -2.0 [-4.6,+0.7]    in 5-95 own/served/links 0.88 0.87 0.86 | mean seen  215.53 own  215.53 links  215.53
+  T 28 km                    n   428 own vs served   -2.4 [-7.1,+1.9]    own vs links   -2.0 [-6.3,+2.5]    in 5-95 own/served/links 0.89 0.85 0.85 | mean seen  220.98 own  221.73 links  221.49
+  T change 19-20             n   428 own vs served   +1.0 [-1.5,+3.6]    own vs links   +0.3 [-2.1,+2.7]    in 5-95 own/served/links 0.87 0.86 0.84 | mean seen    0.55 own    0.59 links    0.60
+  T change 24-25             n   428 own vs served   -1.1 [-3.6,+1.4]    own vs links   -0.4 [-2.6,+1.7]    in 5-95 own/served/links 0.87 0.89 0.84 | mean seen    0.85 own    0.98 links    0.93
+  T change 29-30             n   428 own vs served   -3.6 [-6.4,-0.6] << own vs links   -1.3 [-3.7,+1.2]    in 5-95 own/served/links 0.87 0.88 0.86 | mean seen    1.51 own    1.54 links    1.44
+  T change 19-24             n   428 own vs served   +0.5 [-2.4,+3.4]    own vs links   +0.5 [-2.4,+3.6]    in 5-95 own/served/links 0.86 0.85 0.83 | mean seen    3.30 own    3.77 links    3.67
+  T change 24-30             n   428 own vs served   +0.1 [-2.7,+3.1]    own vs links   +0.1 [-2.8,+2.9]    in 5-95 own/served/links 0.86 0.85 0.85 | mean seen    7.11 own    7.43 links    7.01
+  largest 1 km wind change   n   428 own vs served  -27.3 [-34.2,-20.6] << own vs links   +3.0 [-0.6,+6.5]    in 5-95 own/served/links 0.86 0.64 0.88 | mean seen   11.23 own   10.17 links   10.49
+  steepest lapse             n   428 own vs served  -21.3 [-28.4,-13.4] << own vs links   -2.1 [-6.1,+2.1]    in 5-95 own/served/links 0.84 0.79 0.86 | mean seen   -2.10 own   -2.12 links   -2.25
+  strongest inversion        n   428 own vs served   -7.9 [-14.7,+0.5]    own vs links   +0.4 [-3.7,+5.0]    in 5-95 own/served/links 0.82 0.78 0.83 | mean seen    4.42 own    4.49 links    4.26
+  T roughness                n   428 own vs served  -14.2 [-19.6,-7.1] << own vs links   -0.7 [-6.0,+4.6]    in 5-95 own/served/links 0.81 0.78 0.83 | mean seen    2.49 own    2.54 links    2.43
+  u roughness                n   428 own vs served  -25.9 [-32.7,-19.5] << own vs links   +0.6 [-3.0,+4.4]    in 5-95 own/served/links 0.84 0.65 0.83 | mean seen    5.60 own    5.03 links    5.18
+  coldest T                  n   428 own vs served   -2.5 [-5.9,+0.6]    own vs links   -0.3 [-2.9,+2.4]    in 5-95 own/served/links 0.86 0.85 0.86 | mean seen  211.85 own  211.83 links  211.85
+  top speed                  n   428 own vs served   +1.7 [-1.5,+5.7]    own vs links   +1.6 [-1.2,+4.7]    in 5-95 own/served/links 0.89 0.84 0.85 | mean seen   23.81 own   22.53 links   22.28
+  ln p drop 19-30 x100       n   428 own vs served   -3.3 [-7.3,+0.9]    own vs links   -2.6 [-6.5,+2.0]    in 5-95 own/served/links 0.86 0.81 0.81 | mean seen  172.62 own  172.40 links  172.50
+== 55-90
+  u 22 km                    n   104 own vs served   -2.0 [-5.5,+2.8]    own vs links   -2.1 [-5.9,+2.7]    in 5-95 own/served/links 0.88 0.83 0.82 | mean seen   10.45 own    8.80 links    8.24
+  u 28 km                    n   104 own vs served   +0.9 [-3.2,+5.7]    own vs links   +1.1 [-3.0,+5.8]    in 5-95 own/served/links 0.86 0.86 0.86 | mean seen   10.45 own    8.48 links    7.90
+  u change 19-20             n   104 own vs served   +0.5 [-3.3,+4.0]    own vs links   -0.1 [-4.0,+3.3]    in 5-95 own/served/links 0.86 0.86 0.87 | mean seen    0.23 own   -0.14 links   -0.32
+  u change 24-25             n   104 own vs served   +5.0 [-0.3,+11.0]    own vs links   +4.5 [-0.6,+9.7]    in 5-95 own/served/links 0.78 0.82 0.80 | mean seen    0.26 own   -0.04 links   -0.18
+  u change 29-30             n   104 own vs served   -4.5 [-8.7,-0.2] << own vs links   -2.2 [-5.8,+1.4]    in 5-95 own/served/links 0.81 0.83 0.81 | mean seen    0.85 own    0.23 links    0.24
+  u change 19-24             n   104 own vs served   -0.7 [-6.6,+5.4]    own vs links   -0.7 [-6.4,+5.0]    in 5-95 own/served/links 0.91 0.87 0.86 | mean seen    0.27 own   -0.88 links   -1.24
+  u change 24-30             n   104 own vs served   +6.4 [-0.3,+16.4]    own vs links   +4.7 [-1.5,+13.9]    in 5-95 own/served/links 0.79 0.88 0.87 | mean seen    0.50 own    0.40 links    0.45
+  v 22 km                    n   104 own vs served   -0.7 [-3.9,+2.0]    own vs links   -1.3 [-4.9,+1.5]    in 5-95 own/served/links 0.86 0.82 0.86 | mean seen    0.41 own    0.11 links   -0.02
+  v 28 km                    n   104 own vs served   +2.1 [-4.0,+7.4]    own vs links   -0.1 [-6.0,+4.8]    in 5-95 own/served/links 0.87 0.88 0.89 | mean seen   -1.52 own   -2.27 links   -2.19
+  v change 19-20             n   104 own vs served   -3.2 [-8.1,+2.2]    own vs links   -3.0 [-7.8,+2.7]    in 5-95 own/served/links 0.81 0.80 0.80 | mean seen   -0.22 own   -0.31 links   -0.33
+  v change 24-25             n   104 own vs served   -6.1 [-11.0,-1.6] << own vs links   -0.1 [-4.3,+4.1]    in 5-95 own/served/links 0.84 0.88 0.88 | mean seen   -0.92 own   -0.40 links   -0.51
+  v change 29-30             n   104 own vs served   -3.2 [-11.1,+5.4]    own vs links   +6.7 [+0.8,+12.1]    in 5-95 own/served/links 0.82 0.87 0.88 | mean seen   -0.17 own   -0.51 links   -0.33
+  v change 19-24             n   104 own vs served   +4.4 [-0.4,+9.6]    own vs links   +2.0 [-3.1,+7.5]    in 5-95 own/served/links 0.85 0.89 0.89 | mean seen   -1.28 own   -1.87 links   -1.76
+  v change 24-30             n   104 own vs served   +1.1 [-5.5,+7.8]    own vs links   +0.9 [-4.4,+6.0]    in 5-95 own/served/links 0.81 0.86 0.84 | mean seen   -2.14 own   -2.53 links   -2.26
+  T 22 km                    n   104 own vs served   -0.6 [-7.0,+5.1]    own vs links   -1.1 [-7.4,+4.4]    in 5-95 own/served/links 0.86 0.88 0.87 | mean seen  220.74 own  220.87 links  220.88
+  T 28 km                    n   104 own vs served   +4.1 [-2.0,+12.1]    own vs links   +5.3 [-1.0,+12.8]    in 5-95 own/served/links 0.88 0.87 0.84 | mean seen  223.17 own  222.71 links  223.17
+  T change 19-20             n   104 own vs served   +0.8 [-5.9,+6.5]    own vs links   +0.2 [-4.8,+4.6]    in 5-95 own/served/links 0.80 0.89 0.87 | mean seen   -0.08 own   -0.13 links   -0.09
+  T change 24-25             n   104 own vs served   -4.4 [-13.5,+5.5]    own vs links   +1.9 [-5.0,+8.8]    in 5-95 own/served/links 0.86 0.92 0.88 | mean seen    0.45 own    0.24 links    0.32
+  T change 29-30             n   104 own vs served  -10.6 [-19.3,-2.6] << own vs links   +1.6 [-3.0,+6.6]    in 5-95 own/served/links 0.85 0.92 0.88 | mean seen    0.95 own    0.85 links    0.81
+  T change 19-24             n   104 own vs served   +5.1 [-2.0,+12.3]    own vs links   +5.9 [-1.0,+13.8]    in 5-95 own/served/links 0.87 0.87 0.87 | mean seen    0.02 own   -0.14 links    0.06
+  T change 24-30             n   104 own vs served   -0.3 [-5.8,+5.7]    own vs links   +6.8 [+0.7,+12.8]    in 5-95 own/served/links 0.92 0.97 0.96 | mean seen    3.61 own    3.29 links    3.54
+  largest 1 km wind change   n   104 own vs served  -44.0 [-54.8,-29.6] << own vs links  +16.9 [+5.7,+30.7]    in 5-95 own/served/links 0.89 0.62 0.93 | mean seen    9.58 own    8.66 links    9.63
+  steepest lapse             n   104 own vs served  -48.4 [-56.2,-38.7] << own vs links   +7.7 [-2.0,+17.3]    in 5-95 own/served/links 0.81 0.63 0.91 | mean seen   -2.36 own   -2.29 links   -2.52
+  strongest inversion        n   104 own vs served  -33.5 [-48.7,-9.7] << own vs links   +7.0 [-2.9,+17.3]    in 5-95 own/served/links 0.88 0.72 0.88 | mean seen    3.28 own    3.16 links    3.27
+  T roughness                n   104 own vs served  -45.7 [-59.4,-25.8] << own vs links   +7.9 [-2.8,+20.3]    in 5-95 own/served/links 0.76 0.61 0.85 | mean seen    2.02 own    2.02 links    2.10
+  u roughness                n   104 own vs served  -10.6 [-27.6,+9.9]    own vs links  +10.0 [-1.9,+21.4]    in 5-95 own/served/links 0.85 0.65 0.81 | mean seen    5.18 own    4.42 links    4.91
+  coldest T                  n   104 own vs served   -2.9 [-9.7,+4.4]    own vs links   +0.3 [-4.3,+5.1]    in 5-95 own/served/links 0.91 0.84 0.89 | mean seen  217.77 own  217.81 links  217.75
+  top speed                  n   104 own vs served   +3.0 [-2.4,+8.5]    own vs links   +1.4 [-2.9,+5.3]    in 5-95 own/served/links 0.89 0.83 0.82 | mean seen   23.47 own   22.08 links   22.37
+  ln p drop 19-30 x100       n   104 own vs served   +0.5 [-4.8,+6.0]    own vs links   +1.5 [-3.6,+6.8]    in 5-95 own/served/links 0.88 0.81 0.87 | mean seen  169.77 own  169.72 links  169.58

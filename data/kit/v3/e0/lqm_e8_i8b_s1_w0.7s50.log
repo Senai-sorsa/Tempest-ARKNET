@@ -1,0 +1,6 @@
+v3_lapse_map selftest ok
+fit class 0 (cold 0, night 0) n 452: member q10/50/90 -2.62/-1.30/+0.32 K, sonde -3.50/-2.10/+1.08 K; inv share member 0.13 sonde 0.14
+fit class 1 (cold 0, night 1) n 330: member q10/50/90 -2.07/-1.08/+1.04 K, sonde -1.70/-0.60/+2.50 K; inv share member 0.21 sonde 0.35
+fit class 2 (cold 1, night 0) n 438: member q10/50/90 -2.53/-1.23/+1.37 K, sonde -3.00/-1.40/+2.93 K; inv share member 0.21 sonde 0.26
+fit class 3 (cold 1, night 1) n 318: member q10/50/90 -2.19/-0.87/+2.23 K, sonde -1.60/+0.20/+4.76 K; inv share member 0.32 sonde 0.52
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\e8_i8b_s1_lqm70s50.npz: w 0.7; DEV member inv share 0.199 -> 0.267; mean 10 m T shift -0.111 K

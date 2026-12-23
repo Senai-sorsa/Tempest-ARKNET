@@ -1,0 +1,3 @@
+ERA|f1a_era_f9108t05uv66|f1a_era_d9108t05uv60|--train 1991 2008 --check 2009 2010 --dropout 0.1 --t-from 2005 --t-from-uv-above 66000
+ERA|f1a_era_g9108t05uv50|f1a_era_d9108t05uv60|--train 1991 2008 --check 2009 2010 --dropout 0.1 --t-from 2005 --t-from-uv-above 50000
+ERA|f1a_era_h9108t04uv60|f1a_era_d9108t05uv60|--train 1991 2008 --check 2009 2010 --dropout 0.1 --t-from 2004 --t-from-uv-above 60000

@@ -1,0 +1,49 @@
+
+### H1b vs T59p and station clim - DEV 2022-23  (n = 1043)
+
+             metric  t59p_balloon_wbank_t17s500 t46c_wind_half h1b_head_truedz  station_clim
+      crps u 0-1 km                       2.627    +3.3% worse       -0.0% tie  -2.3% better
+      crps u 1-5 km                       3.706      +0.4% tie       +0.0% tie     -1.0% tie
+     crps u 5-12 km                       6.348      +0.3% tie       +0.0% tie   +2.0% worse
+    crps u 12-18 km                       4.990      +0.2% tie     +0.0% worse   +6.0% worse
+            vario u                     120.538    +0.7% worse    -0.0% better     +0.5% tie
+      crps v 0-1 km                       2.583    +1.2% worse       +0.0% tie     -1.2% tie
+      crps v 1-5 km                       3.631    +0.4% worse       -0.0% tie     -0.3% tie
+     crps v 5-12 km                       6.089      +0.1% tie       +0.0% tie     +0.3% tie
+    crps v 12-18 km                       4.803      +0.4% tie       +0.0% tie     +0.1% tie
+            vario v                     109.226    +1.8% worse       -0.0% tie     -0.6% tie
+      crps T 0-1 km                       2.075    +1.7% worse       +0.0% tie     -1.7% tie
+      crps T 1-5 km                       1.990      +0.9% tie       +0.0% tie   +3.2% worse
+     crps T 5-12 km                       1.974      +0.1% tie       -0.0% tie   +5.4% worse
+    crps T 12-18 km                       1.914      +0.2% tie       +0.0% tie  +10.8% worse
+            vario T                      35.660    +0.6% worse       -0.0% tie     +0.1% tie
+          minT_5_18                       1.961      +0.4% tie       +0.0% tie  +10.3% worse
+        jetmax_5_16                       5.967      +0.5% tie       +0.0% tie   +3.0% worse
+         ushear_0_1                       2.744    +2.9% worse       -0.0% tie  -4.0% better
+         vshear_0_1                       2.697    +1.8% worse       +0.0% tie  -2.5% better
+        bwind u low                       2.731    +0.9% worse       +0.0% tie     +0.3% tie
+       bwind u high                       3.595      +0.3% tie       +0.0% tie   +6.5% worse
+        bwind v low                       2.757      +0.3% tie       +0.0% tie     +0.3% tie
+       bwind v high                       3.500      +0.2% tie       +0.0% tie     +0.8% tie
+  tw spd>q90 0-1 km                       0.269    +3.7% worse       -0.0% tie  -4.7% better
+  tw spd>q90 1-5 km                       0.361   -1.1% better       -0.0% tie     -1.8% tie
+ tw spd>q90 5-12 km                       0.633      -0.8% tie    -0.0% better     -0.1% tie
+tw spd>q90 12-18 km                       0.535   -1.6% better       -0.0% tie     +0.2% tie
+    tw T>q90 0-1 km                       0.206      +1.8% tie    -0.6% better -11.7% better
+    tw T>q90 1-5 km                       0.177      +1.5% tie       -0.0% tie     +1.2% tie
+   tw T>q90 5-12 km                       0.180      +0.5% tie       +0.0% tie     -2.7% tie
+  tw T>q90 12-18 km                       0.168      -0.2% tie       +0.0% tie   +6.1% worse
+    tw T<q10 0-1 km                       0.244      +1.5% tie     +0.3% worse     -4.3% tie
+    tw T<q10 1-5 km                       0.225      +1.2% tie       +0.0% tie     +0.3% tie
+   tw T<q10 5-12 km                       0.187      +0.3% tie       -0.0% tie   +8.3% worse
+  tw T<q10 12-18 km                       0.197      -1.2% tie       +0.0% tie  +13.7% worse
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            t59p_balloon_wbank_t17s500  t46c_wind_half  h1b_head_truedz  station_clim
+miss5-95 u                       0.115           0.124            0.115         0.134
+miss1-99 u                       0.034           0.038            0.034         0.049
+miss5-95 v                       0.125           0.130            0.125         0.132
+miss1-99 v                       0.039           0.044            0.039         0.047
+miss5-95 T                       0.119           0.125            0.119         0.134
+miss1-99 T                       0.038           0.042            0.038         0.054

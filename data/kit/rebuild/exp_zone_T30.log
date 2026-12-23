@@ -1,0 +1,18 @@
+== trop n=144
+     0-1  km 9_comb: miss 0.035 crps 0.799 sd/rmse 1.46 bias +0.06  omb_s1: miss 0.011 crps 0.796 sd/rmse 1.45 bias -0.01  b_tcap: miss 0.021 crps 0.801 sd/rmse 1.48 bias +0.02
+     1-5  km 9_comb: miss 0.079 crps 0.836 sd/rmse 1.11 bias +0.18  omb_s1: miss 0.070 crps 0.823 sd/rmse 1.12 bias +0.13  b_tcap: miss 0.070 crps 0.820 sd/rmse 1.14 bias +0.15
+     5-12 km 9_comb: miss 0.110 crps 0.963 sd/rmse 1.01 bias +0.09  omb_s1: miss 0.114 crps 0.948 sd/rmse 1.00 bias +0.05  b_tcap: miss 0.100 crps 0.938 sd/rmse 1.03 bias +0.07
+    12-18 km 9_comb: miss 0.124 crps 1.237 sd/rmse 0.98 bias -0.09  omb_s1: miss 0.134 crps 1.237 sd/rmse 0.96 bias -0.15  b_tcap: miss 0.125 crps 1.240 sd/rmse 0.99 bias -0.08
+    18-30 km 9_comb: miss 0.051 crps 1.530 sd/rmse 1.26 bias -0.47  omb_s1: miss 0.072 crps 1.543 sd/rmse 1.21 bias -0.45  b_tcap: miss 0.022 crps 1.607 sd/rmse 1.53 bias -0.50
+== mid n=576
+     0-1  km 9_comb: miss 0.104 crps 2.041 sd/rmse 0.98 bias +0.08  omb_s1: miss 0.096 crps 2.019 sd/rmse 1.00 bias +0.05  b_tcap: miss 0.099 crps 2.035 sd/rmse 0.98 bias +0.09
+     1-5  km 9_comb: miss 0.124 crps 1.985 sd/rmse 0.96 bias +0.01  omb_s1: miss 0.128 crps 1.983 sd/rmse 0.96 bias -0.00  b_tcap: miss 0.124 crps 1.976 sd/rmse 0.96 bias +0.01
+     5-12 km 9_comb: miss 0.127 crps 1.933 sd/rmse 0.93 bias +0.07  omb_s1: miss 0.134 crps 1.948 sd/rmse 0.91 bias +0.10  b_tcap: miss 0.122 crps 1.923 sd/rmse 0.94 bias +0.09
+    12-18 km 9_comb: miss 0.139 crps 1.891 sd/rmse 0.92 bias -0.01  omb_s1: miss 0.147 crps 1.883 sd/rmse 0.92 bias -0.03  b_tcap: miss 0.141 crps 1.885 sd/rmse 0.93 bias +0.01
+    18-30 km 9_comb: miss 0.149 crps 1.953 sd/rmse 0.95 bias +0.34  omb_s1: miss 0.138 crps 1.930 sd/rmse 0.96 bias +0.32  b_tcap: miss 0.082 crps 1.962 sd/rmse 1.12 bias +0.35
+== pol n=336
+     0-1  km 9_comb: miss 0.093 crps 2.892 sd/rmse 0.96 bias -0.12  omb_s1: miss 0.092 crps 2.873 sd/rmse 0.96 bias -0.15  b_tcap: miss 0.096 crps 2.901 sd/rmse 0.95 bias -0.05
+     1-5  km 9_comb: miss 0.118 crps 2.653 sd/rmse 0.99 bias +0.03  omb_s1: miss 0.117 crps 2.618 sd/rmse 1.01 bias +0.05  b_tcap: miss 0.131 crps 2.642 sd/rmse 0.99 bias +0.06
+     5-12 km 9_comb: miss 0.160 crps 2.630 sd/rmse 0.89 bias +0.51  omb_s1: miss 0.163 crps 2.611 sd/rmse 0.90 bias +0.58  b_tcap: miss 0.163 crps 2.627 sd/rmse 0.90 bias +0.56
+    12-18 km 9_comb: miss 0.161 crps 2.672 sd/rmse 0.78 bias +0.90  omb_s1: miss 0.152 crps 2.639 sd/rmse 0.80 bias +0.82  b_tcap: miss 0.156 crps 2.647 sd/rmse 0.79 bias +0.84
+    18-30 km 9_comb: miss 0.132 crps 2.664 sd/rmse 0.77 bias +0.17  omb_s1: miss 0.121 crps 2.603 sd/rmse 0.80 bias +0.01  b_tcap: miss 0.103 crps 2.636 sd/rmse 0.81 bias +0.11

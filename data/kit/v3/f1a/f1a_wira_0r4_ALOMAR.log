@@ -1,0 +1,4 @@
+91 ALOMAR days, knob f1a, flag on: True
+u: MAE off 7.64 on 7.71 d +0.06 [-0.49, +0.63]  bias off +2.45 on +4.38 m/s
+v: MAE off 10.68 on 10.68 d +0.00 [+0.00, +0.00]  bias off +9.05 on +9.05 m/s
+verdict PASS (flip stands) -> data/kit/v3/f1a/f1a_wira_0r4_ALOMAR.json

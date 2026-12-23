@@ -1,0 +1,5 @@
+# dr.22 (a)
+base = "configs/rebuild/i5e_base.toml"
+seed = 100
+depart_station_demean = ["T"]
+depart_col_trim = 0.99

@@ -1,0 +1,12 @@
+fine-scale residual = wind - 500 m running mean; bands ((0.0, 1000.0), (1000.0, 2000.0), (2000.0, 3000.0)); lags [ 15.  30.  60. 120.] min
+fit 2018-19: 0-1 km 0.82 0.76 0.67 0.55 (pairs 520144) | 1-2 km 0.60 0.46 0.31 0.17 (pairs 115826) | 2-3 km 0.48 0.40 0.31 0.19 (pairs 18206)
+VAL 2020-21: 0-1 km 0.83 0.75 0.66 0.54 (pairs 350280) | 1-2 km 0.68 0.55 0.39 0.20 (pairs 139138) | 2-3 km 0.68 0.54 0.34 0.14 (pairs 21138)
+  ou     params/band [(154.24,), (42.83,), (34.17,)]  VAL max err 0.172 (per band [0.081, 0.141, 0.172]) -> FAIL
+  ou_nug params/band [(258.06, 0.14), (76.69, 0.3), (112.05, 0.46)]  VAL max err 0.203 (per band [0.022, 0.102, 0.203]) -> FAIL
+  ou2    params/band [(10.7, 346.54, 0.2), (12.16, 102.92, 0.45), (5.67, 134.79, 0.5)]  VAL max err 0.193 (per band [0.031, 0.099, 0.193]) -> FAIL
+  ou_floor params/band [(107.59, 0.48, 0.4), (45.56, 0.68, 0.12), (65.85, 0.45, 0.12)]  VAL max err 0.197 (per band [0.021, 0.087, 0.197]) -> FAIL
+chosen on VAL: ou; refit 2018-21:[(143.04,), (39.72,), (23.44,)]
+DEV 0-1 km truth 0.81 0.74 0.64 0.51  model 0.90 0.81 0.66 0.43  max err 0.092 (pairs 505526)
+DEV 1-2 km truth 0.60 0.47 0.30 0.15  model 0.69 0.47 0.22 0.05  max err 0.105 (pairs 220430)
+DEV 2-3 km truth 0.47 0.32 0.19 0.11  model 0.53 0.28 0.08 0.01  max err 0.109 (pairs 16224)
+verdict: FAIL (max err 0.109)

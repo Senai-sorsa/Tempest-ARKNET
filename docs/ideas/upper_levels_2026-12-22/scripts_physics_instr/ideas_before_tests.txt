@@ -1,0 +1,35 @@
+Written before any test, 2026-12-22. Draw: d0_draw.log (seed 20261222). (n) = draw number, constraint in brackets.
+ 1 (1) infrasound [top down]: score a column by its stratopause duct (max effective sound speed aloft minus ground); start from the duct and fill down.
+ 2 (1+8) infrasound x occultation [one observation]: occultation bending gives a dry T duct, tides give the wind part.
+ 3 (2) planetary wave refraction [one observation]: u at 34 km decides if waves can rise (0 < u < critical); spread of u, v, T above depends on the sign of u34 only.
+ 4 (2+3) refraction x downward control: polar T at 40-60 km from last month's wave index.
+ 5 (3) downward control [no net]: wave drag from the u tendency, then T anomaly below by one integral.
+ 6 (3+13) meteor radar x residual circulation: 90 km meridional wind at one radar tells the summer mesopause T.
+ 7 (4) limb sounding [no input below 18 km]: three-way T comparison SABER / MLS / lidar with no reanalysis in the loop; error variances and offsets.
+ 8 (4+5) equatorial balance wind: at the equator u = -(d2 Phi / dy2) / beta. SABER pressure gives a tropical wind that no model has touched.
+ 9 (5) thermal wind [reverse bottom to top]: fix u at 70 km from satellites, integrate thermal wind DOWN to 34 km; mismatch at 34 km = error meter.
+10 (5+6) surf zone: v spread from the u gradient (PV mixing width) in place of a table.
+11 (6) turbulence [no input below 18 km]: cap member lapse rate at the dry adiabat and put the removed energy in the wind.
+12 (6) wave wind from wave temperature, checked with rocketsondes, which carry both in one fall.
+13 (7) falling spheres [several days]: stack repeated soundings of 1-3 days; the part that stays is weather, the part that goes is wave and tide.
+14 (7+9) falling spheres x long-term cooling: MSIS was fitted to 1960s-80s air; the middle atmosphere shrank since. Is the 5 % density excess simply its AGE?
+15 (8) occultation [sound path]: serve travel time of sound to 60 km instead of T.
+16 (8+4) occultation T at 30-40 km as fourth voter in the T dispute.
+17 (9) long-term cooling: year as input to T above 34 km (F1a has none).
+18 (9+11) tides change with ozone loss: tide size from rockets of the 1970s against today.
+19 (10) airglow [reverse]: OH layer T near 87 km as top anchor, hydrostatic downward.
+20 (10+1) airglow x tides: phase of the 87 km T wave pins the tide below.
+21 (11) ozone heating [no net]: tide forcing by classical theory: the served wind has no hour of day; add a migrating diurnal tide to u, v and T.
+22 (11) radiative relaxation time (5 days at 50 km, 20+ at 30 km) as memory length by height for forecasts.
+23 (12) solar and volcanic forcing [not Gaussian]: F10.7 as a tail switch at 80-90 km.
+24 (12+4) semiannual oscillation phase locked to the calendar, its size steered by the QBO: conditional tropical u from the 25-34 km column.
+25 (13) meteor radar [reverse]: 82-90 km mean wind as top boundary, linear blend down to 60 km.
+26 (13+4) tropical wind above 60 km by harmonics (annual, semiannual) of rocket winds, no longitude.
+27 (14) sudden warmings [no input below 18 km]: polar T at 18-34 km flips the sign of u above; mixture of two states.
+28 (14+10) warming -> elevated stratopause 10-20 days later: lag as input.
+29 reversed assumption (MERRA-2 is truth): choose climatology by which one gets rocket winds right.
+30 reversed assumption (instruments see points): serve T at the resolution of the reader; smooth lidar and SABER to the MLS kernel before arguing about bias.
+
+Batch ranking (new information? size of fault? minutes?):
+ best of each kind -> 21 tide (v, u all latitudes), 8 equatorial balance wind, 14 age of MSIS, 7+30 three-way T, 12 wave wind on rockets, 24 QBO-steered tropical u.
+ second line -> 3, 26, 16, 17, 27. Third -> 1, 2, 5, 9-11, 13, 15, 18, 22. Needs data we lack -> 6, 19, 20, 25 (radar, airglow), 23, 28, 4.

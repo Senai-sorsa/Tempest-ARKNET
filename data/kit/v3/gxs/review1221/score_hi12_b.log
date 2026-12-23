@@ -1,0 +1,51 @@
+
+### V3 E: lr4nf4k_msw3b_lqm70s50_sshigh_uv_hi12 vs lr4nf4k_msw3b_lqm70s50_sshigh_uv - DEV 2022-23  (n = 1056)
+
+             metric  lr4nf4k_msw3b_lqm70s50_sshigh_uv lr4nf4k_msw3b_lqm70s50_sshigh_uv_hi12
+      crps u 0-1 km                             2.586                             +0.0% tie
+      crps u 1-5 km                             3.657                             +0.0% tie
+     crps u 5-12 km                             6.313                             +0.0% tie
+    crps u 12-18 km                             4.988                             -0.1% tie
+            vario u                           120.100                             -0.1% tie
+      crps v 0-1 km                             2.536                             +0.0% tie
+      crps v 1-5 km                             3.633                             +0.0% tie
+     crps v 5-12 km                             6.126                             +0.0% tie
+    crps v 12-18 km                             4.836                             -0.1% tie
+            vario v                           109.679                             +0.1% tie
+      crps T 0-1 km                             2.003                             +0.0% tie
+      crps T 1-5 km                             1.960                             +0.0% tie
+     crps T 5-12 km                             1.938                             +0.0% tie
+    crps T 12-18 km                             1.921                          -0.3% better
+            vario T                            35.005                             +0.1% tie
+          minT_5_18                             1.972                             -0.6% tie
+        jetmax_5_16                             5.920                          -0.4% better
+         ushear_0_1                             2.677                             +0.0% tie
+         vshear_0_1                             2.672                             +0.0% tie
+        bwind u low                             2.705                             -0.0% tie
+       bwind u high                             3.571                             -0.0% tie
+        bwind v low                             2.737                          -0.0% better
+       bwind v high                             3.513                             -0.0% tie
+  tw spd>q90 0-1 km                             0.266                             +0.0% tie
+  tw spd>q90 1-5 km                             0.355                             +0.0% tie
+ tw spd>q90 5-12 km                             0.610                             +0.0% tie
+tw spd>q90 12-18 km                             0.525                           +1.9% worse
+    tw T>q90 0-1 km                             0.200                             +0.0% tie
+    tw T>q90 1-5 km                             0.180                             +0.0% tie
+   tw T>q90 5-12 km                             0.180                             +0.0% tie
+  tw T>q90 12-18 km                             0.167                           +2.6% worse
+    tw T<q10 0-1 km                             0.235                             +0.0% tie
+    tw T<q10 1-5 km                             0.223                             +0.0% tie
+   tw T<q10 5-12 km                             0.188                             +0.0% tie
+  tw T<q10 12-18 km                             0.196                           +2.3% worse
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            lr4nf4k_msw3b_lqm70s50_sshigh_uv  lr4nf4k_msw3b_lqm70s50_sshigh_uv_hi12
+miss5-95 u                             0.128                                  0.117
+miss1-99 u                             0.042                                  0.036
+miss5-95 v                             0.133                                  0.126
+miss1-99 v                             0.044                                  0.040
+miss5-95 T                             0.125                                  0.110
+miss1-99 T                             0.040                                  0.034
+RESULT lr4nf4k_msw3b_lqm70s50_sshigh_uv_hi12: worse ['tw spd>q90 12-18 km +1.9%', 'tw T>q90 12-18 km +2.6%', 'tw T<q10 12-18 km +2.3%'], target better ['crps T 12-18 km -0.3%']
+DONE lr4nf4k_msw3b_lqm70s50_sshigh_uv_hi12 FAIL

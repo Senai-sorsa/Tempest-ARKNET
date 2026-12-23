@@ -1,0 +1,17 @@
+igra_to_heights done
+igra_to_heights done
+data/kit/rebuild/c8_convert_cur.log:0
+data/kit/rebuild/c8_convert_lat.log:0
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\c8_igra_check.py", line 83, in <module>
+    frame()
+    ~~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\c8_igra_check.py", line 57, in frame
+    ia, ib, _ = shared(a, b)
+                ~~~~~~^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\c8_igra_check.py", line 27, in shared
+    keep = (np.unique(ta, return_counts=True)[1].max() == 1) and (np.unique(tb, return_counts=True)[1].max() == 1)
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\_core\_methods.py", line 41, in _amax
+    return umr_maximum(a, axis, None, out, keepdims, initial, where)
+ValueError: zero-size array to reduction operation maximum which has no identity

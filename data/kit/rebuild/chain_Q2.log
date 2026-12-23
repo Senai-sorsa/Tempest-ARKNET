@@ -1,0 +1,11 @@
+start _a2a 02:55 flags: --clim results/MF_global/clim_1deg_le2015.npz --lead-gate --gate-noclim
+judged _a2a 03:13: 8-10 d better (CI < 0): 16/16; > 0.5 % worse (CI > 0): 3; RH12-18 0-2 d +0.24 %  RULE FAIL
+start _f2a 03:13 flags: --col-weight T:1000-5000:2
+judged _f2a 03:29: 8-10 d better (CI < 0): 1/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d +0.09 %  RULE FAIL
+start _b5a 03:29 flags: --swa 5
+judged _b5a 03:45: 8-10 d better (CI < 0): 0/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.00 %  RULE FAIL
+start _f2b 03:45 flags: --col-weight T:1000-5000:4
+judged _f2b 04:01: 8-10 d better (CI < 0): 1/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d +0.41 %  RULE FAIL
+start _b5b 04:01 flags: --swa 3
+judged _b5b 04:17: 8-10 d better (CI < 0): 0/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.09 %  RULE FAIL
+start _b1a 04:17 flags: --conv 64

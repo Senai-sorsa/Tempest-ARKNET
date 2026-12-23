@@ -1,0 +1,4 @@
+V3 post checks (tdiff): lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blrocap vs lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blro - DEV 2022-23, n 1056
+crps T(500)-T(300)  -2.08 [-3.98,-0.84] %
+crps T(1000)-T(500)  -0.20 [-0.44,+0.01] %
+crps T(2000)-T(1000)  +0.08 [-0.01,+0.18] %

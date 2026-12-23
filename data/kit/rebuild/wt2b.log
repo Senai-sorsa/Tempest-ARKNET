@@ -1,0 +1,6 @@
+  u, v x0.9 at 1000-5000 m, |lat| 0-30: 576 cases, 10 levels
+  u, v x0.9 at 5000-12000 m, |lat| 30-60: 504 cases, 15 levels
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\wt2_sb4_cells90.npz from sb4_ee
+  u, v x0.95 at 1000-5000 m, |lat| 0-30: 576 cases, 10 levels
+  u, v x0.95 at 5000-12000 m, |lat| 0-60: 1080 cases, 15 levels
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\wt2_sb4_cells95t.npz from sb4_ee

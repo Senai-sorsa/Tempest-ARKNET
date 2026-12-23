@@ -1,0 +1,17 @@
+1991 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 4.0 7.8 8.8 5.8 6s
+1992 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 4.4 6.9 8.1 5.5 6s
+1993 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 3.6 7.1 7.4 6.2 5s
+1994 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 3.8 6.5 7.6 6.8 6s
+1995 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 3.8 7.1 7.6 8.1 6s
+1996 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 3.8 7.8 8.0 7.8 6s
+1997 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 3.6 6.9 7.9 7.7 6s
+1998 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 3.9 7.0 7.7 7.0 6s
+1999 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 3.6 6.0 7.3 5.7 6s
+2000 79 days 0 profiles; ERA5 T minus chain T at 18 26 34 42 50 km, rms 0.0 4.0 8.5 6.8 7.2 6s
+rows 168480
+age 5 {4.0: 1080, 5.0: 131160, 6.0: 32640, 8.0: 3600} missing 0
+age 10 {9.0: 1080, 10.0: 131160, 11.0: 32640, 13.0: 3600} missing 0
+age 20 {19.0: 2160, 20.0: 93720, 21.0: 65400, 23.0: 7200} missing 0
+age 40 {39.0: 11520, 40.0: 40800, 41.0: 103200, 42.0: 9360, 43.0: 3600} missing 0
+age 365 {365.0: 127680, 366.0: 40800} missing 0
+33s

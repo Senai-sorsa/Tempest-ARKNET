@@ -1,0 +1,42 @@
+MERRA-2 columns 2022-23 with full 18-76 km: 1387
+msw3b: 696 cases x 24 members; 2806 reference columns for 593 cases
+
+step and kink: mean, sd, share beyond the MERRA-2 q01/q99 (2 % by construction)
+T step 30->32  MERRA-2:  +3.39  1.65   1.8%  F1a on MERRA-2:  +3.39  1.65   1.8%  chain:  +3.38  3.86  16.2%
+T step 32->34  MERRA-2:  +4.78  1.77   1.3%  F1a on MERRA-2:  +4.78  1.77   1.3%  chain:  +3.53  3.92  15.7%
+T step 34->36  MERRA-2:  +5.27  1.96   2.0%  F1a on MERRA-2:  +5.30  1.93   2.0%  chain:  +4.45  3.42  12.0%
+T step 36->38  MERRA-2:  +5.02  1.85   0.9%  F1a on MERRA-2:  +5.11  1.67   1.4%  chain:  +4.81  2.61   6.8%
+T kink 30      MERRA-2:  +0.15  1.70   1.9%  F1a on MERRA-2:  +0.15  1.70   1.9%  chain:  +0.30  5.45  29.3%
+T kink 32      MERRA-2:  +1.39  1.78   2.0%  F1a on MERRA-2:  +1.39  1.78   2.0%  chain:  +0.15  5.80  27.0%
+T kink 34      MERRA-2:  +0.48  1.84   1.7%  F1a on MERRA-2:  +0.52  1.93   1.9%  chain:  +0.92  3.32  11.7%
+T kink 36      MERRA-2:  -0.25  1.86   0.5%  F1a on MERRA-2:  -0.19  1.42   0.6%  chain:  +0.36  2.49   4.6%
+T kink 38      MERRA-2:  +0.02  1.82   1.9%  F1a on MERRA-2:  -0.14  1.20   0.2%  chain:  +0.15  1.78   2.3%
+T kink 44      MERRA-2:  -1.28  1.74   1.9%  F1a on MERRA-2:  -1.02  0.89   0.1%  chain:  -0.93  1.49   2.1%
+u step 30->32  MERRA-2:  -0.11  4.44   2.0%  F1a on MERRA-2:  -0.11  4.44   2.0%  chain:  +0.73  7.96  13.6%
+u step 32->34  MERRA-2:  -0.48  4.55   2.0%  F1a on MERRA-2:  -0.48  4.55   2.0%  chain:  +0.22  9.28  18.2%
+u step 34->36  MERRA-2:  -0.54  4.22   2.1%  F1a on MERRA-2:  -0.94  4.46   3.2%  chain:  +0.06  7.14  11.7%
+u step 36->38  MERRA-2:  -0.82  4.69   1.6%  F1a on MERRA-2:  -0.94  4.58   1.4%  chain:  +0.40  5.63   2.6%
+u kink 30      MERRA-2:  -0.23  3.91   2.0%  F1a on MERRA-2:  -0.23  3.91   2.0%  chain:  +0.10 11.10  27.5%
+u kink 32      MERRA-2:  -0.38  3.52   1.2%  F1a on MERRA-2:  -0.38  3.52   1.2%  chain:  -0.51 13.11  30.2%
+u kink 34      MERRA-2:  -0.06  3.92   2.0%  F1a on MERRA-2:  -0.45  3.55   1.8%  chain:  -0.16  6.45  10.7%
+u kink 36      MERRA-2:  -0.27  3.61   1.6%  F1a on MERRA-2:  -0.00  2.75   0.7%  chain:  +0.34  5.00   5.2%
+u kink 38      MERRA-2:  +0.37  4.09   1.9%  F1a on MERRA-2:  +0.43  2.65   0.1%  chain:  +0.49  3.51   0.3%
+u kink 44      MERRA-2:  +0.02  3.82   2.0%  F1a on MERRA-2:  +0.17  2.25   0.7%  chain:  -0.02  2.64   1.6%
+v step 30->32  MERRA-2:  -0.07  2.20   1.6%  F1a on MERRA-2:  -0.07  2.20   1.6%  chain:  -0.31  7.37  26.4%
+v step 32->34  MERRA-2:  +0.17  2.24   2.0%  F1a on MERRA-2:  +0.17  2.24   2.0%  chain:  +0.09  8.42  26.3%
+v step 34->36  MERRA-2:  +0.09  2.55   1.6%  F1a on MERRA-2:  +0.17  2.45   2.1%  chain:  +0.09  5.83  14.4%
+v step 36->38  MERRA-2:  +0.20  2.41   1.8%  F1a on MERRA-2:  +0.13  2.23   1.1%  chain:  +0.05  3.71   6.9%
+v kink 30      MERRA-2:  +0.03  2.52   1.7%  F1a on MERRA-2:  +0.03  2.52   1.7%  chain:  -0.16 11.61  39.7%
+v kink 32      MERRA-2:  +0.24  3.02   1.5%  F1a on MERRA-2:  +0.24  3.02   1.5%  chain:  +0.40 13.03  32.8%
+v kink 34      MERRA-2:  -0.08  2.51   2.0%  F1a on MERRA-2:  -0.00  2.68   3.5%  chain:  +0.01  5.78  21.1%
+v kink 36      MERRA-2:  +0.11  2.95   1.8%  F1a on MERRA-2:  -0.04  2.07   0.3%  chain:  -0.04  4.88   8.6%
+v kink 38      MERRA-2:  +0.31  3.16   1.6%  F1a on MERRA-2:  -0.11  1.73   0.0%  chain:  +0.02  2.58   0.8%
+v kink 44      MERRA-2:  +0.18  3.09   1.6%  F1a on MERRA-2:  +0.06  1.34   0.0%  chain:  +0.03  2.13   0.9%
+
+T: sd from the net's own noise | from the 18-34 km input: recipe top, balloon top | total sd if the top were perfect, change % | mean shift |recipe - balloon top| K
+36 km  1.83 | 5.47, 5.33 | 5.64 vs 5.77 (-2.3%) | 0.82
+40 km  4.20 | 4.87, 4.70 | 6.30 vs 6.43 (-2.1%) | 0.60
+46 km  4.88 | 3.28, 3.04 | 5.75 vs 5.88 (-2.3%) | 0.53
+56 km  4.78 | 2.48, 2.12 | 5.21 vs 5.39 (-3.4%) | 0.49
+66 km  5.47 | 2.98, 2.68 | 6.07 vs 6.23 (-2.5%) | 0.58
+76 km  4.45 | 2.08, 1.95 | 4.86 vs 4.91 (-1.1%) | 0.47

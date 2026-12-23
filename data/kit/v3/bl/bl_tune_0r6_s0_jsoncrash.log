@@ -1,0 +1,53 @@
+10/120 points
+20/120 points
+30/120 points
+40/120 points
+50/120 points
+60/120 points
+70/120 points
+80/120 points
+90/120 points
+100/120 points
+110/120 points
+120/120 points
+scheme {"log_err": 0.580319687380131, "median_ratio": 0.9996170381097306, "land": 0.5536620508653578, "sea": 0.6007049388326047, "day": 0.45489069023871787, "night": 0.7024479214388754}
+sea {"log_err": 0.49101178013790703, "median_ratio": 1.3705030239517253, "land": 0.5536620508653578, "sea": 0.44310274958162105, "day": 0.4643326904463094, "night": 0.5169887885218309}
+sea_cap3k {"log_err": 0.45442417127230933, "median_ratio": 1.3705030239517253, "land": 0.5515179746219373, "sea": 0.38017596871082915, "day": 0.4242939495596723, "night": 0.48376149241356114}
+sea_cap3k_st08 {"log_err": 0.4385632985828545, "median_ratio": 1.5658721881761901, "land": 0.5149159607231956, "sea": 0.38017596871082915, "day": 0.4242939495596723, "night": 0.4524571384212162}
+sea_cap3k_min100 {"log_err": 0.4404470341546562, "median_ratio": 1.6251805195342575, "land": 0.5192630428119687, "sea": 0.38017596871082915, "day": 0.4242939495596723, "night": 0.456175037576088}
+sea_cap3k_st08_min50 {"log_err": 0.43675330956946423, "median_ratio": 1.5862310375889659, "land": 0.5107390629999871, "sea": 0.38017596871082915, "day": 0.4242939495596723, "night": 0.4488847916842616}
+sea_cap2k_cn20 {"log_err": 0.41706288287062815, "median_ratio": 1.1374307407915893, "land": 0.5311050584646609, "sea": 0.3298541603575442, "day": 0.37995146581616307, "night": 0.4531976836868179}
+clim {"log_err": 0.19562400718625425, "median_ratio": 0.9796896247109153, "land": 0.2789988276166084, "sea": 0.13186679156304226, "day": 0.16343909851218727, "night": 0.2269619445794247}
+scheme - clim log err d [0.3846956801938768, 0.349912492119401, 0.4192338311352023]
+sea - clim log err d [0.2953877729516528, 0.26657616383305544, 0.32516246781105385]
+sea_cap3k - clim log err d [0.2588001640860551, 0.23218875701134153, 0.28532092680982085]
+sea_cap3k_st08 - clim log err d [0.24293929139660037, 0.2177768792063068, 0.26756171167262593]
+sea_cap3k_min100 - clim log err d [0.24482302696840208, 0.22028073965694522, 0.2696185886099001]
+sea_cap3k_st08_min50 - clim log err d [0.24112930238321004, 0.21607183401993427, 0.2656520997680986]
+sea_cap2k_cn20 - clim log err d [0.22143887568437393, 0.19733230570398605, 0.24659493816430259]
+scheme - scheme d [0.0, 0.0, 0.0]
+sea - scheme d [-0.08930790724222404, -0.11612631929355206, -0.0629279238445176]
+sea_cap3k - scheme d [-0.1258955161078217, -0.15254371405330708, -0.09962410882488072]
+sea_cap3k_st08 - scheme d [-0.14175638879727648, -0.17041060404369465, -0.11467947210621572]
+sea_cap3k_min100 - scheme d [-0.13987265322547476, -0.17122741125037821, -0.11044443423770288]
+sea_cap3k_st08_min50 - scheme d [-0.14356637781066678, -0.1732735609522382, -0.11658354704625186]
+sea_cap2k_cn20 - scheme d [-0.16325680450950292, -0.19022466071669794, -0.13740701442556352]
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\bl_depth_era5_check.py", line 172, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\bl_depth_era5_check.py", line 159, in main
+    print("best", json.dumps(out["best"]), flush=True)
+                  ~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\json\__init__.py", line 235, in dumps
+    return _default_encoder.encode(obj)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\json\encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\json\encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\json\encoder.py", line 182, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+                    f'is not JSON serializable')
+TypeError: Object of type bool is not JSON serializable
+when serializing dict item 'pass'

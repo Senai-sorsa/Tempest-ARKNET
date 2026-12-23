@@ -1,0 +1,7 @@
+986 stations, 4183 offnet prediction points, k=5; fold sizes [198, 197, 197, 197, 197]
+W kNNDM 0.00795 vs random k-fold 0.01319 (better)
+quantile      0.1   0.25    0.5   0.75    0.9   0.99
+pred->train   173    213    305    484    825   1433 km
+kNNDM CV      206    263    352    482    695   1435 km
+random CV     114    187    272    385    572   1426 km
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\v3\folds\knndm_s1_36_offnet.npz

@@ -1,0 +1,69 @@
+== part B seed a: 689 cases, 44 stations, 106 s; ref False
+  u v T at each height     loss taken away    59 % | balloon CRPS vs random 20   -2.2 [-2.5,-1.9]
+  wind speed               loss taken away    47 % | balloon CRPS vs random 20   -1.8 [-2.2,-1.4]
+  1 km wind steps          loss taken away    48 % | balloon CRPS vs random 20   -1.9 [-2.1,-1.6]
+  1 km T steps             loss taken away    52 % | balloon CRPS vs random 20   -1.8 [-2.1,-1.6]
+  largest 1 km shear       loss taken away    68 % | balloon CRPS vs random 20   -2.2 [-3.2,-1.2]
+  top wind                 loss taken away    72 % | balloon CRPS vs random 20   -2.4 [-3.3,-1.5]
+  strongest T rise, fall   loss taken away    72 % | balloon CRPS vs random 20   -3.1 [-3.8,-2.5]
+  2 km wind steps          loss taken away    42 % | balloon CRPS vs random 20   -1.6 [-1.9,-1.4]
+  2 km T steps             loss taken away    47 % | balloon CRPS vs random 20   -1.6 [-1.9,-1.3]
+  largest 500 m shear 0-5  loss taken away    34 % | balloon CRPS vs random 20   +1.2 [-0.3,+2.5]
+  wind load index          loss taken away    66 % | balloon CRPS vs random 20   -2.4 [-3.3,-1.5]
+  landing 5 km             loss taken away    59 % | balloon CRPS vs random 20   -2.0 [-2.6,-1.4]
+  landing 18 km            loss taken away    67 % | balloon CRPS vs random 20   -2.8 [-3.4,-2.2]
+  density                  loss taken away    56 % | balloon CRPS vs random 20   -2.1 [-2.6,-1.5]
+  held-back mean 52.3 % (>= 40); u v T 58.9 % (>= 50); worse with range > 0: none -> PASS
+== part B seed b: 689 cases, 44 stations, 133 s; ref False
+  u v T at each height     loss taken away    59 % | balloon CRPS vs random 20   -2.1 [-2.4,-1.8]
+  wind speed               loss taken away    47 % | balloon CRPS vs random 20   -1.8 [-2.3,-1.3]
+  1 km wind steps          loss taken away    48 % | balloon CRPS vs random 20   -1.8 [-2.1,-1.6]
+  1 km T steps             loss taken away    51 % | balloon CRPS vs random 20   -1.6 [-1.9,-1.3]
+  largest 1 km shear       loss taken away    67 % | balloon CRPS vs random 20   -2.8 [-3.8,-1.8]
+  top wind                 loss taken away    71 % | balloon CRPS vs random 20   -2.2 [-3.2,-1.2]
+  strongest T rise, fall   loss taken away    70 % | balloon CRPS vs random 20   -3.5 [-4.3,-2.8]
+  2 km wind steps          loss taken away    42 % | balloon CRPS vs random 20   -1.6 [-1.9,-1.3]
+  2 km T steps             loss taken away    46 % | balloon CRPS vs random 20   -1.4 [-1.7,-1.1]
+  largest 500 m shear 0-5  loss taken away    34 % | balloon CRPS vs random 20   +0.1 [-1.3,+1.5]
+  wind load index          loss taken away    65 % | balloon CRPS vs random 20   -2.1 [-3.2,-1.1]
+  landing 5 km             loss taken away    59 % | balloon CRPS vs random 20   -2.2 [-2.9,-1.4]
+  landing 18 km            loss taken away    66 % | balloon CRPS vs random 20   -2.6 [-3.4,-1.9]
+  density                  loss taken away    56 % | balloon CRPS vs random 20   -2.0 [-2.6,-1.4]
+  held-back mean 51.9 % (>= 40); u v T 58.8 % (>= 50); worse with range > 0: none -> PASS
+== part B seed c: 689 cases, 44 stations, 111 s; ref False
+  u v T at each height     loss taken away    59 % | balloon CRPS vs random 20   -2.1 [-2.3,-1.8]
+  wind speed               loss taken away    47 % | balloon CRPS vs random 20   -1.6 [-2.0,-1.2]
+  1 km wind steps          loss taken away    48 % | balloon CRPS vs random 20   -1.7 [-1.9,-1.5]
+  1 km T steps             loss taken away    52 % | balloon CRPS vs random 20   -1.6 [-1.9,-1.3]
+  largest 1 km shear       loss taken away    67 % | balloon CRPS vs random 20   -2.5 [-3.4,-1.7]
+  top wind                 loss taken away    71 % | balloon CRPS vs random 20   -3.0 [-3.8,-2.2]
+  strongest T rise, fall   loss taken away    71 % | balloon CRPS vs random 20   -2.8 [-3.6,-2.1]
+  2 km wind steps          loss taken away    42 % | balloon CRPS vs random 20   -1.3 [-1.6,-1.1]
+  2 km T steps             loss taken away    47 % | balloon CRPS vs random 20   -1.4 [-1.8,-1.0]
+  largest 500 m shear 0-5  loss taken away    33 % | balloon CRPS vs random 20   +1.0 [-0.6,+2.4]
+  wind load index          loss taken away    67 % | balloon CRPS vs random 20   -2.5 [-3.4,-1.7]
+  landing 5 km             loss taken away    61 % | balloon CRPS vs random 20   -2.0 [-2.6,-1.4]
+  landing 18 km            loss taken away    67 % | balloon CRPS vs random 20   -2.4 [-3.0,-1.9]
+  density                  loss taken away    56 % | balloon CRPS vs random 20   -2.0 [-2.7,-1.4]
+  held-back mean 52.3 % (>= 40); u v T 58.8 % (>= 50); worse with range > 0: none -> PASS
+  seed 0: 1/400 11 s
+  seed 0: 101/400 92 s
+  seed 0: 201/400 165 s
+  seed 0: 301/400 237 s
+== part D seed 0: 400 cases (0 failed), 304 s
+  u v T at each height     whole-profile loss taken away    59 % | balloon 0-18 km CRPS vs random 20   -1.8 [-2.3,-1.5]
+  wind speed               whole-profile loss taken away    51 % | balloon 0-18 km CRPS vs random 20   -1.3 [-2.0,-0.6]
+  1 km wind steps          whole-profile loss taken away    52 % | balloon 0-18 km CRPS vs random 20   -0.2 [-0.4,-0.0]
+  1 km T steps             whole-profile loss taken away    45 % | balloon 0-18 km CRPS vs random 20   -0.4 [-0.6,-0.1]
+  largest 1 km shear       whole-profile loss taken away    69 % | balloon 0-18 km CRPS vs random 20   +0.9 [+0.1,+1.7]
+  top wind                 whole-profile loss taken away    71 % | balloon 0-18 km CRPS vs random 20   -1.1 [-2.5,+0.4]
+  strongest T rise, fall   whole-profile loss taken away    69 % | balloon 0-18 km CRPS vs random 20   -1.0 [-1.5,-0.4]
+  2 km wind steps          whole-profile loss taken away    52 % | balloon 0-18 km CRPS vs random 20   -0.5 [-0.7,-0.2]
+  2 km T steps             whole-profile loss taken away    44 % | balloon 0-18 km CRPS vs random 20   -0.6 [-0.9,-0.2]
+  largest 500 m shear 0-5  whole-profile loss taken away    26 % | balloon 0-18 km CRPS vs random 20   +1.3 [+0.5,+2.0]
+  wind load index          whole-profile loss taken away    53 % | balloon 0-18 km CRPS vs random 20   -0.7 [-2.1,+0.7]
+  landing 5 km             whole-profile loss taken away    51 % | balloon 0-18 km CRPS vs random 20   -2.2 [-3.1,-1.4]
+  landing 18 km            whole-profile loss taken away    62 % | balloon 0-18 km CRPS vs random 20   -2.9 [-3.9,-2.0]
+  density                  whole-profile loss taken away    47 % | balloon 0-18 km CRPS vs random 20   -1.9 [-2.7,-1.1]
+  held-back mean 48.4 % (>= 40); u v T 59.4 % (>= 50); worse: ['largest 1 km shear', 'largest 500 m shear 0-5'] -> FAIL
+  seed 1: 1/400 1 s

@@ -1,0 +1,19 @@
+f1a_train selftest ok
+train years [1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998] (345600 cols), check years [1999, 2000, 2001, 2002] (172796 cols)
+bars done 20 s
+  epoch 1/12 train crps(std) 0.4687 check 0.5182
+  epoch 2/12 train crps(std) 0.4257 check 0.4862
+  epoch 3/12 train crps(std) 0.4022 check 0.4691
+  epoch 4/12 train crps(std) 0.3906 check 0.4654
+  epoch 5/12 train crps(std) 0.3820 check 0.4734
+  epoch 6/12 train crps(std) 0.3754 check 0.4736
+  epoch 7/12 train crps(std) 0.3701 check 0.4757
+  epoch 8/12 train crps(std) 0.3658 check 0.4833
+  epoch 9/12 train crps(std) 0.3624 check 0.4856
+  epoch 10/12 train crps(std) 0.3599 check 0.4875
+  epoch 11/12 train crps(std) 0.3583 check 0.4900
+  epoch 12/12 train crps(std) 0.3575 check 0.4908
+relax: T 36-50 3.69/2.77 50-64 4.15/3.03 66-76 3.97/2.87  U 36-50 10.39/7.81 50-64 14.03/10.25 66-76 11.71/8.39  V 36-50 5.27/3.96 50-64 8.29/6.08 66-76 8.96/6.43
+ridge: T 36-50 4.01/2.89 50-64 4.87/3.46 66-76 4.05/2.88  U 36-50 9.98/7.45 50-64 13.54/9.86 66-76 11.20/8.02  V 36-50 5.19/3.90 50-64 8.22/6.02 66-76 8.85/6.34
+net: T 36-50 3.19/2.30 50-64 3.68/2.66 66-76 3.46/2.47  U 36-50 8.22/5.88 50-64 12.12/8.64 66-76 10.03/7.17  V 36-50 4.23/3.05 50-64 6.62/4.75 66-76 7.36/5.23
+wrote data/kit/v3/f1a/f1a_v_ylin.json, models/global/f1a/f1a_v_ylin.pt (205 s)

@@ -1,0 +1,23 @@
+sd(z) by height 19..34 (1 = the model sd is right)
+  u [1.13 1.09 1.1  1.1  1.11 1.11 1.12 1.11 1.12 1.13 1.14 1.15 1.13 1.11]
+  v [1.12 1.1  1.09 1.09 1.07 1.09 1.09 1.08 1.1  1.11 1.11 1.11 1.12 1.11]
+  T [0.99 1.01 1.01 1.   1.01 1.02 1.01 1.02 1.04 1.04 1.05 1.05 1.06 1.15]
+var step   n      r(step) | sd(z) lo hi | corr z real / shipped | r by tercile of model sd (low mid high) | corr by tercile | mu share
+u 19-21  76716  1.08 | 1.13 1.10 | 0.27 / 0.27 | 1.18 1.07 1.06 | 0.23 0.33 0.26 | share of real step variance from mu 0.32, cov(mu step, error step)/var -0.01
+u 24-26  60457  0.89 | 1.12 1.11 | 0.59 / 0.58 | 1.35 1.07 0.72 | 0.32 0.63 0.81 | share of real step variance from mu 0.33, cov(mu step, error step)/var -0.00
+u 26-28  48563  0.85 | 1.11 1.13 | 0.65 / 0.65 | 1.41 1.02 0.69 | 0.33 0.73 0.86 | share of real step variance from mu 0.25, cov(mu step, error step)/var +0.03
+u 28-30  38847  0.81 | 1.13 1.14 | 0.67 / 0.67 | 1.47 1.06 0.64 | 0.30 0.77 0.89 | share of real step variance from mu 0.21, cov(mu step, error step)/var +0.02
+u 30-32  26813  0.76 | 1.14 1.12 | 0.67 / 0.67 | 1.50 0.95 0.61 | 0.26 0.78 0.89 | share of real step variance from mu 0.24, cov(mu step, error step)/var -0.02
+u 32-34  10472  0.71 | 1.13 1.10 | 0.61 / 0.61 | 1.47 0.91 0.59 | 0.21 0.71 0.88 | share of real step variance from mu 0.20, cov(mu step, error step)/var -0.03
+v 19-21  76716  1.07 | 1.12 1.09 | 0.12 / 0.12 | 1.17 1.12 1.00 | 0.12 0.10 0.13 | share of real step variance from mu 0.08, cov(mu step, error step)/var -0.00
+v 24-26  60457  0.90 | 1.09 1.08 | 0.25 / 0.25 | 1.26 1.12 0.72 | 0.04 0.20 0.54 | share of real step variance from mu 0.03, cov(mu step, error step)/var -0.00
+v 26-28  48563  0.85 | 1.09 1.11 | 0.31 / 0.31 | 1.30 1.14 0.66 | 0.05 0.28 0.65 | share of real step variance from mu 0.02, cov(mu step, error step)/var -0.00
+v 28-30  38847  0.82 | 1.12 1.11 | 0.35 / 0.36 | 1.35 1.16 0.61 | 0.05 0.35 0.71 | share of real step variance from mu 0.02, cov(mu step, error step)/var -0.00
+v 30-32  26813  0.80 | 1.12 1.12 | 0.37 / 0.36 | 1.34 1.17 0.60 | 0.06 0.34 0.72 | share of real step variance from mu 0.02, cov(mu step, error step)/var -0.00
+v 32-34  10472  0.77 | 1.15 1.11 | 0.37 / 0.37 | 1.29 1.22 0.59 | 0.07 0.31 0.73 | share of real step variance from mu 0.02, cov(mu step, error step)/var -0.00
+T 19-21  70081  1.02 | 0.99 1.01 | 0.29 / 0.29 | 0.95 1.02 1.04 | 0.33 0.30 0.24 | share of real step variance from mu 0.64, cov(mu step, error step)/var +0.01
+T 24-26  51784  0.87 | 1.02 1.02 | 0.51 / 0.50 | 1.14 1.11 0.71 | 0.34 0.40 0.73 | share of real step variance from mu 0.31, cov(mu step, error step)/var +0.00
+T 26-28  38091  0.85 | 1.03 1.04 | 0.56 / 0.56 | 1.18 1.12 0.69 | 0.35 0.49 0.78 | share of real step variance from mu 0.20, cov(mu step, error step)/var +0.01
+T 28-30  30432  0.84 | 1.04 1.05 | 0.57 / 0.57 | 1.21 1.12 0.68 | 0.34 0.53 0.79 | share of real step variance from mu 0.16, cov(mu step, error step)/var -0.00
+T 30-32  21674  0.81 | 1.03 1.03 | 0.54 / 0.54 | 1.19 1.11 0.66 | 0.33 0.48 0.76 | share of real step variance from mu 0.13, cov(mu step, error step)/var -0.01
+T 32-34   8451  0.83 | 1.10 1.07 | 0.60 / 0.60 | 1.15 1.22 0.67 | 0.38 0.61 0.77 | share of real step variance from mu 0.12, cov(mu step, error step)/var +0.00

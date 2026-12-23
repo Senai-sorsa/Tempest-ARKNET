@@ -1,0 +1,26 @@
+{'rep_sd': (176,), 'rep_bias': (176,), 'xm': (360,), 'xs': (360,), 'ys': (176,), 'C': (4, 176, 176), 's150': (44,), 't10e_c': (44,), 't10e_d': (44,)}
+places 66 cases 10
+
+day 1: T energy score +0.31 [+0.16,+0.50]; member-truth squared distance -0.31 [-0.49,-0.17]
+   T CRPS by band ['+1.25 [+0.40,+2.15]', '+0.59 [+0.31,+1.00]', '-0.00 [-0.00,-0.00]', '-0.00 [-0.00,+0.00]']
+   unstable % members [2.036e+01 7.300e-01 3.000e-02 2.000e-02] projected [0. 0. 0. 0.] ERA5 [16.31  0.37  0.02  0.  ]
+   Ri<.25 % members [25.06  0.87  0.07  0.05] projected [30.31  1.42  0.07  0.05] ERA5 [2.098e+01 3.700e-01 2.000e-02 0.000e+00]
+   top wind 0-12 km: copula vs independent -14.12 [-17.48,-11.35], bias -0.13 m/s; largest 1 km shear -57.77 [-62.99,-50.96], bias -4 %
+
+day 3: T energy score +0.09 [+0.00,+0.17]; member-truth squared distance -0.40 [-0.60,-0.26]
+   T CRPS by band ['+0.33 [-0.41,+0.99]', '+0.47 [+0.19,+0.86]', '+0.01 [-0.00,+0.02]', '+0.00 [-0.00,+0.00]']
+   unstable % members [21.24  1.23  0.2   0.03] projected [0. 0. 0. 0.] ERA5 [16.31  0.37  0.02  0.  ]
+   Ri<.25 % members [26.21  1.51  0.38  0.09] projected [31.88  2.25  0.43  0.1 ] ERA5 [2.098e+01 3.700e-01 2.000e-02 0.000e+00]
+   top wind 0-12 km: copula vs independent -21.56 [-25.96,-16.85], bias +0.07 m/s; largest 1 km shear -76.57 [-78.16,-74.24], bias +3 %
+
+day 5: T energy score +0.05 [+0.00,+0.10]; member-truth squared distance -0.41 [-0.52,-0.32]
+   T CRPS by band ['+0.36 [-0.22,+1.00]', '+0.16 [+0.03,+0.31]', '-0.01 [-0.03,+0.01]', '+0.00 [-0.00,+0.00]']
+   unstable % members [21.18  1.64  0.59  0.03] projected [0. 0. 0. 0.] ERA5 [16.31  0.37  0.02  0.  ]
+   Ri<.25 % members [25.74  1.97  0.9   0.06] projected [31.7   2.8   1.05  0.07] ERA5 [2.098e+01 3.700e-01 2.000e-02 0.000e+00]
+   top wind 0-12 km: copula vs independent -33.91 [-38.59,-28.89], bias +0.20 m/s; largest 1 km shear -85.23 [-86.00,-84.46], bias +5 %
+
+day 10: T energy score -0.02 [-0.06,+0.02]; member-truth squared distance -0.92 [-1.02,-0.83]
+   T CRPS by band ['+0.10 [-0.79,+0.81]', '+0.09 [-0.04,+0.26]', '-0.03 [-0.09,+0.01]', '+0.00 [-0.00,+0.00]']
+   unstable % members [23.17  4.31  2.5   0.06] projected [0. 0. 0. 0.] ERA5 [16.31  0.37  0.02  0.  ]
+   Ri<.25 % members [27.72  5.02  3.41  0.11] projected [34.76  6.85  4.28  0.12] ERA5 [2.098e+01 3.700e-01 2.000e-02 0.000e+00]
+   top wind 0-12 km: copula vs independent -41.70 [-46.90,-35.37], bias +1.02 m/s; largest 1 km shear -89.19 [-89.77,-88.55], bias +17 %

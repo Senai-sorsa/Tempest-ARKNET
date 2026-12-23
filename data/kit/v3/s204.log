@@ -1,0 +1,39 @@
+latency sample(n=1): 91.6 ms
+latency sample(n=10): 102.2 ms
+latency sample(n=100): 90.2 ms
+latency sample(n=199): 90.7 ms
+latency sample(n=200): 103.3 ms
+latency sample(n=398): 102.3 ms
+batch-1 M=100 by 100 calls: ~9163 ms vs one block call 91 ms
+0/1056 9 s
+50/1056 461 s
+100/1056 918 s
+150/1056 1368 s
+200/1056 1817 s
+250/1056 2274 s
+300/1056 2722 s
+350/1056 3171 s
+400/1056 3619 s
+450/1056 4076 s
+500/1056 4525 s
+550/1056 4972 s
+600/1056 5421 s
+650/1056 5866 s
+700/1056 6345 s
+750/1056 6821 s
+800/1056 7286 s
+850/1056 7753 s
+900/1056 8217 s
+950/1056 8683 s
+1000/1056 9182 s
+1050/1056 9659 s
+block2 u (1056 cases): CRPS block 4.7813 rel +0.408 % (se 0.258 %)  0-1km +0.281 %  1-5km +0.158 %  5-12km +0.342 %  12-18km +0.667 %
+nocal u (1056 cases): CRPS block 4.7813 rel +0.134 % (se 0.041 %)  0-1km +0.077 %  1-5km +0.033 %  5-12km +0.061 %  12-18km +0.305 %
+batch1 u (1056 cases): CRPS block 4.7813 rel +0.531 % (se 0.312 %)  0-1km +0.768 %  1-5km +0.432 %  5-12km +0.487 %  12-18km +0.563 %
+block2 v (1056 cases): CRPS block 4.5633 rel -0.128 % (se 0.260 %)  0-1km +0.182 %  1-5km +0.431 %  5-12km -0.195 %  12-18km -0.438 %
+nocal v (1056 cases): CRPS block 4.5633 rel +0.038 % (se 0.012 %)  0-1km +0.061 %  1-5km +0.052 %  5-12km +0.023 %  12-18km +0.045 %
+batch1 v (1056 cases): CRPS block 4.5633 rel +0.585 % (se 0.316 %)  0-1km +0.575 %  1-5km +0.801 %  5-12km +0.506 %  12-18km +0.582 %
+block2 T (1056 cases): CRPS block 2.0722 rel -0.338 % (se 0.239 %)  0-1km -0.384 %  1-5km -0.258 %  5-12km -0.283 %  12-18km -0.428 %
+nocal T (1056 cases): CRPS block 2.0722 rel -0.349 % (se 0.131 %)  0-1km +0.142 %  1-5km +0.106 %  5-12km +0.125 %  12-18km -1.559 %
+batch1 T (1056 cases): CRPS block 2.0722 rel +0.055 % (se 0.303 %)  0-1km -0.177 %  1-5km +0.043 %  5-12km +0.386 %  12-18km -0.149 %
+RESULT s2.04 batch-1 vs block-199 (1056 cases): FAIL; n=1 latency 92 ms vs budget 250 ms -> P-06 not worth building, keep the padding

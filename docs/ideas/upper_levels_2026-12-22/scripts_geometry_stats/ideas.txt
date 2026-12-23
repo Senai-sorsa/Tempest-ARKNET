@@ -1,0 +1,33 @@
+Ideas written after draw.log and before any test (2026-12-22). n.m = draw number.item. R = reverses an assumption.
+Scores: N new information (0-2), F size of the fault (0-2), M testable in minutes (0-2).
+1.1 Warm bursts near the winter pole as random events in time (rate by date): members draw "event / no event".            N0 F2 M1
+1.2 R: launches are the events: thin the training rows so dates near past warmings are not over-counted.                  N0 F1 M1
+2.1 Generalised-Pareto tails for T, u, v (2-3 numbers), Gaussian body kept: the 1-in-200 values.                          N1 F1 M2
+2.2 R, top down: start tails at 76 km, where waves are largest, and let the tail shape decay downwards.                    N1 F1 M1
+3.1 Climatology by distance from the mean vortex edge (place and date only) for the polar mean.                             N0 F2 M1
+3.2 Two climatologies, inside and outside the mean vortex, blended by the chance of being inside.                         N0 F1 M1
+3.3 The site's own 34 km wind points along the vortex edge: use speed and turning, not u and v (day-of allowed).           N1 F2 M2
+4.1 Number of temperature maxima of the profile as a class (one stratopause, two, none) with its own error table.          N1 F1 M1
+4.2 R: persistence of features of ONE profile (18-34 km) decides how much of it is carried upwards.                       N1 F1 M1
+5.1 Ordering rule: spread must grow with speed and with |two guesses apart|; sorted (isotonic) sd, no functional form.     N1 F2 M2
+5.2 Ordering of mean density by season at every latitude as a check on the served members (quality flag only).            N0 F0 M2
+6.1 Rank link of T, u, v errors in the same member (now independent): joint scores and dynamic pressure.                  N1 F1 M2
+6.2 Rank link between error at 34 km and error above, from real pairs, tail link tested separately.                      N0 F1 M1
+7.1 Vine over levels in order of the strongest link, not height: T at 40-50 with u at 60-70 (thermal wind).                N1 F1 M1
+7.2 R: no height coordinate: variables are the terms of the hydrostatic sum; draw noise on layer thicknesses.              N1 F1 M1
+8.1 Tropical u: field in latitude and date learnt from rocketsondes 1969-78, pooled towards the MLS / MERRA-2 climatology. N2 F2 M2
+8.2 Same for v and for the mid-latitude u bias (F1a too weak or too strong per station).                                  N2 F1 M2
+8.3 R: treat MERRA-2, MLS balance and rockets as three biased sensors with unknown offsets; the mean is what they share.  N2 F2 M1
+9.1 One observation: distance (in error units) of the 18-34 km column from the climatology as a dial for spread.          N1 F2 M2
+9.2 Natural-gradient step from the prior climatology with a single column (Kalman update from one profile).               N0 F1 M2
+10.1 Spread with 5 numbers: |F1a - layer|, wind speed at 34 km, net's own sd, height. For u and v.                         N1 F2 M2
+10.2 The same for T, truth SABER / MLS.                                                                                    N1 F1 M2
+10.3 Mean weight of F1a that depends on |F1a - layer| (trust the net less when it is far from the climatology).           N1 F2 M2
+11.1 Reweight members so that the 34-80 km column mass equals the MSIS/table density at 80 km (from the top down).        N1 F1 M1
+11.2 R: members reweighted to agree with thermal-wind balance (T gradient unknown, so use climatological link).           N0 F1 M0
+12.1 Error ellipse along / across the local 34 km wind instead of east / north.                                           N1 F1 M2
+12.2 Turning of the wind 18-34 km (warm or cold advection) and shear along the flow as a corrector of T and v above 34.   N1 F2 M2
+13.1 Quantile curves from the top down: lower and upper 5 % fitted separately (skewed error).                             N1 F1 M2
+14.1 Mixture of quiet and disturbed winter states by date and latitude (known: two bells give -0.57 %).                   N0 F1 M2
+Batches: new information 8.1 8.3; state-sized spread 10.1 (+9.1 5.1); mean from the frame 12.2 = 3.3 with 10.3; joint noise 12.1 + 6.1; tails 2.1; T spread 10.2.
+Picked: G1 = 10.1 + 9.1, G2 = 8.1, G3 = 12.2 / 3.3, G4 = 12.1 + 6.1, G5 = 2.1, G6 = 10.3.

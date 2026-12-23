@@ -1,0 +1,17 @@
+MERRA-2 levels missing, share by level from 18 km: [0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+ 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+ 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+ 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 5.000e-04
+ 3.580e-02 5.495e-01]
+profiles dropped (missing below 71 km, with neighbour) 0 of 203008
+wavelength: sd of log ratio left after base 0.55, ceiling 0.27
+  below R2 own 0.002 [0.000, 0.003] other -0.000 [-0.001, 0.000] own - other 0.002 [0.000, 0.003]
+  column R2 own 0.014 [0.011, 0.018] other -0.000 [-0.001, 0.000] own - other 0.014 [0.011, 0.018]
+  |lat|>=40: measured log ratio minus base, weakest / strongest fifth of the 40-60 km wind: -0.078 / -0.021 | log size of 6 km differences not shown
+  |lat|<40: measured log ratio minus base, weakest / strongest fifth of the 40-60 km wind: -0.013 / -0.011 | log size of 6 km differences not shown
+direction, balloon 30-34 km, |lat|>=15, 10150 columns: a own +nan other +nan own - other +nan [+nan, +nan]
+direction, balloon 30-34 km, |lat|>=40, 2167 columns: a own +nan other +nan own - other +nan [+nan, +nan]
+direction, balloon 30-34 km, |lat|<15, 2754 columns: a own +0.050 other +0.065 own - other -0.015 [-0.028, -0.001]
+direction, served 40-58 km, |lat|>=15, 10150 columns: a own +nan other +nan own - other +nan [+nan, +nan]
+direction, served 40-58 km, |lat|>=40, 2167 columns: a own +nan other +nan own - other +nan [+nan, +nan]
+direction, served 40-58 km, |lat|<15, 2754 columns: a own +0.061 other +0.059 own - other +0.002 [-0.009, +0.014]

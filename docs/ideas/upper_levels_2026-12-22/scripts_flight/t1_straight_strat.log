@@ -1,0 +1,17 @@
+u v T 
+levels 19 20 21 22 23 24 25 26 27 28 29
+1991 1996 rows with 30 km   11050 | wind line 0.007, T line 0.072, all three 0.001 | wind line by level: 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01
+1997 2002 rows with 30 km   27382 | wind line 0.004, T line 0.072, all three 0.000 | wind line by level: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+2003 2008 rows with 30 km   42062 | wind line 0.003, T line 0.068, all three 0.000 | wind line by level: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+2009 2014 rows with 30 km   53060 | wind line 0.002, T line 0.065, all three 0.000 | wind line by level: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+2015 2018 rows with 30 km   41982 | wind line 0.002, T line 0.065, all three 0.000 | wind line by level: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+2019 2021 rows with 30 km   32712 | wind line 0.002, T line 0.069, all three 0.000 | wind line by level: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+2022 2023 rows with 30 km   24416 | wind line 0.002, T line 0.072, all three 0.000 | wind line by level: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+rms second difference (1 km), wind and T, in levels not filled / all:
+1991 1996 wind 4.66 / 4.64   T 3.25 / 3.13
+1997 2002 wind 5.63 / 5.62   T 3.28 / 3.16
+2003 2008 wind 6.33 / 6.32   T 3.42 / 3.30
+2009 2014 wind 7.09 / 7.08   T 3.56 / 3.44
+2015 2018 wind 7.25 / 7.25   T 3.62 / 3.50
+2019 2021 wind 7.20 / 7.19   T 3.55 / 3.43
+2022 2023 wind 6.79 / 6.79   T 3.46 / 3.33

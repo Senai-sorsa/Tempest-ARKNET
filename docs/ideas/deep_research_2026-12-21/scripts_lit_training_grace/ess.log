@@ -1,0 +1,22 @@
+{'cond': ((667358, 168), 'float32'), 'target': ((667358, 179), 'float32'), 'year': ((667358,), 'int16'), 'fill_top_idx': ((667358, 4), 'int8'), 'row_point': ((667358,), 'int32'), 'row_time': ((667358,), 'datetime64[h]'), 'row_group': ((667358,), 'int16'), 'cond_names': ((168,), '<U16'), 'target_names': ((179,), '<U9'), 'rh_target': ((), '<U3'), 'held_igra': ((0,), 'int32'), 'group_kind': ((), '<U6'), 'correction': ((), '<U195'), 'ple_edges': ((), '<U1722')}
+rows 667358 <=2021 667358 year min/max used 1991 2021 rows <1991: 0
+{1991: 17493, 1992: 16998, 1993: 17140, 1994: 15256, 1995: 18044, 1996: 17408, 1997: 16486, 1998: 17062, 1999: 16943, 2000: 18223, 2001: 18801, 2002: 19678, 2003: 19618, 2004: 20653, 2005: 20387, 2006: 21245, 2007: 21939, 2008: 22811, 2009: 23459, 2010: 23213, 2011: 25090, 2012: 24424, 2013: 24738, 2014: 24810, 2015: 24195, 2016: 27840, 2017: 26787, 2018: 28728, 2019: 27754, 2020: 26787, 2021: 23348}
+ALL sites 854 site-days 667311 days 9693 14d blocks 811 years 31
+targets ['u_sfc10', 'u_d50'] ['v_sfc10', 'v_d50'] ['T_sfc10', 'T_d50']
+group 0: rows 118203 sites 180 site-days 118203 days 4777 years 31 rows/site-day 1.00
+group 1: rows 98352 sites 137 site-days 98320 days 5429 years 31 rows/site-day 1.00
+group 2: rows 199678 sites 249 site-days 199666 days 8221 years 31 rows/site-day 1.00
+group 3: rows 212161 sites 243 site-days 212159 days 6398 years 31 rows/site-day 1.00
+group 4: rows 38964 sites 45 site-days 38963 days 3684 years 31 rows/site-day 1.00
+u500     sd   5.21 site-day icc 0.941 neff 667268  site-14d icc 0.257 neff 513200  site-year icc 0.013 neff 453577  all-day icc 0.017 neff 127346  year icc 0.000 neff 63804
+u3000    sd   6.76 site-day icc 0.950 neff 667267  site-14d icc 0.368 neff 466860  site-year icc 0.014 neff 440417  all-day icc 0.018 neff 118026  year icc 0.000 neff 87546
+u9000    sd  12.87 site-day icc 0.988 neff 667263  site-14d icc 0.388 neff 459232  site-year icc 0.014 neff 440096  all-day icc 0.018 neff 120008  year icc 0.000 neff 67343
+u15000   sd   8.54 site-day icc 0.924 neff 667269  site-14d icc 0.526 neff 413546  site-year icc 0.032 neff 307543  all-day icc 0.032 neff 73557  year icc 0.003 neff 11268
+v500     sd   5.22 site-day icc 0.964 neff 667265  site-14d icc 0.184 neff 549135  site-year icc 0.007 neff 533422  all-day icc 0.010 neff 189105  year icc 0.000 neff 215239
+v3000    sd   6.53 site-day icc 0.975 neff 667264  site-14d icc 0.270 neff 507406  site-year icc 0.009 neff 500862  all-day icc 0.016 neff 135286  year icc 0.000 neff 152538
+v9000    sd  12.88 site-day icc 0.987 neff 667263  site-14d icc 0.266 neff 509194  site-year icc 0.009 neff 504719  all-day icc 0.016 neff 130864  year icc 0.000 neff 201004
+v15000   sd   7.68 site-day icc 0.918 neff 667270  site-14d icc 0.406 neff 452758  site-year icc 0.017 neff 412686  all-day icc 0.018 neff 118436  year icc 0.000 neff 95356
+T500     sd   4.33 site-day icc 0.963 neff 667266  site-14d icc 0.463 neff 433281  site-year icc 0.029 neff 325408  all-day icc 0.068 neff 36526  year icc 0.005 neff 5666
+T3000    sd   3.84 site-day icc 1.000 neff 667262  site-14d icc 0.453 neff 436514  site-year icc 0.020 neff 383742  all-day icc 0.058 neff 42221  year icc 0.006 neff 5159
+T9000    sd   3.22 site-day icc 1.000 neff 667262  site-14d icc 0.452 neff 436974  site-year icc 0.030 neff 321047  all-day icc 0.082 neff 30510  year icc 0.013 neff 2387
+T15000   sd   3.05 site-day icc 1.000 neff 667262  site-14d icc 0.579 neff 398148  site-year icc 0.040 neff 273878  all-day icc 0.046 neff 52766  year icc 0.010 neff 3087

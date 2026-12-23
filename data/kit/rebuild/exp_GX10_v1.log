@@ -1,0 +1,10 @@
+
+== shear03: threshold 0.078197; brute force 1M p = 9.630e-04 +- 3.1e-05 (95 % 9.022e-04..1.024e-03); first 50k 1.200e-03  [41 s]
+  crude     n=4500: mean 1.056e-03 (bias +9.6%), emp sd 4.67e-04, VR vs crude theory    1.0x, own-CI covers truth 19/20, ESS 4500
+  m9        n=4500: mean 9.573e-04 (bias -0.6%), emp sd 1.92e-04, VR vs crude theory    5.8x, own-CI covers truth 16/20, ESS 162
+  subspace  n=4500: mean 1.022e-03 (bias +6.2%), emp sd 8.23e-04, VR vs crude theory    0.3x, own-CI covers truth 13/20, ESS 1597
+
+== qalpha: threshold 6393.1; brute force 1M p = 1.023e-03 +- 3.2e-05 (95 % 9.603e-04..1.086e-03); first 50k 1.120e-03  [36 s]
+  crude     n=4500: mean 1.078e-03 (bias +5.4%), emp sd 4.16e-04, VR vs crude theory    1.3x, own-CI covers truth 19/20, ESS 4500
+  m9        n=4500: mean 9.654e-04 (bias -5.6%), emp sd 3.32e-04, VR vs crude theory    2.1x, own-CI covers truth 15/20, ESS 162
+  subspace  n=4500: mean 1.118e-03 (bias +9.3%), emp sd 8.78e-04, VR vs crude theory    0.3x, own-CI covers truth 16/20, ESS 1258

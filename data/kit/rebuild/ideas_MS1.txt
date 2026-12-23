@@ -1,0 +1,2 @@
+_st1a --conv 64 --init results/MF_global/dp6_A.pt --lr 3e-4
+_st1b --conv 64 --init results/MF_global/dp6_A_st1.pt --lr 3e-4

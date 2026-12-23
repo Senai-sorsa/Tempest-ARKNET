@@ -1,0 +1,26 @@
+PART 1 real sondes 2019: served detail on the sonde's own model-height values / the sonde
+sondes 2183
+  served        100 m  0-2: rms 1.00 peak mean 1.02 peak 95% 1.02 99% 1.06  2-10: rms 1.01 peak mean 1.22 peak 95% 1.39 99% 1.50  10-18: rms 0.97 peak mean 1.10 peak 95% 1.13 99% 1.11
+  served        200 m  0-2: rms 1.02 peak mean 1.01 peak 95% 1.02 99% 1.06  2-10: rms 1.02 peak mean 1.14 peak 95% 1.21 99% 1.30  10-18: rms 0.98 peak mean 1.06 peak 95% 1.07 99% 1.05
+  served        500 m  0-2: rms 0.99 peak mean 1.00 peak 95% 0.97 99% 1.00  2-10: rms 1.00 peak mean 1.04 peak 95% 1.02 99% 0.99  10-18: rms 0.99 peak mean 1.03 peak 95% 0.97 99% 0.97
+  no detail     100 m  0-2: rms 0.81 peak mean 0.85 peak 95% 0.96 99% 0.96  2-10: rms 0.53 peak mean 0.39 peak 95% 0.45 99% 0.45  10-18: rms 0.53 peak mean 0.43 peak 95% 0.49 99% 0.51
+  no detail     200 m  0-2: rms 0.86 peak mean 0.86 peak 95% 0.94 99% 0.95  2-10: rms 0.63 peak mean 0.50 peak 95% 0.55 99% 0.55  10-18: rms 0.59 peak mean 0.52 peak 95% 0.58 99% 0.61
+  no detail     500 m  0-2: rms 0.93 peak mean 0.93 peak 95% 0.94 99% 0.97  2-10: rms 0.82 peak mean 0.85 peak 95% 0.89 99% 0.88  10-18: rms 0.77 peak mean 0.86 peak 95% 0.89 99% 0.92
+PART 2 members + detail / balloons' model-height values + detail, DEV 2022-23
+balloons 689
+  default       100 m  0-2: rms 0.71 peak mean 0.74 peak 95% 0.73 99% 0.73  2-10: rms 0.83 peak mean 0.86 peak 95% 0.89 99% 0.93  10-18: rms 0.76 peak mean 0.76 peak 95% 0.77 99% 0.77
+  default       200 m  0-2: rms 0.69 peak mean 0.68 peak 95% 0.71 99% 0.68  2-10: rms 0.80 peak mean 0.83 peak 95% 0.86 99% 0.91  10-18: rms 0.73 peak mean 0.73 peak 95% 0.73 99% 0.74
+  default       500 m  0-2: rms 0.65 peak mean 0.65 peak 95% 0.69 99% 0.68  2-10: rms 0.71 peak mean 0.72 peak 95% 0.74 99% 0.73  10-18: rms 0.64 peak mean 0.68 peak 95% 0.68 99% 0.66
+     detail size against reference by band: 0-2 0.93 2-10 0.92 10-18 0.88
+  recipe_raw    100 m  0-2: rms 1.01 peak mean 0.92 peak 95% 0.94 99% 0.97  2-10: rms 1.01 peak mean 0.97 peak 95% 1.00 99% 0.96  10-18: rms 0.98 peak mean 0.93 peak 95% 0.97 99% 1.00
+  recipe_raw    200 m  0-2: rms 1.03 peak mean 0.93 peak 95% 0.99 99% 0.99  2-10: rms 1.01 peak mean 0.96 peak 95% 0.99 99% 0.97  10-18: rms 0.98 peak mean 0.92 peak 95% 0.98 99% 1.02
+  recipe_raw    500 m  0-2: rms 1.04 peak mean 0.96 peak 95% 1.03 99% 1.09  2-10: rms 1.02 peak mean 0.92 peak 95% 0.96 99% 0.97  10-18: rms 0.99 peak mean 0.92 peak 95% 1.03 99% 1.11
+     detail size against reference by band: 0-2 1.01 2-10 1.00 10-18 0.98
+  recipe        100 m  0-2: rms 1.00 peak mean 0.91 peak 95% 0.91 99% 0.99  2-10: rms 1.01 peak mean 0.98 peak 95% 1.01 99% 1.02  10-18: rms 0.99 peak mean 0.98 peak 95% 0.99 99% 0.98
+  recipe        200 m  0-2: rms 1.03 peak mean 0.92 peak 95% 0.97 99% 1.00  2-10: rms 1.01 peak mean 0.97 peak 95% 1.00 99% 1.05  10-18: rms 0.99 peak mean 0.99 peak 95% 0.99 99% 1.01
+  recipe        500 m  0-2: rms 1.03 peak mean 0.95 peak 95% 1.02 99% 1.11  2-10: rms 1.02 peak mean 0.94 peak 95% 0.97 99% 1.00  10-18: rms 0.98 peak mean 1.00 peak 95% 1.03 99% 1.08
+     detail size against reference by band: 0-2 1.01 2-10 0.99 10-18 0.99
+  snap          100 m  0-2: rms 1.02 peak mean 0.92 peak 95% 0.92 99% 1.03  2-10: rms 1.02 peak mean 0.98 peak 95% 1.01 99% 1.01  10-18: rms 1.00 peak mean 1.00 peak 95% 1.01 99% 1.02
+  snap          200 m  0-2: rms 1.04 peak mean 0.93 peak 95% 1.00 99% 0.98  2-10: rms 1.02 peak mean 0.98 peak 95% 1.03 99% 1.04  10-18: rms 1.00 peak mean 1.00 peak 95% 1.02 99% 1.07
+  snap          500 m  0-2: rms 1.05 peak mean 0.95 peak 95% 1.05 99% 1.13  2-10: rms 1.03 peak mean 0.94 peak 95% 0.99 99% 1.03  10-18: rms 0.99 peak mean 1.01 peak 95% 1.05 99% 1.16
+     detail size against reference by band: 0-2 1.00 2-10 1.00 10-18 1.00

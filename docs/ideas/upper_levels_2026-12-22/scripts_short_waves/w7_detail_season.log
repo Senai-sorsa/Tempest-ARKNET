@@ -1,0 +1,24 @@
+flights 22933 paired 22905
+served heights km [36.21 56.5  76.92] | wind check, median |difference| 0.866
+served rows 20048 matched 20048
+fold 0 patch 0.58 s at 41/51/61 km by belt [[1.64, 1.64, 1.69, 1.83, 1.69, 1.79, 2.85, 1.9, 2.49], [1.96, 1.99, 1.68, 2.15, 2.18, 2.12, 4.04, 2.66, 3.18], [2.27, 2.44, 2.1, 2.67, 3.07, 2.67, 4.27, 3.71, 4.05]]
+fold 1 patch 0.57 s at 41/51/61 km by belt [[1.66, 1.68, 1.74, 1.89, 1.74, 1.87, 3.09, 2.03, 2.62], [2.14, 1.95, 1.67, 2.23, 2.27, 2.24, 4.4, 2.9, 3.5], [2.43, 2.59, 2.26, 2.79, 3.22, 2.81, 4.53, 4.19, 4.39]]
+fold 2 patch 0.61 s at 41/51/61 km by belt [[1.65, 1.72, 1.74, 1.73, 1.59, 1.7, 2.98, 2.04, 2.6], [1.97, 2.1, 1.73, 2.04, 2.01, 1.98, 4.5, 2.76, 3.53], [2.27, 2.59, 2.2, 2.58, 2.91, 2.58, 4.77, 3.95, 4.45]]
+fold 3 patch 0.59 s at 41/51/61 km by belt [[1.7, 1.73, 1.76, 1.82, 1.68, 1.78, 2.54, 1.6, 2.15], [2.09, 2.12, 1.78, 2.14, 2.17, 2.12, 3.77, 2.36, 3.01], [2.42, 2.66, 2.28, 2.66, 3.07, 2.67, 3.79, 3.06, 3.69]]
+fold 4 patch 0.58 s at 41/51/61 km by belt [[1.79, 1.91, 1.86, 1.86, 1.79, 1.81, 2.57, 1.79, 2.37], [2.23, 2.33, 1.93, 2.21, 2.27, 2.16, 3.25, 2.48, 2.88], [2.63, 2.94, 2.49, 2.62, 3.15, 2.63, 4.07, 3.61, 3.93]]
+36-40 km u: 1 km step CRPS  -1.23 % [ -1.67,  -0.81] | odd-height CRPS  -0.69 % [ -0.82,  -0.57] | 90 % range of the step 0.77 -> 0.87 | seen/drawn |r| 50/90/99 % 1.00 0.95 0.93
+36-40 km v: 1 km step CRPS -10.15 % [-10.64,  -9.65] | odd-height CRPS  -3.81 % [ -4.14,  -3.48] | 90 % range of the step 0.41 -> 0.73 | seen/drawn |r| 50/90/99 % 1.11 1.02 1.04
+40-64 km u: 1 km step CRPS  -2.66 % [ -3.33,  -1.93] | odd-height CRPS  -0.71 % [ -0.87,  -0.55] | 90 % range of the step 0.72 -> 0.84 | seen/drawn |r| 50/90/99 % 0.99 1.00 1.04
+40-64 km v: 1 km step CRPS -12.93 % [-13.41, -12.48] | odd-height CRPS  -4.04 % [ -4.37,  -3.75] | 90 % range of the step 0.29 -> 0.66 | seen/drawn |r| 50/90/99 % 1.06 1.02 1.03
+40-50 km u: 1 km step CRPS  -1.90 % [ -2.49,  -1.34] | odd-height CRPS  -0.64 % [ -0.77,  -0.52] | 90 % range of the step 0.75 -> 0.85 | seen/drawn |r| 50/90/99 % 1.02 1.02 1.04
+40-50 km v: 1 km step CRPS -12.41 % [-12.97, -11.86] | odd-height CRPS  -4.37 % [ -4.77,  -3.98] | 90 % range of the step 0.30 -> 0.67 | seen/drawn |r| 50/90/99 % 1.13 1.08 1.07
+50-64 km u: 1 km step CRPS  -3.21 % [ -3.99,  -2.46] | odd-height CRPS  -0.77 % [ -0.98,  -0.59] | 90 % range of the step 0.70 -> 0.82 | seen/drawn |r| 50/90/99 % 1.01 1.04 1.09
+50-64 km v: 1 km step CRPS -13.31 % [-13.73, -12.85] | odd-height CRPS  -3.80 % [ -4.13,  -3.50] | 90 % range of the step 0.27 -> 0.65 | seen/drawn |r| 50/90/99 % 1.05 1.03 1.06
+64-68 km u: 1 km step CRPS  -5.03 % [ -6.26,  -3.90] | odd-height CRPS  -1.13 % [ -1.56,  -0.76] | 90 % range of the step 0.62 -> 0.77 | seen/drawn |r| 50/90/99 % 1.03 0.95 1.18
+64-68 km v: 1 km step CRPS -13.73 % [-14.49, -12.99] | odd-height CRPS  -5.43 % [ -6.04,  -4.81] | 90 % range of the step 0.21 -> 0.59 | seen/drawn |r| 50/90/99 % 1.08 0.96 1.08
+36-40 km line: size of the 1 km wind vector step, drawn / seen at 50/90/99/99.9 %: 0.75 1.01 1.13 1.06 | seen [ 4.   8.5 15.4 25.8]
+36-40 km detail: size of the 1 km wind vector step, drawn / seen at 50/90/99/99.9 %: 1.03 1.19 1.24 1.13 | seen [ 4.   8.5 15.4 25.8]
+40-50 km line: size of the 1 km wind vector step, drawn / seen at 50/90/99/99.9 %: 0.65 0.91 0.99 0.86 | seen [ 4.8 10.4 19.5 34.5]
+40-50 km detail: size of the 1 km wind vector step, drawn / seen at 50/90/99/99.9 %: 0.95 1.09 1.10 0.93 | seen [ 4.8 10.4 19.5 34.5]
+50-64 km line: size of the 1 km wind vector step, drawn / seen at 50/90/99/99.9 %: 0.56 0.75 0.77 0.58 | seen [ 6.  14.2 28.  54.9]
+50-64 km detail: size of the 1 km wind vector step, drawn / seen at 50/90/99/99.9 %: 0.92 0.96 0.91 0.68 | seen [ 6.  14.2 28.  54.9]

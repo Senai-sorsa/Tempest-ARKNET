@@ -1,0 +1,114 @@
+DEV cases 1056 members 100
+var band | arm crps, % vs base [95% station CI], err/spread, spread, bias(obs-mean)
+u 0-1 base 2.689 ratio 1.040 sd 4.92 bias +0.08
+      100: 2.566 -4.5% [-6.7,-2.5] ratio 1.007 sd 4.99 bias +0.07
+      200: 2.559 -4.8% [-6.8,-2.9] ratio 1.003 sd 5.00 bias +0.04
+      300: 2.563 -4.7% [-6.7,-2.7] ratio 1.003 sd 5.01 bias +0.09
+      b16_100: 2.546 -5.3% [-7.3,-3.5] ratio 0.996 sd 5.01 bias +0.04
+      sb4_ee: 2.604 -3.2% [-5.2,-1.2] ratio 0.977 sd 5.18 bias +0.03
+u 1-5 base 3.693 ratio 0.974 sd 6.99 bias +0.27
+      100: 3.620 -2.1% [-3.1,-1.2] ratio 0.993 sd 6.77 bias +0.15
+      200: 3.625 -1.9% [-3.0,-0.9] ratio 0.995 sd 6.76 bias +0.16
+      300: 3.629 -1.8% [-3.0,-0.7] ratio 0.997 sd 6.76 bias +0.24
+      b16_100: 3.603 -2.5% [-3.7,-1.5] ratio 0.985 sd 6.79 bias +0.18
+      sb4_ee: 3.654 -1.0% [-1.9,-0.2] ratio 0.955 sd 7.09 bias +0.22
+u 5-12 base 6.325 ratio 1.006 sd 11.62 bias +0.84
+      100: 6.259 -1.0% [-2.2,+0.1] ratio 1.034 sd 11.22 bias +0.52
+      200: 6.258 -1.1% [-2.3,+0.1] ratio 1.031 sd 11.24 bias +0.60
+      300: 6.257 -1.1% [-2.2,+0.2] ratio 1.029 sd 11.26 bias +0.71
+      b16_100: 6.221 -1.6% [-2.9,-0.6] ratio 1.014 sd 11.37 bias +0.57
+      sb4_ee: 6.295 -0.4% [-1.4,+0.4] ratio 0.998 sd 11.67 bias +0.56
+u 12-18 base 4.946 ratio 0.986 sd 9.31 bias +0.96
+      100: 4.933 -0.3% [-1.1,+0.5] ratio 1.063 sd 8.56 bias +0.72
+      200: 4.931 -0.4% [-1.1,+0.4] ratio 1.061 sd 8.59 bias +0.81
+      300: 4.937 -0.2% [-1.0,+0.6] ratio 1.060 sd 8.60 bias +0.85
+      b16_100: 4.880 -1.4% [-2.2,-0.6] ratio 1.028 sd 8.80 bias +0.81
+      sb4_ee: 4.940 -0.1% [-1.3,+0.9] ratio 0.978 sd 9.38 bias +0.54
+v 0-1 base 2.580 ratio 1.074 sd 4.62 bias -0.06
+      100: 2.512 -2.6% [-4.3,-1.1] ratio 1.020 sd 4.76 bias -0.04
+      200: 2.513 -2.6% [-4.4,-1.1] ratio 1.020 sd 4.75 bias -0.03
+      300: 2.511 -2.7% [-4.3,-1.1] ratio 1.018 sd 4.76 bias -0.03
+      b16_100: 2.518 -2.4% [-4.0,-0.9] ratio 1.016 sd 4.79 bias -0.04
+      sb4_ee: 2.541 -1.5% [-2.5,-0.5] ratio 0.994 sd 4.92 bias -0.01
+v 1-5 base 3.604 ratio 1.007 sd 6.70 bias -0.10
+      100: 3.598 -0.1% [-1.0,+0.7] ratio 1.023 sd 6.58 bias -0.18
+      200: 3.603 +0.0% [-0.8,+0.7] ratio 1.021 sd 6.60 bias -0.17
+      300: 3.597 -0.2% [-1.0,+0.6] ratio 1.020 sd 6.60 bias -0.17
+      b16_100: 3.593 -0.3% [-1.2,+0.7] ratio 1.023 sd 6.58 bias -0.15
+      sb4_ee: 3.598 -0.2% [-1.0,+0.7] ratio 0.986 sd 6.80 bias -0.19
+v 5-12 base 6.040 ratio 0.974 sd 11.69 bias -0.21
+      100: 6.065 +0.4% [-0.6,+1.4] ratio 1.014 sd 11.26 bias -0.30
+      200: 6.080 +0.7% [-0.2,+1.6] ratio 1.011 sd 11.31 bias -0.30
+      300: 6.070 +0.5% [-0.5,+1.5] ratio 1.013 sd 11.31 bias -0.25
+      b16_100: 6.072 +0.5% [-0.6,+1.7] ratio 1.002 sd 11.39 bias -0.26
+      sb4_ee: 6.052 +0.2% [-0.6,+1.1] ratio 0.969 sd 11.74 bias -0.29
+v 12-18 base 4.786 ratio 0.980 sd 9.25 bias -0.22
+      100: 4.799 +0.3% [-0.3,+0.9] ratio 1.076 sd 8.41 bias -0.24
+      200: 4.788 +0.1% [-0.5,+0.8] ratio 1.065 sd 8.49 bias -0.26
+      300: 4.803 +0.4% [-0.3,+1.0] ratio 1.075 sd 8.44 bias -0.20
+      b16_100: 4.805 +0.4% [-0.4,+1.2] ratio 1.062 sd 8.54 bias -0.22
+      sb4_ee: 4.779 -0.0% [-0.8,+0.8] ratio 0.972 sd 9.32 bias -0.32
+T 0-1 base 2.098 ratio 0.991 sd 4.15 bias +0.07
+      100: 1.995 -4.9% [-7.3,-2.6] ratio 0.977 sd 4.01 bias -0.02
+      200: 1.988 -5.2% [-7.8,-3.0] ratio 0.970 sd 4.02 bias +0.00
+      300: 1.990 -5.2% [-7.8,-2.8] ratio 0.978 sd 4.00 bias +0.02
+      b16_100: 2.012 -4.1% [-6.8,-1.8] ratio 0.981 sd 4.03 bias -0.00
+      sb4_ee: 2.037 -2.9% [-4.7,-1.3] ratio 0.980 sd 4.09 bias -0.00
+T 1-5 base 1.994 ratio 0.987 sd 3.83 bias +0.01
+      100: 1.946 -2.4% [-4.1,-0.9] ratio 0.992 sd 3.72 bias -0.02
+      200: 1.943 -2.6% [-4.5,-0.9] ratio 0.988 sd 3.72 bias +0.01
+      300: 1.948 -2.3% [-4.0,-0.7] ratio 0.991 sd 3.73 bias -0.00
+      b16_100: 1.953 -2.1% [-3.9,-0.4] ratio 0.982 sd 3.77 bias -0.02
+      sb4_ee: 1.978 -0.8% [-2.3,+0.5] ratio 0.969 sd 3.89 bias -0.06
+T 5-12 base 1.947 ratio 1.026 sd 3.58 bias -0.15
+      100: 1.913 -1.8% [-2.9,-0.8] ratio 1.006 sd 3.59 bias -0.13
+      200: 1.924 -1.2% [-2.4,-0.2] ratio 1.011 sd 3.58 bias -0.11
+      300: 1.920 -1.4% [-2.4,-0.4] ratio 1.010 sd 3.58 bias -0.13
+      b16_100: 1.927 -1.1% [-2.0,-0.1] ratio 1.001 sd 3.63 bias -0.14
+      sb4_ee: 1.947 -0.0% [-0.7,+0.7] ratio 1.004 sd 3.66 bias -0.17
+T 12-18 base 1.848 ratio 1.029 sd 3.39 bias -0.15
+      100: 1.869 +1.2% [+0.4,+2.0] ratio 1.116 sd 3.14 bias -0.08
+      200: 1.870 +1.2% [+0.5,+1.7] ratio 1.123 sd 3.12 bias -0.08
+      300: 1.868 +1.2% [+0.4,+1.9] ratio 1.125 sd 3.12 bias -0.06
+      b16_100: 1.858 +0.5% [-0.4,+1.5] ratio 1.043 sd 3.36 bias -0.13
+      sb4_ee: 1.859 +0.5% [-0.6,+1.8] ratio 1.058 sd 3.32 bias -0.10
+
+fine-tuned s100: training years 2019-21 (b5) vs DEV: err/spread by height, T then u
+T 10 | b5 ft 1.001 (bias -0.28 sd 4.11 n 1538) | DEV ft 0.974 (bias -0.28 sd 4.12 n 1055) | DEV base 0.979 (bias -0.14 sd 4.32 n 1055)
+T 500 | b5 ft 1.026 (bias -0.03 sd 3.89 n 1538) | DEV ft 1.030 (bias -0.06 sd 3.90 n 1056) | DEV base 1.053 (bias -0.01 sd 3.97 n 1056)
+T 1500 | b5 ft 1.037 (bias +0.13 sd 3.88 n 1538) | DEV ft 0.989 (bias +0.12 sd 3.87 n 1056) | DEV base 0.975 (bias +0.13 sd 4.03 n 1056)
+T 5000 | b5 ft 1.026 (bias -0.06 sd 3.75 n 1479) | DEV ft 0.999 (bias -0.17 sd 3.72 n 1035) | DEV base 1.014 (bias -0.15 sd 3.75 n 1035)
+T 9000 | b5 ft 1.018 (bias -0.20 sd 3.35 n 1506) | DEV ft 1.024 (bias -0.14 sd 3.34 n 1040) | DEV base 1.056 (bias -0.18 sd 3.30 n 1040)
+T 11000 | b5 ft 1.007 (bias -0.11 sd 3.68 n 1537) | DEV ft 1.028 (bias -0.15 sd 3.68 n 1056) | DEV base 1.067 (bias -0.24 sd 3.60 n 1056)
+T 12000 | b5 ft 0.999 (bias -0.00 sd 3.73 n 1536) | DEV ft 1.019 (bias -0.07 sd 3.72 n 1054) | DEV base 1.044 (bias -0.16 sd 3.65 n 1054)
+T 14000 | b5 ft 1.130 (bias -0.20 sd 2.91 n 1308) | DEV ft 1.144 (bias -0.08 sd 2.91 n 926) | DEV base 1.021 (bias -0.15 sd 3.24 n 926)
+T 16000 | b5 ft 1.169 (bias +0.04 sd 3.05 n 1332) | DEV ft 1.131 (bias +0.05 sd 3.03 n 943) | DEV base 1.011 (bias -0.01 sd 3.38 n 943)
+T 17000 | b5 ft 1.223 (bias -0.29 sd 3.03 n 1365) | DEV ft 1.211 (bias -0.17 sd 3.02 n 953) | DEV base 1.064 (bias -0.24 sd 3.42 n 953)
+T 18000 | b5 ft 1.155 (bias -0.33 sd 3.25 n 1324) | DEV ft 1.106 (bias -0.08 sd 3.24 n 934) | DEV base 0.987 (bias -0.15 sd 3.62 n 934)
+u 10 | b5 ft 0.948 (bias -0.09 sd 3.72 n 1535) | DEV ft 1.044 (bias +0.02 sd 3.70 n 1055) | DEV base 1.101 (bias +0.09 sd 3.62 n 1055)
+u 500 | b5 ft 0.964 (bias -0.31 sd 5.81 n 1538) | DEV ft 0.989 (bias +0.10 sd 5.74 n 1056) | DEV base 1.035 (bias +0.03 sd 5.53 n 1056)
+u 1500 | b5 ft 0.949 (bias -0.44 sd 6.30 n 1537) | DEV ft 0.960 (bias +0.07 sd 6.26 n 1056) | DEV base 0.978 (bias +0.20 sd 6.24 n 1056)
+u 5000 | b5 ft 1.022 (bias -0.54 sd 8.45 n 1497) | DEV ft 1.036 (bias +0.34 sd 8.38 n 1037) | DEV base 0.978 (bias +0.44 sd 8.98 n 1037)
+u 9000 | b5 ft 1.055 (bias -0.61 sd 12.36 n 1493) | DEV ft 1.029 (bias +0.55 sd 12.34 n 1040) | DEV base 1.018 (bias +0.96 sd 12.62 n 1040)
+u 11000 | b5 ft 1.016 (bias -0.41 sd 12.36 n 1537) | DEV ft 1.002 (bias +0.60 sd 12.37 n 1056) | DEV base 1.025 (bias +1.06 sd 12.18 n 1056)
+u 12000 | b5 ft 1.070 (bias -0.15 sd 11.08 n 1537) | DEV ft 1.064 (bias +0.73 sd 11.09 n 1056) | DEV base 1.029 (bias +1.12 sd 11.58 n 1056)
+u 14000 | b5 ft 1.169 (bias +0.31 sd 8.59 n 1476) | DEV ft 1.133 (bias +0.54 sd 8.62 n 1020) | DEV base 0.979 (bias +0.81 sd 10.06 n 1020)
+u 16000 | b5 ft 1.036 (bias +0.53 sd 7.83 n 1483) | DEV ft 0.976 (bias +0.84 sd 7.87 n 1017) | DEV base 0.947 (bias +1.04 sd 8.19 n 1017)
+u 17000 | b5 ft 1.034 (bias +0.28 sd 7.28 n 1477) | DEV ft 0.965 (bias +0.71 sd 7.26 n 1018) | DEV base 0.934 (bias +0.84 sd 7.57 n 1018)
+u 18000 | b5 ft 0.965 (bias -0.34 sd 7.46 n 1438) | DEV ft 0.899 (bias +0.34 sd 7.44 n 1005) | DEV base 0.856 (bias +0.45 sd 7.81 n 1005)
+
+DEV T 12-18 km z^2 split: zone x season x year cell-mean part (noise-corrected) of the band-mean error
+base n 769 MSE 7.04 mean var 7.50 ratio 0.969; within-cell var 6.96 (ratio 0.963); slow part 0.09 = 1% of MSE; cells 48
+   zone -90 n 56 ratio 0.894 bias -0.82 sd 3.70
+   zone -60 n 106 ratio 1.038 bias -0.08 sd 3.14
+   zone -30 n 155 ratio 0.887 bias -0.01 sd 1.92
+   zone 0 n 164 ratio 0.666 bias -0.26 sd 1.84
+   zone 30 n 159 ratio 1.019 bias -0.25 sd 2.69
+   zone 60 n 129 ratio 1.033 bias +0.31 sd 3.60
+ft n 769 MSE 7.09 mean var 5.83 ratio 1.103; within-cell var 7.00 (ratio 1.096); slow part 0.09 = 1% of MSE; cells 48
+   zone -90 n 56 ratio 1.078 bias -0.85 sd 3.04
+   zone -60 n 106 ratio 1.165 bias +0.02 sd 2.79
+   zone -30 n 155 ratio 0.982 bias +0.09 sd 1.83
+   zone 0 n 164 ratio 0.715 bias -0.15 sd 1.76
+   zone 30 n 159 ratio 1.077 bias -0.15 sd 2.51
+   zone 60 n 129 ratio 1.277 bias +0.32 sd 2.94

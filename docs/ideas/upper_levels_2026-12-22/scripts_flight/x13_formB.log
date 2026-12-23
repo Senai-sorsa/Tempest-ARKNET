@@ -1,0 +1,7 @@
+cases 875 stations 44 form ['k15f', '.25', '.75', '0']
+  calm, T rise > 2 K                 share seen 0.082 members before 0.020 after 0.034; Brier -4.79 % [-7.07, -2.79]
+  calm, T rise > 4 K                 share seen 0.046 members before 0.008 after 0.016; Brier -4.50 % [-6.93, -2.35]
+  low shear > 8, T rise > 2 K        share seen 0.013 members before 0.018 after 0.012; Brier -3.33 % [-11.06, -0.49]
+  300-1000 m shear > 8, T rise > 0   share seen 0.031 members before 0.029 after 0.026; Brier +0.51 % [-1.33, +2.31]
+  windy 10 m and cold                share seen 0.009 members before 0.027 after 0.021; Brier -5.40 % [-13.30, +0.01]
+mean change -3.50 % PASS

@@ -1,0 +1,19 @@
+f1a_train selftest ok
+train years [1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019] (1252654 cols), check years [2020, 2021] (86380 cols)
+bars done 69 s
+  epoch 1/12 train crps(std) 0.4434 check 0.4278
+  epoch 2/12 train crps(std) 0.4084 check 0.4160
+  epoch 3/12 train crps(std) 0.3988 check 0.4138
+  epoch 4/12 train crps(std) 0.3934 check 0.4114
+  epoch 5/12 train crps(std) 0.3897 check 0.4102
+  epoch 6/12 train crps(std) 0.3870 check 0.4088
+  epoch 7/12 train crps(std) 0.3848 check 0.4087
+  epoch 8/12 train crps(std) 0.3830 check 0.4084
+  epoch 9/12 train crps(std) 0.3816 check 0.4088
+  epoch 10/12 train crps(std) 0.3806 check 0.4077
+  epoch 11/12 train crps(std) 0.3799 check 0.4074
+  epoch 12/12 train crps(std) 0.3795 check 0.4074
+relax: T 36-50 3.18/2.42 50-64 3.78/2.83 66-76 4.59/3.32  U 36-50 10.24/7.73 50-64 14.95/10.92 66-76 13.18/9.49  V 36-50 5.32/4.00 50-64 8.83/6.46 66-76 9.89/7.13
+ridge: T 36-50 3.34/2.55 50-64 4.16/3.10 66-76 5.59/4.01  U 36-50 9.65/7.21 50-64 14.43/10.52 66-76 12.54/8.99  V 36-50 5.28/4.01 50-64 8.76/6.41 66-76 9.70/6.99
+net: T 36-50 2.48/1.76 50-64 3.16/2.25 66-76 3.92/2.79  U 36-50 6.97/4.97 50-64 11.81/8.41 66-76 10.43/7.41  V 36-50 4.10/2.93 50-64 6.77/4.84 66-76 7.89/5.62
+wrote data/kit/v3/f1a/f1a_s23_c.json, models/global/f1a/f1a_s23_c.pt (1272 s)

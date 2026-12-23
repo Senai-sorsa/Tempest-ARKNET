@@ -1,0 +1,19 @@
+v3_flow_refiner selftest ok
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_flow_refiner.py", line 190, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_flow_refiner.py", line 186, in main
+    apply(base, int(arg("--steps-ode", "4")), arg("--tag", ""), arg("--bench", base))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_flow_refiner.py", line 152, in apply
+    ck = torch.load(os.path.join(ROOT, "models", "rebuild", f"frf_{base}{tag}.pt"), weights_only=False)
+  File "C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\torch\serialization.py", line 1530, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\torch\serialization.py", line 795, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\torch\serialization.py", line 776, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Senai\\Tempest-ARKNET\\models\\rebuild\\frf_gxs_lr4nf_s100c.pt'

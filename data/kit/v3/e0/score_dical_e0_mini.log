@@ -1,0 +1,51 @@
+
+### V3 E: e0_mini_dical vs e0_mini - DEV 2022-23  (n = 1056)
+
+             metric  e0_mini  e0_mini_dical
+      crps u 0-1 km    2.712      -0.0% tie
+      crps u 1-5 km    3.705      +0.0% tie
+     crps u 5-12 km    6.383      +0.0% tie
+    crps u 12-18 km    5.028      +0.0% tie
+            vario u  122.197   -0.1% better
+      crps v 0-1 km    2.618      -0.0% tie
+      crps v 1-5 km    3.626      -0.0% tie
+     crps v 5-12 km    6.080      +0.0% tie
+    crps v 12-18 km    4.812      +0.0% tie
+            vario v  110.912   -0.1% better
+      crps T 0-1 km    2.119    +550.2% tie
+      crps T 1-5 km    2.015  +369.9% worse
+     crps T 5-12 km    1.968      +0.0% tie
+    crps T 12-18 km    1.904      +0.0% tie
+            vario T   35.716   +4539.3% tie
+          minT_5_18    1.962      +0.0% tie
+        jetmax_5_16    6.004      +0.0% tie
+         ushear_0_1    2.814   -0.2% better
+         vshear_0_1    2.738   -0.4% better
+        bwind u low    2.759    +0.1% worse
+       bwind u high    3.597      +0.0% tie
+        bwind v low    2.759      +0.0% tie
+       bwind v high    3.483      +0.0% tie
+  tw spd>q90 0-1 km    0.278    +3.5% worse
+  tw spd>q90 1-5 km    0.360    +0.7% worse
+ tw spd>q90 5-12 km    0.630      +0.0% tie
+tw spd>q90 12-18 km    0.527      +0.0% tie
+    tw T>q90 0-1 km    0.215 +2705.0% worse
+    tw T>q90 1-5 km    0.184 +1865.1% worse
+   tw T>q90 5-12 km    0.182      +0.0% tie
+  tw T>q90 12-18 km    0.169      +0.0% tie
+    tw T<q10 0-1 km    0.250   +2336.0% tie
+    tw T<q10 1-5 km    0.232 +1732.7% worse
+   tw T<q10 5-12 km    0.189      +0.0% tie
+  tw T<q10 12-18 km    0.195      +0.0% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            e0_mini  e0_mini_dical
+miss5-95 u    0.122          0.119
+miss1-99 u    0.040          0.039
+miss5-95 v    0.124          0.118
+miss1-99 v    0.041          0.038
+miss5-95 T    0.116          0.115
+miss1-99 T    0.036          0.036
+RESULT e0_mini_dical: worse ['crps T 1-5 km +369.9%', 'tw spd>q90 0-1 km +3.5%', 'tw spd>q90 1-5 km +0.7%', 'tw T>q90 0-1 km +2705.0%', 'tw T>q90 1-5 km +1865.1%', 'tw T<q10 1-5 km +1732.7%'], target better ['vario u -0.1%', 'vario v -0.1%']
+DONE e0_mini_dical FAIL

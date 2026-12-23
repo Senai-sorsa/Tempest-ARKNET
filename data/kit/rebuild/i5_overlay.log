@@ -1,0 +1,2 @@
+wrote data/train/rebuild_g4v3_1M_vfad_of.npz: 999598 rows + ['of_c', 'of_s']; mean [1.3029312 0.3462812], sd [17.264765 16.999838], |w|>10 m share 0.260
+wrote data/train/rebuild_balloon_ft_uvrh_of.npz: 667358 rows + ['of_c', 'of_s']; mean [1.4677064  0.28717986], sd [13.667181 14.612609], |w|>10 m share 0.331

@@ -1,0 +1,4 @@
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\sb_t59_T12.npz: T above 12000 m (12 levels) from t46c_wind_half, rest from t59p_uvrh
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\sb_s100_T12.npz: T above 12000 m (12 levels) from t46c_wind_half, rest from t59p_uvrh_s100
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\sb_i9_T12.npz: T above 12000 m (12 levels) from i9_base, rest from i9_ft
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\sb_t59_T10.npz: T above 10000 m (16 levels) from t46c_wind_half, rest from t59p_uvrh

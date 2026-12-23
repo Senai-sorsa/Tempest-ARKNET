@@ -1,0 +1,17 @@
+== br13b_p100.pt on mfg_rows_p100_lag.npz, val 2021, n = 30000
+  u    0.0- 1.0 km  slope 1.12  cov80 0.796  rmse/sd d1 1.06 d5 1.06 d10 1.10  all 1.09
+  u    1.0- 5.0 km  slope 1.13  cov80 0.793  rmse/sd d1 1.03 d5 1.06 d10 1.11  all 1.10
+  u    5.0-12.0 km  slope 1.11  cov80 0.796  rmse/sd d1 1.00 d5 1.07 d10 1.09  all 1.09
+  u   12.0-30.0 km  slope 1.10  cov80 0.793  rmse/sd d1 1.02 d5 1.07 d10 1.10  all 1.07
+  v    0.0- 1.0 km  slope 1.12  cov80 0.794  rmse/sd d1 1.06 d5 1.06 d10 1.09  all 1.10
+  v    1.0- 5.0 km  slope 1.12  cov80 0.791  rmse/sd d1 1.04 d5 1.10 d10 1.10  all 1.10
+  v    5.0-12.0 km  slope 1.13  cov80 0.798  rmse/sd d1 1.00 d5 1.06 d10 1.10  all 1.10
+  v   12.0-30.0 km  slope 1.13  cov80 0.790  rmse/sd d1 1.05 d5 1.07 d10 1.12  all 1.08
+  T    0.0- 1.0 km  slope 1.15  cov80 0.787  rmse/sd d1 1.07 d5 1.10 d10 1.13  all 1.12
+  T    1.0- 5.0 km  slope 1.12  cov80 0.783  rmse/sd d1 1.07 d5 1.09 d10 1.10  all 1.11
+  T    5.0-12.0 km  slope 1.09  cov80 0.797  rmse/sd d1 1.01 d5 1.05 d10 1.08  all 1.07
+  T   12.0-30.0 km  slope 1.10  cov80 0.782  rmse/sd d1 1.09 d5 1.10 d10 1.10  all 1.08
+  RH   0.0- 1.0 km  slope 1.06  cov80 0.791  rmse/sd d1 1.08 d5 1.12 d10 1.06  all 1.08
+  RH   1.0- 5.0 km  slope 0.92  cov80 0.803  rmse/sd d1 1.20 d5 1.13 d10 0.96  all 1.04
+  RH   5.0-12.0 km  slope 0.86  cov80 0.814  rmse/sd d1 1.61 d5 1.16 d10 0.94  all 1.03
+  RH  12.0-30.0 km  slope 0.99  cov80 0.812  rmse/sd d1 0.85 d5 1.49 d10 1.00  all 1.05

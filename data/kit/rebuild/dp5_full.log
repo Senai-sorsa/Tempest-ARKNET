@@ -1,0 +1,46 @@
+selfcheck ok
+bucharest: lat 44.34 lon 26.01 alt 77 m, 80 cases, clim ref ROM00015420 19 km
+cabauw: lat 51.97 lon 4.93 alt -1 m, 80 cases, clim ref NLM00006260 23 km
+chilbolton: lat 51.14 lon -1.44 alt 85 m, 80 cases, clim ref UKM00003743 26 km
+eriswil: lat 47.07 lon 7.87 alt 921 m, 80 cases, clim ref SZM00006610 76 km
+granada: lat 37.16 lon -3.61 alt 680 m, 80 cases, clim ref - nan km
+hyytiala: lat 61.84 lon 24.29 alt 150 m, 80 cases, clim ref FIM00002963 122 km
+juelich: lat 50.91 lon 6.41 alt 111 m, 40 cases, clim ref GMM00010410 67 km
+kenttarova: lat 67.99 lon 24.24 alt 345 m, 80 cases, clim ref FIM00002836 122 km
+leipzig: lat 51.35 lon 12.44 alt 126 m, 80 cases, clim ref GMM00010393 150 km
+leipzig-lim: lat 51.33 lon 12.39 alt 126 m, 80 cases, clim ref GMM00010393 154 km
+lindenberg: 31 files, skipped
+mindelo: lat 16.88 lon -25.00 alt 13 m, 80 cases, clim ref - nan km
+palaiseau: lat 48.72 lon 2.21 alt 156 m, 80 cases, clim ref FRM00007145 16 km
+payerne: lat 46.81 lon 6.94 alt 491 m, 80 cases, clim ref SZM00006610 0 km
+potenza: 69 files, skipped
+sodankyla: lat 67.36 lon 26.63 alt 180 m, 80 cases, clim ref FIM00002836 0 km
+uto: lat 59.78 lon 21.37 alt 6 m, 80 cases, clim ref FIM00002963 164 km
+vehmasmaki: lat 62.74 lon 27.54 alt 190 m, 80 cases, clim ref - nan km
+warsaw: lat 52.21 lon 20.98 alt 112 m, 80 cases, clim ref PLM00012374 22 km
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\cn_cases.csv: 1320 cases, 17 sites, 82% with a clim ref
+0/1320
+200/1320
+400/1320
+600/1320
+800/1320
+1000/1320
+1200/1320
+wrote cn_ra78h_tz1k.npz
+selfcheck ok
+u 0-1 km: Tempest/clim CRPS 1.000 [0.980,1.020]  n=6216 pairs  | bucharest:1.00  cabauw:1.02  chilbolton:0.97  eriswil:0.89  hyytiala:0.93  juelich:1.06  kenttarova:0.98  leipzig:1.05  leipzig-lim:1.01  palaiseau:1.00  payerne:1.08  sodankyla:1.04  uto:1.00  warsaw:1.00
+u 1-2 km: Tempest/clim CRPS 1.022 [0.998,1.048]  n=1379 pairs  | bucharest:1.00  cabauw:1.02  chilbolton:0.97  eriswil:0.97  hyytiala:1.12  juelich:1.08  kenttarova:0.97  leipzig:1.03  leipzig-lim:0.98  palaiseau:1.07  payerne:1.07  sodankyla:1.12  uto:1.17  warsaw:1.01
+v 0-1 km: Tempest/clim CRPS 1.000 [0.986,1.050]  n=6216 pairs  | bucharest:0.99  cabauw:1.01  chilbolton:0.98  eriswil:1.18  hyytiala:0.99  juelich:1.03  kenttarova:0.96  leipzig:0.96  leipzig-lim:0.98  palaiseau:0.98  payerne:1.03  sodankyla:1.02  uto:0.98  warsaw:1.00
+v 1-2 km: Tempest/clim CRPS 1.016 [0.982,1.062]  n=1379 pairs  | bucharest:0.98  cabauw:1.00  chilbolton:0.98  eriswil:1.19  hyytiala:0.94  juelich:1.05  kenttarova:0.96  leipzig:0.95  leipzig-lim:1.02  palaiseau:0.97  payerne:1.04  sodankyla:1.01  uto:1.09  warsaw:0.98
+selfcheck ok
+u 1-2 km uto        n     1  Tempest bias -7.97 [-7.97,-7.97] ss 0.86  |  clim bias -6.84 [-6.84,-6.84] ss 1.02  |  T-minus-clim +0.59 [+0.12,+1.05]
+u 1-2 km hyytiala   n    11  Tempest bias +2.09 [-2.28,+5.04] ss 1.17  |  clim bias +1.05 [-2.90,+3.68] ss 1.34  |  T-minus-clim +0.70 [+0.27,+1.15]
+u 1-2 km sodankyla  n   171  Tempest bias +4.03 [+3.32,+4.67] ss 1.45  |  clim bias +3.56 [+2.96,+4.17] ss 1.61  |  T-minus-clim +0.58 [+0.27,+0.90]
+u 1-2 km NORDIC     n   183  Tempest bias +3.85 [+3.16,+4.50] ss 1.43  |  clim bias +3.35 [+2.76,+3.92] ss 1.59  |  T-minus-clim +0.63 [+0.37,+0.84]
+u 1-2 km other      n  1196  Tempest bias +0.80 [+0.02,+1.45] ss 0.92  |  clim bias +0.80 [+0.04,+1.57] ss 0.95  |  T-minus-clim -0.06 [-0.19,+0.06]
+v 1-2 km uto        n     1  Tempest bias -2.11 [-2.11,-2.11] ss 3.79  |  clim bias +1.20 [+1.20,+1.20] ss 5.90  |  T-minus-clim -0.21 [-0.53,+0.13]
+v 1-2 km hyytiala   n    11  Tempest bias +2.10 [+0.45,+4.61] ss 1.86  |  clim bias +1.88 [+0.04,+5.00] ss 1.75  |  T-minus-clim -0.02 [-0.28,+0.28]
+v 1-2 km sodankyla  n   171  Tempest bias -0.51 [-1.23,+0.12] ss 2.67  |  clim bias -0.46 [-1.32,+0.13] ss 2.38  |  T-minus-clim -0.05 [-0.33,+0.22]
+v 1-2 km NORDIC     n   183  Tempest bias -0.36 [-1.09,+0.26] ss 2.62  |  clim bias -0.31 [-1.12,+0.30] ss 2.33  |  T-minus-clim -0.09 [-0.26,+0.07]
+v 1-2 km other      n  1196  Tempest bias -1.12 [-1.72,-0.44] ss 0.97  |  clim bias -0.86 [-1.53,-0.24] ss 0.92  |  T-minus-clim -0.32 [-0.41,-0.22]
+DP5_FULL_DONE

@@ -1,0 +1,36 @@
+station coords: 805 stations, 3 with bad metadata kept at the store point
+rows 6000, stations 805; distance store point - station km: median 9.5, 95 % 15.0, max 18.4
+dz = station elevation - grid orography (m): median -13, 5/25/75/95 % [-317.  -78.    8.   60.], |dz| > 100 m 0.24, > 300 m 0.06
+self-check, rebuilt at the store point against the table: max |diff| in sd 0.0000 at lat; columns above 0.01: []
+station minus store point, rms in training sd, largest: ple_tpi_m_11 0.089, ple_tpi_m_10 0.084, ple_tpi_m_12 0.083, ple_tpi_m_9 0.081, ple_tpi_m_7 0.079, ple_tpi_m_8 0.079, ple_tpi_m_6 0.039, clim_lvm8 0.034, clim_lvh11 0.031, clim_lvm7 0.029, clim_muh9 0.025, clim_mum6 0.025, clim_mum10 0.024, clim_lvm11 0.023, clim_lvm6 0.023, ple_sdor_4 0.023
+rows where any static differs: 0.002
+  tf table values against store point values: found 1.00, equal 0.007
+  tf table values against station values: found 1.00, equal 1.000
+  tfd8 table values against store point values: found 1.00, equal 0.009
+  tfd8 table values against station values: found 1.00, equal 1.000
+  tfd25 table values against store point values: found 1.00, equal 0.018
+  tfd25 table values against station values: found 1.00, equal 1.000
+model output, same noise: rms change of the ensemble mean / member sd, and CRPS at the station inputs minus CRPS at the store-point inputs (table target; T only to 1 km)
+  u 0-1 km    mean change 0.009 sd | CRPS +0.00% [-0.02%, +0.02%] | rows farther than 10 km -0.01%, |dz| > 100 m +0.01%
+  u 1-10 km   mean change 0.008 sd | CRPS -0.00% [-0.02%, +0.01%] | rows farther than 10 km -0.00%, |dz| > 100 m +0.01%
+  u 10-18 km  mean change 0.010 sd | CRPS -0.01% [-0.03%, +0.02%] | rows farther than 10 km -0.02%, |dz| > 100 m -0.02%
+  v 0-1 km    mean change 0.009 sd | CRPS +0.00% [-0.02%, +0.03%] | rows farther than 10 km -0.01%, |dz| > 100 m -0.01%
+  v 1-10 km   mean change 0.004 sd | CRPS -0.00% [-0.01%, +0.01%] | rows farther than 10 km -0.01%, |dz| > 100 m -0.01%
+  v 10-18 km  mean change 0.003 sd | CRPS +0.00% [-0.01%, +0.01%] | rows farther than 10 km -0.00%, |dz| > 100 m -0.01%
+  T 0-1 km    mean change 0.015 sd | CRPS +0.02% [-0.02%, +0.06%] | rows farther than 10 km +0.02%, |dz| > 100 m +0.03%
+  T 1-10 km   mean change 0.012 sd | CRPS -0.02% [-0.05%, +0.01%] | rows farther than 10 km -0.03%, |dz| > 100 m +0.01%
+  T 10-18 km  mean change 0.011 sd | CRPS -0.01% [-0.04%, +0.01%] | rows farther than 10 km -0.01%, |dz| > 100 m +0.01%
+
+b5 T bias against dz (model of record, runtime shift applied); slope K/km over station means
+  station dz m: min/median/max -689.0 -20.0 85.0
+      10 m slope +0.88 [-1.23, +3.52] K/km, rms station bias 1.05 K, |dz| > 100: 1.02, else 0.70
+     100 m slope +0.46 [-1.31, +5.48] K/km, rms station bias 1.04 K, |dz| > 100: 0.95, else 0.62
+     500 m slope -0.13 [-1.62, +3.62] K/km, rms station bias 0.76 K, |dz| > 100: 0.69, else 0.50
+    1000 m slope +0.81 [-0.26, +3.62] K/km, rms station bias 0.69 K, |dz| > 100: 0.60, else 0.45
+    3000 m slope +0.40 [-1.07, +1.62] K/km, rms station bias 0.63 K, |dz| > 100: 0.58, else 0.50
+    5000 m slope -0.46 [-1.50, +0.61] K/km, rms station bias 0.63 K, |dz| > 100: 0.57, else 0.46
+   10000 m slope -0.16 [-1.93, +0.82] K/km, rms station bias 0.67 K, |dz| > 100: 0.61, else 0.52
+
+real	1m47.523s
+user	0m0.031s
+sys	0m0.077s

@@ -1,0 +1,1 @@
+756,812 pairs + 3,210 new rows; BUFR 0-2 km on 3,826 existing + 3,210 new rows; u/v <= 1 km |B - A| mean 0.01 m/s on 12,863,532 values -> data/train/balloon_pairs_bufrA.npz, data/train/balloon_pairs_bufrB.npz

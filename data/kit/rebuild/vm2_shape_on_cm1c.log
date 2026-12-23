@@ -1,0 +1,47 @@
+selfcheck ok
+VM2 s2_gx19b_i17c: cm1c_joint w 0.85 (fit B5 2021, 524 cases)
+  B5 2021 B on u 0-1 km (raw S2, no V3): -0.59 %
+  B5 2021 B on v 0-1 km (raw S2, no V3): -0.62 %
+  B5 2021 B on T 0-1 km (raw S2, no V3): -0.34 %
+  fit-side pick: ['u', 'v', 'T']
+
+### VM2 arm B on top of cm1c_joint (baseline), DEV 2022-23  (n = 1056)
+
+         metric   model          Bv         Buv         Buvt
+  crps u 0-1 km   2.566   +0.0% tie   -0.4% tie    -0.4% tie
+  crps u 1-5 km   3.666   +0.0% tie   +0.0% tie    +0.0% tie
+ crps u 5-12 km   6.344   +0.0% tie   +0.0% tie    +0.0% tie
+crps u 12-18 km   5.000   +0.0% tie   +0.0% tie    +0.0% tie
+        vario u 120.929   +0.0% tie +2.8% worse  +2.8% worse
+  crps v 0-1 km   2.547   -0.4% tie   -0.4% tie -0.4% better
+  crps v 1-5 km   3.604   +0.0% tie   +0.0% tie    +0.0% tie
+ crps v 5-12 km   6.094   +0.0% tie   +0.0% tie    +0.0% tie
+crps v 12-18 km   4.828   +0.0% tie   +0.0% tie    +0.0% tie
+        vario v 110.342 +3.4% worse +3.4% worse  +3.4% worse
+  crps T 0-1 km   2.013   +0.0% tie   +0.0% tie -0.7% better
+  crps T 1-5 km   1.983   +0.0% tie   +0.0% tie    +0.0% tie
+ crps T 5-12 km   1.955   +0.0% tie   +0.0% tie    +0.0% tie
+crps T 12-18 km   1.898   +0.0% tie   +0.0% tie    +0.0% tie
+        vario T  34.870   +0.0% tie   +0.0% tie  +2.5% worse
+      minT_5_18   1.945   +0.0% tie   +0.0% tie    +0.0% tie
+    jetmax_5_16   5.941   +0.0% tie   +0.0% tie    +0.0% tie
+     ushear_0_1   2.661   +0.0% tie +3.5% worse  +3.5% worse
+     vshear_0_1   2.647 +3.1% worse +3.1% worse  +3.1% worse
+    bwind u low   2.710   +0.0% tie   +0.5% tie    +0.5% tie
+   bwind u high   3.594   +0.0% tie   +0.1% tie    +0.1% tie
+    bwind v low   2.729 +1.3% worse +1.3% worse  +1.3% worse
+   bwind v high   3.483 +0.2% worse +0.2% worse  +0.2% worse
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            model    Bv   Buv  Buvt
+miss5-95 u  0.115 0.115 0.120 0.120
+miss1-99 u  0.034 0.034 0.037 0.037
+miss5-95 v  0.122 0.126 0.126 0.126
+miss1-99 v  0.036 0.039 0.039 0.039
+miss5-95 T  0.106 0.106 0.106 0.113
+miss1-99 T  0.031 0.031 0.031 0.035
+Bv: wins none; worse ['vario v +3.36%', 'vshear_0_1 +3.13%', 'bwind v low +1.31%']; max |d miss5-95| 0.004  FAIL
+Buv: wins none; worse ['vario u +2.82%', 'vario v +3.36%', 'ushear_0_1 +3.45%', 'vshear_0_1 +3.13%', 'bwind v low +1.31%']; max |d miss5-95| 0.006  FAIL
+Buvt (fit-side pick): wins none; worse ['vario u +2.82%', 'vario v +3.36%', 'vario T +2.49%', 'ushear_0_1 +3.45%', 'vshear_0_1 +3.13%', 'bwind v low +1.31%']; max |d miss5-95| 0.007  FAIL
+RULE judged on the fit-side pick: Buvt

@@ -1,0 +1,24 @@
+selftest ok
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fi\mfo3_block_select.py", line 123, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fi\mfo3_block_select.py", line 68, in main
+    ctx = dict(idx=fg["idx"], lead=lead, fc=fg["fc"], s=SM.s150(), tp={"c": pz["A_Tonly_c"], "d": pz["A_Tonly_d"]},
+                                                        ~~~~~~~^^
+  File "C:\Users/Senai/Tempest-ARKNET\data\kit\rebuild\stack_modef.py", line 44, in s150
+    so = np.hypot(z["obs"][i, iu], z["obs"][i, iv]); se = np.hypot(z["era"][i, iu], z["era"][i, iv]); ok = np.isfinite(so) & np.isfinite(se)
+                  ~^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_npyio_impl.py", line 257, in __getitem__
+    return format.read_array(
+           ~~~~~~~~~~~~~~~~~^
+        bytes,
+        ^^^^^^
+    ...<2 lines>...
+        max_header_size=self.max_header_size
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_format_impl.py", line 862, in read_array
+    array = numpy.ndarray(count, dtype=dtype)
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 508. MiB for an array with shape (133198912,) and data type float32

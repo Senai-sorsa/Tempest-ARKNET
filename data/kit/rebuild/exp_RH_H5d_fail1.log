@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_rh.py", line 107, in <module>
+    {"truth": cmd_truth, "clim": cmd_clim, "model": cmd_model, "score": cmd_score}[a.cmd](a)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_rh.py", line 72, in cmd_score
+    arms = {n: np.load(CLIM if n == "clim" else os.path.join(RB.OUT, n + ".npz"))["RH"].astype(float) for n in a.arms}
+               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Senai\\Tempest-ARKNET\\data\\kit\\rebuild\\rh_t59p_uvrh.npz'

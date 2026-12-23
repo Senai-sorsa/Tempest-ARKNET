@@ -1,0 +1,14 @@
+1 infrasound | predict from the top down | partner: GNSS occultation
+2 planetary wave refraction | one observation only | partner: residual circulation and downward control
+3 residual circulation and downward control | no neural network | partner: meteor radar
+4 limb sounding | no input from below 18 km | partner: thermal wind and hydrostatic consistency
+5 thermal wind and hydrostatic consistency | reverse: bottom to top | partner: surf zone
+6 turbulence and mixing | no input from below 18 km | partner: surf zone
+7 falling spheres | reverse: one day at a time | partner: long-term cooling
+8 GNSS occultation | output is a sound path, not a profile | partner: QBO and semiannual oscillation
+9 long-term cooling | no input from below 18 km | partner: solar tides
+10 airglow | reverse: bottom to top | partner: solar tides
+11 ozone heating and radiative relaxation | no neural network | partner: solar tides
+12 volcanic and solar forcing | reverse: Gaussian errors | partner: QBO and semiannual oscillation
+13 meteor radar | reverse: bottom to top | partner: QBO and semiannual oscillation
+14 sudden warmings | no input from below 18 km | partner: airglow

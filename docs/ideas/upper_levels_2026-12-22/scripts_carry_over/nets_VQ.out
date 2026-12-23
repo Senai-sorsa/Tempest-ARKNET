@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<repo>\docs\ideas\upper_levels_2026-12-22\scripts_carry_over\nets.py", line 23, in <module>
+    VT, QT = tables()
+             ~~~~~~^^
+  File "<repo>\docs\ideas\upper_levels_2026-12-22\scripts_carry_over\nets.py", line 21, in tables
+    y, m = int(ln[6:8]), int(ln[8:10]); y += 1900 if y >= 53 else 2000; v = [ln[10 + 7 * k:16 + 7 * k].strip() for k in range(7)]; r[pd.Timestamp(y, m, 1)] = [float(a) / 10 if a else np.nan for a in v]
+                                                                                                                                                               ~~~~~^^^
+ValueError: could not convert string to float: '0   40'

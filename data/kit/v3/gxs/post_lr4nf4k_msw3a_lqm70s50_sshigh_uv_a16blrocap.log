@@ -1,0 +1,5 @@
+step a16 done
+step bl done
+step ro done
+step cap done
+wrote data/kit/rebuild/lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blrocap.npz r a steps a16,bl,ro,cap from lr4nf4k_msw3a_lqm70s50_sshigh_uv

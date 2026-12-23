@@ -1,0 +1,9 @@
+chain
+  best epoch 13 val 0.3134 21 s
+  best epoch 12 val 0.4309 44 s
+skip
+  best epoch 12 val 0.3131 73 s
+  best epoch 12 val 0.4287 99 s
+direct
+  best epoch 11 val 0.4381 135 s
+height

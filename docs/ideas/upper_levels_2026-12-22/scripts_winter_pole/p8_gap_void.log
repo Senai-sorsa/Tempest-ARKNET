@@ -1,0 +1,61 @@
+rows 105216 pole rows 55790 winters fit N/S 17 16 dates 574
+
+A. ERA5 at the site, by age
+  T MLS, 0 h old, n 10262    l 0.03 |  -50.9  -34.0  -13.2  -12.0 |  -29.5 [-31.4, -27.4] | var   +76   +55   +25   +23 | DEV  -56.3  -42.2  -20.4  -14.4  -36.2
+  T MLS, 12 h old, n 20307   l 0.03 |  -21.3  -18.1   -6.7  -11.0 |  -14.6 [-16.3, -12.7] | var   +38   +31   +13   +21 | DEV  -24.3  -23.0  -10.0  -14.6  -18.4
+  T SABER, 0 h old, n 5183   l 0.03 |  -44.3  -29.1   -8.1   -8.8 |  -23.8 [-25.4, -22.0] | var   +69   +48   +15   +17 | DEV  -47.6  -29.8  -11.1   -6.8  -26.3
+  T SABER, 12 h old, n 13745 l 0.03 |  -18.5  -14.7   -6.4   -7.4 |  -11.9 [-13.9, -9.8] | var   +33   +25   +12   +14 | DEV  -19.1  -14.4   -7.3   -7.5  -12.4
+  u bal, 0 h old, n 10207    l 0.03 |  -21.6  -29.6  -21.8   -9.7 |  -23.1 [-25.4, -20.7] | var   +38   +49   +38   +16 | DEV  -18.5  -26.5  -23.1  -16.7  -22.5
+  u bal, 12 h old, n 20290   l 0.03 |  -16.9  -23.0  -19.5  -12.2 |  -19.3 [-21.3, -17.1] | var   +28   +39   +34   +21 | DEV  -19.6  -25.6  -21.4  -16.9  -21.8
+  v bal, 0 h old, n 10209    l 0.03 |  -11.1  -18.7  -16.9   -8.4 |  -15.2 [-18.3, -12.0] | var   +20   +34   +31   +14 | DEV  -13.1  -22.1  -19.5  -10.0  -17.8
+  v bal, 12 h old, n 20304   l 0.03 |  -11.9  -20.8  -20.0  -12.0 |  -17.5 [-19.6, -15.3] | var   +22   +37   +35   +21 | DEV  -14.2  -21.1  -19.8  -10.5  -18.0
+
+B. truth lidar
+  T: rows 486 days 307; rms 6.0 8.4 9.7 13.7
+     0.00 d: too few days 4
+     1.00 d: too few days 4
+     2.00 d: too few days 3
+     3.00 d: too few days 2
+     4.00 d: too few days 1
+     5.00 d: too few days 1
+     7.00 d: too few days 4
+    10.00 d: too few days 2
+    14.00 d: too few days 1
+
+C. truth MERRA-2 (analysis against itself)
+  T: rows 67 days 40; rms 4.9 4.8 5.3 6.0
+     0.12 d: too few days 15
+     0.25 d: too few days 10
+     0.50 d: too few days 11
+     1.00 d: too few days 10
+     2.00 d: too few days 9
+     3.00 d: too few days 5
+     4.00 d: too few days 5
+     5.00 d: too few days 5
+     7.00 d: too few days 4
+    10.00 d: too few days 1
+    14.00 d: too few days 0
+  u: rows 67 days 40; rms 10.1 21.8 21.7 20.8
+     0.12 d: too few days 15
+     0.25 d: too few days 10
+     0.50 d: too few days 11
+     1.00 d: too few days 10
+     2.00 d: too few days 9
+     3.00 d: too few days 5
+     4.00 d: too few days 5
+     5.00 d: too few days 5
+     7.00 d: too few days 4
+    10.00 d: too few days 1
+    14.00 d: too few days 0
+  v: rows 67 days 40; rms 8.8 11.6 10.6 8.2
+     0.12 d: too few days 15
+     0.25 d: too few days 10
+     0.50 d: too few days 11
+     1.00 d: too few days 10
+     2.00 d: too few days 9
+     3.00 d: too few days 5
+     4.00 d: too few days 5
+     5.00 d: too few days 5
+     7.00 d: too few days 4
+    10.00 d: too few days 1
+    14.00 d: too few days 0

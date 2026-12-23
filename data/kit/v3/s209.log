@@ -1,0 +1,53 @@
+V3 s2.09 DoL v2; Huber k 1.345, RTPS 0.45, eigh 1 thread; DI-Cal: s1.52 closed (no ship), nothing applied
+
+#### FIT B5 2021: 524 cases, M 100
+base (0sab): cov90 0.878  post sd at 10 m {'u': 0.954, 'v': 0.941, 'T': 0.492}
+
+== FIT B5 2021 v2 vs base (0sab): % CRPS vs base (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    +6.50!    -0.00     -0.02     -0.00 
+v    +5.33!    +0.17     -0.01     -0.00 
+T    +6.67!    -0.06     -0.06     -0.01*
+v2: cov90 0.892  post sd at 10 m {'u': 1.934, 'v': 1.892, 'T': 1.87}  max cell +6.67 %  gate {'cov90': True, 'sd_below_obs': False, 'no_band_worse_0p5': False}
+
+== FIT B5 2021 huber vs base (0sab): % CRPS vs base (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    +0.22     -0.02     +0.00     +0.00 
+v    +0.25     +0.01     +0.00     +0.00 
+T    -1.06*    -0.15*    +0.00     +0.00
+huber: cov90 0.878  post sd at 10 m {'u': 0.961, 'v': 0.948, 'T': 0.495}  max cell +0.25 %  gate {'cov90': True, 'sd_below_obs': True, 'no_band_worse_0p5': True}
+
+== FIT B5 2021 rtps_aloft vs base (0sab): % CRPS vs base (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    +0.03!    -0.04     -0.02     -0.00 
+v    +0.01     +0.12     -0.01     -0.00 
+T    +0.03!    +0.02     -0.06     -0.01*
+rtps_aloft: cov90 0.885  post sd at 10 m {'u': 0.954, 'v': 0.941, 'T': 0.492}  max cell +0.12 %  gate {'cov90': True, 'sd_below_obs': True, 'no_band_worse_0p5': True}
+
+== FIT B5 2021 v2_aloft vs base (0sab): % CRPS vs base (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    +0.25     -0.05     -0.02     -0.00 
+v    +0.26     +0.13     -0.01     -0.00 
+T    -1.02*    -0.12     -0.06     -0.01*
+v2_aloft: cov90 0.885  post sd at 10 m {'u': 0.961, 'v': 0.948, 'T': 0.495}  max cell +0.26 %  gate {'cov90': True, 'sd_below_obs': True, 'no_band_worse_0p5': True}
+
+FIT pick: v2_aloft (variants passing the gate on FIT: ['huber', 'rtps_aloft', 'v2_aloft'])
+
+#### DEV 2022-23: 1056 cases, M 100
+base (0sab): cov90 0.880  post sd at 10 m {'u': 0.95, 'v': 0.947, 'T': 0.492}
+
+== DEV 2022-23 v2 vs base (0sab): % CRPS vs base (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    +5.30!    +0.27!    -0.02     -0.00 
+v    +4.44!    +0.08     +0.01     -0.00 
+T    +9.03!    +0.26!    -0.07*    -0.01*
+v2: cov90 0.894  post sd at 10 m {'u': 1.907, 'v': 1.9, 'T': 1.838}  max cell +9.03 %  gate {'cov90': True, 'sd_below_obs': False, 'no_band_worse_0p5': False}
+
+== DEV 2022-23 v2_aloft vs base (0sab): % CRPS vs base (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    +0.15     +0.21!    -0.02     -0.00 
+v    -0.20     +0.04     +0.01     -0.00 
+T    -0.28     +0.17     -0.07*    -0.01*
+v2_aloft: cov90 0.887  post sd at 10 m {'u': 0.956, 'v': 0.956, 'T': 0.494}  max cell +0.21 %  gate {'cov90': True, 'sd_below_obs': True, 'no_band_worse_0p5': True}
+
+RULE PASS: v2 {'cov90': True, 'sd_below_obs': False, 'no_band_worse_0p5': False}; v2_aloft {'cov90': True, 'sd_below_obs': True, 'no_band_worse_0p5': True}

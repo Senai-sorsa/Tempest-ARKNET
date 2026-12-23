@@ -1,0 +1,18 @@
+== trop n=144
+     0-1  km k_t14a: miss 0.026 crps 0.791 sd/rmse 1.44 bias -0.06  _8k_tz: miss 0.046 crps 0.766 sd/rmse 1.23 bias -0.05  9_comb: miss 0.035 crps 0.799 sd/rmse 1.46 bias +0.06
+     1-5  km k_t14a: miss 0.077 crps 0.817 sd/rmse 1.11 bias +0.14  _8k_tz: miss 0.114 crps 0.809 sd/rmse 0.98 bias +0.11  9_comb: miss 0.079 crps 0.836 sd/rmse 1.11 bias +0.18
+     5-12 km k_t14a: miss 0.099 crps 0.947 sd/rmse 1.02 bias +0.06  _8k_tz: miss 0.142 crps 0.952 sd/rmse 0.92 bias +0.06  9_comb: miss 0.110 crps 0.963 sd/rmse 1.01 bias +0.09
+    12-18 km k_t14a: miss 0.128 crps 1.230 sd/rmse 0.97 bias -0.14  _8k_tz: miss 0.155 crps 1.237 sd/rmse 0.86 bias -0.17  9_comb: miss 0.124 crps 1.237 sd/rmse 0.98 bias -0.09
+    18-30 km k_t14a: miss 0.029 crps 1.562 sd/rmse 1.45 bias -0.57  _8k_tz: miss 0.043 crps 1.533 sd/rmse 1.18 bias -0.50  9_comb: miss 0.051 crps 1.530 sd/rmse 1.26 bias -0.47
+== mid n=576
+     0-1  km k_t14a: miss 0.101 crps 2.026 sd/rmse 0.97 bias +0.11  _8k_tz: miss 0.108 crps 2.029 sd/rmse 0.95 bias +0.06  9_comb: miss 0.104 crps 2.041 sd/rmse 0.98 bias +0.08
+     1-5  km k_t14a: miss 0.123 crps 1.985 sd/rmse 0.95 bias +0.04  _8k_tz: miss 0.126 crps 1.982 sd/rmse 0.94 bias +0.02  9_comb: miss 0.124 crps 1.985 sd/rmse 0.96 bias +0.01
+     5-12 km k_t14a: miss 0.125 crps 1.932 sd/rmse 0.93 bias +0.12  _8k_tz: miss 0.141 crps 1.946 sd/rmse 0.91 bias +0.07  9_comb: miss 0.127 crps 1.933 sd/rmse 0.93 bias +0.07
+    12-18 km k_t14a: miss 0.142 crps 1.886 sd/rmse 0.92 bias -0.02  _8k_tz: miss 0.157 crps 1.893 sd/rmse 0.89 bias -0.04  9_comb: miss 0.139 crps 1.891 sd/rmse 0.92 bias -0.01
+    18-30 km k_t14a: miss 0.098 crps 1.935 sd/rmse 1.07 bias +0.25  _8k_tz: miss 0.136 crps 1.949 sd/rmse 0.99 bias +0.28  9_comb: miss 0.149 crps 1.953 sd/rmse 0.95 bias +0.34
+== pol n=336
+     0-1  km k_t14a: miss 0.099 crps 2.886 sd/rmse 0.95 bias -0.07  _8k_tz: miss 0.099 crps 2.888 sd/rmse 0.95 bias +0.04  9_comb: miss 0.093 crps 2.892 sd/rmse 0.96 bias -0.12
+     1-5  km k_t14a: miss 0.129 crps 2.653 sd/rmse 0.99 bias +0.02  _8k_tz: miss 0.117 crps 2.619 sd/rmse 1.00 bias +0.09  9_comb: miss 0.118 crps 2.653 sd/rmse 0.99 bias +0.03
+     5-12 km k_t14a: miss 0.163 crps 2.628 sd/rmse 0.90 bias +0.53  _8k_tz: miss 0.163 crps 2.620 sd/rmse 0.90 bias +0.57  9_comb: miss 0.160 crps 2.630 sd/rmse 0.89 bias +0.51
+    12-18 km k_t14a: miss 0.164 crps 2.663 sd/rmse 0.77 bias +0.87  _8k_tz: miss 0.159 crps 2.679 sd/rmse 0.78 bias +0.84  9_comb: miss 0.161 crps 2.672 sd/rmse 0.78 bias +0.90
+    18-30 km k_t14a: miss 0.132 crps 2.657 sd/rmse 0.78 bias +0.13  _8k_tz: miss 0.114 crps 2.649 sd/rmse 0.79 bias +0.10  9_comb: miss 0.132 crps 2.664 sd/rmse 0.77 bias +0.17

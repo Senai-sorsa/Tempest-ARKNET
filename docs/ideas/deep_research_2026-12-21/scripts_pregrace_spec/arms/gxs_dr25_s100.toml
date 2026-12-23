@@ -1,0 +1,4 @@
+# dr.25, config only
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+depart_stab_n2 = 2e-5
+depart_stab_zmin = 500.0

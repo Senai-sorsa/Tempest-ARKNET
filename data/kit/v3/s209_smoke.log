@@ -1,0 +1,25 @@
+V3 s2.09 DoL v2, DEV 2022-23 60 cases, M 100; Huber k 1.345, RTPS 0.45, eigh 1 thread; DI-Cal: s1.52 closed (no ship), nothing applied
+base (0sab): cov90 0.890  post sd at 10 m {'u': 0.9892897882273816, 'v': 0.9634139443222534, 'T': 0.4993064848214301}
+
+== huber vs base (0sab): % CRPS vs V2 (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    +0.95     +0.10     +0.00     +0.00 
+v    -0.57     +0.04     +0.00     +0.00 
+T    -0.55     +0.08!    +0.00     +0.00
+huber: cov90 0.889  post sd at 10 m {'u': 0.9875360437349415, 'v': 0.9740572325086658, 'T': 0.499217868046705}  max cell -9899.05 %  gate {'cov90': True, 'sd_below_obs': True, 'no_band_worse_0p5': True}
+
+== rtps vs base (0sab): % CRPS vs V2 (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u   +10.10!    +0.80!    +0.09     -0.00 
+v    +5.97!    +0.15     -0.11     -0.01*
+T    +7.26!    -0.24     -0.24*    -0.02*
+rtps: cov90 0.905  post sd at 10 m {'u': 2.8679496081720943, 'v': 2.3659577420874864, 'T': 2.764728285944464}  max cell -9889.90 %  gate {'cov90': True, 'sd_below_obs': False, 'no_band_worse_0p5': True}
+
+== v2 vs base (0sab): % CRPS vs V2 (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u   +10.92!    +0.88!    +0.09     -0.00 
+v    +5.22!    +0.18     -0.11     -0.01*
+T    +6.73!    -0.17     -0.24*    -0.02*
+v2: cov90 0.905  post sd at 10 m {'u': 2.868614396411589, 'v': 2.3597748515325696, 'T': 2.764935766368903}  max cell -9889.08 %  gate {'cov90': True, 'sd_below_obs': False, 'no_band_worse_0p5': True}
+
+RULE FAIL (v2): {'cov90': True, 'sd_below_obs': False, 'no_band_worse_0p5': True}

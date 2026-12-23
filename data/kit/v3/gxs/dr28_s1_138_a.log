@@ -1,0 +1,10 @@
+u per-height CRPS -0.01 [-0.21, +0.20] %
+u steps 24-30 km CRPS -2.15 [-3.16, -1.27] %, step sd ratio 1.15 -> 0.97
+u steps 30-34 km CRPS -3.46 [-5.46, -1.44] %, step sd ratio 1.29 -> 0.99
+v per-height CRPS +0.05 [-0.10, +0.19] %
+v steps 24-30 km CRPS -1.90 [-3.10, -0.80] %, step sd ratio 1.23 -> 1.05
+v steps 30-34 km CRPS -2.17 [-4.74, -0.04] %, step sd ratio 1.40 -> 1.09
+T per-height CRPS -0.08 [-0.25, +0.08] %
+T steps 24-30 km CRPS -1.58 [-2.56, -0.65] %, step sd ratio 1.19 -> 1.09
+T steps 30-34 km CRPS -2.29 [-4.40, -0.59] %, step sd ratio 1.19 -> 1.02
+=> PASS  (n 808, stations 44)

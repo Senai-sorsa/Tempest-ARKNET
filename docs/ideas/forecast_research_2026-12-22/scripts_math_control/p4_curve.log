@@ -1,0 +1,9 @@
+u share 2022 of 1..5 factors [0.598, 0.752, 0.821, 0.863, 0.895] | level, slope, curve 0.809
+   corr with next lead [0.67 0.71 0.74 0.76 0.75 0.77 0.78 0.79 0.8 ] three leads on [0.45 0.5  0.54 0.57 0.6  0.64 0.68]
+   r2 of z(L) on z(L+1..L+3), fit 2021: 0.46 0.52 0.55 0.59 0.58 0.62 0.64 
+v share 2022 of 1..5 factors [0.622, 0.768, 0.833, 0.874, 0.904] | level, slope, curve 0.822
+   corr with next lead [0.68 0.72 0.75 0.77 0.76 0.79 0.8  0.81 0.84] three leads on [0.47 0.52 0.56 0.6  0.63 0.67 0.72]
+   r2 of z(L) on z(L+1..L+3), fit 2021: 0.47 0.53 0.57 0.6 0.6 0.65 0.67 
+T share 2022 of 1..5 factors [0.6, 0.752, 0.819, 0.861, 0.893] | level, slope, curve 0.81
+   corr with next lead [0.7  0.74 0.75 0.76 0.75 0.77 0.76 0.77 0.78] three leads on [0.48 0.53 0.55 0.58 0.6  0.62 0.65]
+   r2 of z(L) on z(L+1..L+3), fit 2021: 0.49 0.55 0.58 0.6 0.58 0.62 0.61 

@@ -1,0 +1,9 @@
+wrote results/MF_global/mf2q_rec_s0.pt: best validation CRPS (standardised) 0.3991
+8-10 d cells M3 better than C with CI < 0: 16/16; lead x cells > 0.5 % worse (CI > 0): 0; weights -> data/kit/rebuild/final_combo/mf2q_mix3L_qrec_w.npz  RULE PASS
+Q arm: mean |mu_Q - mu_ens2| 1.100, sd ratio mix / ens2 1.006
+wrote data/kit/rebuild/final_combo/mf_mf2q_mix3L_qrec_mm.npz (n 234)
+qrec: == net swap: full vs ref_full: % fair CRPS [95 % CI]; better CI<0 3/36, worse CI>0 2: [(24, 'u', '12-18'), (24, 'v', '12-18')]
+Q arm: mean |mu_Q - mu_ens2| 1.100, sd ratio mix / ens2 1.000
+wrote data/kit/rebuild/final_combo/mf_mf2q_mix3L_qrec_noQ02_mm.npz (n 234)
+qrec_noQ02: == net swap: full vs ref_full: % fair CRPS [95 % CI]; better CI<0 3/36, worse CI>0 0: none
+0nz end

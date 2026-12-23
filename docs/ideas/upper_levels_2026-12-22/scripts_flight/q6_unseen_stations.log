@@ -1,0 +1,17 @@
+113 stations; shared 98
+library from other stations 671 test 467
+ K 10 seed 6 | largest change at a model height 0.0e+00
+  new    0-2   50 m rms 0.98 warm 0.92/0.90/0.88 cool 1.07/0.99/0.99 | 100 m rms 0.98 warm 0.91/0.93/0.95 cool 1.03/1.00/0.99 | 250 m rms 0.98 warm 0.90/0.94/0.88 cool 1.00/0.96/0.98 | Ri<.25 x1.02 (real 0.277) steeper than 12 K/km 0.0145 real 0.0103 warm layers 0.043 real 0.044
+  new    2-10  50 m rms 0.99 warm 0.89/0.84/0.99 cool 1.07/1.01/1.16 | 100 m rms 0.99 warm 0.87/0.86/0.96 cool 1.02/1.04/1.00 | 250 m rms 0.99 warm 0.78/0.95/0.90 cool 1.00/0.99/1.05 | Ri<.25 x1.08 (real 0.187) steeper than 12 K/km 0.0022 real 0.0013 warm layers 0.016 real 0.017
+  new    10-18 50 m rms 0.99 warm 0.98/1.03/1.06 cool 1.12/1.18/1.14 | 100 m rms 0.98 warm 0.97/1.04/0.99 cool 1.04/1.10/1.09 | 250 m rms 0.97 warm 0.94/0.96/0.95 cool 1.02/1.01/1.02 | Ri<.25 x1.04 (real 0.079) steeper than 12 K/km 0.0012 real 0.0002 warm layers 0.129 real 0.126
+  wind   0-2   50 m rms 0.99 peak 1.02/1.03/0.97 | 100 m rms 0.97 peak 1.00/0.96/0.93 | 250 m rms 0.95 peak 0.96/0.96/0.97 | 
+  wind   2-10  50 m rms 1.03 peak 1.09/1.06/1.08 | 100 m rms 1.01 peak 1.08/1.08/1.10 | 250 m rms 0.99 peak 1.00/0.98/1.00 | 
+  wind   10-18 50 m rms 0.97 peak 1.02/1.02/0.99 | 100 m rms 0.96 peak 1.01/1.03/0.97 | 250 m rms 0.95 peak 0.99/1.04/1.01 | 
+library from other stations 876 test 423
+ K 10 seed 6 | largest change at a model height 0.0e+00
+  new    0-2   50 m rms 0.95 warm 0.89/1.00/0.71 cool 1.01/0.94/1.01 | 100 m rms 0.96 warm 0.88/0.99/0.85 cool 1.01/1.02/1.05 | 250 m rms 0.98 warm 0.88/0.96/0.82 cool 0.99/1.00/0.99 | Ri<.25 x1.00 (real 0.281) steeper than 12 K/km 0.0093 real 0.0103 warm layers 0.051 real 0.052
+  new    2-10  50 m rms 0.99 warm 0.88/0.75/0.58 cool 1.06/1.03/1.00 | 100 m rms 0.99 warm 0.83/0.71/0.62 cool 1.03/1.03/1.00 | 250 m rms 0.99 warm 0.72/0.68/0.77 cool 1.01/1.00/1.06 | Ri<.25 x0.95 (real 0.190) steeper than 12 K/km 0.0019 real 0.0016 warm layers 0.015 real 0.014
+  new    10-18 50 m rms 0.98 warm 1.00/0.99/1.05 cool 1.07/1.05/1.02 | 100 m rms 0.98 warm 0.98/1.06/0.95 cool 1.04/1.04/1.05 | 250 m rms 0.97 warm 0.97/0.99/0.90 cool 1.01/1.02/1.01 | Ri<.25 x1.01 (real 0.089) steeper than 12 K/km 0.0011 real 0.0010 warm layers 0.122 real 0.124
+  wind   0-2   50 m rms 0.98 peak 1.02/0.98/0.98 | 100 m rms 0.96 peak 1.00/0.98/1.00 | 250 m rms 0.95 peak 0.96/0.96/0.98 | 
+  wind   2-10  50 m rms 0.96 peak 1.02/0.98/0.83 | 100 m rms 0.95 peak 1.00/0.98/0.90 | 250 m rms 0.96 peak 0.98/0.97/0.95 | 
+  wind   10-18 50 m rms 0.99 peak 1.03/0.98/1.13 | 100 m rms 0.98 peak 1.02/0.99/0.95 | 250 m rms 0.97 peak 0.99/0.94/0.94 | 

@@ -1,0 +1,25 @@
+selftest ok
+== FIT B5 2021: 524 cases
+
+== FIT GC c 1500 m vs loc None: % CRPS vs V2 (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    +0.20     +4.71!    +0.70     -1.05 
+v    +0.75!    +7.27!    +0.85     -0.72 
+T    +0.74!   +12.36!    +2.33     -0.32 
+  c 1500: better 0 worse 5
+
+== FIT GC c 3000 m vs loc None: % CRPS vs V2 (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    -0.00     +2.36!    +0.70     -1.05 
+v    +0.15!    +3.02!    +0.85     -0.72 
+T    +0.15     +6.18!    +2.32     -0.32 
+  c 3000: better 0 worse 4
+
+== FIT GC c 6000 m vs loc None: % CRPS vs V2 (* CI < 0, ! CI > 0)
+      0-1 km     1-5 km    5-12 km   12-18 km
+u    -0.01     +0.38     +0.22     -1.05 
+v    +0.03!    +0.40     +0.48     -0.72 
+T    +0.03     +1.32!    +1.09     -0.32 
+  c 6000: better 0 worse 2
+
+RULE FAIL: no c on FIT has better cells without worse ones -> loc None stays

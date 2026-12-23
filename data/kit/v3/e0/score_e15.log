@@ -1,0 +1,53 @@
+
+### V3 E: e15_s2e5, e15_s1e5 vs e0_mini - DEV 2022-23  (n = 1056)
+
+             metric  e0_mini    e15_s2e5     e15_s1e5
+      crps u 0-1 km    2.712   +0.0% tie    +0.1% tie
+      crps u 1-5 km    3.705   +0.5% tie    +0.4% tie
+     crps u 5-12 km    6.383   +0.3% tie    -0.0% tie
+    crps u 12-18 km    5.028   -0.1% tie    -0.3% tie
+            vario u  122.197   -0.2% tie -0.6% better
+      crps v 0-1 km    2.618   +0.0% tie    +0.1% tie
+      crps v 1-5 km    3.626   +0.0% tie    +0.1% tie
+     crps v 5-12 km    6.080   +0.0% tie    -0.1% tie
+    crps v 12-18 km    4.812   +0.4% tie    +0.1% tie
+            vario v  110.912   -0.1% tie    -0.2% tie
+      crps T 0-1 km    2.119   +0.4% tie    +0.2% tie
+      crps T 1-5 km    2.015 +1.2% worse    +0.8% tie
+     crps T 5-12 km    1.968   +0.5% tie    +0.4% tie
+    crps T 12-18 km    1.904   +0.5% tie    -0.1% tie
+            vario T   35.716   +0.5% tie    +0.2% tie
+          minT_5_18    1.962 +1.1% worse    +0.1% tie
+        jetmax_5_16    6.004   -0.0% tie    -0.8% tie
+         ushear_0_1    2.814   +0.0% tie    -0.5% tie
+         vshear_0_1    2.738   -0.0% tie    +0.4% tie
+        bwind u low    2.759   +0.3% tie    +0.1% tie
+       bwind u high    3.597 +0.8% worse    +0.4% tie
+        bwind v low    2.759   -0.0% tie    +0.0% tie
+       bwind v high    3.483   +0.1% tie    -0.1% tie
+  tw spd>q90 0-1 km    0.278   +0.2% tie    +0.7% tie
+  tw spd>q90 1-5 km    0.360   +0.2% tie    +0.6% tie
+ tw spd>q90 5-12 km    0.630   +0.0% tie    -0.3% tie
+tw spd>q90 12-18 km    0.527   +0.3% tie    +0.5% tie
+    tw T>q90 0-1 km    0.215   +0.4% tie    +0.0% tie
+    tw T>q90 1-5 km    0.184 +1.9% worse  +3.1% worse
+   tw T>q90 5-12 km    0.182   +1.0% tie    +0.9% tie
+  tw T>q90 12-18 km    0.169   +0.9% tie    -0.3% tie
+    tw T<q10 0-1 km    0.250   +1.3% tie    +0.9% tie
+    tw T<q10 1-5 km    0.232   +0.7% tie    +0.2% tie
+   tw T<q10 5-12 km    0.189   +0.9% tie    +0.0% tie
+  tw T<q10 12-18 km    0.195   +0.4% tie    -1.0% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            e0_mini  e15_s2e5  e15_s1e5
+miss5-95 u    0.122     0.119     0.124
+miss1-99 u    0.040     0.039     0.039
+miss5-95 v    0.124     0.125     0.122
+miss1-99 v    0.041     0.042     0.042
+miss5-95 T    0.116     0.119     0.119
+miss1-99 T    0.036     0.039     0.040
+RESULT e15_s2e5: worse ['crps T 1-5 km +1.2%', 'tw T>q90 1-5 km +1.9%'], target better []
+DONE e15_s2e5 FAIL
+RESULT e15_s1e5: worse ['tw T>q90 1-5 km +3.1%'], target better ['vario u -0.6%']
+DONE e15_s1e5 FAIL

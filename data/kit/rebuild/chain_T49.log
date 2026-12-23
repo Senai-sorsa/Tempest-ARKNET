@@ -1,0 +1,5 @@
+clim fit start 13:33
+resume (GPU-temp check fixed) 15:48
+train start 15:48
+eval start 15:52
+T49 done 15:53

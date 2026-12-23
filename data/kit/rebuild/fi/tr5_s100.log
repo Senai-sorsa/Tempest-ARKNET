@@ -1,0 +1,123 @@
+C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fi\tr1_region.py:46: RuntimeWarning: Mean of empty slice
+  cmb = np.nanmean(Cb, 1); cmb = np.where(np.isfinite(cmb), cmb, np.nanmean(Xb, 1))
+C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fi\tr1_region.py:47: RuntimeWarning: Mean of empty slice
+  cmd = np.nanmean(cl[v], 1); cmd = np.where(np.isfinite(cmd), cmd, np.nanmean(Xd, 1))
+C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\cm1_climmix.py:31: RuntimeWarning: Mean of empty slice
+  aX = np.nanmean(np.abs(X - y[:, None]), 1); aC = np.nanmean(np.abs(C - y[:, None]), 1)
+C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\cm1_climmix.py:34: RuntimeWarning: Mean of empty slice
+  bXC[s:s + chunk] = np.nanmean(np.abs(X[s:s + chunk, :, None] - C[s:s + chunk, None]), (1, 2))
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:33: RuntimeWarning: All-NaN slice encountered
+  return {"minT_5_18": np.nanmin(e["T"][..., TROP], -1)[..., None],
+C:\Users\Senai\Tempest-ARKNET\scripts\global\rebuild_exp.py:34: RuntimeWarning: All-NaN slice encountered
+  "jetmax_5_16": np.nanmax(spd[..., JET], -1)[..., None],
+selfcheck ok (keep=None == pooled)
+  in-region trop: CM1c joint w 0.90
+  in-region Nmid: CM1c joint w 0.70
+  in-region Smid: CM1c joint w 0.60
+  in-region polar: CM1c joint w 0.95
+
+### TR5  G = gx22k_tfade3_s100: in-region fit minus pooled fit (% of base; [95 % station-bootstrap CI])
+
+== trop: 192 cases, 8 stations
+  crps u 0-1 km          -0.10% [-0.78%,+0.61%]
+  crps u 1-5 km          -0.32% [-0.82%,+0.16%]
+  crps u 5-12 km         -0.14% [-2.41%,+1.52%]
+  crps u 12-18 km        +0.79% [-1.10%,+2.39%]
+  vario u                +0.94% [+0.40%,+1.49%] WORSE
+  crps v 0-1 km          +0.12% [-0.34%,+0.53%]
+  crps v 1-5 km          -0.16% [-0.52%,+0.18%]
+  crps v 5-12 km         -0.52% [-0.82%,-0.31%] better
+  crps v 12-18 km        +0.15% [-0.59%,+0.80%]
+  vario v                +0.38% [-0.00%,+0.98%]
+  crps T 0-1 km          +0.67% [+0.32%,+1.14%] WORSE
+  crps T 1-5 km          +0.01% [-0.23%,+0.24%]
+  crps T 5-12 km         -0.39% [-0.70%,-0.13%] better
+  crps T 12-18 km        -0.01% [-0.28%,+0.25%]
+  vario T                +0.30% [+0.08%,+0.52%]
+  minT_5_18              -0.13% [-0.52%,+0.21%]
+  jetmax_5_16            -0.04% [-2.32%,+2.00%]
+  ushear_0_1             +0.25% [-0.32%,+0.86%]
+  vshear_0_1             -0.64% [-1.31%,-0.06%] better
+  bwind u low            -0.46% [-1.20%,+0.27%]
+  bwind u high           -0.74% [-3.36%,+1.03%]
+  bwind v low            -0.15% [-0.76%,+0.50%]
+  bwind v high           -0.62% [-1.23%,-0.10%] better
+
+== Nmid: 312 cases, 13 stations
+  crps u 0-1 km          -0.77% [-1.62%,+0.22%]
+  crps u 1-5 km          -0.30% [-1.38%,+0.72%]
+  crps u 5-12 km         +0.42% [-0.42%,+1.31%]
+  crps u 12-18 km        +0.17% [-0.51%,+0.92%]
+  vario u                +0.18% [-0.32%,+0.66%]
+  crps v 0-1 km          -0.34% [-0.98%,+0.28%]
+  crps v 1-5 km          +0.60% [-0.33%,+1.48%]
+  crps v 5-12 km         -0.26% [-0.57%,-0.00%]
+  crps v 12-18 km        -0.34% [-0.87%,+0.10%]
+  vario v                -0.23% [-0.55%,+0.08%]
+  crps T 0-1 km          -0.22% [-1.28%,+0.75%]
+  crps T 1-5 km          +0.49% [-0.11%,+1.13%]
+  crps T 5-12 km         +0.50% [+0.16%,+0.88%] WORSE
+  crps T 12-18 km        -0.52% [-1.12%,-0.07%] better
+  vario T                -0.54% [-0.92%,-0.08%] better
+  minT_5_18              -0.31% [-1.22%,+0.61%]
+  jetmax_5_16            +0.81% [+0.23%,+1.47%] WORSE
+  ushear_0_1             -0.92% [-1.85%,-0.11%] better
+  vshear_0_1             -1.27% [-2.14%,-0.35%] better
+  bwind u low            -0.59% [-1.90%,+0.79%]
+  bwind u high           +0.40% [-1.18%,+2.04%]
+  bwind v low            +0.27% [-0.49%,+1.14%]
+  bwind v high           +0.04% [-0.56%,+0.64%]
+
+== Smid: 216 cases, 9 stations
+  crps u 0-1 km          -0.04% [-1.02%,+1.08%]
+  crps u 1-5 km          -0.03% [-0.92%,+1.00%]
+  crps u 5-12 km         +0.58% [-0.68%,+1.80%]
+  crps u 12-18 km        -0.20% [-1.30%,+0.86%]
+  vario u                -0.05% [-0.92%,+0.82%]
+  crps v 0-1 km          +0.47% [-0.31%,+1.46%]
+  crps v 1-5 km          +0.59% [+0.08%,+1.17%] WORSE
+  crps v 5-12 km         +1.01% [-0.02%,+2.12%]
+  crps v 12-18 km        -0.07% [-0.60%,+0.47%]
+  vario v                -0.82% [-1.15%,-0.51%] better
+  crps T 0-1 km          -2.37% [-3.62%,-1.23%] better
+  crps T 1-5 km          -0.95% [-2.01%,-0.12%] better
+  crps T 5-12 km         -0.39% [-2.64%,+1.54%]
+  crps T 12-18 km        -0.44% [-1.52%,+0.74%]
+  vario T                -1.71% [-3.42%,-0.37%] better
+  minT_5_18              -1.12% [-2.99%,+0.75%]
+  jetmax_5_16            +0.76% [-1.09%,+2.47%]
+  ushear_0_1             -0.19% [-1.52%,+1.06%]
+  vshear_0_1             -1.28% [-2.79%,+0.09%]
+  bwind u low            +0.42% [-0.65%,+1.72%]
+  bwind u high           +0.91% [-1.24%,+3.15%]
+  bwind v low            +0.61% [-0.02%,+1.31%]
+  bwind v high           +1.19% [+0.44%,+1.95%] WORSE
+
+== polar: 336 cases, 14 stations
+  crps u 0-1 km          +0.86% [-0.01%,+1.45%]
+  crps u 1-5 km          +0.45% [-0.21%,+1.10%]
+  crps u 5-12 km         +0.88% [+0.21%,+1.63%] WORSE
+  crps u 12-18 km        -0.02% [-0.26%,+0.20%]
+  vario u                +0.77% [+0.42%,+1.11%] WORSE
+  crps v 0-1 km          +0.20% [-0.18%,+0.57%]
+  crps v 1-5 km          +1.04% [+0.09%,+1.90%] WORSE
+  crps v 5-12 km         +0.30% [-0.04%,+0.72%]
+  crps v 12-18 km        +0.08% [-0.22%,+0.40%]
+  vario v                +0.52% [+0.18%,+0.86%] WORSE
+  crps T 0-1 km          +0.82% [+0.09%,+1.58%] WORSE
+  crps T 1-5 km          +0.18% [-0.34%,+0.68%]
+  crps T 5-12 km         -0.04% [-0.50%,+0.44%]
+  crps T 12-18 km        -0.72% [-1.16%,-0.23%] better
+  vario T                +0.59% [+0.08%,+1.18%] WORSE
+  minT_5_18              -0.95% [-1.46%,-0.39%] better
+  jetmax_5_16            +0.97% [+0.24%,+1.81%] WORSE
+  ushear_0_1             +0.56% [-0.57%,+1.76%]
+  vshear_0_1             +1.35% [-0.04%,+2.78%]
+  bwind u low            +0.69% [-0.18%,+1.57%]
+  bwind u high           +0.74% [-0.02%,+1.45%]
+  bwind v low            +0.48% [-0.17%,+1.11%]
+  bwind v high           +0.37% [-0.32%,+1.08%]
+
+worse: ['trop vario u +0.94%', 'trop crps T 0-1 km +0.67%', 'Nmid crps T 5-12 km +0.50%', 'Nmid jetmax_5_16 +0.81%', 'Smid crps v 1-5 km +0.59%', 'Smid bwind v high +1.19%', 'polar crps u 5-12 km +0.88%', 'polar vario u +0.77%', 'polar crps v 1-5 km +1.04%', 'polar vario v +0.52%', 'polar crps T 0-1 km +0.82%', 'polar vario T +0.59%', 'polar jetmax_5_16 +0.97%']
+better: ['trop crps v 5-12 km -0.52%', 'trop crps T 5-12 km -0.39%', 'trop vshear_0_1 -0.64%', 'trop bwind v high -0.62%', 'Nmid crps T 12-18 km -0.52%', 'Nmid vario T -0.54%', 'Nmid ushear_0_1 -0.92%', 'Nmid vshear_0_1 -1.27%', 'Smid vario v -0.82%', 'Smid crps T 0-1 km -2.37%', 'Smid crps T 1-5 km -0.95%', 'Smid vario T -1.71%', 'polar crps T 12-18 km -0.72%', 'polar minT_5_18 -0.95%']
+TR5 RULE FAIL (this seed)

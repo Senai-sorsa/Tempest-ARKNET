@@ -1,0 +1,5 @@
+# dr.14: files written by fit_depart_cond.py
+base = "configs/rebuild/i5e_base.toml"
+seed = 0
+depart_bank = "data/train/depart_bank_resid.npz"
+depart_cond = "data/train/depart_cond.npz"

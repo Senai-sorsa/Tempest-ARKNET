@@ -1,0 +1,35 @@
+station-months 96 stations 8 [('47513', 39, 12), ('70414', 53, 12), ('71124', 55, 12), ('71913', 59, 12), ('72269', 32, 12), ('72391', 34, 12), ('72402', 38, 12), ('74794', 28, 12)]
+5-1 hPa: slope 0.97 [0.62 1.64] | with free offset 0.94 [0.59 1.89] | rms to rockets m/s: MLS 6.4, SABER 6.1, average 6.2 | mean error MLS +0.8, SABER +0.2 | size of x 2.0 | cells 957
+    47513 lat 39: slope +3.95  rms MLS 7.1 SABER 6.6
+    70414 lat 53: slope +0.58  rms MLS 8.3 SABER 6.9
+    71124 lat 55: slope +0.87  rms MLS 3.8 SABER 3.1
+    71913 lat 59: slope +0.60  rms MLS 4.0 SABER 2.8
+    72269 lat 32: slope +1.77  rms MLS 7.6 SABER 7.2
+    72391 lat 34: slope +1.24  rms MLS 7.4 SABER 7.3
+    72402 lat 38: slope -0.84  rms MLS 6.9 SABER 7.2
+    74794 lat 28: slope +1.93  rms MLS 5.5 SABER 4.7
+1-0.1 hPa: slope 0.64 [0.44 0.9 ] | with free offset 0.89 [0.5  1.26] | rms to rockets m/s: MLS 10.0, SABER 9.6, average 9.5 | mean error MLS -1.3, SABER -3.4 | size of x 5.1 | cells 1126
+    47513 lat 39: slope +1.39  rms MLS 6.0 SABER 5.1
+    70414 lat 53: slope +0.79  rms MLS 11.6 SABER 7.7
+    71124 lat 55: slope +0.82  rms MLS 6.7 SABER 5.3
+    71913 lat 59: slope +1.19  rms MLS 10.1 SABER 8.4
+    72269 lat 32: slope +0.64  rms MLS 10.9 SABER 10.6
+    72391 lat 34: slope +0.55  rms MLS 12.1 SABER 12.0
+    72402 lat 38: slope +0.37  rms MLS 10.3 SABER 10.6
+    74794 lat 28: slope +0.28  rms MLS 9.0 SABER 9.7
+1-0.3 hPa: slope 0.72 [0.54 0.87] | with free offset 0.90 [0.59 1.54] | rms to rockets m/s: MLS 8.9, SABER 8.4, average 8.4 | mean error MLS -0.1, SABER -1.9 | size of x 4.2 | cells 705
+    47513 lat 39: slope +1.39  rms MLS 6.0 SABER 5.1
+    70414 lat 53: slope +0.79  rms MLS 11.6 SABER 7.7
+    71124 lat 55: slope +0.78  rms MLS 5.7 SABER 4.5
+    71913 lat 59: slope +0.70  rms MLS 5.8 SABER 3.9
+    72269 lat 32: slope +0.98  rms MLS 10.1 SABER 9.4
+    72391 lat 34: slope +0.80  rms MLS 11.3 SABER 11.0
+    72402 lat 38: slope +0.05  rms MLS 10.5 SABER 10.9
+    74794 lat 28: slope +0.59  rms MLS 8.6 SABER 8.4
+0.3-0.1 hPa: slope 0.59 [0.35 0.98] | with free offset 0.93 [0.43 1.36] | rms to rockets m/s: MLS 11.4, SABER 11.1, average 10.8 | mean error MLS -2.9, SABER -5.5 | size of x 6.3 | cells 486
+    71124 lat 55: slope +0.85  rms MLS 7.7 SABER 6.1
+    71913 lat 59: slope +1.71  rms MLS 14.4 SABER 12.5
+    72269 lat 32: slope +0.52  rms MLS 11.8 SABER 11.7
+    72391 lat 34: slope +0.47  rms MLS 12.9 SABER 13.0
+    72402 lat 38: slope +0.51  rms MLS 10.2 SABER 10.2
+    74794 lat 28: slope +0.14  rms MLS 9.4 SABER 10.9

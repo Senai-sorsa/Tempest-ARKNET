@@ -1,0 +1,144 @@
+rows merra fit 30170 saber fit 23760 saber dev 7920 map inputs 650 13 s
+col 0 train 0.9711 val 0.8626 17 s
+col 1 train 0.8865 val 0.829 18 s
+col 2 train 0.8399 val 0.7809 20 s
+col 3 train 0.8001 val 0.7545 21 s
+col 4 train 0.7809 val 0.7364 22 s
+col 5 train 0.7505 val 0.7278 23 s
+col 6 train 0.7276 val 0.7119 24 s
+col 7 train 0.7115 val 0.7036 25 s
+col 8 train 0.7113 val 0.6913 26 s
+col 9 train 0.6873 val 0.6991 27 s
+col 10 train 0.681 val 0.6796 28 s
+col 11 train 0.683 val 0.6996 29 s
+col 12 train 0.6706 val 0.6753 30 s
+col 13 train 0.6529 val 0.6726 31 s
+col 14 train 0.6422 val 0.7027 32 s
+col 15 train 0.632 val 0.6862 33 s
+col 16 train 0.633 val 0.6981 34 s
+col 17 train 0.6206 val 0.6619 35 s
+col 18 train 0.6116 val 0.667 36 s
+col 19 train 0.6028 val 0.6756 38 s
+col 20 train 0.5983 val 0.6656 39 s
+col 21 train 0.5943 val 0.6643 40 s
+col 22 train 0.5863 val 0.679 41 s
+col 23 train 0.5822 val 0.6721 42 s
+col 24 train 0.5814 val 0.6651 43 s
+col 25 train 0.5776 val 0.6672 44 s
+col 26 train 0.5764 val 0.669 45 s
+col 27 train 0.5756 val 0.6689 46 s
+col 28 train 0.5754 val 0.6692 47 s
+col 29 train 0.5754 val 0.6687 48 s
+F1a rms fit rows vs DEV rows [1.23 2.62 2.55 3.48 4.36] [1.13 2.62 2.45 3.5  4.42]
+rows merra fit 30170 saber fit 23760 saber dev 7920 map inputs 650 13 s
+col 0 train 0.9696 val 0.8667 18 s
+col 1 train 0.8884 val 0.8306 19 s
+col 2 train 0.8406 val 0.778 20 s
+col 3 train 0.803 val 0.7538 21 s
+col 4 train 0.7747 val 0.7417 22 s
+col 5 train 0.7516 val 0.7242 23 s
+col 6 train 0.7374 val 0.7378 24 s
+col 7 train 0.7223 val 0.7065 25 s
+col 8 train 0.7178 val 0.7193 26 s
+col 9 train 0.7002 val 0.679 27 s
+col 10 train 0.6832 val 0.702 28 s
+col 11 train 0.6763 val 0.6966 29 s
+col 12 train 0.6594 val 0.6912 30 s
+col 13 train 0.6634 val 0.6872 32 s
+col 14 train 0.6506 val 0.6997 33 s
+col 15 train 0.6345 val 0.6987 34 s
+col 16 train 0.6329 val 0.6782 35 s
+col 17 train 0.6166 val 0.6739 36 s
+col 18 train 0.6149 val 0.6729 37 s
+col 19 train 0.6067 val 0.6843 38 s
+col 20 train 0.5974 val 0.6843 39 s
+col 21 train 0.5916 val 0.6752 40 s
+col 22 train 0.587 val 0.6709 41 s
+col 23 train 0.5826 val 0.668 42 s
+col 24 train 0.5798 val 0.668 43 s
+col 25 train 0.5791 val 0.6647 44 s
+col 26 train 0.5778 val 0.6666 45 s
+col 27 train 0.5762 val 0.6661 47 s
+col 28 train 0.5762 val 0.6657 48 s
+col 29 train 0.5761 val 0.6657 49 s
+F1a rms fit rows vs DEV rows [1.23 2.62 2.55 3.48 4.36] [1.13 2.62 2.45 3.5  4.42]
+rows merra fit 30170 saber fit 23760 saber dev 7920 map inputs 650 13 s
+map 0 train 0.9302 val 0.8413 17 s
+map 1 train 0.7983 val 0.7648 19 s
+map 2 train 0.7209 val 0.7202 20 s
+map 3 train 0.669 val 0.6963 21 s
+map 4 train 0.6387 val 0.6952 23 s
+map 5 train 0.5996 val 0.6833 24 s
+map 6 train 0.5705 val 0.6803 25 s
+map 7 train 0.5448 val 0.6596 26 s
+map 8 train 0.5209 val 0.6659 28 s
+map 9 train 0.4853 val 0.6593 29 s
+map 10 train 0.4708 val 0.6743 30 s
+map 11 train 0.4452 val 0.6929 32 s
+map 12 train 0.4192 val 0.6723 33 s
+map 13 train 0.4064 val 0.6833 34 s
+map 14 train 0.3691 val 0.6902 36 s
+map 15 train 0.3484 val 0.6943 37 s
+map 16 train 0.3359 val 0.6894 38 s
+map 17 train 0.3134 val 0.6951 40 s
+map 18 train 0.2992 val 0.6989 41 s
+map 19 train 0.2855 val 0.7055 42 s
+map 20 train 0.274 val 0.6939 44 s
+map 21 train 0.267 val 0.6994 45 s
+map 22 train 0.2582 val 0.7049 46 s
+map 23 train 0.2514 val 0.7054 48 s
+map 24 train 0.246 val 0.7035 49 s
+map 25 train 0.2427 val 0.7029 50 s
+map 26 train 0.2399 val 0.7065 51 s
+map 27 train 0.2385 val 0.7076 52 s
+map 28 train 0.238 val 0.7067 53 s
+map 29 train 0.2379 val 0.7066 54 s
+F1a rms fit rows vs DEV rows [1.23 2.62 2.55 3.48 4.36] [1.13 2.62 2.45 3.5  4.42]
+rows merra fit 30170 saber fit 23760 saber dev 7920 map inputs 650 13 s
+map 0 train 0.9304 val 0.8421 17 s
+map 1 train 0.7939 val 0.7642 19 s
+map 2 train 0.7136 val 0.7163 20 s
+map 3 train 0.6677 val 0.7158 21 s
+map 4 train 0.6384 val 0.6988 23 s
+map 5 train 0.6106 val 0.6809 24 s
+map 6 train 0.5691 val 0.6764 25 s
+map 7 train 0.5571 val 0.6813 27 s
+map 8 train 0.532 val 0.6763 28 s
+map 9 train 0.493 val 0.6655 29 s
+map 10 train 0.4602 val 0.6754 31 s
+map 11 train 0.438 val 0.6703 32 s
+map 12 train 0.4038 val 0.6742 33 s
+map 13 train 0.3866 val 0.6713 34 s
+map 14 train 0.3694 val 0.6897 36 s
+map 15 train 0.3499 val 0.6947 37 s
+map 16 train 0.3313 val 0.695 38 s
+map 17 train 0.3156 val 0.6733 40 s
+map 18 train 0.3007 val 0.6929 41 s
+map 19 train 0.2872 val 0.6911 43 s
+map 20 train 0.2781 val 0.6897 44 s
+map 21 train 0.2687 val 0.6912 45 s
+map 22 train 0.2593 val 0.697 47 s
+map 23 train 0.2534 val 0.6947 48 s
+map 24 train 0.2476 val 0.697 49 s
+map 25 train 0.2443 val 0.6971 50 s
+map 26 train 0.2415 val 0.6961 51 s
+map 27 train 0.2405 val 0.6961 52 s
+map 28 train 0.2398 val 0.6958 53 s
+map 29 train 0.2397 val 0.6959 54 s
+F1a rms fit rows vs DEV rows [1.23 2.62 2.55 3.48 4.36] [1.13 2.62 2.45 3.5  4.42]
+MERRA-2 DEV all rms K: {'col': [2.28, 2.73, 3.28, 4.28], 'map': [2.2, 2.6, 3.37, 4.34], 'f1a': [2.18, 2.69, 3.2, 4.34]}
+   map vs col: rms change % -0.5 -2.2 +1.0
+   col vs f1a: rms change % +2.0 +0.3 +3.5
+   map vs f1a: rms change % +1.4 -0.5 +3.5
+MERRA-2 DEV winter >40 rms K: {'col': [3.63, 3.32, 4.16, 4.99], 'map': [3.57, 3.48, 4.13, 5.29], 'f1a': [3.62, 3.6, 4.32, 4.62]}
+   map vs col: rms change % +1.8 -4.9 +8.0
+   col vs f1a: rms change % -2.0 -10.6 +9.1
+   map vs f1a: rms change % -0.3 -7.3 +10.1
+SABER DEV all rms K: {'col': [5.61, 6.85, 9.07, 9.93], 'map': [4.55, 6.07, 7.47, 9.8], 'f1a': [4.13, 5.49, 6.52, 9.05]}
+   map vs col: rms change % -13.9 -16.8 -10.9
+   col vs f1a: rms change % +30.7 +26.3 +35.1
+   map vs f1a: rms change % +12.5 +10.4 +14.8
+SABER DEV winter >40 rms K: {'col': [9.54, 11.16, 14.26, 12.65], 'map': [7.32, 9.83, 11.17, 12.08], 'f1a': [6.39, 8.47, 9.32, 10.92]}
+   map vs col: rms change % -17.5 -22.4 -11.9
+   col vs f1a: rms change % +42.6 +34.4 +50.6
+   map vs f1a: rms change % +17.6 +13.8 +21.6

@@ -1,0 +1,8 @@
+u |lat|>=15 cover90 unrounded 0.8720 0.9174 0.9052 0.8800 | served | cover90 0.72 0.61 0.52 0.38
+  package vs served       -6.64 % [ -7.07,  -6.19] |   -3.7   -6.7   -9.5  -14.2 | stations better 10/10
+u |lat|<15 cover90 unrounded 0.8646 0.8865 0.8753 0.8565 | served | cover90 0.60 0.53 0.43 0.31
+  package vs served      -10.39 % [-11.05,  -9.75] |   -7.6   -9.4  -13.2  -17.2 | stations better 2/2
+v |lat|>=15 cover90 unrounded 0.8750 0.9121 0.8991 0.8728 | served | cover90 0.61 0.36 0.23 0.12
+  package vs served      -21.90 % [-22.62, -21.20] |  -14.9  -25.3  -26.8  -26.2 | stations better 10/10
+v |lat|<15 cover90 unrounded 0.9196 0.9354 0.9252 0.8891 | served | cover90 0.62 0.39 0.25 0.12
+  package vs served      -22.91 % [-24.05, -21.69] |  -21.6  -24.3  -22.1  -26.1 | stations better 2/2

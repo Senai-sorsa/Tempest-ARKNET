@@ -1,0 +1,20 @@
+n 2640 | SABER minus MERRA-2 T at 34 km: mean 0.45 sd 1.97 K by cell ['+0.8/2.0', '+0.7/1.7', '+0.9/1.5', '-0.3/2.1', '+0.6/1.4', '+0.1/2.7']
+its correlation with the F1a residual at 36, 38, 40, 44, 50, 60 km: [0.43, -0.01, -0.06, 0.01, 0.02, 0.06]
+-- step over 2 km: height, seen sd of (step - member mean), drawn sd, ratio drawn/seen, share of rows inside 5-95 % (24 perfect: .831), CRPS
+   34: bias -0.62 seen 2.59 drawn 2.73 ratio 1.08 inside 0.838 | ratio by cell [1.09, 1.04, 1.06, 1.11, 1.02, 1.14]
+   36: bias +0.24 seen 2.83 drawn 2.90 ratio 1.04 inside 0.849 | ratio by cell [1.06, 1.08, 1.11, 1.0, 1.07, 1.03]
+   38: bias +0.52 seen 2.96 drawn 3.08 ratio 1.06 inside 0.845 | ratio by cell [1.13, 1.04, 1.05, 1.06, 1.17, 1.03]
+   40: bias -0.19 seen 2.99 drawn 3.23 ratio 1.10 inside 0.850 | ratio by cell [1.06, 1.08, 1.13, 1.11, 1.12, 1.14]
+   42: bias -0.97 seen 3.19 drawn 3.41 ratio 1.09 inside 0.826 | ratio by cell [1.0, 0.97, 1.07, 1.21, 1.23, 1.12]
+-- step over 4 km: height, seen sd of (step - member mean), drawn sd, ratio drawn/seen, share of rows inside 5-95 % (24 perfect: .831), CRPS
+   34: bias -0.38 seen 4.16 drawn 3.57 ratio 0.88 inside 0.785 | ratio by cell [0.9, 0.84, 0.88, 0.9, 0.85, 0.89]
+   36: bias +0.76 seen 4.36 drawn 4.49 ratio 1.05 inside 0.848 | ratio by cell [1.08, 1.1, 1.1, 1.0, 1.16, 1.04]
+   38: bias +0.33 seen 4.63 drawn 4.77 ratio 1.05 inside 0.839 | ratio by cell [1.07, 1.07, 1.09, 1.04, 1.13, 1.02]
+   40: bias -1.16 seen 4.70 drawn 5.05 ratio 1.10 inside 0.850 | ratio by cell [1.08, 1.04, 1.15, 1.13, 1.21, 1.07]
+   42: bias -1.41 seen 4.96 drawn 5.27 ratio 1.08 inside 0.831 | ratio by cell [0.95, 1.03, 1.16, 1.13, 1.18, 1.15]
+-- step over 8 km: height, seen sd of (step - member mean), drawn sd, ratio drawn/seen, share of rows inside 5-95 % (24 perfect: .831), CRPS
+   34: bias -0.06 seen 5.44 drawn 4.92 ratio 0.92 inside 0.794 | ratio by cell [0.87, 0.93, 0.96, 0.95, 0.99, 0.93]
+   36: bias -0.41 seen 5.49 drawn 5.51 ratio 1.02 inside 0.853 | ratio by cell [1.09, 1.09, 1.1, 1.03, 1.1, 0.95]
+   38: bias -1.08 seen 5.74 drawn 5.73 ratio 1.02 inside 0.826 | ratio by cell [1.04, 1.05, 1.13, 1.01, 1.1, 0.98]
+   40: bias -0.40 seen 5.92 drawn 5.97 ratio 1.03 inside 0.841 | ratio by cell [1.01, 1.04, 1.13, 1.01, 1.09, 1.05]
+   42: bias -0.08 seen 6.24 drawn 6.36 ratio 1.04 inside 0.857 | ratio by cell [1.07, 1.03, 1.14, 1.0, 1.07, 1.1]

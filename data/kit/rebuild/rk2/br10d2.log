@@ -1,0 +1,13 @@
+selfcheck ok
+speed factor balloon/ERA5 (2016-21): 10:0.85 50:0.78 100:0.87 150:0.96 200:1.02 300:1.07 500:1.08 750:1.05 1000:1.05 1250:1.05 1500:1.05
+  u 0-150 m  % CRPS vs v1+rep+bias: +spd scale -0.6 [-3.2,+1.9] | +s150 -0.6 [-3.2,+1.9] | +s150 mean only -1.3 [-3.6,+1.1] | +s150^2 +2.1 [-2.5,+6.8]
+  u 0-1 km   % CRPS vs v1+rep+bias: +spd scale -0.0 [-1.0,+0.9] | +s150 -0.3 [-1.5,+0.9] | +s150 mean only -0.6 [-1.7,+0.5] | +s150^2 +1.0 [-1.2,+3.3]
+  u 1-5 km   % CRPS vs v1+rep+bias: +spd scale +0.5 [+0.2,+0.8] | +s150 +0.0 [+0.0,+0.0] | +s150 mean only +0.0 [+0.0,+0.0] | +s150^2 +0.0 [+0.0,+0.0]
+  v 0-150 m  % CRPS vs v1+rep+bias: +spd scale -3.6 [-5.7,-1.6] | +s150 -3.6 [-5.7,-1.6] | +s150 mean only -3.0 [-4.8,-1.4] | +s150^2 -2.8 [-6.3,+0.6]
+  v 0-1 km   % CRPS vs v1+rep+bias: +spd scale -1.3 [-2.1,-0.7] | +s150 -1.5 [-2.5,-0.7] | +s150 mean only -1.3 [-2.1,-0.6] | +s150^2 -1.2 [-2.7,+0.3]
+  v 1-5 km   % CRPS vs v1+rep+bias: +spd scale -0.1 [-0.3,+0.2] | +s150 +0.0 [+0.0,+0.0] | +s150 mean only +0.0 [+0.0,+0.0] | +s150^2 +0.0 [+0.0,+0.0]
+  v1+rep+bias  spd>q90 0-1 km: mean p 0.169 (base 0.083) mean REV(a<=.5) -0.332 max +0.165
+  +spd scale   spd>q90 0-1 km: mean p 0.143 (base 0.083) mean REV(a<=.5) -0.271 max +0.100
+  +s150        spd>q90 0-1 km: mean p 0.131 (base 0.083) mean REV(a<=.5) -0.235 max +0.125
+  +s150 mean only spd>q90 0-1 km: mean p 0.149 (base 0.083) mean REV(a<=.5) -0.271 max +0.140
+  +s150^2      spd>q90 0-1 km: mean p 0.107 (base 0.083) mean REV(a<=.5) -0.201 max +0.123

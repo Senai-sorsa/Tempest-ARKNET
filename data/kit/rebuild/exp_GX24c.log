@@ -1,0 +1,16 @@
+u    0- 1 km  CRPS benched 2.6874  vs real heights 2.6871 (-0.01 %)  output fix 2.6870 (-0.00 %)
+u    1- 5 km  CRPS benched 3.8859  vs real heights 3.8824 (-0.09 %)  output fix 3.8823 (-0.00 %)
+u    5-12 km  CRPS benched 6.4726  vs real heights 6.4664 (-0.10 %)  output fix 6.4664 (-0.00 %)
+u   12-18 km  CRPS benched 4.8608  vs real heights 4.8506 (-0.21 %)  output fix 4.8482 (-0.05 %)
+u truth shift mean abs by height: 5 km 0.029  10 km 0.063  16 km 0.146
+v    0- 1 km  CRPS benched 2.6441  vs real heights 2.6438 (-0.01 %)  output fix 2.6438 (-0.00 %)
+v    1- 5 km  CRPS benched 3.7677  vs real heights 3.7645 (-0.08 %)  output fix 3.7645 (-0.00 %)
+v    5-12 km  CRPS benched 6.2412  vs real heights 6.2329 (-0.13 %)  output fix 6.2328 (-0.00 %)
+v   12-18 km  CRPS benched 4.6921  vs real heights 4.6795 (-0.27 %)  output fix 4.6797 (+0.00 %)
+v truth shift mean abs by height: 5 km 0.026  10 km 0.061  16 km 0.127
+T    0- 1 km  CRPS benched 2.0476  vs real heights 2.0475 (-0.00 %)  output fix 2.0474 (-0.00 %)
+T    1- 5 km  CRPS benched 1.9786  vs real heights 1.9773 (-0.06 %)  output fix 1.9776 (+0.01 %)
+T    5-12 km  CRPS benched 1.9626  vs real heights 1.9612 (-0.07 %)  output fix 1.9586 (-0.13 %)
+T   12-18 km  CRPS benched 1.8576  vs real heights 1.8430 (-0.79 %)  output fix 1.8403 (-0.15 %)
+T truth shift mean abs by height: 5 km 0.049  10 km 0.086  16 km 0.071
+largest output-fix gain 0.15 % -> rebuild NOT needed (< 0.2 %)

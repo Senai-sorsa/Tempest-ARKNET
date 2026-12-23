@@ -1,0 +1,6 @@
+RUN {"run": "ceaf947689b8", "event": "start", "kind": "bench_model", "out": "data/kit/rebuild/t40_model.npz", "time": "2026-12-23T12:16:55", "git": {"commit": "f3300c86f358", "dirty": 1, "dirty_files": ["results/G5/run.log"]}, "argv": ["scripts/global/rebuild_bench.py", "model", "--tag", "t40", "--model-out", "t40_model"], "inputs": [], "seed": null, "slurm_job": null, "tag": "t40", "model_out": "t40_model"}
+0/596
+200/596
+400/596
+wrote t40_model.npz
+RUN {"run": "ceaf947689b8", "event": "end", "kind": "bench_model", "out": "data/kit/rebuild/t40_model.npz", "time": "2026-12-23T12:18:11", "seconds": 76.4, "status": "ok", "output": {"path": "data/kit/rebuild/t40_model.npz", "size": 28119024, "mtime": "2026-12-23T12:18:11", "sha256": "9ee69fee70b5fae788db1b85077b47336a655653477a9e7cf1bb60f4df9c6735", "full": true}, "versions": {"python": "3.14.8", "numpy": "2.5.4", "torch": "2.11.0+cu128", "onnxruntime": "1.32.0", "pandas": "3.1.0"}}

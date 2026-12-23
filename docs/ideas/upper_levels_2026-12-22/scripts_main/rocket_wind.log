@@ -1,0 +1,221 @@
+soundings used 20048 | finite v by level [20048, 20048, 20048, 20048, 20048, 20048, 19651, 19155, 18559, 17668, 16287, 14250, 11605, 9210, 7275, 5791, 4640, 3584, 2562, 1646, 1224]
+
+u |lat|<15 all n 3863 stations 5 | served sd 15.0 15.6 6.8 11.5 | rms 25.8 31.2 27.6 27.1 | bias served -18.0 -23.6 -16.8 -2.2 | f1a -37.7 -48.7 -35.7 -17.2
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   65.9 [  59.3,   72.9] |    0.0    0.0    0.0    0.0 | cover90 0.58 0.50 0.28 0.52 | stations better 0/3
+  w0+A         vs served  -39.7 [ -42.2,  -37.2] vs spread only    0.0 [   0.0,    0.0] |  -38.7  -43.5  -38.0   -3.1 | cover90 0.93 0.93 0.92 0.83 | stations better 3/3
+  w0+Aconst    vs served  -39.7 [ -42.2,  -37.2] vs spread only    0.0 [  -0.3,    0.3] |  -38.4  -43.7  -38.1   -2.5 | cover90 0.84 0.90 0.89 0.76 | stations better 3/3
+  w0.25+A      vs served  -32.7 [ -33.6,  -31.7] vs spread only   11.7 [   8.5,   15.0] |  -31.2  -35.1  -33.9   -9.3 | cover90 0.84 0.85 0.85 0.76 | stations better 3/3
+  w0.25+Aconst vs served  -31.9 [ -32.8,  -30.9] vs spread only   13.1 [   9.7,   16.6] |  -29.8  -34.7  -33.4   -8.9 | cover90 0.75 0.81 0.82 0.72 | stations better 3/3
+  w0.5+A       vs served   -4.2 [  -4.6,   -3.9] vs spread only   58.9 [  52.5,   65.7] |   -0.4   -3.2  -15.0   -4.6 | cover90 0.62 0.61 0.68 0.66 | stations better 3/3
+  w0.5+Aconst  vs served   -2.8 [  -3.1,   -2.5] vs spread only   61.3 [  54.8,   68.3] |    1.8   -2.0  -14.4   -4.5 | cover90 0.56 0.56 0.66 0.64 | stations better 3/3
+  w0.75+A      vs served   40.6 [  39.5,   41.9] vs spread only  133.3 [ 123.8,  143.2] |   48.2   45.9   16.4   12.1 | cover90 0.37 0.35 0.47 0.49 | stations better 0/3
+  w0.75+Aconst vs served   41.6 [  40.5,   42.9] vs spread only  134.9 [ 125.4,  144.6] |   49.7   47.3   16.1   10.5 | cover90 0.34 0.31 0.47 0.52 | stations better 0/3
+  w1+A         vs served   93.7 [  91.1,   96.6] vs spread only  221.4 [ 209.2,  234.0] |  105.9  103.4   54.6   35.9 | cover90 0.19 0.17 0.32 0.38 | stations better 0/3
+  w1+Aconst    vs served   93.8 [  91.2,   96.7] vs spread only  221.5 [ 209.6,  234.1] |  105.8  104.5   53.7   33.2 | cover90 0.19 0.15 0.32 0.42 | stations better 0/3
+  eq+Aconst    vs served  -39.4 [ -42.1,  -36.7] vs spread only    0.6 [  -1.6,    2.6] |  -42.0  -45.2  -26.3    1.8 | cover90 0.87 0.90 0.82 0.73 | stations better 3/3
+
+u |lat|<15 1979-88 n 1067 stations 3 | served sd 15.0 15.5 6.7 11.6 | rms 26.6 33.0 27.7 26.8 | bias served -18.4 -25.4 -18.2 -4.2 | f1a -38.1 -50.5 -36.7 -19.9
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   71.1 [  60.4,   81.8] |    0.0    0.0    0.0    0.0 | cover90 0.57 0.46 0.26 0.52 | stations better 0/2
+  w0+Aconst    vs served  -41.3 [ -44.7,  -37.4] vs spread only    0.5 [   0.2,    0.7] |  -38.6  -46.0  -42.3    0.4 | cover90 0.83 0.88 0.91 0.76 | stations better 2/2
+  w0+R         vs served  -41.5 [ -45.0,  -37.7] vs spread only    0.0 [   0.0,    0.0] |  -39.1  -46.1  -42.1   -2.7 | cover90 0.89 0.89 0.93 0.86 | stations better 2/2
+  w0.25+Aconst vs served  -32.1 [ -33.6,  -30.5] vs spread only   16.2 [  10.6,   21.9] |  -29.1  -34.9  -35.8   -7.7 | cover90 0.74 0.78 0.83 0.71 | stations better 2/2
+  w0.25+R      vs served  -33.6 [ -35.1,  -32.0] vs spread only   13.5 [   8.8,   18.4] |  -31.2  -36.3  -36.5  -11.0 | cover90 0.88 0.87 0.91 0.89 | stations better 2/2
+  w0.5+Aconst  vs served   -3.7 [  -4.3,   -3.1] vs spread only   64.7 [  54.0,   75.5] |    2.1   -2.3  -15.0   -5.0 | cover90 0.55 0.53 0.66 0.66 | stations better 2/2
+  w0.5+R       vs served  -12.3 [ -13.2,  -11.3] vs spread only   50.1 [  41.8,   58.1] |   -7.8  -11.6  -20.2  -10.2 | cover90 0.89 0.89 0.91 0.89 | stations better 2/2
+  w0.75+Aconst vs served   38.1 [  36.2,   40.1] vs spread only  136.2 [ 121.1,  151.0] |   48.5   44.8   17.0    9.4 | cover90 0.34 0.28 0.45 0.54 | stations better 0/2
+  w0.75+R      vs served   15.5 [  13.4,   17.8] vs spread only   97.6 [  87.0,  108.2] |   23.0   19.2    2.1   -0.6 | cover90 0.91 0.92 0.92 0.91 | stations better 0/2
+  w1+Aconst    vs served   86.7 [  82.3,   91.2] vs spread only  219.3 [ 200.4,  238.6] |  102.7   98.3   55.2   33.0 | cover90 0.19 0.14 0.30 0.45 | stations better 0/2
+  w1+R         vs served   46.1 [  42.1,   50.1] vs spread only  149.9 [ 136.9,  163.2] |   56.9   52.3   27.1   15.8 | cover90 0.94 0.95 0.94 0.91 | stations better 0/2
+  eq+Aconst    vs served  -40.2 [ -44.2,  -35.6] vs spread only    2.3 [  -1.4,    6.4] |  -41.8  -49.3  -27.3   -0.2 | cover90 0.86 0.91 0.82 0.76 | stations better 2/2
+  rclim        vs served  -49.6 [ -53.1,  -45.7] vs spread only  -13.8 [ -17.3,  -10.2] |  -48.5  -54.2  -46.9  -20.2 | cover90 0.94 0.94 0.91 0.75 | stations better 2/2
+
+u 15-40 all n 11904 stations 12 | served sd 15.6 17.5 8.2 12.3 | rms 24.4 31.5 26.4 27.4 | bias served -18.4 -24.1 -13.1 -6.9 | f1a -40.1 -53.5 -29.5 -17.7
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   71.1 [  66.6,   76.3] |    0.0    0.0    0.0    0.0 | cover90 0.62 0.58 0.39 0.54 | stations better 0/7
+  w0+A         vs served  -41.6 [ -43.3,  -40.0] vs spread only    0.0 [   0.0,    0.0] |  -45.4  -44.4  -28.8  -13.2 | cover90 0.87 0.89 0.89 0.81 | stations better 7/7
+  w0+Aconst    vs served  -40.6 [ -42.4,  -39.0] vs spread only    1.6 [   1.4,    1.8] |  -44.6  -43.2  -28.3  -12.8 | cover90 0.90 0.90 0.89 0.80 | stations better 7/7
+  w0.25+A      vs served  -34.9 [ -35.7,  -34.2] vs spread only   11.4 [   9.4,   13.7] |  -36.7  -37.8  -27.1  -12.3 | cover90 0.78 0.81 0.84 0.75 | stations better 7/7
+  w0.25+Aconst vs served  -34.7 [ -35.5,  -33.9] vs spread only   11.7 [   9.7,   14.1] |  -36.9  -37.4  -26.4  -11.4 | cover90 0.83 0.83 0.84 0.74 | stations better 7/7
+  w0.5+A       vs served    1.0 [   0.6,    1.4] vs spread only   72.8 [  68.1,   78.4] |    4.8    2.6  -12.1   -5.4 | cover90 0.51 0.50 0.72 0.67 | stations better 1/7
+  w0.5+Aconst  vs served   -0.0 [  -0.2,    0.1] vs spread only   71.0 [  66.4,   76.3] |    3.0    1.4  -11.3   -3.9 | cover90 0.55 0.55 0.72 0.64 | stations better 4/7
+  w0.75+A      vs served   54.9 [  53.6,   56.2] vs spread only  165.0 [ 157.2,  174.1] |   65.2   63.4   14.4    7.0 | cover90 0.27 0.23 0.56 0.58 | stations better 0/7
+  w0.75+Aconst vs served   53.7 [  52.8,   54.7] vs spread only  162.9 [ 155.3,  171.8] |   63.2   61.9   15.3    9.1 | cover90 0.28 0.25 0.56 0.55 | stations better 0/7
+  w1+A         vs served  116.6 [ 114.4,  119.0] vs spread only  270.6 [ 260.4,  283.0] |  133.5  132.6   48.2   23.3 | cover90 0.13 0.09 0.42 0.51 | stations better 0/7
+  w1+Aconst    vs served  115.7 [ 113.7,  117.7] vs spread only  269.1 [ 258.7,  280.9] |  131.8  131.3   49.4   25.8 | cover90 0.13 0.09 0.42 0.48 | stations better 0/7
+
+u 15-40 1979-88 n 3187 stations 8 | served sd 15.6 17.6 8.2 12.4 | rms 25.0 32.1 25.5 26.3 | bias served -19.4 -25.5 -13.4 -6.7 | f1a -41.0 -54.5 -29.5 -17.1
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   77.8 [  71.0,   85.2] |    0.0    0.0    0.0    0.0 | cover90 0.60 0.57 0.39 0.55 | stations better 0/7
+  w0+Aconst    vs served  -43.0 [ -45.3,  -40.6] vs spread only    1.4 [   1.0,    1.8] |  -48.3  -47.4  -29.3  -11.8 | cover90 0.91 0.91 0.90 0.81 | stations better 7/7
+  w0+R         vs served  -43.8 [ -46.0,  -41.5] vs spread only    0.0 [   0.0,    0.0] |  -49.0  -48.4  -29.6  -13.0 | cover90 0.91 0.92 0.93 0.93 | stations better 7/7
+  w0.25+Aconst vs served  -35.1 [ -36.1,  -34.0] vs spread only   15.4 [  12.1,   18.7] |  -38.1  -38.8  -27.2  -11.0 | cover90 0.82 0.83 0.85 0.75 | stations better 7/7
+  w0.25+R      vs served  -36.1 [ -37.1,  -35.1] vs spread only   13.5 [  10.6,   16.7] |  -39.0  -39.9  -27.8  -13.8 | cover90 0.90 0.90 0.92 0.93 | stations better 7/7
+  w0.5+Aconst  vs served   -0.5 [  -0.7,   -0.2] vs spread only   77.0 [  70.3,   84.4] |    3.1    1.4  -11.7   -4.1 | cover90 0.53 0.53 0.73 0.66 | stations better 5/7
+  w0.5+R       vs served   -9.4 [  -9.9,   -8.9] vs spread only   61.1 [  55.4,   67.3] |   -7.5   -8.7  -14.8   -9.8 | cover90 0.91 0.91 0.90 0.93 | stations better 7/7
+  w0.75+Aconst vs served   51.4 [  50.1,   52.8] vs spread only  169.3 [ 158.2,  180.9] |   63.2   61.7   15.4    8.4 | cover90 0.26 0.23 0.57 0.56 | stations better 0/7
+  w0.75+R      vs served   24.4 [  23.2,   25.7] vs spread only  121.3 [ 113.2,  130.1] |   31.0   29.9    5.4   -1.7 | cover90 0.94 0.94 0.90 0.93 | stations better 0/7
+  w1+Aconst    vs served  110.5 [ 107.8,  113.5] vs spread only  274.4 [ 259.5,  289.6] |  130.4  129.4   50.2   24.8 | cover90 0.12 0.08 0.42 0.49 | stations better 0/7
+  w1+R         vs served   61.0 [  58.8,   63.4] vs spread only  186.3 [ 175.6,  197.4] |   72.0   71.1   29.4    9.6 | cover90 0.97 0.97 0.91 0.93 | stations better 0/7
+  rclim        vs served  -38.2 [ -40.7,  -35.7] vs spread only   10.0 [   6.7,   13.1] |  -40.8  -44.8  -26.1  -13.3 | cover90 0.85 0.88 0.95 0.84 | stations better 6/7
+
+u >=40 all n 4281 stations 6 | served sd 15.6 19.3 9.4 12.0 | rms 24.1 30.2 23.5 30.0 | bias served -18.7 -20.7 -6.2 -12.9 | f1a -38.3 -44.0 -12.2 -8.5
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   67.8 [  61.3,   75.2] |    0.0    0.0    0.0    0.0 | cover90 0.61 0.72 0.58 0.53 | stations better 0/5
+  w0+A         vs served  -40.4 [ -42.9,  -38.0] vs spread only    0.0 [   0.0,    0.0] |  -49.7  -37.9  -12.8    2.7 | cover90 0.90 0.88 0.85 0.63 | stations better 5/5
+  w0+Aconst    vs served  -38.5 [ -40.9,  -36.0] vs spread only    3.2 [   2.7,    3.7] |  -48.3  -35.2  -10.7    0.3 | cover90 0.92 0.88 0.87 0.72 | stations better 5/5
+  w0.25+A      vs served  -30.0 [ -31.2,  -28.8] vs spread only   17.4 [  14.3,   20.9] |  -35.8  -28.6  -13.0   -0.2 | cover90 0.77 0.76 0.81 0.58 | stations better 5/5
+  w0.25+Aconst vs served  -29.8 [ -31.3,  -28.4] vs spread only   17.8 [  14.7,   21.0] |  -36.3  -28.0  -11.4   -2.2 | cover90 0.84 0.83 0.84 0.68 | stations better 5/5
+  w0.5+A       vs served    4.2 [   3.5,    5.0] vs spread only   74.9 [  67.4,   83.3] |    5.1    6.8   -7.7   -1.7 | cover90 0.49 0.49 0.75 0.56 | stations better 0/5
+  w0.5+Aconst  vs served    2.1 [   1.9,    2.3] vs spread only   71.4 [  64.6,   79.1] |    2.7    3.9   -7.1   -3.6 | cover90 0.54 0.61 0.80 0.64 | stations better 0/5
+  w0.75+A      vs served   52.1 [  49.4,   54.9] vs spread only  155.2 [ 142.3,  169.4] |   60.6   57.3    2.8   -2.1 | cover90 0.26 0.29 0.67 0.51 | stations better 0/5
+  w0.75+Aconst vs served   49.3 [  47.3,   51.2] vs spread only  150.5 [ 138.6,  163.5] |   58.4   52.7    2.1   -4.1 | cover90 0.26 0.35 0.75 0.62 | stations better 0/5
+  w1+A         vs served  105.9 [ 100.9,  110.9] vs spread only  245.5 [ 227.3,  265.7] |  122.2  114.4   17.3   -1.6 | cover90 0.14 0.18 0.60 0.47 | stations better 0/5
+  w1+Aconst    vs served  103.2 [  98.9,  107.2] vs spread only  241.0 [ 224.1,  259.8] |  120.8  109.4   15.3   -4.0 | cover90 0.12 0.20 0.69 0.61 | stations better 0/5
+
+u >=40 1979-88 n 1033 stations 5 | served sd 15.5 19.1 9.3 12.0 | rms 23.4 28.8 20.6 30.1 | bias served -18.3 -20.6 -5.1 -16.8 | f1a -37.6 -44.4 -9.7 -11.9
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   74.5 [  59.8,   89.4] |    0.0    0.0    0.0    0.0 | cover90 0.61 0.73 0.60 0.50 | stations better 0/3
+  w0+Aconst    vs served  -40.7 [ -45.5,  -35.3] vs spread only    3.4 [   2.6,    4.3] |  -48.9  -38.7   -9.0    1.9 | cover90 0.93 0.91 0.90 0.72 | stations better 3/3
+  w0+R         vs served  -42.7 [ -47.2,  -37.4] vs spread only    0.0 [   0.0,    0.0] |  -50.4  -41.2  -10.8   -3.4 | cover90 0.93 0.94 0.95 0.84 | stations better 3/3
+  w0.25+Aconst vs served  -31.8 [ -34.2,  -29.1] vs spread only   19.0 [  12.3,   25.3] |  -36.9  -30.7  -10.8   -1.6 | cover90 0.84 0.84 0.88 0.67 | stations better 3/3
+  w0.25+R      vs served  -32.9 [ -35.0,  -30.4] vs spread only   17.1 [  10.6,   23.1] |  -37.6  -32.0  -11.8   -8.3 | cover90 0.92 0.93 0.94 0.85 | stations better 3/3
+  w0.5+Aconst  vs served    2.3 [   1.9,    2.7] vs spread only   78.5 [  63.2,   93.9] |    2.5    4.2   -7.1   -4.4 | cover90 0.55 0.60 0.84 0.61 | stations better 0/3
+  w0.5+R       vs served   -6.3 [  -7.1,   -5.4] vs spread only   63.5 [  50.7,   76.5] |   -7.3   -4.2   -7.4  -12.2 | cover90 0.94 0.94 0.94 0.86 | stations better 3/3
+  w0.75+Aconst vs served   52.4 [  49.3,   55.5] vs spread only  165.8 [ 141.2,  192.0] |   58.7   56.8    2.2   -6.5 | cover90 0.27 0.33 0.80 0.60 | stations better 0/3
+  w0.75+R      vs served   26.4 [  24.2,   28.6] vs spread only  120.6 [ 102.0,  140.8] |   29.0   30.5    1.2  -14.6 | cover90 0.97 0.96 0.94 0.89 | stations better 0/3
+  w1+Aconst    vs served  109.3 [ 103.3,  115.3] vs spread only  265.2 [ 231.0,  302.5] |  121.6  117.4   16.3   -8.3 | cover90 0.13 0.18 0.74 0.62 | stations better 0/3
+  w1+R         vs served   61.8 [  57.7,   65.9] vs spread only  182.3 [ 158.2,  208.5] |   67.5   68.2   12.9  -15.4 | cover90 0.98 0.98 0.95 0.93 | stations better 0/3
+  rclim        vs served  -33.3 [ -40.5,  -25.6] vs spread only   21.2 [  14.2,   29.3] |  -36.8  -35.3  -11.2  -22.4 | cover90 0.85 0.88 0.95 0.38 | stations better 3/3
+
+u |lat|>=15 all n 16185 stations 18 | served sd 15.6 18.0 8.5 12.2 | rms 24.3 31.2 25.8 27.5 | bias served -18.5 -23.3 -11.6 -7.2 | f1a -39.6 -51.2 -25.8 -17.3
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   70.3 [  66.0,   74.3] |    0.0    0.0    0.0    0.0 | cover90 0.61 0.61 0.43 0.54 | stations better 0/12
+  w0+A         vs served  -41.3 [ -42.6,  -39.8] vs spread only    0.0 [   0.0,    0.0] |  -46.5  -42.9  -26.0  -12.5 | cover90 0.88 0.89 0.88 0.80 | stations better 12/12
+  w0+Aconst    vs served  -40.1 [ -41.5,  -38.6] vs spread only    2.0 [   1.8,    2.2] |  -45.6  -41.4  -25.2  -12.2 | cover90 0.90 0.89 0.88 0.80 | stations better 12/12
+  w0.25+A      vs served  -33.7 [ -34.3,  -32.9] vs spread only   12.9 [  11.0,   14.8] |  -36.4  -35.7  -24.6  -11.7 | cover90 0.78 0.80 0.84 0.74 | stations better 12/12
+  w0.25+Aconst vs served  -33.5 [ -34.2,  -32.7] vs spread only   13.3 [  11.4,   15.0] |  -36.7  -35.3  -23.7  -11.0 | cover90 0.83 0.83 0.84 0.74 | stations better 12/12
+  w0.5+A       vs served    1.8 [   1.4,    2.1] vs spread only   73.4 [  68.6,   77.7] |    4.9    3.5  -11.3   -5.2 | cover90 0.50 0.50 0.73 0.67 | stations better 1/12
+  w0.5+Aconst  vs served    0.5 [   0.4,    0.6] vs spread only   71.1 [  66.8,   75.3] |    2.9    2.0  -10.5   -3.9 | cover90 0.55 0.57 0.74 0.64 | stations better 4/12
+  w0.75+A      vs served   54.2 [  52.9,   55.4] vs spread only  162.5 [ 154.5,  169.2] |   64.0   62.0   12.3    6.6 | cover90 0.27 0.24 0.59 0.58 | stations better 0/12
+  w0.75+Aconst vs served   52.6 [  51.6,   53.5] vs spread only  159.8 [ 152.4,  166.0] |   62.0   59.8   12.9    8.5 | cover90 0.27 0.27 0.60 0.56 | stations better 0/12
+  w1+A         vs served  113.9 [ 111.5,  116.1] vs spread only  264.3 [ 253.2,  274.0] |  130.5  128.5   42.7   22.1 | cover90 0.13 0.12 0.46 0.51 | stations better 0/12
+  w1+Aconst    vs served  112.6 [ 110.5,  114.6] vs spread only  261.9 [ 251.4,  271.0] |  128.9  126.3   43.3   24.4 | cover90 0.13 0.12 0.48 0.49 | stations better 0/12
+
+u |lat|>=15 1979-88 n 4220 stations 13 | served sd 15.6 18.0 8.5 12.3 | rms 24.6 31.5 24.9 26.4 | bias served -19.2 -24.5 -12.2 -7.0 | f1a -40.2 -52.4 -26.7 -16.9
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   77.1 [  70.4,   83.9] |    0.0    0.0    0.0    0.0 | cover90 0.60 0.60 0.42 0.55 | stations better 0/10
+  w0+Aconst    vs served  -42.5 [ -44.7,  -40.2] vs spread only    1.9 [   1.5,    2.2] |  -48.4  -45.9  -27.2  -11.2 | cover90 0.91 0.91 0.90 0.81 | stations better 10/10
+  w0+R         vs served  -43.5 [ -45.6,  -41.3] vs spread only    0.0 [   0.0,    0.0] |  -49.3  -47.1  -27.7  -12.6 | cover90 0.92 0.92 0.93 0.92 | stations better 10/10
+  w0.25+Aconst vs served  -34.4 [ -35.3,  -33.3] vs spread only   16.2 [  13.2,   19.3] |  -37.8  -37.4  -25.5  -10.6 | cover90 0.83 0.83 0.85 0.75 | stations better 10/10
+  w0.25+R      vs served  -35.4 [ -36.3,  -34.4] vs spread only   14.3 [  11.4,   17.2] |  -38.7  -38.5  -26.1  -13.6 | cover90 0.90 0.90 0.92 0.93 | stations better 10/10
+  w0.5+Aconst  vs served    0.2 [  -0.1,    0.4] vs spread only   77.3 [  70.7,   84.3] |    2.9    1.9  -11.2   -4.2 | cover90 0.54 0.55 0.75 0.66 | stations better 5/10
+  w0.5+R       vs served   -8.7 [  -9.2,   -8.3] vs spread only   61.7 [  56.1,   67.4] |   -7.5   -7.9  -14.0   -9.9 | cover90 0.92 0.91 0.91 0.93 | stations better 10/10
+  w0.75+Aconst vs served   51.6 [  50.4,   52.9] vs spread only  168.5 [ 158.4,  179.2] |   62.2   60.8   14.0    7.7 | cover90 0.26 0.25 0.60 0.57 | stations better 0/10
+  w0.75+R      vs served   24.9 [  23.8,   26.0] vs spread only  121.1 [ 113.5,  129.0] |   30.5   30.0    4.9   -2.3 | cover90 0.95 0.94 0.91 0.92 | stations better 0/10
+  w1+Aconst    vs served  110.3 [ 107.6,  113.0] vs spread only  272.3 [ 258.4,  286.4] |  128.3  127.3   46.6   23.5 | cover90 0.12 0.10 0.47 0.50 | stations better 0/10
+  w1+R         vs served   61.2 [  59.1,   63.2] vs spread only  185.4 [ 175.3,  195.4] |   70.9   70.6   27.7    8.6 | cover90 0.97 0.97 0.91 0.93 | stations better 0/10
+  rclim        vs served  -37.1 [ -39.5,  -34.6] vs spread only   12.5 [   9.7,   15.5] |  -39.9  -43.1  -24.5  -13.5 | cover90 0.85 0.88 0.95 0.82 | stations better 9/10
+
+v |lat|<15 all n 3863 stations 5 | served sd 4.8 3.3 2.3 1.7 | rms 8.2 10.0 12.0 18.0 | bias served -0.7 -0.7 -0.7 3.2 | f1a -24.8 -48.3 -48.8 -20.1
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   14.8 [  14.4,   15.2] |    0.0    0.0    0.0    0.0 | cover90 0.64 0.41 0.26 0.12 | stations better 0/3
+  w0+A         vs served  -12.9 [ -13.2,  -12.6] vs spread only    0.0 [   0.0,    0.0] |   -6.3  -14.3  -19.2  -22.3 | cover90 0.88 0.89 0.85 0.72 | stations better 3/3
+  w0+Aconst    vs served  -12.0 [ -12.4,  -11.5] vs spread only    1.1 [   0.8,    1.3] |   -5.5  -12.4  -19.0  -23.9 | cover90 0.92 0.97 0.94 0.81 | stations better 3/3
+  w0.25+A      vs served   41.9 [  38.8,   45.0] vs spread only   62.9 [  59.6,   66.2] |   42.0   57.2   32.7  -22.0 | cover90 0.66 0.56 0.57 0.68 | stations better 0/3
+  w0.25+Aconst vs served   35.4 [  32.7,   38.3] vs spread only   55.5 [  52.5,   58.5] |   37.1   48.6   26.3  -23.7 | cover90 0.77 0.75 0.73 0.76 | stations better 0/3
+  w0.5+A       vs served  161.1 [ 154.7,  167.6] vs spread only  199.7 [ 192.9,  206.5] |  139.5  212.6  148.8   -5.4 | cover90 0.40 0.15 0.20 0.56 | stations better 0/3
+  w0.5+Aconst  vs served  146.2 [ 140.3,  152.3] vs spread only  182.7 [ 176.2,  189.0] |  127.6  192.7  135.1   -8.2 | cover90 0.49 0.27 0.31 0.64 | stations better 0/3
+  w0.75+A      vs served  302.7 [ 292.7,  312.6] vs spread only  362.4 [ 351.9,  372.7] |  255.3  393.8  288.5   24.0 | cover90 0.26 0.02 0.05 0.42 | stations better 0/3
+  w0.75+Aconst vs served  284.1 [ 274.6,  293.4] vs spread only  341.0 [ 331.1,  350.7] |  238.8  369.9  272.3   20.3 | cover90 0.33 0.05 0.09 0.49 | stations better 0/3
+  w1+A         vs served  448.7 [ 435.4,  461.7] vs spread only  530.0 [ 516.1,  543.5] |  375.8  577.8  433.0   60.6 | cover90 0.19 0.00 0.01 0.32 | stations better 0/3
+  w1+Aconst    vs served  428.0 [ 415.1,  440.5] vs spread only  506.2 [ 492.6,  519.2] |  355.7  552.3  416.1   56.4 | cover90 0.25 0.01 0.02 0.36 | stations better 0/3
+  eq+Aconst    vs served  -22.3 [ -23.2,  -21.4] vs spread only  -10.8 [ -11.7,   -9.8] |  -23.8  -21.4  -20.8  -27.2 | cover90 0.97 0.98 0.94 0.82 | stations better 3/3
+
+v |lat|<15 1979-88 n 1067 stations 3 | served sd 4.7 3.2 2.3 1.6 | rms 8.3 10.2 12.0 17.2 | bias served -0.4 0.1 -0.5 1.6 | f1a -24.4 -48.1 -49.1 -26.6
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   16.8 [  16.1,   17.6] |    0.0    0.0    0.0    0.0 | cover90 0.62 0.39 0.25 0.12 | stations better 0/2
+  w0+Aconst    vs served  -13.5 [ -14.2,  -12.7] vs spread only    1.1 [   0.8,    1.3] |   -6.1  -13.2  -19.7  -24.1 | cover90 0.91 0.96 0.94 0.84 | stations better 2/2
+  w0+R         vs served  -14.4 [ -15.0,  -13.8] vs spread only    0.0 [   0.0,    0.0] |   -6.9  -14.7  -20.2  -24.9 | cover90 0.89 0.90 0.93 0.93 | stations better 2/2
+  w0.25+Aconst vs served   28.3 [  23.3,   33.7] vs spread only   49.9 [  44.3,   55.9] |   31.2   40.3   25.4  -19.4 | cover90 0.77 0.76 0.72 0.76 | stations better 0/2
+  w0.25+R      vs served   24.5 [  20.1,   29.3] vs spread only   45.5 [  40.7,   50.7] |   27.6   36.3   20.6  -21.3 | cover90 0.91 0.93 0.92 0.88 | stations better 0/2
+  w0.5+Aconst  vs served  133.0 [ 122.3,  144.7] vs spread only  172.2 [ 160.7,  185.1] |  115.8  177.5  133.6    4.7 | cover90 0.50 0.29 0.32 0.61 | stations better 0/2
+  w0.5+R       vs served   97.4 [  89.4,  106.1] vs spread only  130.6 [ 122.1,  139.8] |   86.9  131.0   95.2   -2.5 | cover90 0.93 0.97 0.95 0.87 | stations better 0/2
+  w0.75+Aconst vs served  265.8 [ 249.8,  282.9] vs spread only  327.5 [ 309.7,  345.8] |  221.6  349.7  270.3   44.0 | cover90 0.34 0.06 0.09 0.44 | stations better 0/2
+  w0.75+R      vs served  178.6 [ 167.4,  190.3] vs spread only  225.6 [ 213.5,  238.3] |  152.8  234.7  178.3   24.4 | cover90 0.94 0.99 0.97 0.87 | stations better 0/2
+  w1+Aconst    vs served  405.5 [ 383.9,  427.9] vs spread only  490.7 [ 467.3,  514.4] |  333.4  528.2  413.8   91.5 | cover90 0.26 0.01 0.03 0.28 | stations better 0/2
+  w1+R         vs served  262.7 [ 248.2,  277.8] vs spread only  323.7 [ 308.0,  339.5] |  221.3  341.0  264.0   54.9 | cover90 0.95 1.00 0.99 0.88 | stations better 0/2
+  eq+Aconst    vs served  -22.9 [ -24.7,  -21.0] vs spread only   -9.9 [ -11.7,   -8.0] |  -24.1  -23.5  -20.3  -26.4 | cover90 0.96 0.98 0.94 0.83 | stations better 2/2
+  rclim        vs served  -32.0 [ -33.7,  -30.2] vs spread only  -20.5 [ -22.4,  -18.6] |  -38.0  -31.7  -24.3  -27.6 | cover90 0.90 0.89 0.88 0.74 | stations better 2/2
+
+v 15-40 all n 11904 stations 12 | served sd 4.8 3.3 2.3 1.7 | rms 9.3 12.8 15.0 20.0 | bias served -0.7 -4.9 -2.8 4.4 | f1a -22.9 -48.0 -44.5 -14.0
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   17.0 [  16.6,   17.3] |    0.0    0.0    0.0    0.0 | cover90 0.61 0.36 0.23 0.12 | stations better 0/7
+  w0+A         vs served  -14.5 [ -14.8,  -14.3] vs spread only    0.0 [   0.0,    0.0] |   -8.0  -16.0  -20.4  -23.3 | cover90 0.87 0.89 0.85 0.80 | stations better 7/7
+  w0+Aconst    vs served  -13.8 [ -14.0,  -13.5] vs spread only    0.8 [   0.7,    1.0] |   -7.3  -15.0  -20.0  -22.9 | cover90 0.89 0.91 0.87 0.78 | stations better 7/7
+  w0.25+A      vs served   33.4 [  31.5,   35.3] vs spread only   56.1 [  54.2,   58.0] |   28.8   52.8   17.8  -22.8 | cover90 0.70 0.52 0.62 0.75 | stations better 0/7
+  w0.25+Aconst vs served   30.3 [  28.7,   31.9] vs spread only   52.5 [  50.9,   54.2] |   26.5   47.9   16.1  -22.3 | cover90 0.76 0.64 0.68 0.74 | stations better 0/7
+  w0.5+A       vs served  119.5 [ 114.8,  124.0] vs spread only  156.8 [ 151.7,  161.6] |  100.9  167.1   91.9  -12.5 | cover90 0.48 0.18 0.31 0.66 | stations better 0/7
+  w0.5+Aconst  vs served  112.8 [ 108.8,  116.7] vs spread only  148.9 [ 144.7,  153.0] |   95.3  156.9   88.0  -12.0 | cover90 0.53 0.22 0.34 0.64 | stations better 0/7
+  w0.75+A      vs served  221.2 [ 213.4,  228.2] vs spread only  275.7 [ 267.6,  283.2] |  188.9  296.2  183.7    6.2 | cover90 0.35 0.06 0.13 0.54 | stations better 0/7
+  w0.75+Aconst vs served  212.7 [ 205.8,  219.0] vs spread only  265.8 [ 258.7,  272.5] |  181.3  283.7  178.9    6.7 | cover90 0.38 0.05 0.14 0.52 | stations better 0/7
+  w1+A         vs served  327.4 [ 316.8,  337.0] vs spread only  400.0 [ 388.9,  410.3] |  282.8  427.4  281.3   30.5 | cover90 0.27 0.02 0.06 0.45 | stations better 0/7
+  w1+Aconst    vs served  317.8 [ 308.1,  326.5] vs spread only  388.7 [ 378.8,  398.1] |  273.4  413.8  276.3   31.0 | cover90 0.30 0.02 0.05 0.42 | stations better 0/7
+
+v 15-40 1979-88 n 3187 stations 8 | served sd 4.8 3.3 2.3 1.7 | rms 9.3 12.6 14.6 19.1 | bias served -0.2 -3.8 -2.4 3.3 | f1a -22.4 -47.0 -44.0 -14.9
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   17.7 [  17.0,   18.4] |   -0.0    0.0    0.0    0.0 | cover90 0.61 0.36 0.23 0.12 | stations better 0/7
+  w0+Aconst    vs served  -14.3 [ -14.7,  -13.9] vs spread only    0.8 [   0.6,    1.1] |   -7.2  -14.9  -19.9  -23.2 | cover90 0.89 0.92 0.88 0.79 | stations better 7/7
+  w0+R         vs served  -15.0 [ -15.5,  -14.5] vs spread only    0.0 [   0.0,    0.0] |   -7.9  -15.7  -20.4  -24.4 | cover90 0.90 0.91 0.92 0.92 | stations better 7/7
+  w0.25+Aconst vs served   25.8 [  22.7,   28.8] vs spread only   48.1 [  45.0,   51.2] |   23.2   44.4   15.7  -21.4 | cover90 0.76 0.66 0.69 0.74 | stations better 0/7
+  w0.25+R      vs served   19.7 [  16.8,   22.5] vs spread only   40.9 [  38.1,   43.7] |   19.3   35.6    9.9  -23.7 | cover90 0.91 0.94 0.92 0.92 | stations better 0/7
+  w0.5+Aconst  vs served  105.1 [  98.0,  112.5] vs spread only  141.4 [ 133.9,  149.2] |   90.1  152.4   88.9   -9.5 | cover90 0.53 0.24 0.36 0.64 | stations better 0/7
+  w0.5+R       vs served   73.2 [  67.7,   79.0] vs spread only  103.8 [  98.0,  109.8] |   66.2  106.6   59.7  -15.3 | cover90 0.92 0.97 0.95 0.91 | stations better 0/7
+  w0.75+Aconst vs served  203.0 [ 191.5,  215.1] vs spread only  256.5 [ 244.4,  269.1] |  175.4  280.2  182.1   10.9 | cover90 0.38 0.07 0.14 0.51 | stations better 0/7
+  w0.75+R      vs served  133.1 [ 125.0,  141.8] vs spread only  174.3 [ 165.8,  183.3] |  120.1  183.2  116.6   -1.6 | cover90 0.94 0.99 0.97 0.91 | stations better 0/7
+  w1+Aconst    vs served  306.7 [ 290.9,  323.6] vs spread only  378.6 [ 361.7,  396.3] |  267.3  412.3  282.0   36.7 | cover90 0.30 0.02 0.05 0.41 | stations better 0/7
+  w1+R         vs served  195.8 [ 185.0,  207.4] vs spread only  248.0 [ 236.6,  259.8] |  176.9  261.8  176.3   15.2 | cover90 0.94 0.99 0.98 0.91 | stations better 0/7
+  rclim        vs served  -23.4 [ -25.0,  -21.8] vs spread only   -9.7 [ -11.7,   -7.7] |  -19.9  -24.3  -25.2  -26.6 | cover90 0.80 0.82 0.90 0.81 | stations better 6/7
+
+v >=40 all n 4281 stations 6 | served sd 4.8 3.3 2.3 1.7 | rms 11.4 17.1 20.5 27.5 | bias served -1.0 -3.5 -5.9 -8.5 | f1a -20.6 -41.6 -43.6 -36.4
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   17.6 [  16.9,   18.3] |    0.0    0.0    0.0    0.0 | cover90 0.59 0.34 0.20 0.15 | stations better 0/5
+  w0+A         vs served  -15.0 [ -15.5,  -14.5] vs spread only    0.0 [   0.0,    0.0] |   -9.5  -17.2  -20.5  -19.4 | cover90 0.87 0.87 0.79 0.71 | stations better 5/5
+  w0+Aconst    vs served  -12.8 [ -13.2,  -12.4] vs spread only    2.5 [   2.1,    2.9] |   -7.6  -14.5  -18.8  -18.5 | cover90 0.86 0.84 0.78 0.74 | stations better 5/5
+  w0.25+A      vs served   15.1 [  11.8,   18.7] vs spread only   35.4 [  31.8,   39.0] |   14.1   19.6    9.8   -2.8 | cover90 0.74 0.62 0.55 0.57 | stations better 0/5
+  w0.25+Aconst vs served   15.6 [  12.7,   18.5] vs spread only   35.9 [  33.0,   38.9] |   15.1   19.9    9.5   -3.5 | cover90 0.76 0.67 0.60 0.63 | stations better 0/5
+  w0.5+A       vs served   70.8 [  63.2,   79.2] vs spread only  100.9 [  92.5,  110.0] |   62.7   86.2   59.3   25.0 | cover90 0.56 0.32 0.29 0.35 | stations better 0/5
+  w0.5+Aconst  vs served   70.1 [  63.1,   77.1] vs spread only  100.0 [  92.7,  107.8] |   63.0   84.8   57.5   22.3 | cover90 0.55 0.32 0.30 0.42 | stations better 0/5
+  w0.75+A      vs served  139.0 [ 127.0,  152.8] vs spread only  181.2 [ 167.6,  196.1] |  124.3  166.2  118.3   59.1 | cover90 0.43 0.17 0.17 0.23 | stations better 0/5
+  w0.75+Aconst vs served  138.5 [ 127.4,  150.9] vs spread only  180.5 [ 167.8,  193.7] |  124.9  165.0  116.2   55.3 | cover90 0.40 0.13 0.15 0.27 | stations better 0/5
+  w1+A         vs served  212.1 [ 196.1,  230.8] vs spread only  267.1 [ 249.1,  287.4] |  191.4  250.9  181.1   95.7 | cover90 0.35 0.10 0.11 0.16 | stations better 0/5
+  w1+Aconst    vs served  212.2 [ 197.4,  230.2] vs spread only  267.2 [ 250.6,  285.7] |  192.6  250.6  179.4   91.6 | cover90 0.32 0.06 0.08 0.18 | stations better 0/5
+
+v >=40 1979-88 n 1033 stations 5 | served sd 4.8 3.3 2.3 1.7 | rms 10.2 15.1 19.8 30.0 | bias served -1.1 -4.0 -9.1 -3.1 | f1a -20.9 -42.4 -46.4 -33.5
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   16.8 [  14.9,   18.4] |    0.0    0.0    0.0    0.0 | cover90 0.61 0.36 0.21 0.20 | stations better 0/3
+  w0+Aconst    vs served  -12.4 [ -13.3,  -11.3] vs spread only    2.3 [   1.3,    3.2] |   -7.7  -14.6  -18.7  -15.4 | cover90 0.88 0.87 0.78 0.82 | stations better 3/3
+  w0+R         vs served  -14.4 [ -15.5,  -12.9] vs spread only    0.0 [   0.0,    0.0] |   -9.4  -16.9  -21.5  -16.1 | cover90 0.92 0.91 0.89 0.91 | stations better 3/3
+  w0.25+Aconst vs served   21.2 [  15.9,   26.9] vs spread only   41.5 [  36.3,   46.9] |   18.9   26.8   17.4   -4.2 | cover90 0.76 0.67 0.58 0.77 | stations better 0/3
+  w0.25+R      vs served   14.4 [   9.1,   20.1] vs spread only   33.6 [  28.8,   38.8] |   14.3   18.8    6.4   -6.9 | cover90 0.92 0.93 0.89 0.91 | stations better 0/3
+  w0.5+Aconst  vs served   83.9 [  71.7,   97.5] vs spread only  114.7 [ 102.4,  128.5] |   73.4  102.4   72.3   24.1 | cover90 0.55 0.31 0.26 0.51 | stations better 0/3
+  w0.5+R       vs served   56.9 [  46.9,   68.5] vs spread only   83.2 [  73.6,   94.1] |   52.7   69.3   41.8   12.7 | cover90 0.93 0.96 0.91 0.91 | stations better 0/3
+  w0.75+Aconst vs served  161.0 [ 141.4,  183.7] vs spread only  204.7 [ 184.8,  227.0] |  142.6  194.1  136.3   64.3 | cover90 0.40 0.11 0.09 0.30 | stations better 0/3
+  w0.75+R      vs served  104.6 [  89.9,  121.7] vs spread only  138.9 [ 124.4,  155.3] |   96.7  125.2   80.2   37.6 | cover90 0.94 0.97 0.93 0.92 | stations better 0/3
+  w1+Aconst    vs served  243.2 [ 216.2,  275.1] vs spread only  300.7 [ 273.2,  332.3] |  217.7  290.9  203.2  110.4 | cover90 0.32 0.05 0.05 0.17 | stations better 0/3
+  w1+R         vs served  154.8 [ 135.4,  176.8] vs spread only  197.4 [ 178.4,  219.2] |  143.5  183.5  119.9   65.2 | cover90 0.95 0.99 0.96 0.93 | stations better 0/3
+  rclim        vs served  -12.6 [ -18.7,   -6.0] vs spread only    1.9 [  -5.9,   10.4] |    7.4  -18.3  -34.8  -22.9 | cover90 0.87 0.85 0.90 0.40 | stations better 3/3
+
+v |lat|>=15 all n 16185 stations 18 | served sd 4.8 3.3 2.3 1.7 | rms 9.9 14.0 16.3 20.4 | bias served -0.8 -4.5 -3.5 3.9 | f1a -22.3 -46.5 -44.3 -14.9
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   17.2 [  16.9,   17.5] |   -0.0    0.0    0.0    0.0 | cover90 0.60 0.35 0.22 0.12 | stations better 0/12
+  w0+A         vs served  -14.7 [ -14.9,  -14.4] vs spread only    0.0 [   0.0,    0.0] |   -8.5  -16.3  -20.4  -23.1 | cover90 0.87 0.88 0.84 0.79 | stations better 12/12
+  w0+Aconst    vs served  -13.5 [ -13.8,  -13.3] vs spread only    1.3 [   1.2,    1.5] |   -7.4  -14.9  -19.7  -22.6 | cover90 0.88 0.89 0.85 0.78 | stations better 12/12
+  w0.25+A      vs served   28.0 [  26.0,   29.7] vs spread only   49.9 [  47.9,   51.7] |   24.5   43.1   15.7  -21.8 | cover90 0.71 0.55 0.61 0.74 | stations better 0/12
+  w0.25+Aconst vs served   25.9 [  24.3,   27.4] vs spread only   47.6 [  45.9,   49.1] |   23.2   39.7   14.3  -21.4 | cover90 0.76 0.65 0.66 0.73 | stations better 0/12
+  w0.5+A       vs served  105.0 [ 100.4,  109.2] vs spread only  140.3 [ 135.4,  144.6] |   89.7  143.5   83.3  -10.5 | cover90 0.50 0.21 0.30 0.64 | stations better 0/12
+  w0.5+Aconst  vs served  100.1 [  96.1,  103.7] vs spread only  134.5 [ 130.2,  138.3] |   85.8  135.8   79.9  -10.3 | cover90 0.53 0.25 0.33 0.63 | stations better 0/12
+  w0.75+A      vs served  196.8 [ 189.4,  203.8] vs spread only  247.7 [ 239.8,  255.2] |  169.9  258.2  166.3    8.9 | cover90 0.37 0.09 0.14 0.53 | stations better 0/12
+  w0.75+Aconst vs served  190.7 [ 184.0,  197.0] vs spread only  240.6 [ 233.5,  247.2] |  164.7  249.1  162.2    9.2 | cover90 0.38 0.07 0.14 0.51 | stations better 0/12
+  w1+A         vs served  293.1 [ 282.9,  302.8] vs spread only  360.7 [ 349.5,  371.1] |  255.9  376.0  254.6   33.9 | cover90 0.29 0.04 0.07 0.43 | stations better 0/12
+  w1+Aconst    vs served  286.4 [ 277.1,  295.4] vs spread only  352.8 [ 342.8,  362.3] |  249.7  366.2  250.5   34.1 | cover90 0.30 0.03 0.06 0.41 | stations better 0/12
+
+v |lat|>=15 1979-88 n 4220 stations 13 | served sd 4.8 3.3 2.3 1.7 | rms 9.5 13.1 15.4 19.6 | bias served -0.4 -3.8 -3.3 3.0 | f1a -22.1 -46.1 -44.3 -15.5
+  served       vs served    0.0 [   0.0,    0.0] vs spread only   17.4 [  16.8,   18.1] |    0.0    0.0    0.0    0.0 | cover90 0.61 0.36 0.23 0.12 | stations better 0/10
+  w0+Aconst    vs served  -13.8 [ -14.2,  -13.4] vs spread only    1.2 [   0.9,    1.5] |   -7.3  -14.8  -19.7  -22.9 | cover90 0.89 0.91 0.87 0.80 | stations better 10/10
+  w0+R         vs served  -14.8 [ -15.3,  -14.4] vs spread only    0.0 [   0.0,    0.0] |   -8.3  -16.0  -20.6  -24.1 | cover90 0.91 0.91 0.92 0.92 | stations better 10/10
+  w0.25+Aconst vs served   24.7 [  21.9,   27.4] vs spread only   46.4 [  43.7,   49.2] |   22.1   40.3   16.0  -20.8 | cover90 0.76 0.66 0.67 0.74 | stations better 0/10
+  w0.25+R      vs served   18.4 [  15.7,   21.0] vs spread only   39.0 [  36.4,   41.6] |   18.0   31.8    9.2  -23.1 | cover90 0.91 0.94 0.92 0.92 | stations better 0/10
+  w0.5+Aconst  vs served   99.8 [  93.3,  106.5] vs spread only  134.7 [ 127.7,  141.3] |   85.8  140.9   85.9   -8.2 | cover90 0.54 0.26 0.34 0.63 | stations better 0/10
+  w0.5+R       vs served   69.1 [  64.0,   74.4] vs spread only   98.6 [  93.3,  104.0] |   62.7   98.0   56.5  -14.3 | cover90 0.93 0.97 0.94 0.91 | stations better 0/10
+  w0.75+Aconst vs served  192.5 [ 181.7,  203.4] vs spread only  243.5 [ 232.4,  255.1] |  166.9  260.4  173.8   12.9 | cover90 0.38 0.08 0.13 0.50 | stations better 0/10
+  w0.75+R      vs served  126.0 [ 118.2,  133.9] vs spread only  165.4 [ 157.4,  173.7] |  114.1  169.8  110.1   -0.2 | cover90 0.94 0.98 0.96 0.91 | stations better 0/10
+  w1+Aconst    vs served  290.9 [ 275.8,  306.3] vs spread only  359.0 [ 343.2,  374.9] |  254.6  384.4  267.9   39.4 | cover90 0.30 0.03 0.05 0.40 | stations better 0/10
+  w1+R         vs served  185.5 [ 175.5,  196.0] vs spread only  235.3 [ 224.6,  246.0] |  168.3  243.8  166.2   17.0 | cover90 0.94 0.99 0.98 0.92 | stations better 0/10
+  rclim        vs served  -20.7 [ -22.7,  -18.4] vs spread only   -6.8 [  -9.2,   -4.0] |  -12.9  -22.9  -26.9  -26.5 | cover90 0.82 0.82 0.90 0.80 | stations better 9/10

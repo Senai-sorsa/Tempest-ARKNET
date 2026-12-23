@@ -1,0 +1,564 @@
+h1a_head_frozen train start 00:32
+H3a start 00:41
+h1a_head_frozen trained 00:41 (process survived the chain stop); bench start 00:42
+H1a scored 01:00
+H3a start 01:00
+H3a scored 01:07
+H9a lag12 start 01:12
+t59i_balloon_uv_wbank train start 01:17
+01:19 memory reap: H9a lag12 killed at 250/400 (no csv written); T59i chain shell killed, trainer PID 22108 still running (bench/score not run)
+t59i_balloon_uv_wbank trained 01:29; bench waits for H9a
+t59i_balloon_uv_wbank train start 01:41
+t59i_balloon_uv_wbank trained 01:41; bench waits for H9a
+T59i scored 01:57
+H9a lag12 start 01:57 (rerun after reap)
+H9a lag12 done 01:57
+H9a lag6 start 01:57 (rerun after reap)
+H9a lag6 done 02:05
+t59j_balloon_uv_wbank07 train start 02:05
+T59i scored 02:05
+H9b lag6 start 02:17
+t59j_balloon_uv_wbank07 trained 02:17
+t59j_balloon_uv_wbank07 no bench 02:17
+t59j bench rerun after raw-arity fix 02:19
+t59j_balloon_uv_wbank07 train start 02:19
+t59j_balloon_uv_wbank07 trained 02:19
+T59j scored 02:38
+T59j score done 02:38
+T59j scored 02:39
+H9b lag6 start 02:39 (rerun, pre-2000 proxy year)
+t59k_balloon_wbank_u05 train start 02:41
+t59k_balloon_wbank_u05 trained 02:54
+T59k scored 03:13
+t59j_s100 train start 03:13
+H9a lag6 first-200 (H9b same-pair check) start 03:15
+03:1x memory reap: t59j_s100 trainer and H9b lag6 driver killed (H9b partial at 200/400 kept, results/H9/h9b_lag6_partial.csv); not restarted (user rule)
+03:15 memory reap #2: bh2utench chain shell and H9a first-200 check killed (no csv). t59j_s100 trainer PID 62232 SURVIVED (shell dead): its checkpoint will appear, bench/score not chained. Nothing restarted (user rule). RAM held by the trainer 4.6 GB + Chrome/Claude ~5 GB.
+t59j_s100 trained 03:25
+t59j_s100 trained 03:25 (trainer survived reap); bench start 03:41
+T59js scored 03:41
+T59js scored 03:44
+t59l_balloon_wbank_t17 train start 03:45
+t59l_balloon_wbank_t17 trained 03:57
+T59l scored 04:16
+t59m_balloon_wbank_t15 train start 04:18
+t59m_balloon_wbank_t15 trained 04:30
+t59n_balloon_wbank_t17s train start 04:31
+t59n_balloon_wbank_t17s trained 04:43
+T59m scored 04:53
+T59n scored 05:14
+t59o_balloon_wbank08s train start 05:15
+t59o_balloon_wbank08s trained 05:27
+T59o scored 05:46
+t59p_balloon_wbank_t17s500 train start 05:47
+t59p_balloon_wbank_t17s500 trained 05:59
+T59p scored 06:19
+t59q_balloon_spdtail03 train start 06:21
+t59q_balloon_spdtail03 trained 06:34
+T59q scored 06:56
+t59r_balloon_v085 train start 06:58
+t59r_balloon_v085 trained 07:10
+t59p_le2018 train start 07:12
+t59p_le2018 trained 07:24
+T59r scored 07:37
+B5 benched 08:05
+RH bench start 08:09
+RH benched 08:39
+t59s_balloon_rhbank train start 08:43
+t59s_balloon_rhbank trained 08:55
+T59s scored 09:17
+T59s RH scored 09:27
+h1b_head_truedz train start 09:58
+h1b_head_truedz trained 10:07
+H1b scored 10:26
+h1c_head_cum_lr1e2 train start 22:42
+h1c_head_cum_lr1e2 trained 22:50
+H1c scored 23:03
+t46c_le2018 train start 23:03
+t46c_le2018 trained 23:33
+t59p_b5f trained 23:45
+B5f scored 00:01
+cool-down over, H5d / AUD-E5 chains started 00:45
+t59p_uvrh train start 00:55
+t59p_uvrh trained 01:06
+H5d scored 01:18
+t59p_emawarm train start 01:18
+H5d RH rescored 01:29 (rebuild_rh.py --site-elev-input parser fix)
+t59p_emawarm trained 01:30
+AUDE5 scored 01:41
+t59p_agl train start 01:52
+t59p_agl trained 02:03
+AUDE2 scored 02:14
+02:23 AUDE4 start
+02:43 t3_lowrank8_invts done
+02:45 AUDE4 scored
+S5006 start 02:47
+t59p_uvrh_ftop train start 02:47
+t59p_uvrh_ftop trained 02:59
+S5006 scored 03:10
+AUDE1 start 03:53
+t46c_g5 trained 04:23
+t59p_uvrh_g5 trained 04:35
+AUDE1 scored 05:01
+AUDE1b start 05:24
+t46c_g5L trained 05:54
+t59p_uvrh_g5L trained 06:05
+AUDE1b scored 06:34
+AUDE1c start 06:35
+t46c_g5L_s100 trained 07:05
+t59p_uvrh_g5L_s100 trained 07:17
+t46c_wind_half_s100 trained 07:46
+t59p_uvrh_s100 trained 07:58
+AUDE1c scored 08:23
+i4_rh_censor train start 08:24
+I5 overlays built 08:32
+I9 overlays built 08:32
+i4_rh_censor trained 08:35
+I6 chi-chain lag12 start 08:53
+I4 scored 09:00
+I5 start 09:00
+I6 done 09:02
+I6v2 start 09:17
+i5_base trained 09:30
+I6v2 done 09:40
+i5_ft trained 09:42
+I6v2 scored 09:42
+I8c overlays built 09:45
+I8d bank built 09:46
+I4c overlays built 09:47
+I6v3 start 09:47
+I5 scored 10:06
+I9 start 10:07
+I6v3 scored 10:11
+ETOPO failed 10:14
+I6v4 start 10:14
+ETOPO2 done 10:16 1642335281
+i9_base trained 10:37
+I5b overlays built 10:48
+i9_ft trained 10:49
+I5b overlays built 10:51
+I5b failed: station overlay 10:54
+I6v4 scored 10:54
+I5b overlays built 10:54
+I6v5 start 10:57
+I5b station overlay built 10:58
+I6v5 scored 11:15
+I9 scored 11:16
+I7 start 11:16
+SB1 start 11:21
+i7_obsop trained 11:30
+SB1 scored 11:30
+SB2 start 11:30
+sb2_tzmax10 trained 11:42
+I9c start 11:52
+I7 scored 11:53
+I8c start 11:54
+SB2 scored 11:57
+i9c_ft_s100 trained 12:15
+I7b start 12:15
+I9c scored 12:32
+i7b_sig800 trained 12:44
+SB3 start 12:44
+i8c_base trained 12:48
+SB3 data built 12:55
+I7b scored 13:00
+i8c_ft trained 13:05
+I9b overlays built 13:06
+I9b overlays built 13:07
+13:1x gate fix: run_i9b/sb4/i7c relaunched as *_v2.sh (GPU-slot gate now counts nvidia-smi compute apps; ps aux showed no args so old gate always read 0)
+sb3_uv12 trained 13:12
+SB4 start 13:20
+I9b start 13:20
+SB3 scored 13:28
+I8c scored 13:31
+i4b_rh_pct train start 13:31
+sb4_ee trained 13:51
+i4b_rh_pct trained 14:05
+SB4 scored 14:10
+i9b_base trained 14:17
+I7c start 14:23
+I4b scored 14:29
+I8d start 14:29
+i9b_ft trained 14:34
+t59p_uvrh_mv12 trained 14:53
+i7c_steps trained 15:01
+SB5 start 15:03
+I9b scored 15:05
+I8d scored 15:07
+I4c start 15:08
+I7c scored 15:17
+sb5_tbank12 trained 15:21
+SB4b start 15:31
+SB5 scored 15:41
+sb4_ee_s100 trained 15:55
+i4c_base trained 15:57
+I7d mix built 15:58
+I9d start 16:04
+SB4b scored 16:13
+i4c_ft trained 16:14
+i9d_ft_s100 trained 16:21
+I7d start 16:30
+I9d scored 16:38
+SB7 start 16:39
+I4c scored 16:48
+I5b start 16:48
+i7d_era100k trained 16:53
+zone_SB scored 16:59
+sb7_tdemean12 trained 17:04
+I7d scored 17:12
+I7e overlay built 17:13
+I7e start 17:13
+SB7 scored 17:23
+i5b_base trained 17:39
+qbo_SB scored 17:42
+I7f overlay built 17:44
+i7e_sb4mix trained 17:46
+i5b_ft trained 17:54
+I7e scored 18:05
+I7f start 18:07
+I5b scored 18:18
+I7eb start 18:21
+i7f_sb4mix400 trained 18:33
+i7e_sb4mix_s100 trained 18:42
+I7f scored 18:57
+I7eb scored 18:59
+I7g start 19:08
+I7h start 19:10
+i7g_zmin8k trained 19:48
+QBO1 overlays built 19:48
+WT2b start 19:49
+i7h_zmin5k trained 19:49
+QBO1 start 19:57
+WT2b scored 20:01
+I7g scored 20:09
+I7h scored 20:11
+I7i start 20:11
+i7i_sb4short trained 20:20
+qbo1_base trained 20:31
+I7i scored 20:41
+SB10 start 20:42
+qbo1_ft trained 20:43
+SB10 scored 20:55
+SB11 start 20:59
+QBO1 scored 21:11
+QBO1b start 21:11
+sb11_anchor12k trained 21:18
+qbo1b_anchor12k trained 21:30
+WT3 wt3a_trop55 start 21:31
+SB11 scored 21:40
+wt3a_trop55 trained 21:43
+SB11b sb11b_anchor12k start 21:49
+WT3 wt3b_trop55mid60 start 21:53
+QBO1b scored 21:55
+wt3b_trop55mid60 trained 22:15
+sb11b_anchor12k trained 22:15
+PR1 mix built 22:23
+SB11b qbo1c_anchor12k start 22:24
+PR1 start 22:24
+WT3 scored 22:35
+WT2c scored 22:46
+qbo1c_anchor12k trained 22:51
+pr1_polar3 trained 22:53
+WT4 scored 22:54
+GRUAN convert start 23:02
+GRUAN convert start 23:07
+SB11b scored 23:19
+SPL1 waiter killed 23:23: SB11b is a 250-step fine-tune (early stop), blend premise void; SB11c queued
+PR1 scored 23:30
+SB11c sb11c_anchor12k_kl start 23:31
+GRUAN convert done 23:37
+T8 start 23:38
+sb11c_anchor12k_kl trained 23:47
+T8 scored 23:47
+SB11c scored 00:04
+SB11d sb11d_anchor12k_uvT start 00:04
+sb11d_anchor12k_uvT trained 00:19
+SB11d scored 00:35
+SB11e sb11e_anchor12k_half start 00:36
+SB11f sb11f_anchor12k_taper start 00:51
+sb11e_anchor12k_half trained 00:51
+RH2 start 00:55
+sb11f_anchor12k_taper trained 01:06
+SB11e scored 01:12
+RH2 model start 01:12
+RH2 scored 01:20
+RH3 start 01:21
+RH3 scored 01:21
+RH4 start 01:22
+RH4 scored 01:22
+SB11g sb11g_anchor12k_taper_half start 01:24
+SB11f scored 01:26
+SB11h sb11h_anchor12k_taper6k start 01:26
+sb11g_anchor12k_taper_half trained 01:52
+sb11h_anchor12k_taper6k trained 01:54
+PR2 pr2_polarbal4 start 02:09
+SB11g scored 02:11
+SB11i sb11i_anchor12k_taper_frac07 start 02:11
+SB11h scored 02:24
+pr2_polarbal4 trained 02:29
+sb11i_anchor12k_taper_frac07 trained 02:37
+SB11hs sb11h_anchor12k_taper6k_s100 start 02:38
+PR2 scored 02:46
+SB11k sb11k_anchor12k_taper4500 start 02:46
+SB11i scored 02:58
+sb11h_anchor12k_taper6k_s100 trained 03:00
+sb11k_anchor12k_taper4500 trained 03:08
+I5c start 03:09
+SB11hs scored 03:19
+SB11k scored 03:32
+SB11ks sb11k_anchor12k_taper4500_s100 start 03:32
+i5c_base trained 03:45
+sb11k_anchor12k_taper4500_s100 trained 04:03
+i5c_ft trained 04:09
+SB11l sb11l_i9b_taper4500 start 04:21
+SB11ks scored 04:25
+sb11l_i9b_taper4500 trained 04:36
+I5c scored 04:36
+SB11m sb11m_anchor13k_taper4500 start 04:51
+I5d start 04:56
+SB11l scored 04:57
+sb11m_anchor13k_taper4500 trained 05:18
+i5d_base trained 05:36
+SB11m scored 05:38
+SB11n sb11n_anchor11k_taper4500 start 05:39
+i5d_ft trained 06:04
+sb11n_anchor11k_taper4500 trained 06:07
+I5d scored 06:32
+I5ds start 06:32
+SB11n scored 06:47
+SB11ns sb11n_anchor11k_taper4500_s100 start 06:47
+i5d_ft_s100 trained 06:48
+sb11n_anchor11k_taper4500_s100 trained 07:02
+I5ds scored 07:07
+I5e start 07:08
+SB11ns scored 07:25
+GR1 start 07:29
+GRU start 07:32
+i5e_base trained 07:38
+GR1 failed: row check 07:52
+GR1 resume 07:53
+i5e_ft trained 07:54
+GRU v2 start 07:54
+GR1 gr1a_sb11n start 07:55
+gr1a_sb11n trained 08:11
+GR1 gr1b_sb11n start 08:28
+I5e scored 08:30
+SB11o sb11o_anchor11k_rh start 08:31
+gr1b_sb11n trained 08:57
+sb11o_anchor11k_rh trained 09:00
+I5f2 i5e_ft_s100 start 09:15
+GR1 scored 09:29
+i5e_ft_s100 trained 09:30
+SB11o scored 09:38
+I5f2 i5f_ft start 09:39
+I5g start 09:44
+i5f_ft trained 10:06
+i5g_base trained 10:24
+I5h start 10:30
+GRU scored 10:30
+I5f2 scored 10:34
+i5g_ft trained 10:51
+i5h_base trained 11:10
+I5i start 11:11
+I5g scored 11:28
+i5h_ft trained 11:39
+i5i_base trained 11:50
+I5fs start 11:51
+I5h scored 12:16
+i5f_ft_s100 trained 12:16
+i5i_ft trained 12:16
+RA38 start 12:26
+RA38 failed: train 12:26
+RA38 start 12:27
+ra38_lso_ft trained 12:40
+RA23a start 12:51
+I5i scored 12:52
+RA38 scored 12:58
+ra23a_superad01 trained 13:05
+I5fs scored 13:08
+SB11p start 13:09
+I5is start 13:12
+RA23a scored 13:21
+sb11p_i5f_rhfade3k trained 13:31
+i5i_ft_s100 trained 13:34
+I5is scored 13:54
+RA38c start 13:55
+ra38c_i5i_lso_ft trained 14:08
+RA38c scored 14:27
+I5m start 14:28
+SB11p scored 14:29
+SB11q start 14:30
+sb11q_i5f_rhfade2k trained 14:43
+I5m scored 14:49
+I5n start 14:50
+RA24 start 14:59
+I5n scored 15:10
+RA44 start 15:10
+ra24_shearves01 trained 15:13
+SB11q scored 15:25
+ra24_shearves03 trained 15:35
+RA44 scored 15:36
+RA24 scored 15:53
+RA40 start 15:54
+ra40_area trained 16:07
+RO parse done 16:20
+ra40_sqrt trained 16:27
+RA40 scored 16:45
+SB11r start 16:45
+sb11r_i5f_rhmix05 trained 16:58
+SB11r scored 17:37
+RA24c start 17:37
+I5o start 17:42
+ra24c_shearves10 trained 18:00
+i5o_base trained 18:25
+ra24c_shearves30 trained 18:40
+i5o_ft trained 18:48
+SB11s start 18:51
+RA24c scored 19:02
+sb11s_i5f_rhmix025 trained 19:04
+RA23c start 19:05
+I5o scored 19:17
+ra23c_superad03 trained 19:20
+RA23c scored 19:42
+RA75a start 19:43
+SB11s scored 19:48
+RA75a trained 20:07
+RA75a scored 20:46
+RA23d start 20:46
+ra23d_superad03_z1k trained 21:02
+RA23d scored 21:26
+RA75b start 21:27
+RA23e start 21:27
+ra23e_superad01_z1k trained 21:58
+RA75b trained 22:06
+RA23e scored 22:24
+RA23f start 22:28
+RA75b scored 22:41
+RA75c start 22:43
+ra23f_superad03_mean trained 22:44
+RA75c trained 23:07
+RA23f scored 23:13
+RA23g start 23:18
+RA23g scored 23:31
+RA77 start 23:36
+RA75c scored 23:40
+RA77 trained 23:46
+RA77 scored 23:56
+RA77b start 23:57
+RA75d start 23:59
+RA77r start 00:03
+RA77r scored 00:04
+RA75d STOPPED by user request (cooler/quieter for 1 h) 00:04; models/rebuild/ra75d_flowhead.pt not written, rerun run_ra75d.sh after 01:05
+RA77b trained 00:39
+RA77b scored 00:51
+RA77br start 00:52
+RA77br scored 00:53
+RA75d start 01:05
+RA77r23 start 01:12
+RA77r23 scored 01:13
+RA77r23 rerun (bench had no --obs-year 2023) 01:13
+RA77r23 start 01:13
+RA77r23 scored 01:14
+RA77g start 01:17
+RA75d trained 01:55
+RA77g trained 02:26
+RA75d scored 02:38
+RA75e start 02:39
+RA77g scored 02:48
+RA77h start 02:53
+RA75e trained 03:16
+RA77h trained 03:47
+RA75e scored 03:54
+RA78c start 04:02
+RA77h scored 04:16
+RA77i start 04:23
+BUFR1 pairs start 04:42
+BUFR1 pairs done 04:43
+RA78c trained 05:22
+RA78c scored 05:39
+RA77i trained 05:40
+t59p_bufrA train start 05:42
+RA78e start 05:50
+t59p_bufrA trained 05:59
+RA77i scored 06:01
+RA78e trained 06:11
+RA77j start 06:13
+t59p_bufrB train start 06:19
+RA78e scored 06:30
+RA78f build start 06:32
+RA78f failed: build 06:32
+RA78f build start 06:33
+RA78f data ready 06:45
+t59p_bufrB trained 06:45
+RA78f start 06:55
+BUFR1 A/B scored 07:01
+RA77j trained 07:26
+RA78f trained 07:27
+RA78f scored 07:44
+RA77j scored 07:45
+RA78g start 08:38
+RA78g trained 08:53
+RA78g scored 09:11
+FIN4a start 09:12
+RA78h start 09:14
+FIN4a trained 09:46
+RA78h trained 09:46
+FIN4a scored 10:02
+RA78h scored 10:04
+BR1a build 10:24
+BR1a start 10:35
+BR4 start 10:44
+BR1a trained 11:04
+BR1a scored 11:21
+BR1b start 11:23
+BR4 trained 11:42
+BR1b trained 11:51
+BR4 scored 11:59
+BR1b scored 12:06
+BR1c start 12:07
+BR4b start 12:09
+BR1c trained 12:43
+BR4b trained 12:53
+BR1c scored 13:01
+BR5 start 13:01
+BR2 start 13:04
+BR4b scored 13:11
+BR2 failed: train 13:32
+BR5 trained 13:34
+BR4c start 13:35
+BR5 scored 13:56
+BR4c trained 14:06
+BR2 start 14:06
+BR2 trained 14:24
+BR5b start 14:24
+BR4c scored 14:28
+BR5b trained 14:43
+BR2 scored 14:44
+RK2g start 14:47
+RK2g failed 14:54
+RK2g start 14:59
+BR5b scored 15:01
+BR5c start 15:03
+BR5c trained 15:22
+RK2g done 15:23
+BR16 start 15:24
+BR16 trained 15:41
+BR5c scored 15:42
+BR5d start 15:43
+BR16 scored 15:59
+BR5d trained 16:00
+BR5d scored 16:16
+BR16b start 16:17
+BR16b trained 16:33
+BR16b scored 16:47
+BR17 b5 sample start 16:53
+BR17 b5 sampled 17:00
+BR17 scored 17:09
+BR17b start 17:10
+BR17b scored 17:20
+WT6 start 17:21
+WT6 scored 17:29
+WT6b start 17:29
+WT6b scored 17:37
+BR10 done 17:40
+BR10b done 17:42

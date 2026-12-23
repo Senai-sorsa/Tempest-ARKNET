@@ -1,0 +1,16 @@
+selfcheck ok (alpha 0.602 for 0.6)
+epoch 0: train 0.4091 val 0.3979
+epoch 1: train 0.3919 val 0.3928
+epoch 2: train 0.3905 val 0.3910
+epoch 3: train 0.3893 val 0.3890
+epoch 4: train 0.3978 val 0.3882
+epoch 5: train 0.3911 val 0.3875
+epoch 6: train 0.3971 val 0.3867
+epoch 7: train 0.3831 val 0.3862
+epoch 8: train 0.3779 val 0.3858
+epoch 9: train 0.3818 val 0.3858
+epoch 10: train 0.3797 val 0.3855
+epoch 11: train 0.3835 val 0.3853
+epoch 12: train 0.3826 val 0.3853
+epoch 13: train 0.3800 val 0.3853
+epoch 14: train 0.3698 val 0.3853

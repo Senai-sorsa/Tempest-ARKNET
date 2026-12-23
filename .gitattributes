@@ -1,0 +1,2 @@
+# Logs are LF in git (all 914 tracked logs already are); stops CRLF warnings on logs written on Windows.
+*.log text eol=lf

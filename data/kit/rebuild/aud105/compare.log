@@ -1,0 +1,11 @@
+v1 refit == bundle: True max |diff| 0.0
+band             | share of points moved >250 m (Jan..Dec) | median shift of movers (m) | largest |shift| (m)
+tropics 0-15     |  0%  0%  0%  0%  0%  0%  0%  0%  0%  0%  0%  0% |    +0    +0    +0    +0    +0    +0    +0    +0    +0    +0    +0    +0 | 100
+                   v1 median 16650 m -> v2 16650 m; all-month share moved 0%
+subtropics 15-35 |  7%  5%  5% 10% 12% 13% 11% 10% 10% 10% 13% 12% | -2400 -2400 -2400 -2400 -2400 -2400 -2400 -2400 -2400 -2400 -2400 -2400 | 5700
+                   v1 median 16550 m -> v2 16550 m; all-month share moved 10%
+mid 35-60        |  4%  4%  3%  0%  0%  4%  9% 10%  9%  9%  1%  1% | -2400 -2400 -2400    +0 -2400 -2400 -2400 -2400 -2400 -2400 -2400 -2400 | 2600
+                   v1 median 10450 m -> v2 10450 m; all-month share moved 5%
+polar 60-90      |  0%  0%  0%  0%  0%  0%  0% 10%  7%  0%  0%  0% |    +0    +0    +0    +0    +0    +0    +0 -6000 -6000    +0    +0    +0 | 6100
+                   v1 median 9050 m -> v2 9050 m; all-month share moved 1%
+all points: share moved 4.8% median shift of movers -2400 m

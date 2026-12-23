@@ -1,0 +1,35 @@
+    cfit k=1 start ols: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 1.2861, it 11, |grad| 3.2e-09
+selfcheck ok (gradient, censored recovery)
+sites 198 -> kept 126 (gust share at ws>=5 >= 2 %); c_site median 5.00 m/s
+rows fit 5216969 dev 1827943; gust hours fit 6.9% dev 7.5%
+  fit N1 (naive)
+    cfit k=7 start ols: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n -0.5258, it 57, |grad| 1.6e+01
+    cfit k=7 start us: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n -0.6029, it 140, |grad| 1.2e-05
+  fit C1
+    cfit k=7 start ols: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 0.2516, it 52, |grad| 1.2e-08
+    cfit k=7 start us: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 0.2516, it 54, |grad| 9.7e-09
+  fit C2
+    cfit k=10 start ols: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.3197, it 3, |grad| 1.6e-01
+    cfit k=10 start us: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.2490, it 87, |grad| 2.8e-08
+    cfit k=10 start C1: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.2490, it 60, |grad| 2.9e-08
+
+== DEV 2022-23, kept sites: censored NLL / row, Brier (gust reported), calibration (mean P - freq)
+  A0: NLL 0.3649  Brier 0.06450  calib +0.0698
+  N1: NLL 1.1060  Brier 0.05958  calib -0.0489
+  C1: NLL 0.2755  Brier 0.05029  calib -0.0077
+  C2: NLL 0.2728  Brier 0.04947  calib -0.0075
+  C1 vs A0: NLL -0.0894/row (CI -0.1097 .. -0.0696); Brier -22.03 % (CI -29.17 .. -15.35)
+  N1 vs A0: NLL +0.7411/row (CI +0.5128 .. +0.9893); Brier -7.63 % (CI -18.54 .. +3.41)
+  C2 vs C1: NLL -0.0027/row (CI -0.0094 .. +0.0009); Brier -1.63 % (CI -5.97 .. +0.43)
+  fit C3 / C1-half on half the sites
+    cfit k=7 start ols: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 0.2464, it 53, |grad| 1.5e-08
+    cfit k=7 start us: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 0.2464, it 57, |grad| 8.7e-09
+    cfit k=10 start ols: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 0.2452, it 52, |grad| 6.9e-09
+    cfit k=10 start us: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, nll/n 0.2452, it 93, |grad| 6.8e-08
+    cfit k=10 start C1: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL, nll/n 0.2452, it 68, |grad| 1.8e-08
+  C3 (unseen sites, pooled prior) vs C1-half: NLL +0.0051/row (CI -0.0006 .. +0.0119); calib -0.0010 vs -0.0041
+  |lat|  0.0-23.5: C1 - A0 NLL -0.0580/row (n 445751, sites 33)
+  |lat| 23.5-45.0: C1 - A0 NLL -0.0912/row (n 696043, sites 47)
+  |lat| 45.0-90.0: C1 - A0 NLL -0.1080/row (n 681598, sites 45)
+
+RULE PASS: chosen C1

@@ -1,0 +1,4 @@
+{'ema_decay': 0.999, 'ema_warmup': False, 'lr': 0.0004, 'steps': 4000, 'keep_last': True, 'eval_every': 250, 'snapshot_steps': [2500, 3000, 3500], 'noise_t_head': 4} last history (4000, 1.28955078125, 1.1106739044189453)
+2500 3000 decay over window 0.6064 relative weight change raw vs EMA 0.071321106935201
+3000 3500 decay over window 0.6064 relative weight change raw vs EMA 0.050023434574588695
+3500 4000 decay over window 0.6064 relative weight change raw vs EMA 0.03199935694398078

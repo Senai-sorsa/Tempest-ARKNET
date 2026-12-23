@@ -1,0 +1,1 @@
+K2 PASS: (a) modeF_global train+predict default vs HEAD: identical; (b) dp6 preds arm A current vs HEAD on 2019 rows: max |diff| = 0; (b) dp6 preds arm G current vs HEAD on 2019 rows: max |diff| = 0

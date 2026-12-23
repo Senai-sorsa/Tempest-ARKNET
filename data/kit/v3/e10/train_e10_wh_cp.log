@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_e10_whead.py", line 157, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_e10_whead.py", line 153, in main
+    (cmd_train if a.cmd == "train" else cmd_eval)(a)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_e10_whead.py", line 50, in cmd_train
+    phys = to_physical(np.asarray(d["target"][idx])).astype(np.float32) if a.inputs == "cond_phys" else None
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\tempest\generator\sample.py", line 47, in to_physical
+    prof = np.array(prof, dtype=np.float64)
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 1.23 GiB for an array with shape (938846, 4, 44) and data type float64

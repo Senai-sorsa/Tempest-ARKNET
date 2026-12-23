@@ -1,0 +1,44 @@
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_report_rows.py:100: RuntimeWarning: Mean of empty slice
+  out[f"tw {nm} {b} ({src})"] = np.nanmean(cr[:, j], 1)
+V3 report rows (report-only, s1.132): lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blrocap vs lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blro - DEV 2022-23, n 1056, 2019-21 thresholds for 1008 cases
+row                                       lr4nf4k_msw3a_lqm70s50_sshigh_
+p18/p1                                               +0.01 [-0.01,+0.02]
+p12/p1                                               -0.01 [-0.03,+0.01]
+rho18/p1                                             +0.00 [-0.02,+0.03]
+rho12/p1                                             -0.09 [-0.14,-0.03]
+colmean T 1-18km                                     +0.01 [-0.00,+0.02]
+crps T 10-100m                                       +0.00 [+0.00,+0.00]
+tw spd>q90 0-1 km (loo)                              +0.00 [+0.00,+0.00]
+tw spd>q90 1-5 km (loo)                              +0.00 [+0.00,+0.00]
+tw spd>q90 5-12 km (loo)                             +0.00 [+0.00,+0.00]
+tw spd>q90 12-18 km (loo)                            +0.00 [+0.00,+0.00]
+tw spd>q90 0-1 km (2019-21)                          +0.00 [+0.00,+0.00]
+tw spd>q90 1-5 km (2019-21)                          +0.00 [+0.00,+0.00]
+tw spd>q90 5-12 km (2019-21)                         +0.00 [+0.00,+0.00]
+tw spd>q90 12-18 km (2019-21)                        +0.00 [+0.00,+0.00]
+tw T>q90 0-1 km (loo)                                +0.00 [-0.18,+0.17]
+tw T>q90 1-5 km (loo)                                +0.01 [-0.05,+0.08]
+tw T>q90 5-12 km (loo)                               -0.03 [-0.08,+0.01]
+tw T>q90 12-18 km (loo)                              -0.04 [-0.09,+0.01]
+tw T>q90 0-1 km (2019-21)                            -0.05 [-0.16,+0.08]
+tw T>q90 1-5 km (2019-21)                            -0.02 [-0.07,+0.02]
+tw T>q90 5-12 km (2019-21)                           -0.03 [-0.07,+0.02]
+tw T>q90 12-18 km (2019-21)                          -0.04 [-0.09,+0.01]
+tw T<q10 0-1 km (loo)                                +0.03 [-0.01,+0.07]
+tw T<q10 1-5 km (loo)                                +0.00 [-0.03,+0.03]
+tw T<q10 5-12 km (loo)                               +0.00 [-0.03,+0.03]
+tw T<q10 12-18 km (loo)                              -0.05 [-0.10,-0.01]
+tw T<q10 0-1 km (2019-21)                            +0.03 [-0.01,+0.07]
+tw T<q10 1-5 km (2019-21)                            -0.01 [-0.05,+0.03]
+tw T<q10 5-12 km (2019-21)                           +0.01 [-0.01,+0.04]
+tw T<q10 12-18 km (2019-21)                          -0.07 [-0.12,-0.02]
+upper T 12-18 | lower 1-5                            -0.01 [-0.05,+0.02]
+upper T 12-18 (no cond.)                             -0.01 [-0.03,+0.02]
+  lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blro: upper T given lower vs unconditioned -9.15 % (negative: members carry the low/high tie)
+  lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blro: corr low/high T (m members, o balloons minus ens mean): 5-10/12.5-17 trop m-0.50 o-0.71; 5-10/12.5-17 mid m-0.60 o-0.71; 5-10/12.5-17 polar m+0.04 o-0.10; 1-5/12-18 trop m-0.36 o-0.46; 1-5/12-18 mid m-0.55 o-0.64; 1-5/12-18 polar m-0.10 o-0.25
+  lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blro: error/spread (rmse of ens mean / mean spread, 1 ideal): u 0-1 km 1.01 1-5 km 1.00 5-12 km 1.03 12-18 km 1.02 | v 0-1 km 1.02 1-5 km 1.03 5-12 km 1.02 12-18 km 1.04 | T 0-1 km 0.97 1-5 km 1.00 5-12 km 1.01 12-18 km 1.04
+  lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blro: share steeper than 10.5 K/km: 500-750 m 10.16 % o 0.57 %; 500-1000 m 8.78 % o 0.47 %
+  lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blrocap: upper T given lower vs unconditioned -9.15 % (negative: members carry the low/high tie)
+  lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blrocap: corr low/high T (m members, o balloons minus ens mean): 5-10/12.5-17 trop m-0.50 o-0.71; 5-10/12.5-17 mid m-0.60 o-0.71; 5-10/12.5-17 polar m+0.04 o-0.10; 1-5/12-18 trop m-0.36 o-0.46; 1-5/12-18 mid m-0.56 o-0.64; 1-5/12-18 polar m-0.10 o-0.25
+  lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blrocap: error/spread (rmse of ens mean / mean spread, 1 ideal): u 0-1 km 1.01 1-5 km 1.00 5-12 km 1.03 12-18 km 1.02 | v 0-1 km 1.02 1-5 km 1.03 5-12 km 1.02 12-18 km 1.04 | T 0-1 km 0.98 1-5 km 1.00 5-12 km 1.02 12-18 km 1.04
+  lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blrocap: share steeper than 10.5 K/km: 500-750 m 0.05 % o 0.57 %; 500-1000 m 0.05 % o 0.47 %

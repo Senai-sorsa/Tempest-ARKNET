@@ -1,0 +1,153 @@
+  gx22h_ssruv V3=True: CM1c joint w 0.85
+  gx22k_tfade3 V3=True: CM1c joint w 0.85
+
+### 0kl seed '0': GX22k stack vs GX22h stack, DEV 2022-23  (n = 1056)
+
+             metric  GX22h stack  GX22k stack
+      crps u 0-1 km        2.565    +0.0% tie
+      crps u 1-5 km        3.664    -0.0% tie
+     crps u 5-12 km        6.339 -0.1% better
+    crps u 12-18 km        4.998    -0.1% tie
+            vario u      120.165 -0.1% better
+      crps v 0-1 km        2.544    +0.0% tie
+      crps v 1-5 km        3.606 -0.1% better
+     crps v 5-12 km        6.083    -0.0% tie
+    crps v 12-18 km        4.814    -0.0% tie
+            vario v      109.461    +0.0% tie
+      crps T 0-1 km        2.011    -0.0% tie
+      crps T 1-5 km        1.981    +0.1% tie
+     crps T 5-12 km        1.955    -0.0% tie
+    crps T 12-18 km        1.899    -0.2% tie
+            vario T       34.876    +0.1% tie
+          minT_5_18        1.948    -0.2% tie
+        jetmax_5_16        5.949    -0.1% tie
+         ushear_0_1        2.653    -0.1% tie
+         vshear_0_1        2.656    +0.0% tie
+        bwind u low        2.707    -0.0% tie
+       bwind u high        3.593 -0.1% better
+        bwind v low        2.731    -0.0% tie
+       bwind v high        3.481    -0.1% tie
+  tw spd>q90 0-1 km        0.263    -0.0% tie
+  tw spd>q90 1-5 km        0.353    -0.0% tie
+ tw spd>q90 5-12 km        0.618    -0.2% tie
+tw spd>q90 12-18 km        0.526    +0.0% tie
+    tw T>q90 0-1 km        0.194  +0.6% worse
+    tw T>q90 1-5 km        0.178  +0.6% worse
+   tw T>q90 5-12 km        0.180    +0.3% tie
+  tw T>q90 12-18 km        0.167    -0.7% tie
+    tw T<q10 0-1 km        0.238    -0.0% tie
+    tw T<q10 1-5 km        0.224    +0.0% tie
+   tw T<q10 5-12 km        0.190    +0.0% tie
+  tw T<q10 12-18 km        0.195    -0.2% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            GX22h stack  GX22k stack
+miss5-95 u        0.116        0.116
+miss1-99 u        0.036        0.036
+miss5-95 v        0.126        0.125
+miss1-99 v        0.039        0.039
+miss5-95 T        0.106        0.111
+miss1-99 T        0.031        0.034
+  gx22h_ssruv_s100 V3=True: CM1c joint w 0.85
+  gx22k_tfade3_s100 V3=True: CM1c joint w 0.85
+
+### 0kl seed '_s100': GX22k stack vs GX22h stack, DEV 2022-23  (n = 1056)
+
+             metric  GX22h stack  GX22k stack
+      crps u 0-1 km        2.569    -0.0% tie
+      crps u 1-5 km        3.658    -0.0% tie
+     crps u 5-12 km        6.337 -0.1% better
+    crps u 12-18 km        4.999 -0.1% better
+            vario u      120.159    -0.0% tie
+      crps v 0-1 km        2.542    -0.0% tie
+      crps v 1-5 km        3.603    -0.0% tie
+     crps v 5-12 km        6.081    -0.0% tie
+    crps v 12-18 km        4.813    -0.0% tie
+            vario v      109.458    -0.0% tie
+      crps T 0-1 km        2.011    +0.0% tie
+      crps T 1-5 km        1.981    +0.0% tie
+     crps T 5-12 km        1.953    -0.1% tie
+    crps T 12-18 km        1.903    -0.2% tie
+            vario T       34.861    +0.1% tie
+          minT_5_18        1.946    +0.0% tie
+        jetmax_5_16        5.951    -0.1% tie
+         ushear_0_1        2.649    +0.0% tie
+         vshear_0_1        2.656  +0.1% worse
+        bwind u low        2.706    -0.0% tie
+       bwind u high        3.588    -0.1% tie
+        bwind v low        2.729    -0.0% tie
+       bwind v high        3.480    -0.0% tie
+  tw spd>q90 0-1 km        0.263    +0.0% tie
+  tw spd>q90 1-5 km        0.353    -0.1% tie
+ tw spd>q90 5-12 km        0.620    -0.0% tie
+tw spd>q90 12-18 km        0.528    -0.1% tie
+    tw T>q90 0-1 km        0.194    -0.1% tie
+    tw T>q90 1-5 km        0.179    +0.1% tie
+   tw T>q90 5-12 km        0.179    +0.3% tie
+  tw T>q90 12-18 km        0.168    -0.9% tie
+    tw T<q10 0-1 km        0.237    +0.2% tie
+    tw T<q10 1-5 km        0.224    -0.3% tie
+   tw T<q10 5-12 km        0.190    -0.1% tie
+  tw T<q10 12-18 km        0.195    +0.1% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            GX22h stack  GX22k stack
+miss5-95 u        0.116        0.116
+miss1-99 u        0.036        0.036
+miss5-95 v        0.127        0.126
+miss1-99 v        0.040        0.038
+miss5-95 T        0.106        0.111
+miss1-99 T        0.032        0.035
+  gx22h_ssruv_s200 V3=True: CM1c joint w 0.85
+  gx22k_tfade3_s200 V3=True: CM1c joint w 0.85
+
+### 0kl seed '_s200': GX22k stack vs GX22h stack, DEV 2022-23  (n = 1056)
+
+             metric  GX22h stack  GX22k stack
+      crps u 0-1 km        2.568    -0.0% tie
+      crps u 1-5 km        3.656    +0.0% tie
+     crps u 5-12 km        6.331 -0.1% better
+    crps u 12-18 km        4.997    -0.1% tie
+            vario u      120.100 -0.1% better
+      crps v 0-1 km        2.542    +0.0% tie
+      crps v 1-5 km        3.605    -0.0% tie
+     crps v 5-12 km        6.084    +0.0% tie
+    crps v 12-18 km        4.807    -0.0% tie
+            vario v      109.433    -0.0% tie
+      crps T 0-1 km        2.009    +0.1% tie
+      crps T 1-5 km        1.980    -0.1% tie
+     crps T 5-12 km        1.954    +0.0% tie
+    crps T 12-18 km        1.907    -0.4% tie
+            vario T       34.900    +0.0% tie
+          minT_5_18        1.959    -0.5% tie
+        jetmax_5_16        5.935    -0.1% tie
+         ushear_0_1        2.645    -0.0% tie
+         vshear_0_1        2.654    -0.0% tie
+        bwind u low        2.698    +0.0% tie
+       bwind u high        3.585    -0.0% tie
+        bwind v low        2.728    -0.0% tie
+       bwind v high        3.478    +0.0% tie
+  tw spd>q90 0-1 km        0.263    +0.0% tie
+  tw spd>q90 1-5 km        0.352    -0.0% tie
+ tw spd>q90 5-12 km        0.620 -0.3% better
+tw spd>q90 12-18 km        0.528    -0.0% tie
+    tw T>q90 0-1 km        0.195    -0.0% tie
+    tw T>q90 1-5 km        0.179    -0.1% tie
+   tw T>q90 5-12 km        0.180    -0.1% tie
+  tw T>q90 12-18 km        0.168    -1.0% tie
+    tw T<q10 0-1 km        0.238    +0.2% tie
+    tw T<q10 1-5 km        0.225    -0.4% tie
+   tw T<q10 5-12 km        0.190    -0.3% tie
+  tw T<q10 12-18 km        0.196    -0.3% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            GX22h stack  GX22k stack
+miss5-95 u        0.116        0.116
+miss1-99 u        0.036        0.035
+miss5-95 v        0.125        0.126
+miss1-99 v        0.039        0.039
+miss5-95 T        0.106        0.112
+miss1-99 T        0.032        0.036

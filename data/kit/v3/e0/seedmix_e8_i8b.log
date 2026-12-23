@@ -1,0 +1,19 @@
+v3_seed_mix selftest ok
+seed mixture e8_i8b + e8_i8b_s1 on DEV 2022-23, n = 1056
+  cov90 u: mix 0.878  e8_i8b 0.879  e8_i8b_s1 0.879
+  crps u 0-1 km   mix 2.7075 | vs e8_i8b -0.04% [-0.47%, +0.38%] | vs e8_i8b_s1 +0.28% [-0.17%, +0.76%]
+  crps u 1-5 km   mix 3.7328 | vs e8_i8b +0.43% [-0.20%, +1.06%] | vs e8_i8b_s1 +0.46% [-0.07%, +1.01%]
+  crps u 5-12 km  mix 6.4039 | vs e8_i8b +0.19% [-0.31%, +0.72%] | vs e8_i8b_s1 -0.11% [-0.73%, +0.50%]
+  crps u 12-18 km mix 5.0068 | vs e8_i8b -0.31% [-0.94%, +0.27%] | vs e8_i8b_s1 -0.36% [-1.00%, +0.22%]
+  cov90 v: mix 0.875  e8_i8b 0.874  e8_i8b_s1 0.874
+  crps v 0-1 km   mix 2.6227 | vs e8_i8b +0.21% [-0.35%, +0.81%] | vs e8_i8b_s1 +0.29% [-0.45%, +1.06%]
+  crps v 1-5 km   mix 3.6270 | vs e8_i8b -0.17% [-0.67%, +0.39%] | vs e8_i8b_s1 -0.01% [-0.82%, +0.79%]
+  crps v 5-12 km  mix 6.0862 | vs e8_i8b -0.12% [-0.68%, +0.45%] | vs e8_i8b_s1 -0.12% [-0.84%, +0.59%]
+  crps v 12-18 km mix 4.8405 | vs e8_i8b +0.20% [-0.33%, +0.66%] | vs e8_i8b_s1 +0.26% [-0.32%, +0.84%]
+  cov90 T: mix 0.882  e8_i8b 0.881  e8_i8b_s1 0.884
+  crps T 0-1 km   mix 2.1279 | vs e8_i8b +0.35% [-0.48%, +1.21%] | vs e8_i8b_s1 +0.33% [-0.52%, +1.17%]
+  crps T 1-5 km   mix 2.0265 | vs e8_i8b +0.30% [-0.39%, +1.09%] | vs e8_i8b_s1 -0.03% [-0.75%, +0.66%]
+  crps T 5-12 km  mix 1.9878 | vs e8_i8b +0.11% [-0.41%, +0.68%] | vs e8_i8b_s1 +0.14% [-0.44%, +0.75%]
+  crps T 12-18 km mix 1.9142 | vs e8_i8b -0.29% [-1.00%, +0.35%] | vs e8_i8b_s1 +0.03% [-0.50%, +0.53%]
+RESULT vs e8_i8b: cells with CI below 0 0/12, worst cell +0.43%
+RESULT vs e8_i8b_s1: cells with CI below 0 0/12, worst cell +0.46%

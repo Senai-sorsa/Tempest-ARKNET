@@ -1,0 +1,22 @@
+12:17:25 V3-24 start: 800 conditions x 64 samples, calibration 512 x 4, calls (4096, 200, 4)
+12:17:29 fp16 skipped: non-finite FP16 output: raw cond has a ~5e13 column (index 10); its FP16 cast overflows before the in-graph normalisation
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+12:17:37 variants {'fp32': 'generator_fp32.onnx', 'd8_t': 'generator_int8_tensor.onnx', 'd8_c': 'generator_int8_channel.onnx', 's8_t': 'generator_s8_t_mm.onnx', 's8_c': 'generator_s8_c_mm.onnx'}
+12:18:35 fp32: 53.6 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 14.77 ms / 200 rows, 19747 rows/s
+12:19:27 d8_t: 32.6 MB; bit-identical 200-row 0.000 4-row 0.000; max dev/sd 200 1.84e+00 4 1.19e+00; 9.81 ms / 200 rows, 31070 rows/s
+12:20:20 d8_c: 32.7 MB; bit-identical 200-row 0.000 4-row 0.000; max dev/sd 200 1.63e+00 4 1.25e+00; 12.21 ms / 200 rows, 25496 rows/s
+12:21:19 s8_t: 34.5 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 15.27 ms / 200 rows, 21874 rows/s
+12:22:30 s8_c: 34.7 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 16.24 ms / 200 rows, 19802 rows/s
+12:22:30 fp32: vs fp32 dev/sd p50 0.00e+00 p99 0.00e+00; CRPS rel mean +0.0000 % |rel| 0.0000 % worst 0.0000 %; det True acc True
+12:22:31 d8_t: vs fp32 dev/sd p50 1.05e-02 p99 1.08e-01; CRPS rel mean +0.0021 % |rel| 0.0159 % worst 0.0835 %; det False acc True
+12:22:31 d8_c: vs fp32 dev/sd p50 1.01e-02 p99 1.06e-01; CRPS rel mean +0.0025 % |rel| 0.0156 % worst 0.0884 %; det False acc True
+12:22:31 s8_t: vs fp32 dev/sd p50 2.07e-02 p99 1.55e-01; CRPS rel mean +0.0076 % |rel| 0.0396 % worst 0.1867 %; det True acc True
+12:22:32 s8_c: vs fp32 dev/sd p50 2.06e-02 p99 1.54e-01; CRPS rel mean +0.0067 % |rel| 0.0396 % worst 0.2165 %; det True acc True
+12:22:34 served block 0 (28.5, -80.6, '2022-02-10 12:00'): bit-identical 4-row 0.000 mixed 0.000; dev/sd 4-row p99 5.27e-02 max 1.65e-01; mixed p99 6.87e-02 max 2.46e-01
+12:22:34 served block 1 (34.7, -120.6, '2023-01-15 00:00'): bit-identical 4-row 0.000 mixed 0.000; dev/sd 4-row p99 6.51e-02 max 2.46e-01; mixed p99 7.13e-02 max 2.67e-01
+12:22:34 served block 2 (45.9, 63.3, '2022-07-04 06:00'): bit-identical 4-row 0.000 mixed 0.000; dev/sd 4-row p99 6.90e-02 max 2.02e-01; mixed p99 8.43e-02 max 3.13e-01
+12:22:35 served block 3 (5.2, -52.8, '2023-06-20 18:00'): bit-identical 4-row 0.000 mixed 0.000; dev/sd 4-row p99 9.44e-02 max 2.28e-01; mixed p99 1.19e-01 max 3.52e-01
+12:22:35 DONE det+acc ['fp32', 's8_t', 's8_c']; recommended s8_t

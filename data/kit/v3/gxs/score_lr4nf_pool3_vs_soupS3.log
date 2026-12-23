@@ -1,0 +1,51 @@
+
+### V3 E: lr4nf_pool3 vs gxs_soupS3 - DEV 2022-23  (n = 1056)
+
+             metric  gxs_soupS3 lr4nf_pool3
+      crps u 0-1 km       2.595   -0.1% tie
+      crps u 1-5 km       3.673   -0.3% tie
+     crps u 5-12 km       6.324   +0.2% tie
+    crps u 12-18 km       5.001   -0.1% tie
+            vario u     120.738 +0.4% worse
+      crps v 0-1 km       2.548   +0.5% tie
+      crps v 1-5 km       3.629   +0.5% tie
+     crps v 5-12 km       6.108 +0.4% worse
+    crps v 12-18 km       4.832 +0.4% worse
+            vario v     110.373 +0.5% worse
+      crps T 0-1 km       2.020   -0.4% tie
+      crps T 1-5 km       1.972   +0.4% tie
+     crps T 5-12 km       1.946   +0.1% tie
+    crps T 12-18 km       1.912   +0.9% tie
+            vario T      35.144   +0.2% tie
+          minT_5_18       1.970   +0.5% tie
+        jetmax_5_16       5.920   +0.0% tie
+         ushear_0_1       2.684   +0.4% tie
+         vshear_0_1       2.674   +0.5% tie
+        bwind u low       2.718   -0.4% tie
+       bwind u high       3.582   -0.2% tie
+        bwind v low       2.741   +0.4% tie
+       bwind v high       3.499   +0.4% tie
+  tw spd>q90 0-1 km       0.266   -0.2% tie
+  tw spd>q90 1-5 km       0.354   +0.6% tie
+ tw spd>q90 5-12 km       0.610   +0.8% tie
+tw spd>q90 12-18 km       0.527   +0.5% tie
+    tw T>q90 0-1 km       0.199   +0.4% tie
+    tw T>q90 1-5 km       0.180   +1.1% tie
+   tw T>q90 5-12 km       0.180   +0.4% tie
+  tw T>q90 12-18 km       0.167   +0.8% tie
+    tw T<q10 0-1 km       0.237   +0.7% tie
+    tw T<q10 1-5 km       0.222   +0.7% tie
+   tw T<q10 5-12 km       0.188   +0.7% tie
+  tw T<q10 12-18 km       0.196   +0.0% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gxs_soupS3  lr4nf_pool3
+miss5-95 u       0.128        0.132
+miss1-99 u       0.043        0.045
+miss5-95 v       0.135        0.141
+miss1-99 v       0.044        0.048
+miss5-95 T       0.139        0.134
+miss1-99 T       0.051        0.049
+RESULT lr4nf_pool3: worse [], target better []
+DONE lr4nf_pool3 TIE

@@ -1,0 +1,51 @@
+
+### V3 E: lr4nf4kb16_msw3a vs lr4nf4k_msw3a - DEV 2022-23  (n = 1056)
+
+             metric  lr4nf4k_msw3a lr4nf4kb16_msw3a
+      crps u 0-1 km          2.587        -0.5% tie
+      crps u 1-5 km          3.653        -0.6% tie
+     crps u 5-12 km          6.313        -0.7% tie
+    crps u 12-18 km          4.995     -1.2% better
+            vario u        120.620        -0.3% tie
+      crps v 0-1 km          2.532        +0.1% tie
+      crps v 1-5 km          3.630        -0.4% tie
+     crps v 5-12 km          6.128        -0.2% tie
+    crps v 12-18 km          4.840        -0.0% tie
+            vario v        110.438        -0.1% tie
+      crps T 0-1 km          2.012        +0.8% tie
+      crps T 1-5 km          1.960        +0.5% tie
+     crps T 5-12 km          1.933        +0.5% tie
+    crps T 12-18 km          1.921        -0.5% tie
+            vario T         34.969        -0.2% tie
+          minT_5_18          1.971        -0.2% tie
+        jetmax_5_16          5.915     -1.0% better
+         ushear_0_1          2.685        -0.6% tie
+         vshear_0_1          2.677        -0.6% tie
+        bwind u low          2.707     -1.1% better
+       bwind u high          3.570        -0.9% tie
+        bwind v low          2.740        -0.3% tie
+       bwind v high          3.511        -0.4% tie
+  tw spd>q90 0-1 km          0.265      +1.0% worse
+  tw spd>q90 1-5 km          0.353        -0.2% tie
+ tw spd>q90 5-12 km          0.608        +0.2% tie
+tw spd>q90 12-18 km          0.526        -0.3% tie
+    tw T>q90 0-1 km          0.200        -0.3% tie
+    tw T>q90 1-5 km          0.181     -1.6% better
+   tw T>q90 5-12 km          0.180     -1.5% better
+  tw T>q90 12-18 km          0.168        +0.0% tie
+    tw T<q10 0-1 km          0.235        +2.2% tie
+    tw T<q10 1-5 km          0.222        +0.8% tie
+   tw T<q10 5-12 km          0.188        +0.5% tie
+  tw T<q10 12-18 km          0.195        +0.6% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            lr4nf4k_msw3a  lr4nf4kb16_msw3a
+miss5-95 u          0.127             0.122
+miss1-99 u          0.041             0.040
+miss5-95 v          0.133             0.127
+miss1-99 v          0.044             0.043
+miss5-95 T          0.124             0.113
+miss1-99 T          0.039             0.035
+RESULT lr4nf4kb16_msw3a: worse ['tw spd>q90 0-1 km +1.0%'], target better ['crps u 12-18 km -1.2%']
+DONE lr4nf4kb16_msw3a FAIL

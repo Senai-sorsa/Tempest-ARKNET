@@ -1,0 +1,11 @@
+rows 1536 years 1991 2021 | same-noise member corr ft vs base, bands km [(0, 1), (1, 5), (5, 11), (11, 14), (14, 18.1)]
+ u   0.70 0.68 0.67 0.59 0.56 | spread ratio ft/base 0.98 0.96 0.95 0.99 0.91
+ v   0.79 0.83 0.83 0.77 0.59 | spread ratio ft/base 0.98 0.98 0.95 0.96 0.93
+ T   0.64 0.66 0.58 0.54 0.42 | spread ratio ft/base 0.97 0.97 1.00 1.00 0.89
+ RH  0.69 0.77 0.76 0.60 0.28 | spread ratio ft/base 1.10 1.12 1.08 1.12 1.77
+ base                               T dipole -0.191 (se 0.011) colvar   4.07 | u dipole +0.589 (se 0.006) colvar  41.08 | v dipole +0.719 (se 0.005) colvar  47.71
+ fine-tuned                         T dipole -0.157 (se 0.009) colvar   4.04 | u dipole +0.616 (se 0.005) colvar  34.89 | v dipole +0.703 (se 0.005) colvar  39.62
+ base low + independent base high   T dipole -0.059 (se 0.008) colvar   4.28 | u dipole +0.222 (se 0.006) colvar  30.74 | v dipole +0.287 (se 0.007) colvar  34.39
+ base low + same-noise base high    T dipole -0.191 (se 0.010) colvar   4.07 | u dipole +0.589 (se 0.005) colvar  41.08 | v dipole +0.719 (se 0.005) colvar  47.71
+ ft low + independent base high     T dipole -0.056 (se 0.007) colvar   4.22 | u dipole +0.195 (se 0.006) colvar  26.17 | v dipole +0.237 (se 0.007) colvar  29.36
+ ft low + same-noise base high      T dipole -0.269 (se 0.009) colvar   3.85 | u dipole +0.479 (se 0.006) colvar  31.77 | v dipole +0.652 (se 0.006) colvar  39.53

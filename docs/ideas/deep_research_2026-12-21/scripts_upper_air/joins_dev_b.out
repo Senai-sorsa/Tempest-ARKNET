@@ -1,0 +1,93 @@
+dev msw3b: 696 balloons, 44 stations, 100 members
+
+STEPS upper minus lower
+step 16->17    u chain  n  696 balloon sd   5.52 | mean diff  +0.28 [-0.08,+0.61]  sd ratio 0.96 [0.89,1.04]  KS 0.054  90% range x0.95  beyond q01/q99 x1.08 [0.73,1.56]
+step 16->17    u oracle n  696 balloon sd   5.52 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.01  beyond q01/q99 x0.93 [0.75,1.13]
+step 16->17    v chain  n  696 balloon sd   5.15 | mean diff  -0.23 [-0.62,+0.14]  sd ratio 1.10 [1.03,1.22]  KS 0.045  90% range x1.09  beyond q01/q99 x1.93 [1.07,3.04]
+step 16->17    v oracle n  696 balloon sd   5.15 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.01  beyond q01/q99 x1.01 [0.81,1.13]
+step 16->17    T chain  n  696 balloon sd   2.42 | mean diff  +0.18 [-0.03,+0.35]  sd ratio 1.10 [1.02,1.18]  KS 0.100  90% range x1.07  beyond q01/q99 x1.94 [1.50,2.66]
+step 16->17    T oracle n  696 balloon sd   2.42 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.00  beyond q01/q99 x1.01 [0.74,1.13]
+step 17->18    u chain  n  696 balloon sd   5.82 | mean diff  +0.50 [-0.01,+0.99]  sd ratio 0.87 [0.78,0.96]  KS 0.103  90% range x0.91  beyond q01/q99 x0.70 [0.34,1.36]
+step 17->18    u oracle n  696 balloon sd   5.82 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.00  beyond q01/q99 x1.01 [0.82,1.13]
+step 17->18    v chain  n  696 balloon sd   5.31 | mean diff  +0.20 [-0.19,+0.61]  sd ratio 0.99 [0.92,1.09]  KS 0.051  90% range x0.98  beyond q01/q99 x1.18 [0.84,1.92]
+step 17->18    v oracle n  696 balloon sd   5.31 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.02  beyond q01/q99 x1.01 [0.79,1.13]
+step 17->18    T chain  n  696 balloon sd   2.64 | mean diff  -0.06 [-0.30,+0.18]  sd ratio 0.95 [0.88,1.07]  KS 0.078  90% range x0.91  beyond q01/q99 x1.56 [1.15,2.18]
+step 17->18    T oracle n  696 balloon sd   2.64 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.00  beyond q01/q99 x0.93 [0.76,1.13]
+step 16->18    u chain  n  696 balloon sd   8.03 | mean diff  +0.78 [+0.16,+1.38]  sd ratio 0.93 [0.84,1.02]  KS 0.072  90% range x0.92  beyond q01/q99 x0.93 [0.34,1.97]
+step 16->18    u oracle n  696 balloon sd   8.03 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.00  beyond q01/q99 x1.01 [0.79,1.13]
+step 16->18    v chain  n  696 balloon sd   5.66 | mean diff  -0.03 [-0.39,+0.36]  sd ratio 1.14 [1.08,1.22]  KS 0.033  90% range x1.09  beyond q01/q99 x1.81 [1.42,2.83]
+step 16->18    v oracle n  696 balloon sd   5.66 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.00  beyond q01/q99 x1.01 [0.80,1.13]
+step 16->18    T chain  n  696 balloon sd   3.34 | mean diff  +0.12 [-0.13,+0.39]  sd ratio 0.95 [0.89,1.05]  KS 0.066  90% range x0.94  beyond q01/q99 x1.13 [0.58,1.86]
+step 16->18    T oracle n  696 balloon sd   3.34 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.00  beyond q01/q99 x1.01 [0.72,1.13]
+step 18->19    u chain  n  696 balloon sd   5.47 | mean diff  -0.06 [-0.46,+0.37]  sd ratio 1.06 [1.00,1.13]  KS 0.037  90% range x1.08  beyond q01/q99 x1.45 [1.02,2.14]
+step 18->19    u oracle n  696 balloon sd   5.47 | mean diff  -0.16 [-0.36,+0.12]  sd ratio 0.96 [0.92,1.01]  KS 0.055  90% range x0.99  beyond q01/q99 x0.93 [0.68,1.45]
+step 18->19    v chain  n  696 balloon sd   5.00 | mean diff  +0.12 [-0.27,+0.46]  sd ratio 1.01 [0.94,1.13]  KS 0.024  90% range x0.99  beyond q01/q99 x1.25 [0.82,2.03]
+step 18->19    v oracle n  696 balloon sd   5.00 | mean diff  +0.24 [-0.03,+0.47]  sd ratio 0.92 [0.87,0.99]  KS 0.039  90% range x0.93  beyond q01/q99 x0.74 [0.42,1.11]
+step 18->19    T chain  n  696 balloon sd   2.98 | mean diff  +0.02 [-0.19,+0.21]  sd ratio 1.00 [0.94,1.05]  KS 0.033  90% range x1.01  beyond q01/q99 x1.20 [0.80,1.85]
+step 18->19    T oracle n  696 balloon sd   2.98 | mean diff  +0.01 [-0.18,+0.20]  sd ratio 0.98 [0.94,1.03]  KS 0.034  90% range x1.00  beyond q01/q99 x1.13 [0.74,1.77]
+step 18->20    u chain  n  696 balloon sd   6.90 | mean diff  -0.42 [-0.98,+0.22]  sd ratio 1.07 [1.00,1.15]  KS 0.057  90% range x1.07  beyond q01/q99 x1.29 [0.93,2.17]
+step 18->20    u oracle n  696 balloon sd   6.90 | mean diff  -0.56 [-0.84,-0.30]  sd ratio 0.99 [0.95,1.05]  KS 0.063  90% range x0.99  beyond q01/q99 x0.96 [0.73,1.53]
+step 18->20    v chain  n  696 balloon sd   5.07 | mean diff  -0.12 [-0.61,+0.29]  sd ratio 1.09 [1.02,1.17]  KS 0.026  90% range x1.06  beyond q01/q99 x1.53 [1.23,2.39]
+step 18->20    v oracle n  696 balloon sd   5.07 | mean diff  +0.06 [-0.29,+0.41]  sd ratio 0.99 [0.95,1.02]  KS 0.031  90% range x0.98  beyond q01/q99 x0.95 [0.66,1.38]
+step 18->20    T chain  n  696 balloon sd   4.53 | mean diff  +0.07 [-0.17,+0.31]  sd ratio 0.96 [0.92,0.99]  KS 0.034  90% range x0.96  beyond q01/q99 x0.76 [0.54,1.22]
+step 18->20    T oracle n  696 balloon sd   4.53 | mean diff  +0.11 [-0.11,+0.31]  sd ratio 0.96 [0.93,0.99]  KS 0.037  90% range x0.96  beyond q01/q99 x0.68 [0.43,1.08]
+step 19->20    u chain  n  696 balloon sd   4.67 | mean diff  -0.36 [-0.75,-0.01]  sd ratio 1.03 [0.96,1.10]  KS 0.058  90% range x1.02  beyond q01/q99 x1.19 [0.74,1.88]
+step 19->20    u oracle n  696 balloon sd   4.67 | mean diff  -0.41 [-0.76,-0.09]  sd ratio 1.02 [0.96,1.10]  KS 0.062  90% range x1.02  beyond q01/q99 x1.22 [0.79,1.83]
+step 19->20    v chain  n  696 balloon sd   4.71 | mean diff  -0.23 [-0.56,+0.06]  sd ratio 0.95 [0.89,1.04]  KS 0.025  90% range x0.98  beyond q01/q99 x0.78 [0.27,1.50]
+step 19->20    v oracle n  696 balloon sd   4.71 | mean diff  -0.18 [-0.54,+0.13]  sd ratio 0.95 [0.87,1.03]  KS 0.022  90% range x0.97  beyond q01/q99 x0.75 [0.23,1.41]
+step 19->20    T chain  n  696 balloon sd   2.73 | mean diff  +0.05 [-0.11,+0.22]  sd ratio 1.02 [0.98,1.08]  KS 0.033  90% range x1.08  beyond q01/q99 x1.39 [0.89,2.21]
+step 19->20    T oracle n  696 balloon sd   2.73 | mean diff  +0.09 [-0.09,+0.24]  sd ratio 1.04 [0.99,1.09]  KS 0.040  90% range x1.09  beyond q01/q99 x1.47 [0.89,2.24]
+step 20->21    u chain  n  670 balloon sd   4.59 | mean diff  -0.25 [-0.54,-0.00]  sd ratio 1.01 [0.95,1.11]  KS 0.040  90% range x1.02  beyond q01/q99 x1.49 [0.93,2.39]
+step 20->21    u oracle n  670 balloon sd   4.59 | mean diff  -0.28 [-0.57,-0.02]  sd ratio 1.01 [0.95,1.11]  KS 0.045  90% range x1.02  beyond q01/q99 x1.53 [0.94,2.42]
+step 20->21    v chain  n  670 balloon sd   4.54 | mean diff  -0.26 [-0.59,+0.10]  sd ratio 0.99 [0.91,1.09]  KS 0.041  90% range x0.98  beyond q01/q99 x0.94 [0.47,1.81]
+step 20->21    v oracle n  670 balloon sd   4.54 | mean diff  -0.23 [-0.57,+0.13]  sd ratio 0.99 [0.90,1.09]  KS 0.039  90% range x0.98  beyond q01/q99 x0.96 [0.50,1.89]
+step 20->21    T chain  n  619 balloon sd   2.52 | mean diff  +0.01 [-0.16,+0.22]  sd ratio 1.03 [0.96,1.11]  KS 0.044  90% range x1.05  beyond q01/q99 x2.20 [1.37,3.01]
+step 20->21    T oracle n  619 balloon sd   2.52 | mean diff  +0.05 [-0.12,+0.24]  sd ratio 1.04 [0.97,1.12]  KS 0.048  90% range x1.06  beyond q01/q99 x2.31 [1.43,3.08]
+
+KINKS second difference x(z+1) - 2 x(z) + x(z-1)
+kink at 17     u chain  n  696 balloon sd   8.01 | mean diff  +0.23 [-0.33,+0.81]  sd ratio 0.90 [0.82,1.00]  KS 0.049  90% range x0.92  beyond q01/q99 x0.83 [0.35,1.23]
+kink at 17     u oracle n  696 balloon sd   8.01 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.01  beyond q01/q99 x1.01 [0.80,1.13]
+kink at 17     v chain  n  696 balloon sd   8.80 | mean diff  +0.44 [-0.25,+1.08]  sd ratio 1.01 [0.93,1.10]  KS 0.064  90% range x0.99  beyond q01/q99 x1.34 [0.98,1.91]
+kink at 17     v oracle n  696 balloon sd   8.80 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.00  beyond q01/q99 x1.01 [0.80,1.13]
+kink at 17     T chain  n  696 balloon sd   3.80 | mean diff  -0.23 [-0.58,+0.05]  sd ratio 1.07 [0.99,1.18]  KS 0.078  90% range x1.06  beyond q01/q99 x2.04 [1.38,3.11]
+kink at 17     T oracle n  696 balloon sd   3.80 | mean diff  +0.00 [+0.00,+0.00]  sd ratio 1.00 [1.00,1.00]  KS 0.000  90% range x1.01  beyond q01/q99 x1.01 [0.80,1.13]
+kink at 18     u chain  n  696 balloon sd   8.09 | mean diff  -0.57 [-1.38,+0.29]  sd ratio 0.98 [0.92,1.05]  KS 0.075  90% range x0.96  beyond q01/q99 x1.22 [0.81,1.76]
+kink at 18     u oracle n  696 balloon sd   8.09 | mean diff  -0.16 [-0.36,+0.12]  sd ratio 0.97 [0.93,1.01]  KS 0.027  90% range x0.97  beyond q01/q99 x1.01 [0.63,1.50]
+kink at 18     v chain  n  696 balloon sd   8.62 | mean diff  -0.09 [-0.75,+0.48]  sd ratio 1.01 [0.93,1.11]  KS 0.039  90% range x0.99  beyond q01/q99 x1.51 [1.08,2.17]
+kink at 18     v oracle n  696 balloon sd   8.62 | mean diff  +0.24 [-0.03,+0.47]  sd ratio 0.96 [0.93,1.00]  KS 0.036  90% range x0.97  beyond q01/q99 x1.15 [0.77,1.41]
+kink at 18     T chain  n  696 balloon sd   3.78 | mean diff  +0.08 [-0.22,+0.41]  sd ratio 1.02 [0.95,1.11]  KS 0.048  90% range x0.98  beyond q01/q99 x1.62 [0.90,2.39]
+kink at 18     T oracle n  696 balloon sd   3.78 | mean diff  +0.01 [-0.18,+0.20]  sd ratio 1.02 [0.98,1.06]  KS 0.024  90% range x1.03  beyond q01/q99 x1.33 [0.58,1.87]
+kink at 19     u chain  n  696 balloon sd   7.48 | mean diff  -0.29 [-0.82,+0.27]  sd ratio 1.03 [0.97,1.10]  KS 0.030  90% range x1.02  beyond q01/q99 x1.42 [0.60,2.31]
+kink at 19     u oracle n  696 balloon sd   7.48 | mean diff  -0.25 [-0.86,+0.17]  sd ratio 0.98 [0.94,1.05]  KS 0.034  90% range x0.98  beyond q01/q99 x1.19 [0.50,1.97]
+kink at 19     v chain  n  696 balloon sd   8.28 | mean diff  -0.35 [-0.82,+0.24]  sd ratio 0.94 [0.89,1.05]  KS 0.032  90% range x0.96  beyond q01/q99 x0.74 [0.35,1.47]
+kink at 19     v oracle n  696 balloon sd   8.28 | mean diff  -0.43 [-0.92,+0.09]  sd ratio 0.91 [0.86,1.00]  KS 0.040  90% range x0.94  beyond q01/q99 x0.62 [0.22,1.25]
+kink at 19     T chain  n  696 balloon sd   3.48 | mean diff  +0.03 [-0.24,+0.32]  sd ratio 1.09 [1.02,1.18]  KS 0.052  90% range x1.12  beyond q01/q99 x0.96 [0.72,2.11]
+kink at 19     T oracle n  696 balloon sd   3.48 | mean diff  +0.08 [-0.19,+0.33]  sd ratio 1.09 [1.02,1.17]  KS 0.051  90% range x1.11  beyond q01/q99 x0.93 [0.68,2.13]
+kink at 20     u chain  n  670 balloon sd   6.80 | mean diff  +0.08 [-0.39,+0.56]  sd ratio 1.07 [1.00,1.17]  KS 0.035  90% range x1.07  beyond q01/q99 x1.77 [1.19,2.62]
+kink at 20     u oracle n  670 balloon sd   6.80 | mean diff  +0.10 [-0.39,+0.55]  sd ratio 1.07 [1.00,1.15]  KS 0.035  90% range x1.06  beyond q01/q99 x1.76 [1.24,2.68]
+kink at 20     v chain  n  670 balloon sd   7.82 | mean diff  -0.04 [-0.64,+0.63]  sd ratio 0.97 [0.88,1.07]  KS 0.035  90% range x0.99  beyond q01/q99 x0.57 [0.34,1.20]
+kink at 20     v oracle n  670 balloon sd   7.82 | mean diff  -0.06 [-0.68,+0.59]  sd ratio 0.96 [0.88,1.07]  KS 0.036  90% range x0.99  beyond q01/q99 x0.59 [0.37,1.20]
+kink at 20     T chain  n  619 balloon sd   3.31 | mean diff  -0.01 [-0.28,+0.30]  sd ratio 1.06 [0.98,1.15]  KS 0.038  90% range x1.09  beyond q01/q99 x1.11 [0.70,2.48]
+kink at 20     T oracle n  619 balloon sd   3.31 | mean diff  -0.02 [-0.28,+0.32]  sd ratio 1.07 [0.99,1.17]  KS 0.039  90% range x1.10  beyond q01/q99 x1.19 [0.78,2.56]
+kink at 21     u chain  n  628 balloon sd   6.78 | mean diff  +0.17 [-0.22,+0.60]  sd ratio 1.07 [1.00,1.16]  KS 0.026  90% range x1.05  beyond q01/q99 x1.98 [1.22,2.73]
+kink at 21     u oracle n  628 balloon sd   6.78 | mean diff  +0.19 [-0.20,+0.61]  sd ratio 1.06 [1.00,1.15]  KS 0.027  90% range x1.05  beyond q01/q99 x2.01 [1.24,2.74]
+kink at 21     v chain  n  628 balloon sd   7.51 | mean diff  +0.60 [+0.06,+1.15]  sd ratio 1.01 [0.92,1.13]  KS 0.045  90% range x1.01  beyond q01/q99 x0.85 [0.52,1.71]
+kink at 21     v oracle n  628 balloon sd   7.51 | mean diff  +0.59 [+0.06,+1.13]  sd ratio 1.02 [0.92,1.14]  KS 0.044  90% range x1.01  beyond q01/q99 x0.92 [0.56,1.76]
+kink at 21     T chain  n  561 balloon sd   3.20 | mean diff  +0.06 [-0.23,+0.32]  sd ratio 1.07 [0.96,1.21]  KS 0.039  90% range x1.08  beyond q01/q99 x1.64 [1.00,3.13]
+kink at 21     T oracle n  561 balloon sd   3.20 | mean diff  +0.05 [-0.25,+0.31]  sd ratio 1.09 [0.97,1.23]  KS 0.038  90% range x1.08  beyond q01/q99 x1.76 [1.09,3.22]
+
+correlation of neighbouring 1 km steps: below z with above z (balloon / chain / oracle)
+17 u +0.00/+0.03/+0.00 v -0.41/-0.30/-0.41 T -0.13/-0.24/-0.13
+18 u -0.03/-0.07/+0.01 v -0.39/-0.41/-0.39 T +0.10/+0.01/+0.05
+19 u -0.08/-0.04/-0.07 v -0.46/-0.34/-0.39 T +0.26/+0.13/+0.14
+20 u -0.09/-0.20/-0.18 v -0.43/-0.41/-0.42 T +0.21/+0.15/+0.16
+
+ensemble spread (mean variance, root) and rmse of the mean by height, all cases with a balloon at 22 km
+u 16km 7.88/7.93 17km 7.29/7.12 18km 7.38/6.70 19km 6.40/6.03 20km 6.25/6.25 21km 6.39/6.53 22km 6.57/6.86
+v 16km 7.92/7.65 17km 7.08/7.26 18km 6.70/6.66 19km 5.87/6.53 20km 5.69/6.24 21km 5.69/5.91 22km 5.81/5.85
+T 16km 2.94/3.21 17km 2.92/3.42 18km 3.17/3.43 19km 3.07/3.41 20km 2.98/3.31 21km 2.98/3.13 22km 3.06/3.09
+
+kink at 18 km by |lat|: sd ratio / excess beyond q01/q99
+0-30 n 296 u chain 1.01/x1.77 oracle 0.97/x1.40; v chain 1.04/x1.71 oracle 0.97/x1.34; T chain 1.12/x2.79 oracle 1.04/x1.76;
+30-50 n 223 u chain 0.96/x0.98 oracle 0.95/x0.87; v chain 0.98/x1.42 oracle 0.95/x1.06; T chain 0.89/x0.66 oracle 0.98/x0.91;
+50-91 n 177 u chain 0.97/x1.12 oracle 1.02/x1.28; v chain 0.95/x1.16 oracle 0.96/x0.90; T chain 0.95/x1.22 oracle 1.10/x1.89;

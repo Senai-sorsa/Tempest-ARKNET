@@ -1,0 +1,4 @@
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber
+ECCODES ERROR   :  BUFR data decoding: Number of bits left=0 but element size=7
+ECCODES ERROR   :  BUFR data decoding: code=001001 key=blockNumber

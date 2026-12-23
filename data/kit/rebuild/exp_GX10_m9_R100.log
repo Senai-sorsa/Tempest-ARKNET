@@ -1,0 +1,4 @@
+  shear03 pool 45000 tilt 1.0: truth 9.630e-04 mean 9.356e-04 (bias -2.8%), emp sd 2.38e-04, VR vs crude   3.8x, own-CI covers 86/100, ESS 1671
+  shear03 pool 45000 tilt 2.0: truth 9.630e-04 mean 1.019e-03 (bias +5.8%), emp sd 2.93e-04, VR vs crude   2.5x, own-CI covers 80/100, ESS 179
+  qalpha pool 45000 tilt 1.0: truth 1.023e-03 mean 1.016e-03 (bias -0.7%), emp sd 2.08e-04, VR vs crude   5.3x, own-CI covers 87/100, ESS 1680
+  qalpha pool 45000 tilt 2.0: truth 1.023e-03 mean 1.028e-03 (bias +0.5%), emp sd 1.79e-04, VR vs crude   7.1x, own-CI covers 73/100, ESS 163

@@ -1,0 +1,22 @@
+20,000 / 667,358 rows, mean CRPS so far 0.3582
+120,000 / 667,358 rows, mean CRPS so far 0.3566
+220,000 / 667,358 rows, mean CRPS so far 0.3520
+320,000 / 667,358 rows, mean CRPS so far 0.3502
+420,000 / 667,358 rows, mean CRPS so far 0.3490
+520,000 / 667,358 rows, mean CRPS so far 0.3486
+620,000 / 667,358 rows, mean CRPS so far 0.3469
+{
+ "pt": "models/rebuild/gxs_lr4nf4k_s100.pt",
+ "data": "data/train/rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ple16_ix_tle.npz",
+ "m": 4,
+ "frac": 0.2,
+ "hi": 2.0,
+ "rows": 667358,
+ "crps_mean": 0.3471099034304089,
+ "crps_cut": 0.46386906041877773,
+ "hard_share_by_band": {
+  "trop": 0.01727274071664128,
+  "mid": 0.2374650459144518,
+  "polar": 0.2981923116037832
+ }
+}

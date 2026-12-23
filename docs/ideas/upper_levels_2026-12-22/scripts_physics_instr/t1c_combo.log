@@ -1,0 +1,48 @@
+
+v |lat|>=15 even years n 7641, today = w0
+  w0          vs today   0.00 [  0.00,   0.00] vs w0+tide   4.71 [  4.11,   5.31] |    0.0    0.0    0.0    0.0 | stations better than today 0/12, than w0+tide 0/12
+  w0+tide     vs today  -4.50 [ -5.05,  -3.95] vs w0+tide   0.00 [  0.00,   0.00] |   -1.4   -7.6   -5.2   -3.0 | stations better than today 12/12, than w0+tide 0/12
+  w0.25       vs today  12.91 [ 12.09,  13.79] vs w0+tide  18.22 [ 16.85,  19.69] |    1.3   24.3   12.4   24.3 | stations better than today 0/12, than w0+tide 0/12
+  w0.25+tide  vs today   2.93 [  2.48,   3.42] vs w0+tide   7.77 [  6.92,   8.75] |   -0.9    6.2    1.6   19.1 | stations better than today 2/12, than w0+tide 0/12
+  w0.5        vs today  33.67 [ 31.99,  35.46] vs w0+tide  39.96 [ 37.69,  42.41] |    4.5   60.9   34.0   66.9 | stations better than today 0/12, than w0+tide 0/12
+  w0.5+tide   vs today  24.86 [ 23.52,  26.29] vs w0+tide  30.74 [ 28.87,  32.82] |    2.4   45.0   24.5   62.7 | stations better than today 0/12, than w0+tide 0/12
+  w0.75       vs today  58.60 [ 56.11,  61.37] vs w0+tide  66.06 [ 62.75,  69.65] |    9.4  103.0   61.1  117.8 | stations better than today 0/12, than w0+tide 0/12
+  w0.75+tide  vs today  53.71 [ 51.37,  56.23] vs w0+tide  60.94 [ 57.89,  64.32] |    8.1   94.4   55.8  115.6 | stations better than today 0/12, than w0+tide 0/12
+  w1          vs today  85.91 [ 82.42,  89.63] vs w0+tide  94.67 [ 90.43,  99.36] |   15.9  148.0   91.3  172.4 | stations better than today 0/12, than w0+tide 0/12
+  w1+tide     vs today  85.91 [ 82.42,  89.63] vs w0+tide  94.67 [ 90.43,  99.36] |   15.9  148.0   91.3  172.4 | stations better than today 0/12, than w0+tide 0/12
+
+v |lat|<15 even years n 1897, today = w0
+  w0          vs today   0.00 [  0.00,   0.00] vs w0+tide   5.10 [  3.91,   6.30] |    0.0    0.0    0.0    0.0 | stations better than today 0/3, than w0+tide 0/3
+  w0+tide     vs today  -4.85 [ -5.93,  -3.76] vs w0+tide   0.00 [  0.00,   0.00] |   -1.3  -10.2   -1.9   -2.5 | stations better than today 3/3, than w0+tide 0/3
+  w0.25       vs today   9.84 [  8.02,  11.61] vs w0+tide  15.43 [ 13.34,  17.72] |   -2.4   18.9   15.8   23.9 | stations better than today 1/3, than w0+tide 0/3
+  w0.25+tide  vs today   3.19 [  1.81,   4.46] vs w0+tide   8.45 [  7.23,   9.68] |   -3.6    6.1    8.9   17.7 | stations better than today 1/3, than w0+tide 0/3
+  w0.5        vs today  33.27 [ 30.26,  36.50] vs w0+tide  40.06 [ 36.61,  43.64] |   -1.8   60.1   47.3   68.0 | stations better than today 0/3, than w0+tide 0/3
+  w0.5+tide   vs today  28.33 [ 25.83,  30.90] vs w0+tide  34.87 [ 32.38,  37.50] |   -2.7   51.2   41.0   62.6 | stations better than today 0/3, than w0+tide 0/3
+  w0.75       vs today  63.39 [ 59.16,  67.75] vs w0+tide  71.71 [ 66.89,  76.46] |    1.8  111.0   86.2  121.0 | stations better than today 0/3, than w0+tide 0/3
+  w0.75+tide  vs today  60.91 [ 57.06,  64.94] vs w0+tide  69.11 [ 65.01,  73.40] |    1.3  106.8   82.6  118.1 | stations better than today 0/3, than w0+tide 0/3
+  w1          vs today  97.04 [ 91.65, 102.91] vs w0+tide 107.09 [101.21, 112.98] |    8.1  166.2  128.6  177.9 | stations better than today 0/3, than w0+tide 0/3
+  w1+tide     vs today  97.04 [ 91.65, 102.91] vs w0+tide 107.09 [101.21, 112.98] |    8.1  166.2  128.6  177.9 | stations better than today 0/3, than w0+tide 0/3
+
+u |lat|>=15 even years n 7641, today = w0.5
+  w0          vs today -73.84 [-74.52, -73.07] vs w0+tide   1.32 [  1.05,   1.57] |  -74.6  -78.4  -56.3   -7.7 | stations better than today 12/12, than w0+tide 1/12
+  w0+tide     vs today -74.18 [-74.83, -73.43] vs w0+tide   0.00 [  0.00,   0.00] |  -75.1  -78.8  -56.2   -9.3 | stations better than today 12/12, than w0+tide 0/12
+  w0.25       vs today -47.38 [-47.77, -46.94] vs w0+tide 103.77 [ 97.96, 109.53] |  -47.7  -49.8  -39.6   -6.0 | stations better than today 12/12, than w0+tide 0/12
+  w0.25+tide  vs today -46.24 [-46.62, -45.83] vs w0+tide 108.17 [102.18, 114.09] |  -46.4  -48.5  -40.0   -7.5 | stations better than today 12/12, than w0+tide 0/12
+  w0.5        vs today   0.00 [  0.00,   0.00] vs w0+tide 287.25 [276.30, 297.24] |    0.0    0.0    0.0    0.0 | stations better than today 0/12, than w0+tide 0/12
+  w0.5+tide   vs today   0.80 [  0.74,   0.85] vs w0+tide 290.33 [279.22, 300.36] |    1.0    0.9   -0.4   -1.0 | stations better than today 0/12, than w0+tide 0/12
+  w0.75       vs today  49.60 [ 49.09,  50.08] vs w0+tide 479.31 [463.53, 493.61] |   49.9   51.4   44.5    9.5 | stations better than today 0/12, than w0+tide 0/12
+  w0.75+tide  vs today  50.00 [ 49.48,  50.50] vs w0+tide 480.86 [464.97, 495.18] |   50.4   51.9   44.3    9.0 | stations better than today 0/12, than w0+tide 0/12
+  w1          vs today  99.81 [ 98.77, 100.79] vs w0+tide 673.77 [652.60, 692.55] |  100.4  103.2   90.7   21.7 | stations better than today 0/12, than w0+tide 0/12
+  w1+tide     vs today  99.81 [ 98.77, 100.79] vs w0+tide 673.77 [652.60, 692.55] |  100.4  103.2   90.7   21.7 | stations better than today 0/12, than w0+tide 0/12
+
+u |lat|<15 even years n 1897, today = w0.5
+  w0          vs today -69.90 [-71.18, -68.43] vs w0+tide  -0.28 [ -0.73,   0.12] |  -67.1  -76.5  -57.3   -0.6 | stations better than today 3/3, than w0+tide 2/3
+  w0+tide     vs today -69.82 [-71.05, -68.40] vs w0+tide   0.00 [  0.00,   0.00] |  -67.1  -76.4  -57.3   -3.7 | stations better than today 3/3, than w0+tide 0/3
+  w0.25       vs today -43.83 [-44.76, -42.98] vs w0+tide  86.09 [ 77.36,  95.34] |  -42.5  -47.1  -37.8   -2.4 | stations better than today 3/3, than w0+tide 0/3
+  w0.25+tide  vs today -43.20 [-44.14, -42.34] vs w0+tide  88.16 [ 79.32,  97.45] |  -41.4  -46.2  -39.6   -4.5 | stations better than today 3/3, than w0+tide 0/3
+  w0.5        vs today   0.00 [  0.00,   0.00] vs w0+tide 231.29 [216.46, 245.45] |    0.0    0.0    0.0    0.0 | stations better than today 0/3, than w0+tide 0/3
+  w0.5+tide   vs today   0.42 [  0.37,   0.48] vs w0+tide 232.70 [217.72, 246.86] |    0.8    0.6   -1.5   -1.2 | stations better than today 0/3, than w0+tide 0/3
+  w0.75       vs today  46.23 [ 45.13,  47.39] vs w0+tide 384.46 [363.99, 402.62] |   45.3   48.7   42.1    6.3 | stations better than today 0/3, than w0+tide 0/3
+  w0.75+tide  vs today  46.45 [ 45.34,  47.62] vs w0+tide 385.16 [364.64, 403.32] |   45.7   49.0   41.3    5.8 | stations better than today 0/3, than w0+tide 0/3
+  w1          vs today  93.19 [ 90.92,  95.56] vs w0+tide 540.04 [514.40, 563.96] |   91.4   97.7   85.8   15.8 | stations better than today 0/3, than w0+tide 0/3
+  w1+tide     vs today  93.19 [ 90.92,  95.56] vs w0+tide 540.04 [514.40, 563.96] |   91.4   97.7   85.8   15.8 | stations better than today 0/3, than w0+tide 0/3

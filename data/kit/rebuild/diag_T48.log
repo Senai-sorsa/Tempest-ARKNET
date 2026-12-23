@@ -1,0 +1,6 @@
+HRES         0-1 km: lead 0-0: FA 0.080 hit 0.780 gap 0.700 | lead 1-3: FA 0.081 hit 0.699 gap 0.618 | lead 4-6: FA 0.097 hit 0.548 gap 0.451 | lead 7-10: FA 0.117 hit 0.384 gap 0.267
+HRES         1-5 km: lead 0-0: FA 0.031 hit 0.813 gap 0.782 | lead 1-3: FA 0.037 hit 0.717 gap 0.680 | lead 4-6: FA 0.058 hit 0.536 gap 0.479 | lead 7-10: FA 0.079 hit 0.355 gap 0.276
+v4p300_do01  0-1 km: lead 0-0: FA 0.063 hit 0.698 gap 0.635 | lead 1-3: FA 0.074 hit 0.603 gap 0.528 | lead 4-6: FA 0.102 hit 0.418 gap 0.316 | lead 7-10: FA 0.127 hit 0.275 gap 0.148
+v4p300_do01  1-5 km: lead 0-0: FA 0.039 hit 0.767 gap 0.728 | lead 1-3: FA 0.051 hit 0.661 gap 0.609 | lead 4-6: FA 0.078 hit 0.458 gap 0.381 | lead 7-10: FA 0.100 hit 0.283 gap 0.183
+t41_nll03    0-1 km: lead 0-0: FA 0.064 hit 0.691 gap 0.627 | lead 1-3: FA 0.076 hit 0.596 gap 0.520 | lead 4-6: FA 0.107 hit 0.418 gap 0.311 | lead 7-10: FA 0.135 hit 0.282 gap 0.148
+t41_nll03    1-5 km: lead 0-0: FA 0.040 hit 0.763 gap 0.723 | lead 1-3: FA 0.053 hit 0.658 gap 0.605 | lead 4-6: FA 0.082 hit 0.459 gap 0.378 | lead 7-10: FA 0.107 hit 0.291 gap 0.184

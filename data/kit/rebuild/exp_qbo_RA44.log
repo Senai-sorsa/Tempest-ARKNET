@@ -1,0 +1,98 @@
+
+### trop QBO30 westerly (n = 196) vs t43 - DEV 2022-23  (n = 196)
+
+             metric  t43_am_daily      i5e_base     ra44_base   ra44_base_T   ra38_lso_ft      ra44_lso    ra44_lso_T     ra44a_lso   ra44a_lso_T        i5f_ft   ra44a_i5f_T
+      crps u 0-1 km         2.210     -0.0% tie     -0.0% tie     -0.0% tie     -2.3% tie     -2.1% tie     -2.3% tie     -2.1% tie     -2.3% tie  -6.7% better  -6.7% better
+      crps u 1-5 km         3.343     +0.8% tie     +0.7% tie     +0.8% tie     +0.3% tie     +0.2% tie     +0.3% tie     +0.2% tie     +0.3% tie     -0.6% tie     -0.6% tie
+     crps u 5-12 km         5.341     +0.9% tie     +0.7% tie     +0.9% tie     -0.4% tie     -0.5% tie     -0.4% tie     -0.5% tie     -0.4% tie     -0.6% tie     -0.6% tie
+    crps u 12-18 km         5.086     +0.2% tie     -0.1% tie     +0.2% tie     -0.1% tie     -0.4% tie     -0.1% tie     -0.2% tie     -0.1% tie     -0.2% tie     -0.2% tie
+            vario u       118.234   +1.6% worse   +1.3% worse   +1.6% worse     +0.3% tie     +0.3% tie     +0.3% tie     +0.3% tie     +0.3% tie     -0.3% tie     -0.3% tie
+      crps v 0-1 km         2.255     -0.9% tie     -0.2% tie     -0.9% tie     -1.9% tie     -1.4% tie     -1.9% tie     -1.5% tie     -1.9% tie  -3.8% better  -3.8% better
+      crps v 1-5 km         2.736     +0.5% tie     +0.6% tie     +0.5% tie     +0.2% tie     +0.2% tie     +0.2% tie     +0.2% tie     +0.2% tie     +0.2% tie     +0.2% tie
+     crps v 5-12 km         4.769     -0.2% tie     -0.1% tie     -0.2% tie     +0.3% tie     +0.3% tie     +0.3% tie     +0.3% tie     +0.3% tie     +0.3% tie     +0.3% tie
+    crps v 12-18 km         4.244     +0.0% tie     +0.1% tie     +0.0% tie     +0.3% tie     +0.4% tie     +0.3% tie     +0.4% tie     +0.3% tie     +0.6% tie     +0.6% tie
+            vario v       111.881     +0.8% tie     +0.8% tie     +0.8% tie     -0.6% tie     -0.6% tie     -0.6% tie     -0.6% tie     -0.6% tie     -0.9% tie     -0.9% tie
+      crps T 0-1 km         1.577     +1.5% tie     +7.0% tie   +7.0% worse     +1.4% tie     +6.0% tie     +6.0% tie     +3.7% tie     +3.7% tie     -0.5% tie     +0.5% tie
+      crps T 1-5 km         1.324     -0.5% tie  +13.5% worse  +13.5% worse     -0.5% tie  +10.7% worse  +10.7% worse     +3.3% tie     +3.3% tie  -2.3% better     +2.0% tie
+     crps T 5-12 km         1.313     -0.4% tie  +10.0% worse  +10.0% worse     -0.2% tie   +7.6% worse   +7.6% worse     +4.3% tie     +4.3% tie     -1.1% tie     +4.2% tie
+    crps T 12-18 km         1.477     -1.0% tie   +6.2% worse   +6.2% worse     +0.1% tie   +7.0% worse   +7.0% worse     +1.1% tie     +1.1% tie     -0.2% tie     +0.9% tie
+            vario T        20.821     +0.4% tie   +4.8% worse   +4.8% worse     +0.4% tie   +4.6% worse   +4.6% worse     +1.4% tie     +1.4% tie     -0.3% tie     +0.8% tie
+          minT_5_18         1.594     -0.5% tie  +13.1% worse  +13.1% worse     +1.4% tie  +14.3% worse  +14.3% worse     +3.2% tie     +3.2% tie     +1.1% tie     +2.7% tie
+        jetmax_5_16         5.101     +1.0% tie     +0.3% tie     +1.0% tie     -0.7% tie     -1.1% tie     -0.7% tie     -0.8% tie     -0.7% tie     -1.2% tie     -1.2% tie
+         ushear_0_1         2.565     -0.4% tie     +0.2% tie     -0.4% tie     -3.1% tie     -1.3% tie     -3.1% tie     -1.6% tie     -3.1% tie  -4.3% better  -4.3% better
+         vshear_0_1         2.120     +1.6% tie     +1.5% tie     +1.6% tie     -2.5% tie  -2.7% better     -2.5% tie  -2.7% better  -2.5% better  -3.6% better  -3.6% better
+        bwind u low         2.297     +0.9% tie     +1.0% tie     +0.9% tie     +1.2% tie     +1.3% tie     +1.2% tie     +1.2% tie     +1.2% tie     -0.6% tie     -0.6% tie
+       bwind u high         3.019     +1.5% tie     +1.2% tie     +1.5% tie     +0.7% tie     +0.5% tie     +0.7% tie     +0.5% tie     +0.7% tie     +0.5% tie     +0.5% tie
+        bwind v low         2.086     -0.0% tie     +0.0% tie     -0.0% tie     -0.8% tie     -0.8% tie     -0.8% tie     -0.8% tie     -0.8% tie     -1.3% tie     -1.3% tie
+       bwind v high         2.318     -0.6% tie     -0.5% tie     -0.6% tie     -0.7% tie     -0.6% tie     -0.7% tie     -0.6% tie     -0.7% tie     -0.5% tie     -0.5% tie
+  tw spd>q90 0-1 km         0.231 -20.0% better -20.5% better -20.0% better -22.3% better -22.1% better -22.3% better -22.3% better -22.3% better -26.4% better -26.4% better
+  tw spd>q90 1-5 km         0.349     +0.7% tie     +1.3% tie     +0.7% tie   +4.4% worse   +5.2% worse   +4.4% worse   +5.3% worse   +4.4% worse   +2.9% worse   +2.9% worse
+ tw spd>q90 5-12 km         0.565     +0.0% tie     -0.0% tie     +0.0% tie     +0.7% tie     +0.7% tie     +0.7% tie     +0.7% tie     +0.7% tie     +0.2% tie     +0.2% tie
+tw spd>q90 12-18 km         0.506     +0.6% tie     +1.3% tie     +0.6% tie     -0.6% tie     -0.3% tie     -0.6% tie     -0.6% tie     -0.6% tie     -0.1% tie     -0.1% tie
+    tw T>q90 0-1 km         0.206     +4.1% tie  +45.0% worse  +45.0% worse     +0.8% tie    +40.9% tie    +40.9% tie    +24.4% tie    +24.4% tie  -8.2% better    +10.0% tie
+    tw T>q90 1-5 km         0.139     -0.2% tie  +50.0% worse  +50.0% worse     -2.3% tie  +43.8% worse  +43.8% worse     +9.6% tie     +9.6% tie  -8.1% better     +4.1% tie
+   tw T>q90 5-12 km         0.105     +2.3% tie  +58.3% worse  +58.3% worse     -1.4% tie  +46.2% worse  +46.2% worse  +23.8% worse  +23.8% worse     -0.1% tie  +27.5% worse
+  tw T>q90 12-18 km         0.170     -0.9% tie     -1.9% tie     -1.9% tie     -0.4% tie     -1.7% tie     -1.7% tie     -1.1% tie     -1.1% tie     +0.1% tie     -0.7% tie
+    tw T<q10 0-1 km         0.170     +4.8% tie     -7.6% tie     -7.6% tie  +12.6% worse     -3.3% tie     -3.3% tie     +5.8% tie     +5.8% tie  +12.9% worse     +3.2% tie
+    tw T<q10 1-5 km         0.168     +2.9% tie     -2.2% tie     -2.2% tie     +3.9% tie     -2.5% tie     -2.5% tie     +4.0% tie     +4.0% tie     +2.0% tie     +2.7% tie
+   tw T<q10 5-12 km         0.180  -2.0% better  -5.4% better  -5.4% better     +0.5% tie     -3.8% tie     -3.8% tie     -0.6% tie     -0.6% tie     +0.0% tie     -0.8% tie
+  tw T<q10 12-18 km         0.124     -2.0% tie  +24.5% worse  +24.5% worse     +1.4% tie  +27.3% worse  +27.3% worse   +7.6% worse   +7.6% worse     +0.3% tie   +6.4% worse
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            t43_am_daily  i5e_base  ra44_base  ra44_base_T  ra38_lso_ft  ra44_lso  ra44_lso_T  ra44a_lso  ra44a_lso_T  i5f_ft  ra44a_i5f_T
+miss5-95 u         0.117     0.132      0.131        0.132        0.118     0.118       0.118      0.117        0.118   0.120        0.120
+miss1-99 u         0.034     0.043      0.042        0.043        0.038     0.037       0.038      0.038        0.038   0.038        0.038
+miss5-95 v         0.108     0.121      0.121        0.121        0.115     0.116       0.115      0.116        0.115   0.113        0.113
+miss1-99 v         0.032     0.040      0.041        0.040        0.036     0.036       0.036      0.036        0.036   0.034        0.034
+miss5-95 T         0.124     0.123      0.152        0.152        0.108     0.135       0.135      0.118        0.118   0.109        0.116
+miss1-99 T         0.040     0.040      0.053        0.053        0.034     0.043       0.043      0.037        0.037   0.033        0.036
+
+### trop QBO30 easterly (n = 188) vs t43 - DEV 2022-23  (n = 188)
+
+             metric  t43_am_daily      i5e_base     ra44_base   ra44_base_T   ra38_lso_ft      ra44_lso    ra44_lso_T     ra44a_lso   ra44a_lso_T        i5f_ft   ra44a_i5f_T
+      crps u 0-1 km         2.174  -2.3% better  -2.7% better  -2.3% better     -2.4% tie  -2.5% better     -2.4% tie     -2.6% tie     -2.4% tie  -6.1% better  -6.1% better
+      crps u 1-5 km         2.860     -0.9% tie     -0.8% tie     -0.9% tie     -1.5% tie     -1.3% tie     -1.5% tie     -1.4% tie     -1.5% tie     -1.9% tie     -1.9% tie
+     crps u 5-12 km         4.963     +1.5% tie     +1.4% tie     +1.5% tie     -0.4% tie     -0.4% tie     -0.4% tie     -0.5% tie     -0.4% tie     +0.1% tie     +0.1% tie
+    crps u 12-18 km         4.882     +1.6% tie     +1.8% tie     +1.6% tie     +0.8% tie     +1.0% tie     +0.8% tie     +0.7% tie     +0.8% tie     +1.3% tie     +1.3% tie
+            vario u       115.459   +2.3% worse   +2.6% worse   +2.3% worse     +1.0% tie     +1.6% tie     +1.0% tie     +1.3% tie     +1.0% tie     +0.5% tie     +0.5% tie
+      crps v 0-1 km         2.170     -0.1% tie     -0.0% tie     -0.1% tie     +2.1% tie     +1.9% tie     +2.1% tie     +1.9% tie     +2.1% tie     -0.6% tie     -0.6% tie
+      crps v 1-5 km         2.715     -0.3% tie     -0.3% tie     -0.3% tie     -0.1% tie     -0.1% tie     -0.1% tie     -0.1% tie     -0.1% tie     -0.6% tie     -0.6% tie
+     crps v 5-12 km         4.706     -1.1% tie     -1.0% tie     -1.1% tie     -0.7% tie     -0.6% tie     -0.7% tie     -0.6% tie     -0.7% tie     -1.0% tie     -1.0% tie
+    crps v 12-18 km         4.736     -0.5% tie     -0.4% tie     -0.5% tie     +0.0% tie     +0.0% tie     +0.0% tie     +0.0% tie     +0.0% tie     -0.2% tie     -0.2% tie
+            vario v       110.723     -0.3% tie     -0.3% tie     -0.3% tie  -1.4% better  -1.4% better     -1.4% tie  -1.4% better  -1.4% better  -1.5% better  -1.5% better
+      crps T 0-1 km         1.382     +1.8% tie  +12.2% worse  +12.2% worse     +1.7% tie    +11.5% tie    +11.5% tie  +10.0% worse  +10.0% worse     -1.2% tie   +5.9% worse
+      crps T 1-5 km         1.280     -0.6% tie     +8.1% tie   +8.1% worse     +0.1% tie     +7.2% tie     +7.2% tie     +4.0% tie     +4.0% tie  -2.3% better     +2.1% tie
+     crps T 5-12 km         1.368  -1.5% better     +3.7% tie     +3.7% tie     +0.0% tie     +3.3% tie     +3.3% tie     +2.1% tie     +2.1% tie  -1.9% better     +0.7% tie
+    crps T 12-18 km         1.456     +0.5% tie     +6.2% tie     +6.2% tie     +0.6% tie   +6.0% worse   +6.0% worse     +1.8% tie     +1.8% tie     +0.9% tie     +2.2% tie
+            vario T        20.845     -0.3% tie     +2.5% tie     +2.5% tie     -0.3% tie     +2.3% tie     +2.3% tie     +0.0% tie     +0.0% tie     -1.5% tie     -1.1% tie
+          minT_5_18         1.662     -1.6% tie    +12.9% tie    +12.9% tie     -1.2% tie    +12.9% tie    +12.9% tie     +3.4% tie     +3.4% tie     -0.1% tie     +4.6% tie
+        jetmax_5_16         4.736     +1.5% tie     +1.4% tie     +1.5% tie     +0.4% tie     +0.7% tie     +0.4% tie     +0.4% tie     +0.4% tie     +0.2% tie     +0.2% tie
+         ushear_0_1         2.578     -1.0% tie     -0.2% tie     -1.0% tie  -6.9% better     -4.9% tie  -6.9% better     -5.3% tie  -6.9% better  -9.4% better  -9.4% better
+         vshear_0_1         2.012     +0.7% tie     +0.7% tie     +0.7% tie     +1.0% tie     +0.9% tie     +1.0% tie     +0.9% tie     +1.0% tie     -0.5% tie     -0.5% tie
+        bwind u low         2.095     -1.6% tie     -1.7% tie     -1.6% tie     -1.1% tie     -1.3% tie     -1.1% tie     -1.5% tie     -1.1% tie     -2.3% tie     -2.3% tie
+       bwind u high         2.481     +0.7% tie     +0.7% tie     +0.7% tie     -1.2% tie     -1.2% tie     -1.2% tie     -1.2% tie     -1.2% tie     -0.3% tie     -0.3% tie
+        bwind v low         1.986     -0.5% tie     -0.5% tie     -0.5% tie     +1.2% tie     +1.1% tie     +1.2% tie     +1.1% tie     +1.2% tie     -0.4% tie     -0.4% tie
+       bwind v high         2.357     -0.2% tie     -0.2% tie     -0.2% tie     +0.4% tie     +0.4% tie     +0.4% tie     +0.4% tie     +0.4% tie     -0.5% tie     -0.5% tie
+  tw spd>q90 0-1 km         0.268 -14.1% better -15.0% better -14.1% better -16.1% better -16.2% better -16.1% better -16.4% better -16.1% better -19.5% better -19.5% better
+  tw spd>q90 1-5 km         0.355     -0.3% tie     +0.1% tie     -0.3% tie   +6.2% worse   +6.8% worse   +6.2% worse   +6.8% worse   +6.2% worse     +3.2% tie     +3.2% tie
+ tw spd>q90 5-12 km         0.597     +1.3% tie     +1.3% tie     +1.3% tie     +2.9% tie     +3.0% tie     +2.9% tie     +2.8% tie     +2.9% tie     +0.7% tie     +0.7% tie
+tw spd>q90 12-18 km         0.470     -1.0% tie     +0.6% tie     -1.0% tie     -2.1% tie     -0.9% tie     -2.1% tie     -1.9% tie     -2.1% tie  -2.5% better  -2.5% better
+    tw T>q90 0-1 km         0.159     +3.6% tie  +48.5% worse  +48.5% worse     +7.7% tie    +54.9% tie    +54.9% tie    +36.4% tie    +36.4% tie     -6.3% tie    +15.5% tie
+    tw T>q90 1-5 km         0.120     +3.1% tie  +50.6% worse  +50.6% worse     +6.1% tie  +53.2% worse  +53.2% worse    +22.5% tie    +22.5% tie     -1.8% tie    +13.2% tie
+   tw T>q90 5-12 km         0.107  -2.9% better  +31.2% worse  +31.2% worse     -1.9% tie  +26.3% worse  +26.3% worse     +8.3% tie     +8.3% tie  -6.3% better     +3.7% tie
+  tw T>q90 12-18 km         0.141     +1.1% tie -11.8% better -11.8% better     +2.1% tie -10.3% better -10.3% better     -4.0% tie     -4.0% tie     +1.7% tie     -4.7% tie
+    tw T<q10 0-1 km         0.208     +6.1% tie     +1.2% tie     +1.2% tie   +8.6% worse     +2.8% tie     +2.8% tie  +10.2% worse  +10.2% worse   +6.6% worse   +8.1% worse
+    tw T<q10 1-5 km         0.210  -3.3% better     -5.0% tie     -5.0% tie     -3.2% tie     -5.6% tie     -5.6% tie     +0.2% tie     +0.2% tie  -4.2% better     -0.1% tie
+   tw T<q10 5-12 km         0.190     -2.2% tie  -7.7% better  -7.7% better     -1.5% tie  -8.0% better  -8.0% better     -3.1% tie     -3.1% tie     -2.5% tie     -4.1% tie
+  tw T<q10 12-18 km         0.163     -0.8% tie  +32.0% worse  +32.0% worse     +0.2% tie  +32.0% worse  +32.0% worse   +9.9% worse   +9.9% worse     -0.0% tie  +10.3% worse
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            t43_am_daily  i5e_base  ra44_base  ra44_base_T  ra38_lso_ft  ra44_lso  ra44_lso_T  ra44a_lso  ra44a_lso_T  i5f_ft  ra44a_i5f_T
+miss5-95 u         0.098     0.109      0.110        0.109        0.104     0.106       0.104      0.106        0.104   0.106        0.106
+miss1-99 u         0.025     0.031      0.032        0.031        0.025     0.025       0.025      0.025        0.025   0.027        0.027
+miss5-95 v         0.119     0.131      0.130        0.131        0.127     0.129       0.127      0.128        0.127   0.121        0.121
+miss1-99 v         0.036     0.041      0.042        0.041        0.040     0.040       0.040      0.040        0.040   0.040        0.040
+miss5-95 T         0.120     0.123      0.144        0.144        0.107     0.124       0.124      0.113        0.113   0.106        0.115
+miss1-99 T         0.038     0.037      0.040        0.040        0.027     0.031       0.031      0.030        0.030   0.030        0.033

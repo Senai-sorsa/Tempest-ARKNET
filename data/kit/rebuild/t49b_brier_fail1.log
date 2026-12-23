@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\AppData\Local\Temp\claude\7aa02992b551459b\a27c1226-1478-4201-92bc-483355aa21e0\scratchpad\t49b_mf_brier.py", line 6, in <module>
+    from tempest.forecast import modeF_global as mf
+ModuleNotFoundError: No module named 'tempest'

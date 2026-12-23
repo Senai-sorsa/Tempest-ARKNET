@@ -1,0 +1,37 @@
+12:01:30 V3-24 start: 24 conditions x 8 samples, calibration 64 x 4, calls (4096, 200, 4)
+12:01:55 variants {'fp32': 'generator_fp32.onnx', 'd8_t': 'generator_int8_tensor.onnx', 'd8_c': 'generator_int8_channel.onnx', 'fp16': 'generator_fp16.onnx', 's8_t': 'generator_s8_t.onnx', 's8_c': 'generator_s8_c.onnx'}
+12:01:58 fp32: 53.6 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 17.22 ms / 200 rows, 201622 rows/s
+12:01:59 d8_t: 32.6 MB; bit-identical 200-row 1.000 4-row 0.000; max dev/sd 200 0.00e+00 4 9.79e-01; 13.01 ms / 200 rows, 404031 rows/s
+12:02:00 d8_c: 32.7 MB; bit-identical 200-row 1.000 4-row 0.000; max dev/sd 200 0.00e+00 4 7.21e-01; 13.92 ms / 200 rows, 327395 rows/s
+12:02:27 V3-24 start: 24 conditions x 8 samples, calibration 64 x 4, calls (4096, 200, 4)
+12:13:10 V3-24 start: 24 conditions x 8 samples, calibration 64 x 4, calls (4096, 200, 4)
+12:13:14 variants {'fp32': 'generator_fp32.onnx', 'd8_t': 'generator_int8_tensor.onnx', 'd8_c': 'generator_int8_channel.onnx', 'fp16': 'generator_fp16c.onnx', 's8_t': 'generator_s8_t.onnx', 's8_c': 'generator_s8_c.onnx'}
+12:13:16 fp32: 53.6 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 16.68 ms / 200 rows, 248432 rows/s
+12:13:17 d8_t: 32.6 MB; bit-identical 200-row 1.000 4-row 0.000; max dev/sd 200 0.00e+00 4 9.79e-01; 13.12 ms / 200 rows, 324187 rows/s
+12:13:18 d8_c: 32.7 MB; bit-identical 200-row 1.000 4-row 0.000; max dev/sd 200 0.00e+00 4 7.21e-01; 13.22 ms / 200 rows, 334192 rows/s
+12:13:20 fp16: 26.9 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 nan 4 nan; 18.63 ms / 200 rows, 204501 rows/s
+12:13:22 s8_t: 34.6 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 16.24 ms / 200 rows, 263193 rows/s
+12:13:24 s8_c: 34.8 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 16.39 ms / 200 rows, 254854 rows/s
+12:13:24 fp32: vs fp32 dev/sd p50 0.00e+00 p99 0.00e+00; CRPS rel mean +0.0000 % |rel| 0.0000 % worst 0.0000 %; det True acc True
+12:13:24 d8_t: vs fp32 dev/sd p50 9.82e-03 p99 1.09e-01; CRPS rel mean -0.0239 % |rel| 0.1514 % worst 0.6030 %; det False acc False
+12:13:24 d8_c: vs fp32 dev/sd p50 9.41e-03 p99 1.05e-01; CRPS rel mean -0.0062 % |rel| 0.1444 % worst 0.5536 %; det False acc False
+12:13:24 fp16: vs fp32 dev/sd p50 inf p99 nan; CRPS rel mean +inf % |rel| inf % worst inf %; det True acc False
+12:13:24 s8_t: vs fp32 dev/sd p50 8.67e-01 p99 9.35e+00; CRPS rel mean +104.9471 % |rel| 105.2151 % worst 1298.5509 %; det True acc False
+12:13:24 s8_c: vs fp32 dev/sd p50 8.68e-01 p99 9.41e+00; CRPS rel mean +105.0048 % |rel| 105.2796 % worst 1298.5509 %; det True acc False
+12:16:51 V3-24 start: 24 conditions x 8 samples, calibration 64 x 4, calls (4096, 200, 4)
+12:16:52 fp16 skipped: non-finite FP16 output: raw cond has a ~5e13 column (index 10); its FP16 cast overflows before the in-graph normalisation
+12:17:00 variants {'fp32': 'generator_fp32.onnx', 'd8_t': 'generator_int8_tensor.onnx', 'd8_c': 'generator_int8_channel.onnx', 's8_t': 'generator_s8_t_mm.onnx', 's8_c': 'generator_s8_c_mm.onnx'}
+12:17:02 fp32: 53.6 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 15.94 ms / 200 rows, 258905 rows/s
+12:17:03 d8_t: 32.6 MB; bit-identical 200-row 1.000 4-row 0.000; max dev/sd 200 0.00e+00 4 9.79e-01; 11.35 ms / 200 rows, 342565 rows/s
+12:17:04 d8_c: 32.7 MB; bit-identical 200-row 1.000 4-row 0.000; max dev/sd 200 0.00e+00 4 7.21e-01; 11.73 ms / 200 rows, 342554 rows/s
+12:17:06 s8_t: 34.5 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 15.18 ms / 200 rows, 287321 rows/s
+12:17:07 s8_c: 34.7 MB; bit-identical 200-row 1.000 4-row 1.000; max dev/sd 200 0.00e+00 4 0.00e+00; 14.51 ms / 200 rows, 249190 rows/s
+12:17:07 fp32: vs fp32 dev/sd p50 0.00e+00 p99 0.00e+00; CRPS rel mean +0.0000 % |rel| 0.0000 % worst 0.0000 %; det True acc True
+12:17:07 d8_t: vs fp32 dev/sd p50 9.82e-03 p99 1.09e-01; CRPS rel mean -0.0239 % |rel| 0.1514 % worst 0.6030 %; det False acc False
+12:17:07 d8_c: vs fp32 dev/sd p50 9.41e-03 p99 1.05e-01; CRPS rel mean -0.0062 % |rel| 0.1444 % worst 0.5536 %; det False acc False
+12:17:07 s8_t: vs fp32 dev/sd p50 1.85e-02 p99 4.76e-01; CRPS rel mean -0.3025 % |rel| 0.6471 % worst 2.8599 %; det True acc False
+12:17:07 s8_c: vs fp32 dev/sd p50 1.82e-02 p99 4.79e-01; CRPS rel mean -0.2967 % |rel| 0.6495 % worst 2.7409 %; det True acc False
+12:17:09 served block 0 (28.5, -80.6, '2022-02-10 12:00'): bit-identical 4-row 0.000 mixed 0.000; dev/sd 4-row p99 5.27e-02 max 1.65e-01; mixed p99 6.87e-02 max 2.46e-01
+12:17:09 served block 1 (34.7, -120.6, '2023-01-15 00:00'): bit-identical 4-row 0.000 mixed 0.000; dev/sd 4-row p99 6.51e-02 max 2.46e-01; mixed p99 6.93e-02 max 3.17e-01
+12:17:09 DONE det+acc ['fp32']; recommended fp32
+12:17:09 SELFCHECK OK

@@ -1,0 +1,2 @@
+  shear03 pool 450000 tilt 2.0: truth 9.630e-04 mean 9.746e-04 (bias +1.2%), emp sd 7.90e-05, VR vs crude  34.3x, own-CI covers 83/100, ESS 161
+  shear03 pool 450000 tilt 3.0: truth 9.630e-04 mean 9.728e-04 (bias +1.0%), emp sd 7.05e-05, VR vs crude  43.0x, own-CI covers 78/100, ESS 25

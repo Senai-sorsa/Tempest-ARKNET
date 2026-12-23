@@ -1,0 +1,161 @@
+km             36     38     40     42     44     46     48     50     52     54     56     58     60     62
+
+sensor 010: rockets 10324, station-months 176, stations 16
+rocket-MLS    2.4    3.1    3.6    3.4    3.0    2.0    2.7    4.6    7.7   11.1   13.3   14.0   14.2   14.4
+    bend A -5.78 [-6.43, -5.18] stations 16    bend B -5.21 [-5.85, -4.65] stations 16
+SABER-MLS     0.4    0.8    0.8    0.1   -0.8   -2.4   -2.5   -1.7    0.5    2.9    4.1    3.6    2.5    1.6
+    bend A -4.92 [-5.25, -4.56] stations 16    bend B -4.19 [-4.48, -3.90] stations 16
+SABERday-M    1.1    2.0    2.3    1.9    1.1   -0.4   -0.4    0.4    2.5    4.8    5.8    4.9    3.9    3.0
+    bend A -4.42 [-4.93, -3.74] stations 16    bend B -3.82 [-4.29, -3.20] stations 16
+
+sensor 060: rockets 8986, station-months 181, stations 19
+rocket-MLS    4.4    5.4    5.8    5.9    5.6    4.8    5.6    7.5   11.0   14.8   17.7   19.4   20.4   21.0
+    bend A -6.18 [-6.57, -5.78] stations 17    bend B -5.28 [-5.92, -4.72] stations 18
+SABER-MLS     0.4    0.8    0.9    0.2   -0.7   -2.3   -2.4   -1.6    0.6    3.1    4.3    3.9    2.8    1.7
+    bend A -5.02 [-5.32, -4.68] stations 19    bend B -4.24 [-4.54, -3.97] stations 19
+SABERday-M    1.1    2.0    2.3    1.8    0.9   -0.6   -0.6    0.2    2.3    4.7    5.9    5.1    4.1    3.0
+    bend A -4.69 [-5.06, -4.25] stations 19    bend B -3.96 [-4.41, -3.47] stations 19
+
+sensor 051: rockets 1004, station-months 62, stations 6
+rocket-MLS    0.3    0.5    1.2    2.1    1.8    0.9    2.3    3.7    7.2   10.3   13.5   15.7   14.3   11.9
+    bend A -4.92 [-6.54, -3.92] stations 4    bend B -4.32 [-5.57, -3.31] stations 4
+SABER-MLS    -0.2    0.3    0.6    0.3   -0.4   -2.2   -2.7   -2.2    0.5    3.5    5.2    4.8    3.2    1.7
+    bend A -5.58 [-5.62, -5.53] stations 6    bend B -4.14 [-4.42, -3.99] stations 6
+SABERday-M    0.8    1.3    1.6    1.4    0.8   -0.8   -0.9   -0.2    2.4    5.4    7.0    6.1    4.5    2.7
+    bend A -5.23 [-5.37, -5.05] stations 6    bend B -4.19 [-4.49, -3.97] stations 6
+
+sensor 400: rockets 463, station-months 42, stations 4
+rocket-MLS    2.8    2.0    1.7    1.2    1.2   -0.1   -0.8   -0.0    4.2    8.8   13.7   15.9   14.7   11.8
+    bend A -8.33 [-9.02, -6.13] stations 3    bend B -6.12 [-6.84, -3.87] stations 3
+SABER-MLS    -0.3    0.2    0.5    0.2   -0.5   -2.4   -2.7   -2.2    0.3    3.3    5.1    4.7    3.3    1.7
+    bend A -5.56 [-5.62, -5.43] stations 4    bend B -4.15 [-4.43, -3.94] stations 4
+SABERday-M    0.5    1.2    1.5    1.3    0.7   -1.1   -1.1   -0.4    2.1    5.1    6.8    5.9    4.5    2.8
+    bend A -5.23 [-5.33, -5.10] stations 4    bend B -4.23 [-4.60, -3.89] stations 4
+
+sensor 010 corr 00: rockets 1031, station-months 91, stations 13
+rocket-MLS    4.8    5.6    6.4    6.8    6.2    5.4    6.7    8.8   12.6   17.2   20.4   23.0   25.9   30.3
+    bend A -7.65 [-8.48, -6.51] stations 9    bend B -6.03 [-7.28, -4.27] stations 9
+SABER-MLS     0.5    0.8    0.8    0.1   -0.9   -2.4   -2.5   -1.7    0.5    2.8    4.0    3.5    2.5    1.6
+    bend A -4.92 [-5.32, -4.41] stations 13    bend B -4.24 [-4.58, -3.93] stations 13
+SABERday-M    1.1    1.9    2.1    1.7    1.0   -0.5   -0.4    0.4    2.5    4.8    5.7    4.7    3.7    2.8
+    bend A -4.34 [-4.98, -3.31] stations 13    bend B -3.87 [-4.44, -3.11] stations 13
+
+sensor 010 corr 01: rockets 8476, station-months 164, stations 14
+rocket-MLS    2.0    2.7    3.1    3.0    2.6    1.6    2.3    4.2    7.2   10.6   12.7   13.4   13.7   13.9
+    bend A -5.60 [-6.15, -5.05] stations 14    bend B -5.02 [-5.70, -4.37] stations 14
+SABER-MLS     0.4    0.8    0.9    0.2   -0.7   -2.3   -2.4   -1.7    0.5    2.9    4.2    3.6    2.6    1.6
+    bend A -4.94 [-5.28, -4.56] stations 14    bend B -4.14 [-4.43, -3.86] stations 14
+SABERday-M    1.0    1.9    2.2    1.8    1.1   -0.4   -0.4    0.4    2.5    4.9    6.0    5.1    4.0    3.0
+    bend A -4.46 [-4.96, -3.69] stations 14    bend B -3.80 [-4.29, -3.16] stations 14
+
+sensor 010 corr 02: rockets 239, station-months 25, stations 6
+rocket-MLS    6.9    6.6    6.7    6.8    5.8    4.4    4.5    6.1    9.7   13.4   16.0   15.7    9.4    9.0
+    bend A -6.81 [-7.86, -5.84] stations 6    bend B -5.73 [-6.29, -4.98] stations 6
+SABER-MLS    -0.2    0.2    0.4    0.1   -0.6   -2.3   -2.7   -2.1    0.3    3.4    5.1    4.8    3.6    1.9
+    bend A -5.49 [-5.67, -5.41] stations 6    bend B -4.07 [-4.63, -3.53] stations 6
+SABERday-M    0.2    0.8    1.1    0.9    0.2   -1.6   -1.4   -0.4    2.1    5.0    6.6    5.9    4.8    3.2
+    bend A -5.28 [-5.46, -5.12] stations 6    bend B -4.46 [-4.75, -4.11] stations 6
+
+sensor 060 corr 00: rockets 5029, station-months 137, stations 15
+rocket-MLS    5.1    6.0    6.6    6.8    6.5    6.1    7.1    9.1   12.9   17.0   20.5   23.0   25.0   27.4
+    bend A -6.45 [-6.95, -5.95] stations 12    bend B -5.40 [-6.09, -4.73] stations 13
+SABER-MLS     0.3    0.8    0.9    0.3   -0.7   -2.3   -2.4   -1.6    0.7    3.1    4.4    3.9    2.8    1.7
+    bend A -5.07 [-5.39, -4.70] stations 15    bend B -4.24 [-4.56, -3.95] stations 15
+SABERday-M    1.1    1.9    2.3    1.8    0.9   -0.6   -0.6    0.2    2.4    4.8    6.0    5.2    4.0    2.9
+    bend A -4.75 [-5.13, -4.30] stations 15    bend B -3.99 [-4.42, -3.52] stations 15
+
+sensor 060 corr 02: rockets 1914, station-months 87, stations 9
+rocket-MLS    3.8    4.8    5.4    5.1    4.5    3.5    4.3    5.9    9.0   12.5   14.8   16.5   17.4   18.4
+    bend A -5.85 [-6.45, -5.28] stations 9    bend B -5.26 [-6.21, -4.37] stations 9
+SABER-MLS     0.2    0.6    0.6   -0.1   -1.0   -2.6   -2.5   -1.7    0.6    3.0    4.3    3.9    2.9    1.7
+    bend A -5.00 [-5.39, -4.48] stations 9    bend B -4.40 [-4.79, -4.03] stations 9
+SABERday-M    0.9    1.9    2.2    1.6    0.7   -1.0   -0.8   -0.1    1.9    4.2    5.4    4.8    4.0    2.9
+    bend A -4.67 [-5.19, -3.95] stations 9    bend B -4.06 [-4.68, -3.29] stations 9
+
+sensor 060 corr 10: rockets 1469, station-months 53, stations 5
+rocket-MLS    2.6    3.2    3.8    3.8    3.8    2.9    3.2    4.6    8.0   11.0   13.1   14.3   14.3   13.9
+    bend A -5.49 [-5.85, -5.11] stations 5    bend B -4.32 [-4.79, -3.89] stations 5
+SABER-MLS     0.4    0.9    1.0    0.4   -0.5   -2.1   -2.5   -1.9    0.4    2.9    4.3    3.8    2.7    1.6
+    bend A -5.13 [-5.61, -4.27] stations 5    bend B -4.02 [-4.36, -3.73] stations 5
+SABERday-M    1.2    1.9    2.3    1.9    1.3   -0.3   -0.4    0.3    2.5    5.0    6.3    5.4    4.2    2.9
+    bend A -4.69 [-5.28, -3.60] stations 5    bend B -3.75 [-4.55, -2.72] stations 5
+
+sensor 010 day 9-15 h: rockets 8017, station-months 176, stations 16
+rocket-MLS    2.4    3.1    3.7    3.6    3.1    2.2    3.0    4.9    8.1   11.4   13.6   14.4   14.5   14.4
+    bend A -5.68 [-6.36, -5.08] stations 16    bend B -5.09 [-5.79, -4.50] stations 16
+SABER-MLS     0.4    0.8    0.8    0.1   -0.8   -2.4   -2.5   -1.7    0.5    2.9    4.1    3.6    2.5    1.6
+    bend A -4.92 [-5.25, -4.56] stations 16    bend B -4.19 [-4.48, -3.90] stations 16
+SABERday-M    1.1    2.0    2.3    1.9    1.1   -0.4   -0.4    0.4    2.5    4.8    5.8    4.9    3.9    3.0
+    bend A -4.42 [-4.93, -3.74] stations 16    bend B -3.82 [-4.29, -3.20] stations 16
+
+sensor 060 day 9-15 h: rockets 7002, station-months 174, stations 19
+rocket-MLS    4.4    5.5    6.0    6.0    5.6    5.0    5.7    7.7   11.2   14.9   18.0   19.7   20.7   21.6
+    bend A -6.17 [-6.53, -5.82] stations 16    bend B -5.20 [-5.84, -4.60] stations 17
+SABER-MLS     0.4    0.8    0.9    0.2   -0.7   -2.3   -2.4   -1.6    0.6    3.0    4.3    3.8    2.8    1.7
+    bend A -5.00 [-5.32, -4.64] stations 19    bend B -4.23 [-4.53, -3.94] stations 19
+SABERday-M    1.1    2.0    2.3    1.8    1.0   -0.6   -0.6    0.2    2.3    4.7    5.8    5.0    4.1    3.0
+    bend A -4.66 [-5.05, -4.22] stations 19    bend B -3.94 [-4.41, -3.43] stations 19
+
+sensor 010 night 19-5 h: rockets 272, station-months 33, stations 9
+rocket-MLS    2.1    3.5    3.5    3.6    3.3    1.2    1.6    1.8    4.8    7.7    9.3    8.1   10.3   11.0
+    bend A -4.58 [-6.10, -3.17] stations 8    bend B -4.39 [-5.19, -3.13] stations 8
+SABER-MLS     0.2    0.6    0.6   -0.1   -0.9   -2.6   -2.8   -2.0    0.4    2.9    4.3    3.7    2.4    1.4
+    bend A -5.19 [-5.56, -4.57] stations 9    bend B -4.33 [-4.76, -3.94] stations 9
+SABERday-M    1.0    1.9    2.2    1.7    1.0   -0.5   -0.6    0.1    2.4    5.0    6.2    5.2    4.0    2.7
+    bend A -4.75 [-5.26, -3.85] stations 9    bend B -3.96 [-4.57, -3.07] stations 9
+
+sensor 060 night 19-5 h: rockets 297, station-months 25, stations 6
+rocket-MLS    2.2    2.8    3.0    2.9    2.4    1.7    2.6    3.9    6.7    9.7   11.2   11.3   11.9   13.2
+    bend A -4.60 [-6.42, -3.59] stations 6    bend B -4.54 [-5.94, -3.39] stations 6
+SABER-MLS     0.6    0.8    0.4   -0.5   -1.5   -2.9   -3.2   -2.6   -0.4    1.6    2.5    1.8    1.1    0.7
+    bend A -4.69 [-5.51, -3.93] stations 6    bend B -4.07 [-4.97, -3.63] stations 6
+SABERday-M    1.4    2.4    2.5    1.9    1.3    0.1   -0.3    0.4    2.5    4.5    5.1    4.0    3.2    2.5
+    bend A -4.12 [-5.36, -2.98] stations 6    bend B -3.38 [-4.58, -2.35] stations 6
+
+sensor 010 1969-1974: rockets 1168, station-months 89, stations 12
+rocket-MLS    5.2    6.0    6.5    6.7    6.2    5.3    6.1    7.8   11.6   16.1   19.6   21.8   23.9   26.3
+    bend A -7.63 [-8.24, -6.91] stations 11    bend B -5.97 [-6.89, -5.10] stations 11
+SABER-MLS     0.3    0.7    0.8    0.2   -0.7   -2.3   -2.4   -1.7    0.6    3.1    4.6    4.1    2.9    1.7
+    bend A -5.10 [-5.39, -4.67] stations 12    bend B -4.20 [-4.54, -3.88] stations 12
+SABERday-M    0.9    1.6    1.9    1.6    0.8   -0.8   -0.7    0.1    2.4    4.9    6.2    5.3    4.0    2.8
+    bend A -4.72 [-5.18, -3.95] stations 12    bend B -4.05 [-4.52, -3.38] stations 12
+
+sensor 010 1975-1980: rockets 6600, station-months 164, stations 14
+rocket-MLS    2.0    2.9    3.4    3.3    3.0    2.0    2.7    4.5    7.6   10.7   13.0   13.6   13.8   14.1
+    bend A -5.45 [-6.04, -4.86] stations 14    bend B -4.76 [-5.39, -4.17] stations 14
+SABER-MLS     0.4    0.8    0.9    0.2   -0.7   -2.3   -2.4   -1.7    0.5    2.9    4.2    3.6    2.6    1.6
+    bend A -4.94 [-5.28, -4.56] stations 14    bend B -4.14 [-4.43, -3.86] stations 14
+SABERday-M    1.0    1.9    2.2    1.8    1.1   -0.4   -0.4    0.4    2.5    4.9    6.0    5.1    4.0    3.0
+    bend A -4.46 [-4.96, -3.69] stations 14    bend B -3.80 [-4.29, -3.16] stations 14
+
+sensor 010 1981-1988: rockets 2491, station-months 119, stations 10
+rocket-MLS    2.0    2.8    3.1    2.9    2.4    1.1    1.6    3.1    6.3   10.1   12.4   13.3   13.2   13.6
+    bend A -5.98 [-6.46, -5.49] stations 9    bend B -5.07 [-5.89, -4.35] stations 10
+SABER-MLS    -0.0    0.5    0.7    0.2   -0.6   -2.2   -2.4   -1.7    0.7    3.4    4.9    4.4    3.1    1.8
+    bend A -5.23 [-5.48, -4.93] stations 10    bend B -4.16 [-4.47, -3.89] stations 10
+SABERday-M    0.8    1.5    1.8    1.5    0.8   -0.9   -0.8   -0.0    2.3    5.0    6.3    5.5    4.1    2.9
+    bend A -4.91 [-5.19, -4.56] stations 10    bend B -4.13 [-4.47, -3.79] stations 10
+
+lat -40..20 (010, 060): rockets 5273, station-months 74, stations 7
+rocket-MLS    4.6    6.0    6.8    6.4    5.1    3.5    4.8    6.8    9.8   13.1   15.0   16.1   15.9   15.0
+    bend A -6.50 [-7.18, -5.90] stations 7    bend B -6.06 [-7.07, -4.94] stations 7
+SABER-MLS    -0.7   -0.3   -0.1   -0.7   -1.8   -3.5   -2.9   -1.8    0.7    3.2    4.8    4.5    3.4    1.9
+    bend A -5.24 [-5.40, -5.13] stations 7    bend B -4.97 [-5.17, -4.75] stations 7
+SABERday-M   -0.0    1.1    1.6    0.9   -0.5   -2.5   -1.9   -1.0    1.1    3.4    4.9    4.6    4.0    3.0
+    bend A -5.11 [-5.18, -5.06] stations 7    bend B -4.73 [-5.00, -4.29] stations 7
+
+lat 20..45 (010, 060): rockets 9045, station-months 63, stations 6
+rocket-MLS    3.5    4.4    5.1    5.6    6.2    5.1    5.3    6.6   10.1   14.2   17.2   18.3   17.8   16.8
+    bend A -5.81 [-6.05, -5.57] stations 5    bend B -4.19 [-4.54, -3.84] stations 5
+SABER-MLS    -0.1    0.4    0.7    0.4   -0.2   -2.1   -2.6   -2.1    0.5    3.5    5.3    4.8    3.2    1.7
+    bend A -5.57 [-5.61, -5.50] stations 6    bend B -4.04 [-4.17, -3.96] stations 6
+SABERday-M    0.9    1.3    1.6    1.5    0.9   -0.7   -0.8   -0.1    2.6    5.7    7.2    6.3    4.5    2.7
+    bend A -5.21 [-5.33, -5.05] stations 6    bend B -4.18 [-4.48, -3.97] stations 6
+
+lat 45..80 (010, 060): rockets 5093, station-months 72, stations 6
+rocket-MLS    2.7    3.0    3.0    2.4    2.1    1.9    3.1    5.6    8.8   12.1   14.2   15.1   16.5   18.2
+    bend A -5.32 [-6.73, -4.22] stations 6    bend B -5.58 [-6.48, -4.90] stations 6
+SABER-MLS     1.8    2.2    2.0    0.8   -0.4   -1.5   -1.9   -1.0    0.6    2.1    2.4    1.6    1.2    1.5
+    bend A -4.05 [-4.29, -3.83] stations 6    bend B -3.69 [-3.90, -3.55] stations 6
+SABERday-M    2.5    3.6    3.8    3.3    2.8    1.9    1.5    2.3    3.8    5.3    5.4    4.0    3.3    3.2
+    bend A -3.05 [-3.74, -1.82] stations 6    bend B -2.52 [-3.10, -1.70] stations 6

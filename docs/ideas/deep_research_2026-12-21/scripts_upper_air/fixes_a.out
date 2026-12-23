@@ -1,0 +1,11 @@
+msw3a: 696 DEV balloons, 44 stations; truth and balloon row agree at 18 km T within 0.00 K
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\docs\ideas\deep_research_2026-12-21\scripts_upper_air\fixes_e2e.py", line 30, in <module>
+    S = {k: sc(x) for k, x in A.items()}; ch = PS.boots(sd)
+            ~~^^^
+  File "C:\Users\Senai\Tempest-ARKNET\docs\ideas\deep_research_2026-12-21\scripts_upper_air\fixes_e2e.py", line 23, in sc
+    q = PS.cr(e[v], oe[v])
+  File "C:\Users\Senai\Tempest-ARKNET\docs/ideas/deep_research_2026-12-21/scripts_verify_post_stack\common.py", line 31, in cr
+    def cr(t, o): m = t.shape[1]; return np.where(np.isfinite(o), np.abs(t - o[:, None]).mean(1) - (np.sort(t, 1) * (2 * np.arange(1, m + 1) - m - 1)).sum(1) / m ** 2, np.nan)
+                                                                                                    ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (696,100,14) (100,) 

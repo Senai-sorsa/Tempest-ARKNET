@@ -1,0 +1,26 @@
+hemi False: ridge 0.3, leave-a-year-out change -3.1 %
+hemi True: ridge 0.1, leave-a-year-out change -3.5 %
+
+== SABER DEV: n 7920; curve against served -7.6; arms against the curve, 36-70 km | bands
+  sea      -2.8 [-3.4, -2.2] |   -3.4   -2.3   -3.5   -2.3
+  sea48    -2.2 [-2.7, -1.6] |   -0.7   -2.3   -3.5   -2.3
+  hemi     -3.1 [-3.7, -2.4] |   -3.5   -2.6   -3.6   -2.7
+
+== SABER DEV, summer half, > 50 deg: n 1266; curve against served -16.2; arms against the curve, 36-70 km | bands
+  sea      -7.4 [-9.4, -5.5] |   -8.1   -6.9   -9.2   -7.7
+  sea48    -5.7 [-7.4, -3.9] |   -0.4   -6.9   -9.2   -7.7
+  hemi     -8.5 [-10.5, -6.5] |   -8.9   -7.6  -10.3  -10.1
+
+== LIDAR 2000-21: n 2034; curve against served -11.0; arms against the curve, 36-70 km | bands
+  sea      +2.8 [+1.1, +4.4] |   +1.7   +3.8   +4.1   -0.3 | haute.provence +0.3  hohenpeissenberg +2.5  lauder +8.5  mauna.loa.hi -1.2  table.mountain.ca +0.9
+  sea48    +2.6 [+1.3, +3.9] |   +0.8   +3.8   +4.1   -0.3 | haute.provence +0.9  hohenpeissenberg +2.1  lauder +7.8  mauna.loa.hi -1.4  table.mountain.ca +1.3
+  hemi     +2.0 [+1.1, +3.2] |   +2.7   +2.4   +3.1   -0.4 | haute.provence +0.5  hohenpeissenberg +2.6  lauder +4.6  mauna.loa.hi -1.2  table.mountain.ca +1.4
+
+map at 60 km, K: rows lat -75..75 by 25, cols Jan Apr Jul Oct
+ -75 [ 2.  -2.2  0.8 -0.3]
+ -50 [ 1.9 -2.7 -3.7 -0.6]
+ -25 [ 0.7 -0.7 -1.2  0.1]
+   0 [1.4 1.9 2.  1.1]
+  25 [-1.1  1.   1.5  0.3]
+  50 [-4.7 -0.3  1.7 -1.3]
+  75 [-1.   1.2  2.2 -1.6]

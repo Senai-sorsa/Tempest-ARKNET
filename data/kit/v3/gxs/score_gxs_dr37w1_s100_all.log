@@ -1,0 +1,53 @@
+RUN {"run": "69fb2e198465", "event": "start", "kind": "score", "out": null, "time": "2026-12-22T23:53:07", "git": {"commit": "3799aaf8e1f0", "dirty": 8, "dirty_files": ["To-do-Concise.md", "docs/plans/MASTER_PLAN.md", "docs/plans/V3_SPRINT_PLAN.md", "docs/results/REBUILD_LOCAL_EXPERIMENTS.md", "results/G5/run.log", "scripts/global/v3_laneE_spread.py", "tempest/output/upper_f1a.py", "tempest_arknet/api.py"]}, "argv": ["scripts/global/v3_e_score.py", "gxs_dr25_s100", "gxs_dr37w1_s100"], "inputs": [], "seed": null, "slurm_job": null, "base": "gxs_dr25_s100", "arms": ["gxs_dr37w1_s100"], "gate": "all", "targets": ["crps u 0-1 km", "crps u 1-5 km", "crps u 5-12 km", "crps u 12-18 km", "crps v 0-1 km", "crps v 1-5 km", "crps v 5-12 km", "crps v 12-18 km", "crps T 0-1 km", "crps T 1-5 km", "crps T 5-12 km", "crps T 12-18 km", "vario u", "vario v", "vario T"], "ideas": ["wind-temp-tie-loss"]}
+
+### V3 E: gxs_dr37w1_s100 vs gxs_dr25_s100 - DEV 2022-23  (n = 1056)
+
+             metric  gxs_dr25_s100 gxs_dr37w1_s100
+      crps u 0-1 km          2.594       -0.1% tie
+      crps u 1-5 km          3.663       +0.0% tie
+     crps u 5-12 km          6.338       -0.1% tie
+    crps u 12-18 km          5.000       -0.1% tie
+            vario u        121.031       -0.0% tie
+      crps v 0-1 km          2.535     +0.5% worse
+      crps v 1-5 km          3.639       +0.1% tie
+     crps v 5-12 km          6.126       -0.1% tie
+    crps v 12-18 km          4.844       -0.0% tie
+            vario v        110.509       +0.1% tie
+      crps T 0-1 km          2.013       +0.1% tie
+      crps T 1-5 km          1.968       +0.4% tie
+     crps T 5-12 km          1.936       +0.2% tie
+    crps T 12-18 km          1.922       -0.0% tie
+            vario T         35.007       +0.2% tie
+          minT_5_18          1.972       -0.3% tie
+        jetmax_5_16          5.945       -0.3% tie
+         ushear_0_1          2.686       -0.1% tie
+         vshear_0_1          2.674     +0.5% worse
+        bwind u low          2.716       -0.1% tie
+       bwind u high          3.575       +0.1% tie
+        bwind v low          2.738     +0.5% worse
+       bwind v high          3.517       -0.1% tie
+  tw spd>q90 0-1 km          0.265     +0.7% worse
+  tw spd>q90 1-5 km          0.356       +0.1% tie
+ tw spd>q90 5-12 km          0.613       +0.0% tie
+tw spd>q90 12-18 km          0.530       -0.2% tie
+    tw T>q90 0-1 km          0.199       +0.2% tie
+    tw T>q90 1-5 km          0.182       -0.5% tie
+   tw T>q90 5-12 km          0.180       +0.1% tie
+  tw T>q90 12-18 km          0.167       +0.1% tie
+    tw T<q10 0-1 km          0.235       +0.1% tie
+    tw T<q10 1-5 km          0.223       +0.5% tie
+   tw T<q10 5-12 km          0.188       +0.3% tie
+  tw T<q10 12-18 km          0.195       +0.4% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gxs_dr25_s100  gxs_dr37w1_s100
+miss5-95 u          0.127            0.124
+miss1-99 u          0.041            0.041
+miss5-95 v          0.132            0.133
+miss1-99 v          0.043            0.043
+miss5-95 T          0.127            0.121
+miss1-99 T          0.043            0.040
+RESULT gxs_dr37w1_s100: worse ['tw spd>q90 0-1 km +0.7%'], target better []
+DONE gxs_dr37w1_s100 FAIL
+RUN {"run": "69fb2e198465", "event": "end", "kind": "score", "out": null, "time": "2026-12-22T23:55:04", "seconds": 117.1, "status": "ok", "output": null, "versions": {"python": "3.14.8", "numpy": "2.5.4", "pandas": "3.1.0"}, "verdicts": {"gxs_dr37w1_s100": "FAIL"}}

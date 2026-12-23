@@ -1,0 +1,6 @@
+  u, v x0.95 at 1000-5000 m, |lat| 0-30: 552 cases, 10 levels
+  u, v x0.95 at 5000-12000 m, |lat| 0-60: 1034 cases, 15 levels
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\b5_wt4_95.npz from b5_t59p_b5f
+  u, v x0.975 at 1000-5000 m, |lat| 0-30: 552 cases, 10 levels
+  u, v x0.975 at 5000-12000 m, |lat| 0-60: 1034 cases, 15 levels
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\b5_wt4_975.npz from b5_t59p_b5f

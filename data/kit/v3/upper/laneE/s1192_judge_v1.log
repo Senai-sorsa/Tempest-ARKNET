@@ -1,0 +1,20 @@
+flights 9000 stations 23 years 1969 1988
+C:\Users\Senai\Tempest-ARKNET\.venv\Lib\site-packages\numpy\lib\_nanfunctions_impl.py:1215: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a, func=_nanmedian, keepdims=keepdims,
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1192_tide_v_judge.py:110: RuntimeWarning: Mean of empty slice
+  mm = np.nanmean(np.where(np.abs(x - med) < 5 * 1.4826 * np.nanmedian(np.abs(x - med), 0), x, np.nan), 0); mm[iH] = 0
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1192_tide_v_judge.py:109: RuntimeWarning: All-NaN slice encountered
+  m = tr & (be == b) & (SE == s); x = W[m].copy(); med = np.nanmedian(x, 0)
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1192_tide_v_judge.py:110: RuntimeWarning: All-NaN slice encountered
+  mm = np.nanmean(np.where(np.abs(x - med) < 5 * 1.4826 * np.nanmedian(np.abs(x - med), 0), x, np.nan), 0); mm[iH] = 0
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1192_tide_v_judge.py:111: RuntimeWarning: All-NaN slice encountered
+  rs_ = 1.4826 * np.nanmedian(np.abs(x - med), 0); x = np.where(np.abs(x - med) < 5 * rs_, x - mm, np.nan); cl[3 * b + s] = (mm, x)
+arm v3 built 36 s | member mean v sd at 40/50/60 km [4.76, 3.41, 2.44]
+arm tide built 70 s | member mean v sd at 40/50/60 km [4.39, 3.14, 2.13]
+v 36-70 tide vs v3 [-7.38, -8.18, -6.72] stations better 1.0 | night [-7.69, -9.82, -5.89] | u [-0.01, -0.05, 0.03] | 1 km step [-0.56, -0.67, -0.47] | range {'v3': 0.824, 'v3_night': 0.833, 'tide': 0.827, 'tide_night': 0.841} 
+bands {'36_44': [-4.15, -4.68, -3.6], '44_52': [-9.17, -10.2, -8.23], '52_60': [-9.58, -10.82, -8.4], '60_68': [-5.34, -6.69, -4.06], '68_76': [-3.99, -5.54, -2.45]} 
+belts {'lt15': [-6.95, -8.31, -5.52], '15_35': [-7.71, -8.69, -6.8], '35_55': [-8.85, -10.57, -7.51], 'ge55': [-5.32, -7.65, -3.27]} seasons {'winter': [-5.21, -6.19, -4.34], 'summer': [-10.5, -11.54, -9.59], 'between': [-8.2, -9.6, -6.63]}
+balance wind v 36-70 (tide left out, bundle v4 vs v3) [-5.23, -5.79, -4.61] rows 6000 121 s
+largest change of the served mean (tide + joint mean, v4) over .2 deg / 1 day 0.89 m/s | tide alone 0.212 | v3 reference (no tide, report only) 0.729
+rules {'1_v_36_70_at_least_5pct_lower_ci_below_0_80pct_stations': True, '2_night_not_worse_ci_lower_le_0': True, '3_range_v_40_66_80_90': True, '4_u_within_0p3': True, '5_v_step1_not_worse_0p5': True, '6_balance_v_tide_left_out_not_worse_0p5': True, '7_mean_jump_le_0p5': False, '8_nothing_changed_at_or_below_knot': True} 
+VERDICT s1192 FAIL

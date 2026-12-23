@@ -1,0 +1,14 @@
+MERRA-2 levels missing, share by level from 18 km: [0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+ 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+ 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+ 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 5.000e-04
+ 3.580e-02 5.495e-01]
+profiles dropped (missing below 71 km, with neighbour) 0 of 203008
+SABER 2015-21 log factor sd 0.161 mean 0.008
+  share of inputs beyond 4 sd 0.0063
+rocket column levels (20048, 3, 30) month range 0 11
+rockets with a full input 1.0
+  share of inputs beyond 4 sd 0.0020
+rockets |lat|>=15: log factor mean -0.024 sd 0.167, sd inside station x month 0.150
+  share of inputs beyond 4 sd 0.0046
+saved

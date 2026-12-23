@@ -1,0 +1,12 @@
+0-25 rows 53720 stations 129
+  total                    var lo 1.240 hi 1.390 col 0.858 corr(lo,hi) +0.60 | share of col var in the largest 1 % of rows 0.29, col sd by quantiles (q84-q16)/2 0.54 K
+  within station           var lo 0.524 hi 0.989 col 0.399 corr(lo,hi) +0.47 | share of col var in the largest 1 % of rows 0.31, col sd by quantiles (q84-q16)/2 0.42 K
+  within station x month   var lo 0.507 hi 0.939 col 0.383 corr(lo,hi) +0.48 | share of col var in the largest 1 % of rows 0.31, col sd by quantiles (q84-q16)/2 0.41 K
+25-55 rows 115621 stations 160
+  total                    var lo 1.075 hi 0.706 col 0.564 corr(lo,hi) +0.23 | share of col var in the largest 1 % of rows 0.27, col sd by quantiles (q84-q16)/2 0.55 K
+  within station           var lo 0.784 hi 0.647 col 0.419 corr(lo,hi) +0.22 | share of col var in the largest 1 % of rows 0.23, col sd by quantiles (q84-q16)/2 0.50 K
+  within station x month   var lo 0.765 hi 0.621 col 0.408 corr(lo,hi) +0.23 | share of col var in the largest 1 % of rows 0.23, col sd by quantiles (q84-q16)/2 0.50 K
+55-90 rows 30659 stations 75
+  total                    var lo 0.890 hi 0.612 col 0.382 corr(lo,hi) +0.27 | share of col var in the largest 1 % of rows 0.21, col sd by quantiles (q84-q16)/2 0.48 K
+  within station           var lo 0.750 hi 0.602 col 0.323 corr(lo,hi) +0.28 | share of col var in the largest 1 % of rows 0.22, col sd by quantiles (q84-q16)/2 0.46 K
+  within station x month   var lo 0.708 hi 0.562 col 0.299 corr(lo,hi) +0.28 | share of col var in the largest 1 % of rows 0.22, col sd by quantiles (q84-q16)/2 0.44 K

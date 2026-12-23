@@ -1,0 +1,6 @@
+linear forecast 1 months: fit error m/s {10: np.float64(6.5), 15: np.float64(5.0), 20: np.float64(4.7), 40: np.float64(3.8), 70: np.float64(2.6), 30: np.float64(4.4), 50: np.float64(3.2)}
+linear forecast 3 months: fit error m/s {10: np.float64(10.3), 15: np.float64(8.7), 20: np.float64(8.3), 40: np.float64(8.0), 70: np.float64(3.6), 30: np.float64(8.3), 50: np.float64(6.2)}
+linear forecast 6 months: fit error m/s {10: np.float64(11.7), 15: np.float64(11.7), 20: np.float64(10.6), 40: np.float64(10.1), 70: np.float64(3.9), 30: np.float64(9.5), 50: np.float64(8.4)}
+linear forecast 12 months: fit error m/s {10: np.float64(13.5), 15: np.float64(14.5), 20: np.float64(13.9), 40: np.float64(11.1), 70: np.float64(4.8), 30: np.float64(12.1), 50: np.float64(9.6)}
+rows 32181 tropics 17180
+done 0 true

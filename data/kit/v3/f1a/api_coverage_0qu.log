@@ -1,0 +1,16 @@
+  1/1026
+  101/1026
+  201/1026
+  301/1026
+  401/1026
+  501/1026
+  601/1026
+  701/1026
+  801/1026
+  901/1026
+  1001/1026
+lidar balloon_msis: 36-46 cov 0.44 ss 0.29 bias +1.22  46-56 cov 0.15 ss 0.10 bias +0.74  56-66 cov 0.05 ss 0.03 bias -0.17  66-76 cov 0.01 ss 0.01 bias -0.78
+lidar balloon_msis_f1a: 36-46 cov 0.82 ss 0.83 bias +1.06  46-56 cov 0.70 ss 0.59 bias -0.62  56-66 cov 0.72 ss 0.69 bias -3.07  66-76 cov 0.61 ss 0.55 bias -3.51
+mls balloon_msis: 36-46 cov 0.44 ss 0.32 bias +0.77  46-56 cov 0.16 ss 0.11 bias +2.02  56-66 cov 0.05 ss 0.03 bias +3.71  66-76 cov 0.01 ss 0.01 bias +3.67
+mls balloon_msis_f1a: 36-46 cov 0.83 ss 0.81 bias +0.29  46-56 cov 0.81 ss 0.73 bias +0.42  56-66 cov 0.79 ss 0.77 bias +1.03  66-76 cov 0.72 ss 0.71 bias +0.41
+wrote data/kit/v3/f1a/api_coverage_0qu.json

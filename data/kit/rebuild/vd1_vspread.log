@@ -1,0 +1,5 @@
+selfcheck ok
+VD1 s2_gx19b_i17c + V3: spread-skill v 0-1 km B5 2021 1.021, DEV 0.998
+k fit on B5 2021 1.0 (B5 curve min 2.472 vs k=1 2.472); DEV-best k 1.05 (diagnostic)
+DEV v 0-1 km fair CRPS 2.527; k-stretched vs model +0.00 % [-0.00, +0.00]
+persistent dispersion error: False; RULE FAIL

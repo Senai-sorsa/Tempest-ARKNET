@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fr14_isamp.py", line 124, in <module>
+    _check() if a.cmd == "check" else run(a)
+                                      ~~~^^^
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fr14_isamp.py", line 93, in run
+    for v, r in case_eval(*c, VARIANTS, a.reps).items():
+                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\fr14_isamp.py", line 66, in case_eval
+    eng = TempestFlightSimEngine(lat, lon, when, n_pool=2048, seed=0)
+  File "C:\Users\Senai\Tempest-ARKNET\tempest_weather\flight\engine.py", line 50, in __init__
+    atm, info = api.atmosphere_set(lat, lon, when, n=n_pool, seed=seed, assets=assets, **kw)
+                ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\Tempest-ARKNET\tempest_weather\api.py", line 506, in atmosphere_set
+    raise ValueError(f"({lat}, {lon}) is outside the trained area {box}; asset sets available: {regions()}. Other regions need their own assets (docs/plans/REGION_PLAN.md)")
+ValueError: (28.49, -80.58) is outside the trained area {'lat': (31.0, 34.0), 'lon': (-108.0, -101.0)}; asset sets available: {'assets': {'lat': [31.0, 34.0], 'lon': [-108.0, -101.0]}, 'assets_denver': {'lat': [38.0, 40.0], 'lon': [-106.0, -104.0]}, 'assets_denver_allhours': {'lat': [38.0, 40.0], 'lon': [-106.0, -104.0]}, 'assets_final_2026h2': {'lat': [31.0, 34.0], 'lon': [-108.0, -101.0]}}. Other regions need their own assets (docs/plans/REGION_PLAN.md)

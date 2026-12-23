@@ -1,0 +1,7 @@
+s2_gx19b_i17c train start 04:25
+s2_gx19b_i17c trained 04:40
+S2 failed: bench 04:41
+s2_gx19b_i17c train start 04:41
+s2_gx19b_i17c trained 04:41
+s2_gx19b_i17c benched 04:50
+S2 scored 05:02

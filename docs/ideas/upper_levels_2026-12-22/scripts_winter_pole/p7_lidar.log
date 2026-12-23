@@ -1,0 +1,17 @@
+rows 105216 pole rows 55790 winters fit N/S 17 16 dates 574
+
+fit years, winter left out: nights 139 rows 224 winters [2019 2020 2021]; rms of the net by band 6.0 8.5 9.8 14.0
+  own                    n  224 | vs own   +0.0   +0.0   +0.0   +0.0 | 36-70 vs own +0.0 [0.0, 0.0] | vs net alone -4.2 [-5.6, -2.8]
+  ERA5 5 d + clock       n  224 | vs own   -3.5   -0.9   -0.1   -1.4 | 36-70 vs own -2.2 [-3.9, -0.5] | vs net alone -6.3 [-8.2, -4.3]
+  ERA5 10 d + clock      n  224 | vs own   -1.2   +0.7   -0.4   -1.1 | 36-70 vs own -1.0 [-2.3, 0.5] | vs net alone -5.2 [-7.1, -3.2]
+  ERA5 at site 5 d       n  224 | vs own   -2.8   -2.0   -0.1   -0.7 | 36-70 vs own -2.0 [-3.3, -0.8] | vs net alone -6.2 [-7.7, -4.6]
+  MLS last pass 10 d     n  155 | vs own   -1.2   -0.0   +0.2   -1.9 | 36-70 vs own -1.0 [-1.9, 0.0] | vs net alone -5.4 [-6.9, -3.9]
+  SABER last pass 10 d   n  158 | vs own   -2.6   +0.2   -0.1   -2.1 | 36-70 vs own -2.1 [-3.4, -0.8] | vs net alone -6.6 [-8.2, -4.8]
+
+DEV, look only: nights 168 rows 262 winters [2022 2023 2024]; rms of the net by band 6.1 8.4 9.7 13.3
+  own                    n  262 | vs own   +0.0   +0.0   +0.0   +0.0 | 36-70 vs own +0.0 [0.0, 0.0] | vs net alone -2.3 [-3.4, -1.1]
+  ERA5 5 d + clock       n  262 | vs own   -4.7   -1.6   -1.5   -0.5 | 36-70 vs own -3.2 [-4.5, -1.9] | vs net alone -5.5 [-7.1, -3.9]
+  ERA5 10 d + clock      n  262 | vs own   -2.7   -2.3   -1.0   -0.8 | 36-70 vs own -2.8 [-3.9, -1.6] | vs net alone -5.0 [-6.6, -3.4]
+  ERA5 at site 5 d       n  262 | vs own   -3.9   -1.4   -1.6   +0.0 | 36-70 vs own -3.0 [-4.1, -2.0] | vs net alone -5.2 [-6.7, -3.8]
+  MLS last pass 10 d     n  171 | vs own   -1.8   -1.8   -0.9   -0.3 | 36-70 vs own -1.9 [-2.8, -0.8] | vs net alone -4.0 [-5.6, -2.5]
+  SABER last pass 10 d   n  176 | vs own   -2.4   -1.5   -1.4   +0.6 | 36-70 vs own -2.4 [-3.8, -0.9] | vs net alone -4.4 [-6.3, -2.8]

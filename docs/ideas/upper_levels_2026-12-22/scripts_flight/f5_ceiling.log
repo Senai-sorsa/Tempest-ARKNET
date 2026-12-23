@@ -1,0 +1,5 @@
+top   1000 n 1042: own past balloons vs recipe -1.1 % [-2.9,+0.6] | half and half -1.4 % [-2.5,-0.2] | error split: station bias 0.001, station x season 0.014, station x season x year 0.014 | spread^2/err^2 0.99
+top   3000 n 1001: own past balloons vs recipe +0.6 % [-1.1,+2.2] | half and half -0.5 % [-1.4,+0.5] | error split: station bias 0.002, station x season 0.020, station x season x year 0.010 | spread^2/err^2 0.94
+top   5000 n 986: own past balloons vs recipe +0.1 % [-1.5,+1.8] | half and half -0.6 % [-1.6,+0.4] | error split: station bias 0.000, station x season 0.021, station x season x year 0.011 | spread^2/err^2 0.90
+top  12000 n 946: own past balloons vs recipe +0.7 % [-0.6,+2.1] | half and half -0.7 % [-1.6,+0.3] | error split: station bias -0.002, station x season 0.009, station x season x year -0.019 | spread^2/err^2 0.93
+top  18000 n 755: own past balloons vs recipe +1.1 % [-0.5,+2.9] | half and half +0.2 % [-0.8,+1.1] | error split: station bias 0.011, station x season 0.007, station x season x year -0.020 | spread^2/err^2 0.92

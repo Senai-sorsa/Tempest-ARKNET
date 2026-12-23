@@ -1,0 +1,5 @@
+selfcheck ok
+fit day  : member q10/50/90 -14.2/-6.5/+5.4  sonde -17.4/-9.5/+11.6 K/km; inv share member 0.18 sonde 0.19
+fit night: member q10/50/90 -11.4/-5.3/+10.0  sonde -8.4/-1.6/+21.6 K/km; inv share member 0.27 sonde 0.43
+br17_lqm: DEV member inv share 0.210 -> 0.282; mean 10 m T shift -0.324 K
+br17_lqm50: DEV member inv share 0.210 -> 0.253; mean 10 m T shift -0.162 K

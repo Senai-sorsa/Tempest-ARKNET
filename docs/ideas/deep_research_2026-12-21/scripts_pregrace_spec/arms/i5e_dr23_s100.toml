@@ -1,0 +1,5 @@
+# dr.23
+base = "configs/rebuild/i5e_base.toml"
+seed = 100
+layer_weight = 0.3
+layer_vars = ["T"]

@@ -1,0 +1,17 @@
+flights 9000 stations 23 years 1969 1988 inputs noisy
+members built 12 s | member sd u/v at 36/50/64 km [[8.2, 5.1, 2.9], [5.4, 3.4, 2.1]]
+fold 0 flights 537 14 s
+fold 1 flights 2894 20 s
+fold 2 flights 2185 26 s
+fold 3 flights 566 27 s
+fold 4 flights 2818 34 s
+40-64 km wind   joint vs spread u [-1.43, -2.15, -0.67] v [-2.03, -2.84, -1.15] mean [-1.73, -2.29, -1.11] | served vs spread 12.29 | 5-95 % range {'served': [0.542, 0.379], 'spread': [0.801, 0.796], 'joint': [0.828, 0.824]}
+40-64 km step 1 joint vs spread u [-7.43, -8.08, -6.79] v [-10.68, -11.3, -10.0] mean [-9.05, -9.64, -8.47] | served vs spread 14.31 | 5-95 % range {'served': [0.276, 0.036], 'spread': [0.515, 0.406], 'joint': [0.845, 0.843]}
+40-64 km step 2 joint vs spread u [-5.56, -6.05, -5.04] v [-9.08, -9.67, -8.47] mean [-7.32, -7.78, -6.88] | served vs spread 16.66 | 5-95 % range {'served': [0.318, 0.041], 'spread': [0.58, 0.463], 'joint': [0.835, 0.829]}
+40-64 km step 5 joint vs spread u [-1.72, -2.25, -1.2] v [-4.09, -4.67, -3.52] mean [-2.91, -3.33, -2.48] | served vs spread 19.14 | 5-95 % range {'served': [0.432, 0.067], 'spread': [0.711, 0.611], 'joint': [0.831, 0.821]}
+energy score joint vs spread % [-1.5, -2.05, -0.9]
+roughness drawn/seen at 34/36/38/66 km {'spread': {'u': [1.155, 0.605, 0.387, 0.263], 'v': [0.98, 0.44, 0.273, 0.219]}, 'joint': {'u': [1.155, 1.004, 1.068, 0.342], 'v': [1.166, 0.97, 1.03, 0.287]}}
+mean jump by sweep [A offset, hemisphere, kind, m/s, lat, doy]: [[0.0, 1, 'lat', 0.134, 37.3, 15.0], [0.0, 1, 'doy', 0.108, 45.0, 111.1], [0.0, -1, 'lat', 1.368, -0.0, 15.0], [0.0, -1, 'doy', 0.108, -45.0, 101.9], [10.0, 1, 'lat', 0.482, 37.6, 15.0], [10.0, 1, 'doy', 0.374, 45.0, 101.9], [10.0, -1, 'lat', 7.524, -0.0, 15.0], [10.0, -1, 'doy', 0.374, -45.0, 111.1], [-10.0, 1, 'lat', 0.601, 37.6, 15.0], [-10.0, 1, 'doy', 0.379, 45.0, 101.9], [-10.0, -1, 'lat', 6.126, -0.0, 15.0], [-10.0, -1, 'doy', 0.379, -45.0, 111.1]]
+largest change of the mean over one 0.1 deg / 0.1 day step 7.524 m/s
+rules {'1_steps_1_2_at_least_5pct_lower_ci_below_0': True, '2_step5_wind_not_worse_0p5_energy_not_worse': True, '3_ranges_78_88': True, '4_roughness_8_125': False, '5_no_jump_over_0p5': False} 
+VERDICT s1182 FAIL

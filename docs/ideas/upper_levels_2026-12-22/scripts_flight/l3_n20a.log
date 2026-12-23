@@ -1,0 +1,15 @@
+== n = 20, seed a, 172 s; honest outside share 0.095
+  u v T at each height     worth   38 random members | outside: chosen 0.082 random 0.093
+  wind speed               worth   33 random members | outside: chosen 0.101 random 0.106
+  1 km wind steps          worth   33 random members | outside: chosen 0.094 random 0.103
+  1 km T steps             worth   35 random members | outside: chosen 0.100 random 0.109
+  largest 1 km shear       worth   45 random members | outside: chosen 0.083 random 0.086
+  top wind                 worth   47 random members | outside: chosen 0.074 random 0.094
+  strongest T rise, fall   worth   47 random members | outside: chosen 0.051 random 0.062
+  2 km wind steps          worth   30 random members | outside: chosen 0.101 random 0.105
+  2 km T steps             worth   32 random members | outside: chosen 0.117 random 0.124
+  largest 500 m shear 0-5  worth   29 random members | outside: chosen 0.089 random 0.084
+  wind load index          worth   43 random members | outside: chosen 0.087 random 0.097
+  landing 5 km             worth   38 random members | outside: chosen 0.102 random 0.094
+  landing 18 km            worth   42 random members | outside: chosen 0.083 random 0.092
+  density                  worth   37 random members | outside: chosen 0.095 random 0.098

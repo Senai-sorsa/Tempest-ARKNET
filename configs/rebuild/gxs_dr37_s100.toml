@@ -1,0 +1,6 @@
+# V3 s1.144 / dr.37 (2026-12-22), config only. Setup of s1.143 = gxs_dr25 (s1.140 PASS; no base arm won in s1.141/s1.142, so init stays i5e_base) + cross_tie_weight 0.3 (first try in the dr.37 row). Base configs are one level deep, so the dr.25 keys are copied here.
+# Rule (set before, dr.37 row): vs gxs_dr25_s100 same seed, E_WORSE_ALL=1: no gate cell FAIL; member correlation gap at 25-55 deg (s25_losses.CROSS_TIE pairs) at least halved; p18/p1 or shear better with CI below 0. Level CRPS expected about 0. PASS -> seed 200, then the base.
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+depart_stab_n2 = 2e-5
+depart_stab_zmin = 500.0
+cross_tie_weight = 0.3

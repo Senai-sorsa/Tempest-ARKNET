@@ -1,0 +1,71 @@
+selftest ok
+2020_011.npz: 150 profiles
+2020_042.npz: 300 profiles
+2020_071.npz: 450 profiles
+2020_102.npz: 600 profiles
+2020_132.npz: 750 profiles
+2020_163.npz: 900 profiles
+2020_193.npz: 1050 profiles
+2020_224.npz: 1200 profiles
+2020_255.npz: 1350 profiles
+2020_285.npz: 1500 profiles
+2020_316.npz: 1650 profiles
+2020_346.npz: 1800 profiles
+2021_011.npz: 1950 profiles
+2021_042.npz: 2100 profiles
+2021_070.npz: 2250 profiles
+2021_101.npz: 2400 profiles
+2021_131.npz: 2550 profiles
+2021_162.npz: 2700 profiles
+2021_192.npz: 2850 profiles
+2021_223.npz: 3000 profiles
+2021_254.npz: 3150 profiles
+2021_284.npz: 3300 profiles
+2021_315.npz: 3450 profiles
+2021_345.npz: 3600 profiles
+fit (2020, 2021): 24 days, 3600 profiles
+  msis_e10     36-40 2.28  by z 1.83 2.45 2.54
+  blend40_e10  36-40 2.21  by z 1.83 2.39 2.41
+  clim_e10     36-40 2.22  by z 1.87 2.39 2.40
+  held         36-40 9.75  by z 4.56 9.68 15.00
+  blend40_e10 - msis_e10: -0.066 K CI [-0.076, -0.054]
+2022_001.npz: 150 profiles
+2022_011.npz: 300 profiles
+2022_021.npz: 450 profiles
+2022_032.npz: 600 profiles
+2022_042.npz: 750 profiles
+2022_052.npz: 900 profiles
+2022_060.npz: 1050 profiles
+2022_070.npz: 1200 profiles
+2022_080.npz: 1350 profiles
+2022_091.npz: 1500 profiles
+2022_101.npz: 1650 profiles
+2022_111.npz: 1800 profiles
+2022_121.npz: 1950 profiles
+2022_131.npz: 2100 profiles
+2022_141.npz: 2250 profiles
+2022_152.npz: 2400 profiles
+2022_162.npz: 2550 profiles
+2022_172.npz: 2700 profiles
+2022_182.npz: 2850 profiles
+2022_192.npz: 3000 profiles
+2022_202.npz: 3150 profiles
+2022_213.npz: 3300 profiles
+2022_223.npz: 3450 profiles
+2022_233.npz: 3600 profiles
+2022_244.npz: 3750 profiles
+2022_254.npz: 3900 profiles
+2022_264.npz: 4050 profiles
+2022_274.npz: 4200 profiles
+2022_284.npz: 4350 profiles
+2022_294.npz: 4500 profiles
+2022_305.npz: 4650 profiles
+2022_315.npz: 4800 profiles
+dev (2022, 2022): 32 days, 4800 profiles
+  msis_e10     36-40 2.33  by z 1.88 2.50 2.61
+  blend40_e10  36-40 2.29  by z 1.89 2.46 2.51
+  clim_e10     36-40 2.32  by z 1.94 2.49 2.54
+  held         36-40 9.93  by z 4.64 9.87 15.28
+  blend40_e10 - msis_e10: -0.044 K CI [-0.055, -0.034]
+KEEP blend40_e10
+wrote data/kit/v3/e12/e12g_cosmic2_v1.json

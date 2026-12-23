@@ -1,0 +1,53 @@
+RUN {"run": "90f2645a450c", "event": "start", "kind": "score", "out": null, "time": "2026-12-22T14:25:45", "git": {"commit": "9b5c161a9961", "dirty": 7, "dirty_files": ["To-do-Concise.md", "docs/ideas/upper_levels_2026-12-22/STATUS.md", "docs/plans/V3_SPRINT_PLAN.md", "docs/results/LEDGER_REPORT.md", "docs/results/evidence/ledger.jsonl", "docs/results/evidence/plan_rows.jsonl", "results/G5/run.log"]}, "argv": ["scripts/global/v3_e_score.py", "i5e_dr00_s100", "i5e_dr22a23_s100"], "inputs": [], "seed": null, "slurm_job": null, "base": "i5e_dr00_s100", "arms": ["i5e_dr22a23_s100"], "gate": "all", "targets": ["crps u 0-1 km", "crps u 1-5 km", "crps u 5-12 km", "crps u 12-18 km", "crps v 0-1 km", "crps v 1-5 km", "crps v 5-12 km", "crps v 12-18 km", "crps T 0-1 km", "crps T 1-5 km", "crps T 5-12 km", "crps T 12-18 km", "vario u", "vario v", "vario T"], "ideas": ["depart-clean-t", "layer-mean-loss"]}
+
+### V3 E: i5e_dr22a23_s100 vs i5e_dr00_s100 - DEV 2022-23  (n = 1056)
+
+             metric  i5e_dr00_s100 i5e_dr22a23_s100
+      crps u 0-1 km          2.713        +0.3% tie
+      crps u 1-5 km          3.705      +0.7% worse
+     crps u 5-12 km          6.327      +1.1% worse
+    crps u 12-18 km          5.013      +0.8% worse
+            vario u        121.346      +0.6% worse
+      crps v 0-1 km          2.599        +0.2% tie
+      crps v 1-5 km          3.628        -0.3% tie
+     crps v 5-12 km          6.078        -0.2% tie
+    crps v 12-18 km          4.818        +0.2% tie
+            vario v        111.089        -0.0% tie
+      crps T 0-1 km          2.109        +0.3% tie
+      crps T 1-5 km          2.018        -0.4% tie
+     crps T 5-12 km          1.963        -0.2% tie
+    crps T 12-18 km          1.910        -0.1% tie
+            vario T         35.711        -0.0% tie
+          minT_5_18          1.954        +0.6% tie
+        jetmax_5_16          5.970      +0.8% worse
+         ushear_0_1          2.796        +0.2% tie
+         vshear_0_1          2.745        -0.4% tie
+        bwind u low          2.759        +0.5% tie
+       bwind u high          3.587      +1.2% worse
+        bwind v low          2.745        -0.0% tie
+       bwind v high          3.484        -0.3% tie
+  tw spd>q90 0-1 km          0.276        +0.0% tie
+  tw spd>q90 1-5 km          0.358        +0.7% tie
+ tw spd>q90 5-12 km          0.628        -0.9% tie
+tw spd>q90 12-18 km          0.526        -0.4% tie
+    tw T>q90 0-1 km          0.213        +0.3% tie
+    tw T>q90 1-5 km          0.184        -1.2% tie
+   tw T>q90 5-12 km          0.180        +0.2% tie
+  tw T>q90 12-18 km          0.168        -0.8% tie
+    tw T<q10 0-1 km          0.252        -1.5% tie
+    tw T<q10 1-5 km          0.229        -0.9% tie
+   tw T<q10 5-12 km          0.188        -0.5% tie
+  tw T<q10 12-18 km          0.193        +0.3% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            i5e_dr00_s100  i5e_dr22a23_s100
+miss5-95 u          0.127             0.128
+miss1-99 u          0.043             0.042
+miss5-95 v          0.125             0.124
+miss1-99 v          0.042             0.039
+miss5-95 T          0.120             0.132
+miss1-99 T          0.037             0.044
+RESULT i5e_dr22a23_s100: worse ['crps u 1-5 km +0.7%', 'crps u 5-12 km +1.1%', 'crps u 12-18 km +0.8%', 'vario u +0.6%', 'jetmax_5_16 +0.8%', 'bwind u high +1.2%'], target better []
+DONE i5e_dr22a23_s100 FAIL
+RUN {"run": "90f2645a450c", "event": "end", "kind": "score", "out": null, "time": "2026-12-22T14:27:11", "seconds": 85.1, "status": "ok", "output": null, "versions": {"python": "3.14.8", "numpy": "2.5.4", "pandas": "3.1.0"}, "verdicts": {"i5e_dr22a23_s100": "FAIL"}}

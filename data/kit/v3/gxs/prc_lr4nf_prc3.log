@@ -1,0 +1,5 @@
+v3_pool_recal selftest ok
+u: gamma 0.975 (b5 crps 2.5860 -> 2.5860) 1.025 (b5 crps 3.8353 -> 3.8345) 1.050 (b5 crps 6.4055 -> 6.4017) 1.100 (b5 crps 5.0164 -> 4.9960)
+v: gamma 1.000 (b5 crps 2.5139 -> 2.5139) 1.025 (b5 crps 3.6690 -> 3.6681) 1.025 (b5 crps 6.1507 -> 6.1500) 1.100 (b5 crps 4.7078 -> 4.6964)
+T: gamma 1.000 (b5 crps 2.0561 -> 2.0561) 1.050 (b5 crps 2.0214 -> 2.0198) 1.050 (b5 crps 1.9476 -> 1.9460) 1.100 (b5 crps 1.9052 -> 1.8935)
+wrote C:\Users\Senai\Tempest-ARKNET\data\kit\rebuild\lr4nf_prc3.npz and b5_lr4nf_prc3: 3 seeds pooled, gamma per band, 100 members

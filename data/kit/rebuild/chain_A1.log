@@ -1,0 +1,7 @@
+start _a1a 02:04 flags: --lead-basis 24,72,168
+judged _a1a 02:20: 8-10 d better (CI < 0): 0/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.20 %  RULE FAIL
+start _a1b 02:20 flags: --lead-basis 48
+judged _a1b 02:37: 8-10 d better (CI < 0): 0/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.22 %  RULE FAIL
+start _a1c 02:37 flags: --lead-basis 12,24,48,96,192
+judged _a1c 02:54: 8-10 d better (CI < 0): 1/16; > 0.5 % worse (CI > 0): 0; RH12-18 0-2 d -0.13 %  RULE FAIL
+chain done 02:54

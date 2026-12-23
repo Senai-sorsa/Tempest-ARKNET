@@ -1,0 +1,90 @@
+20317 flights (latest versions) in 50 product x site groups -> data/gruan_heights
+1/50 RS41-GDP_BAR-RS-01: -2 flights, 0 bad, FAILED TypeError("savez_compressed() got multiple values for argument 'file'")
+2/50 RS41-GDP_BAR-RS-02: -2 flights, 0 bad, FAILED TypeError("savez_compressed() got multiple values for argument 'file'")
+3/50 RS41-GDP_BEL-RS-01: -2 flights, 0 bad, FAILED TypeError("savez_compressed() got multiple values for argument 'file'")
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=36012, pipe_handle=624)
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                                     source_process=source_process)
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        source_process, handle, target_process,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        0, inheritable, _winapi.DUPLICATE_SAME_ACCESS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=36012, pipe_handle=784)
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 122, in spawn_main
+    exitcode = _main(fd, parent_sentinel)
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\multiprocessing\spawn.py", line 132, in _main
+    self = reduction.pickle.load(from_parent)
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\multiprocessing\connection.py", line 1221, in rebuild_pipe_connection
+    handle = dh.detach()
+  File "C:\Users\Senai\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\multiprocessing\reduction.py", line 131, in detach
+    return _winapi.DuplicateHandle(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        proc, self._handle, _winapi.GetCurrentProcess(),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self._access, False, _winapi.DUPLICATE_CLOSE_SOURCE)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+=== restart 2026-12-05 23:07 after src_file fix
+20317 flights (latest versions) in 50 product x site groups -> data/gruan_heights
+1/50 RS41-GDP_BAR-RS-01: 357 flights, 0 bad, WMO 70027
+2/50 RS41-GDP_BAR-RS-02: 560 flights, 0 bad, WMO 70027
+3/50 RS41-GDP_BEL-RS-01: 404 flights, 0 bad, WMO nil
+4/50 RS41-GDP_BOU-RS-01: 300 flights, 0 bad, WMO nil
+5/50 RS41-GDP_DAR-RS-01: 57 flights, 0 bad, WMO 94120
+6/50 RS41-GDP_CAB-RS-01: 560 flights, 0 bad, WMO 06260
+7/50 RS41-GDP_GRA-RS-01: 438 flights, 0 bad, WMO nil
+8/50 RS41-GDP_GVN-RS-01: 320 flights, 0 bad, WMO 89002
+9/50 RS41-GDP_HKO-RS-01: 320 flights, 0 bad, WMO 45004
+10/50 RS41-GDP_HKO-RS-02: 227 flights, 0 bad, WMO 45004
+11/50 RS41-GDP_LAU-RS-01: 369 flights, 0 bad, WMO 93817
+12/50 RS41-GDP_LAU-RS-02: 640 flights, 0 bad, WMO 93817
+13/50 RS41-GDP_LIN-RS-01: 674 flights, 0 bad, WMO 10393
+14/50 RS41-GDP_NYA-RS-01: 622 flights, 0 bad, WMO 01004
+15/50 RS41-GDP_PAY-RS-01: 541 flights, 0 bad, WMO 06610
+16/50 RS41-GDP_PAY-RS-02: 480 flights, 0 bad, WMO 06610
+17/50 RS41-GDP_PMO-RS-01: 411 flights, 0 bad, WMO 0-20008-0-PMO
+18/50 RS41-GDP_POT-RS-02: 56 flights, 0 bad, WMO 0-20008-0-POT
+19/50 RS41-GDP_REU-RS-01: 38 flights, 0 bad, WMO nil
+20/50 RS41-GDP_POT-RS-01: 349 flights, 0 bad, WMO 0-20008-0-POT
+21/50 RS41-GDP_ROS-RS-01: 446 flights, 0 bad, WMO nil
+22/50 RS41-GDP_SGP-RS-01: 578 flights, 0 bad, WMO 74646
+23/50 RS41-GDP_SOD-RS-01: 94 flights, 0 bad, WMO 02836
+24/50 RS41-GDP_SNG-RS-01: 505 flights, 0 bad, WMO 48698
+25/50 RS41-GDP_TAT-RS-01: 294 flights, 0 bad, WMO 47646
+26/50 RS41-GDP_SOD-RS-02: 560 flights, 0 bad, WMO 02836
+27/50 RS41-GDP_XIL-RS-01: 62 flights, 0 bad, WMO 54102
+28/50 RS92-GDP_BAR-RS-01: 386 flights, 3 bad, WMO 70027
+29/50 RS92-GDP_BAR-RS-02: 481 flights, 1 bad, WMO 70027
+30/50 RS92-GDP_BEL-RS-01: 0 flights, 2 bad, no WMO id in any file: holdout cannot be checked, skipped
+31/50 RS92-GDP_BOU-RS-01: 0 flights, 3 bad, no WMO id in any file: holdout cannot be checked, skipped
+32/50 RS92-GDP_CAB-RS-01: 431 flights, 67 bad, WMO 06260
+33/50 RS92-GDP_DAR-RS-01: 55 flights, 0 bad, WMO 94120
+34/50 RS92-GDP_GRA-RS-01: 0 flights, 0 bad, no WMO id in any file: holdout cannot be checked, skipped
+35/50 RS92-GDP_GVN-RS-01: 27 flights, 0 bad, WMO 89002
+36/50 RS92-GDP_LAU-RS-01: 275 flights, 1 bad, WMO 93817
+37/50 RS92-GDP_LIN-RS-01: 1203 flights, 55 bad, WMO 10393
+38/50 RS41-GDP_TEN-RS-01: 519 flights, 0 bad, WMO 60018
+39/50 RS92-GDP_MAN-RS-01: 0 flights, 1 bad, no WMO id in any file: holdout cannot be checked, skipped
+40/50 RS92-GDP_NAU-RS-01: 241 flights, 1 bad, WMO 91532
+41/50 RS92-GDP_PAY-RS-01: 277 flights, 0 bad, WMO 06610
+42/50 RS92-GDP_PMO-RS-01: 120 flights, 0 bad, WMO 0-20008-0-PMO
+43/50 RS92-GDP_POT-RS-01: 143 flights, 0 bad, WMO 0-20008-0-POT
+44/50 RS92-GDP_REU-RS-01: 0 flights, 0 bad, no WMO id in any file: holdout cannot be checked, skipped
+45/50 RS92-GDP_NYA-RS-01: 972 flights, 1 bad, WMO 01004
+46/50 RS92-GDP_SOD-RS-01: 563 flights, 9 bad, WMO 02836
+47/50 RS92-GDP_SGP-RS-01: 807 flights, 89 bad, WMO 74646
+48/50 RS92-GDP_SOD-RS-02: 958 flights, 2 bad, WMO 02836
+49/50 RS92-GDP_TAT-RS-01: 675 flights, 0 bad, WMO 47646
+50/50 RS92-GDP_TEN-RS-01: 481 flights, 2 bad, WMO 60018
+gruan_to_heights done: 237 bad files

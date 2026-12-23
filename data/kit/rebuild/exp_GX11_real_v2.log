@@ -1,0 +1,68 @@
+self-check ok
+  canaveral u done
+  canaveral v done
+  canaveral t done
+  fairbanks u done
+  fairbanks v done
+  fairbanks t done
+  hilo u done
+  hilo v done
+  hilo t done
+  lamont u done
+  lamont v done
+  lamont t done
+  saltlake u done
+  saltlake v done
+  saltlake t done
+  vandenberg u done
+  vandenberg v done
+  vandenberg t done
+2022 k 1 (0.5 deg A-B):
+   linear         sd ratio 0.996  CRPS 3.5048  vs k+n +0.0003 +- 0.0004  shear sd ratio 0.989
+   VP             sd ratio 0.999  CRPS 3.5046  vs k+n +0.0001 +- 0.0004  shear sd ratio 0.992
+   kriging        sd ratio 0.999  CRPS 3.5044  vs k+n -0.0001 +- 0.0002  shear sd ratio 0.993
+   kriging+noise  sd ratio 1.000  CRPS 3.5045  vs k+n +0.0000 +- 0.0000  shear sd ratio 0.994
+   VPK            sd ratio 0.999  CRPS 3.5045  vs k+n +0.0000 +- 0.0002  shear sd ratio 0.992
+   VPfit          sd ratio 0.999  CRPS 3.5043  vs k+n -0.0001 +- 0.0002  shear sd ratio 0.992
+   KAfit          sd ratio 0.999  CRPS 3.5044  vs k+n -0.0001 +- 0.0001  shear sd ratio 0.993
+2022 k 2 (1.0 deg A-B):
+   linear         sd ratio 0.989  CRPS 3.5138  vs k+n +0.0034 +- 0.0011  shear sd ratio 0.971
+   VP             sd ratio 0.997  CRPS 3.5128  vs k+n +0.0024 +- 0.0010  shear sd ratio 0.979
+   kriging        sd ratio 0.996  CRPS 3.5106  vs k+n +0.0002 +- 0.0004  shear sd ratio 0.979
+   kriging+noise  sd ratio 1.000  CRPS 3.5104  vs k+n +0.0000 +- 0.0000  shear sd ratio 0.991
+   VPK            sd ratio 0.997  CRPS 3.5118  vs k+n +0.0014 +- 0.0006  shear sd ratio 0.979
+   VPfit          sd ratio 0.998  CRPS 3.5104  vs k+n +0.0000 +- 0.0004  shear sd ratio 0.979
+   KAfit          sd ratio 0.998  CRPS 3.5103  vs k+n -0.0001 +- 0.0004  shear sd ratio 0.981
+2022 k 4 (2.0 deg A-B):
+   linear         sd ratio 0.973  CRPS 3.5455  vs k+n +0.0073 +- 0.0019  shear sd ratio 0.935
+   VP             sd ratio 0.995  CRPS 3.5425  vs k+n +0.0044 +- 0.0017  shear sd ratio 0.954
+   kriging        sd ratio 0.987  CRPS 3.5383  vs k+n +0.0002 +- 0.0011  shear sd ratio 0.948
+   kriging+noise  sd ratio 1.000  CRPS 3.5381  vs k+n +0.0000 +- 0.0000  shear sd ratio 1.001
+   VPK            sd ratio 0.995  CRPS 3.5387  vs k+n +0.0006 +- 0.0011  shear sd ratio 0.954
+   VPfit          sd ratio 0.995  CRPS 3.5373  vs k+n -0.0008 +- 0.0011  shear sd ratio 0.955
+   KAfit          sd ratio 0.995  CRPS 3.5370  vs k+n -0.0011 +- 0.0011  shear sd ratio 0.955
+2023 k 1 (0.5 deg A-B):
+   linear         sd ratio 0.996  CRPS 3.5713  vs k+n +0.0009 +- 0.0004  shear sd ratio 0.990
+   VP             sd ratio 0.999  CRPS 3.5710  vs k+n +0.0006 +- 0.0004  shear sd ratio 0.992
+   kriging        sd ratio 0.999  CRPS 3.5703  vs k+n -0.0002 +- 0.0002  shear sd ratio 0.993
+   kriging+noise  sd ratio 0.999  CRPS 3.5705  vs k+n +0.0000 +- 0.0000  shear sd ratio 0.994
+   VPK            sd ratio 0.999  CRPS 3.5704  vs k+n -0.0000 +- 0.0002  shear sd ratio 0.992
+   VPfit          sd ratio 0.999  CRPS 3.5703  vs k+n -0.0002 +- 0.0002  shear sd ratio 0.992
+   KAfit          sd ratio 0.999  CRPS 3.5702  vs k+n -0.0002 +- 0.0002  shear sd ratio 0.993
+2023 k 2 (1.0 deg A-B):
+   linear         sd ratio 0.989  CRPS 3.4937  vs k+n +0.0054 +- 0.0010  shear sd ratio 0.971
+   VP             sd ratio 0.997  CRPS 3.4926  vs k+n +0.0043 +- 0.0010  shear sd ratio 0.979
+   kriging        sd ratio 0.996  CRPS 3.4888  vs k+n +0.0005 +- 0.0005  shear sd ratio 0.979
+   kriging+noise  sd ratio 0.998  CRPS 3.4883  vs k+n +0.0000 +- 0.0000  shear sd ratio 0.989
+   VPK            sd ratio 0.997  CRPS 3.4892  vs k+n +0.0009 +- 0.0005  shear sd ratio 0.979
+   VPfit          sd ratio 0.998  CRPS 3.4885  vs k+n +0.0002 +- 0.0005  shear sd ratio 0.979
+   KAfit          sd ratio 0.998  CRPS 3.4885  vs k+n +0.0002 +- 0.0004  shear sd ratio 0.980
+2023 k 4 (2.0 deg A-B):
+   linear         sd ratio 0.973  CRPS 3.5908  vs k+n +0.0120 +- 0.0020  shear sd ratio 0.937
+   VP             sd ratio 0.995  CRPS 3.5870  vs k+n +0.0082 +- 0.0018  shear sd ratio 0.956
+   kriging        sd ratio 0.987  CRPS 3.5813  vs k+n +0.0025 +- 0.0010  shear sd ratio 0.949
+   kriging+noise  sd ratio 0.999  CRPS 3.5788  vs k+n +0.0000 +- 0.0000  shear sd ratio 0.998
+   VPK            sd ratio 0.995  CRPS 3.5803  vs k+n +0.0015 +- 0.0011  shear sd ratio 0.956
+   VPfit          sd ratio 0.995  CRPS 3.5798  vs k+n +0.0011 +- 0.0010  shear sd ratio 0.956
+   KAfit          sd ratio 0.995  CRPS 3.5797  vs k+n +0.0009 +- 0.0010  shear sd ratio 0.956
+GX11 real check: VPK FAIL, VPfit PASS, KAfit PASS

@@ -1,0 +1,51 @@
+
+### V3 E: gxs_lr5nf_s100 vs gxs_lr4nf_s100 - DEV 2022-23  (n = 1056)
+
+             metric  gxs_lr4nf_s100 gxs_lr5nf_s100
+      crps u 0-1 km           2.593      +0.0% tie
+      crps u 1-5 km           3.657      -0.1% tie
+     crps u 5-12 km           6.326      -0.1% tie
+    crps u 12-18 km           5.001      -0.2% tie
+            vario u         120.904      -0.1% tie
+      crps v 0-1 km           2.545      -0.1% tie
+      crps v 1-5 km           3.631      -0.0% tie
+     crps v 5-12 km           6.102      +0.0% tie
+    crps v 12-18 km           4.834      +0.2% tie
+            vario v         110.401      +0.1% tie
+      crps T 0-1 km           2.018      -0.0% tie
+      crps T 1-5 km           1.973      -0.2% tie
+     crps T 5-12 km           1.937      +0.1% tie
+    crps T 12-18 km           1.921    +0.3% worse
+            vario T          35.028      +0.2% tie
+          minT_5_18           1.971      +0.4% tie
+        jetmax_5_16           5.932      +0.1% tie
+         ushear_0_1           2.680      +0.1% tie
+         vshear_0_1           2.679      +0.1% tie
+        bwind u low           2.713      -0.1% tie
+       bwind u high           3.569      +0.0% tie
+        bwind v low           2.741      -0.1% tie
+       bwind v high           3.500      +0.1% tie
+  tw spd>q90 0-1 km           0.265      -0.2% tie
+  tw spd>q90 1-5 km           0.354      -0.2% tie
+ tw spd>q90 5-12 km           0.612      -0.1% tie
+tw spd>q90 12-18 km           0.528      +0.1% tie
+    tw T>q90 0-1 km           0.200      -0.2% tie
+    tw T>q90 1-5 km           0.181      -0.4% tie
+   tw T>q90 5-12 km           0.180      -0.5% tie
+  tw T>q90 12-18 km           0.167      -0.3% tie
+    tw T<q10 0-1 km           0.236      -0.4% tie
+    tw T<q10 1-5 km           0.223      -0.5% tie
+   tw T<q10 5-12 km           0.188      +0.4% tie
+  tw T<q10 12-18 km           0.194      +0.7% tie
+
+miss rates (nominal 0.10 / 0.02; a perfectly calibrated 100-member ensemble misses 0.118 / 0.039)
+
+            gxs_lr4nf_s100  gxs_lr5nf_s100
+miss5-95 u           0.130           0.132
+miss1-99 u           0.043           0.044
+miss5-95 v           0.135           0.134
+miss1-99 v           0.045           0.045
+miss5-95 T           0.131           0.134
+miss1-99 T           0.045           0.048
+RESULT gxs_lr5nf_s100: worse [], target better []
+DONE gxs_lr5nf_s100 TIE

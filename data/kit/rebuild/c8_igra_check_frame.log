@@ -1,0 +1,5 @@
+coverage 986/986 stations (100.0%)
+tropics  (190 stations): mean dT at 5/10/15 km = +0.068 / +0.195 / +0.211 K
+mid      (609 stations): mean dT at 5/10/15 km = +0.017 / +0.044 / +0.040 K
+polar    (89 stations): mean dT at 5/10/15 km = -0.057 / -0.014 / -0.013 K
+frame: coverage True, grows False, opposite sign True, < 0.5 K True -> FAIL

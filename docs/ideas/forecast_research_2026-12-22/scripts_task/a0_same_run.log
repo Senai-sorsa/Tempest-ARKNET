@@ -1,0 +1,11 @@
+modeF_ens 2016 rows 1440 starts 42 start hours [0] leads [ 24  48  72  96 120 144 168] | run-point series 1391 leads per series [   0 1342   49] | gap between starts h [192 384]
+   e.g. [[72, 168], [72, 144]]
+   finite 1.0 rmse day1 [np.float32(2.52), np.float32(2.01), np.float32(1.1), np.float32(9.5)] day7 [np.float32(5.13), np.float32(11.02), np.float32(2.23), np.float32(14.0)]
+modeF_ens 2021 rows 5152 starts 46 start hours [0] leads [ 24  48  72  96 120 144 168] | run-point series 4586 leads per series [   0 4063  481   41    1] | gap between starts h [192]
+   e.g. [[24, 120], [24, 168]]
+   finite 1.0 rmse day1 [np.float32(1.93), np.float32(1.75), np.float32(0.83), np.float32(8.27)] day7 [np.float32(7.46), np.float32(6.9), np.float32(3.26), np.float32(18.15)]
+Traceback (most recent call last):
+  File "<repo>\docs\ideas\forecast_research_2026-12-22\scripts_task\a0_same_run.py", line 7, in <module>
+    assert (v.astype("datetime64[Y]").astype(int) + 1970 <= 2022).all()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+AssertionError

@@ -1,0 +1,15 @@
+belt 0 fit pairs 2213 average size^2 [0.99, 1.05, 1.44, 0.87, 1.04] effect of today's sizes (rows: tomorrow's group): [[0.1, 0.06, 0.05, 0.02, 0.07], [0.04, 0.11, 0.09, 0.03, 0.05], [-0.24, 0.32, 0.54, 0.18, -0.15], [0.1, 0.02, -0.01, 0.14, 0.09], [0.05, 0.05, 0.06, 0.0, 0.14]]
+belt 23 fit pairs 4136 average size^2 [1.02, 1.03, 1.17, 0.87, 1.01] effect of today's sizes (rows: tomorrow's group): [[0.11, 0.05, 0.02, 0.04, 0.01], [0.01, 0.1, 0.08, -0.02, 0.03], [-0.01, 0.02, 0.3, 0.01, 0.02], [0.08, 0.11, -0.01, 0.09, 0.14], [-0.0, 0.04, 0.01, -0.0, 0.17]]
+belt 50 fit pairs 2170 average size^2 [1.03, 1.05, 1.08, 0.84, 1.03] effect of today's sizes (rows: tomorrow's group): [[0.08, 0.0, 0.08, 0.01, -0.0], [0.04, 0.07, 0.03, 0.01, 0.02], [-0.04, 0.01, 0.22, 0.0, 0.08], [-0.02, 0.08, 0.06, 0.05, 0.03], [0.01, -0.04, 0.05, -0.01, 0.15]]
+== balloon 48 h old: 3846 pairs, 667 stations. CRPS of storm | 90 % range holds (uniform, pattern, storm) | mean error (same)
+  wind, each height                          /uniform   -0.0 [-0.1,-0.0]  /pattern   -0.0 [-0.1,+0.0]  /none   -8.6 [-9.2,-7.9] | 0.89 0.89 0.89 | +0.03 +0.03 +0.03
+  T, each height                             /uniform   -0.8 [-0.9,-0.7]  /pattern   -0.7 [-0.8,-0.6]  /none  -15.9 [-16.8,-14.9] | 0.92 0.91 0.89 | -0.15 -0.15 -0.15
+  1 km wind steps                            /uniform   -0.1 [-0.1,-0.0]  /pattern   +0.1 [+0.1,+0.1]  /none   -1.1 [-1.2,-1.0] | 0.86 0.88 0.89 | -0.01 -0.01 -0.01
+  1 km shear, each height                    /uniform   -0.2 [-0.4,+0.1]  /pattern   +0.4 [+0.3,+0.6]  /none   -0.3 [-0.6,-0.1] | 0.87 0.88 0.89 | -0.35 -0.06 +0.17
+  largest 1 km shear                         /uniform   -2.3 [-3.4,-1.0]  /pattern   +0.7 [-0.1,+1.6]  /none   -1.1 [-2.1,-0.1] | 0.88 0.89 0.89 | -1.11 -0.30 +0.27
+  top wind speed                             /uniform   -0.7 [-1.0,-0.3]  /pattern   -0.3 [-0.6,-0.1]  /none  -10.9 [-12.1,-9.7] | 0.91 0.91 0.90 | -0.72 -0.23 -0.07
+  largest wind change since balloon, 0-5 km  /uniform   +0.4 [+0.1,+0.8]  /pattern   +0.3 [-0.1,+0.6]  /none   -9.7 [-11.0,-8.4] | 0.87 0.87 0.87 | +0.48 +0.56 +0.70
+  largest wind change since balloon, 5-15 km /uniform   +0.2 [-0.1,+0.5]  /pattern   -0.2 [-0.5,+0.1]  /none  -13.9 [-15.3,-12.5] | 0.87 0.86 0.86 | +0.68 +0.92 +0.88
+  landing 5 km                               /uniform   -0.0 [-0.1,+0.0]  /pattern   +0.0 [-0.0,+0.1]  /none   -6.3 [-7.1,-5.5] | 0.90 0.90 0.89 | +41.31 +41.31 +41.31
+  landing 18 km                              /uniform   -0.1 [-0.2,-0.1]  /pattern   -0.1 [-0.1,-0.0]  /none  -10.4 [-11.4,-9.4] | 0.90 0.90 0.89 | +68.77 +68.77 +68.77
+  mean: /uniform -0.4 /pattern +0.0 /none -7.8

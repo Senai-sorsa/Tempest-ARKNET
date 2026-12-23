@@ -1,0 +1,21 @@
+flights 400 at 214 stations (2023, non-holdout, ETIME + wind to 10 km)
+  0/400  truth drift 10 km 26.9 km
+  50/400  truth drift 10 km 56.1 km
+  100/400  truth drift 10 km 40.7 km
+  150/400  truth drift 10 km 8.8 km
+  200/400  truth drift 10 km 35.0 km
+  250/400  truth drift 10 km 25.8 km
+  300/400  truth drift 10 km 31.8 km
+  350/400  truth drift 10 km 32.4 km
+
+== drift at 5 km AGL ==
+  tables     cov50 0.497 cov90 0.900  PIT<5% E/N 0.075/0.030  >95% E/N 0.040/0.040  meanPIT E/N 0.463/0.502  ES 4.66 km
+  flight     cov50 0.495 cov90 0.900  PIT<5% E/N 0.077/0.028  >95% E/N 0.043/0.037  meanPIT E/N 0.464/0.502  ES 4.66 km
+  tables_s1  cov50 0.507 cov90 0.902  PIT<5% E/N 0.065/0.043  >95% E/N 0.043/0.040  meanPIT E/N 0.465/0.500  ES 4.67 km
+  ES flight/tables 1.0001  95% CI [0.9998, 1.0004] (station-block)
+
+== drift at 10 km AGL ==
+  tables     cov50 0.500 cov90 0.902  PIT<5% E/N 0.068/0.037  >95% E/N 0.035/0.045  meanPIT E/N 0.468/0.512  ES 13.14 km
+  flight     cov50 0.497 cov90 0.902  PIT<5% E/N 0.068/0.037  >95% E/N 0.035/0.043  meanPIT E/N 0.468/0.513  ES 13.14 km
+  tables_s1  cov50 0.500 cov90 0.920  PIT<5% E/N 0.068/0.035  >95% E/N 0.035/0.040  meanPIT E/N 0.469/0.508  ES 13.20 km
+  ES flight/tables 1.0001  95% CI [1.0000, 1.0002] (station-block)

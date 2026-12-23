@@ -1,0 +1,22 @@
+V3 s1.63 parity reference (local, commit of this file). Logs: data/kit/v3/s1_63/
+Command (exact Grace line from v3_grace_gx22le.slurm, plus smoke flags):
+  python -m tempest.generator.train --data data/train/rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ple16_ix.npz \
+    --out <new>.pt --config configs/rebuild/gx22le_s100.toml --max-year 2021 --min-year 1991 \
+    --max-rows 10000 --steps 50 --eval-every 1 [--no-amp]
+Numbers = mean of the 4 members (standardised CRPS loss).
+
+run                         device        step1 train/val   step50 train/val   repeat
+smoke_truecpu_fp32_a/_b     CPU (CUDA_VISIBLE_DEVICES=-1)  1.4944/1.1314   1.4529/1.1284   bit-equal (2 runs)
+smoke_gpu_fp32              RTX 5070, --no-amp             1.4802/1.1322   1.4496/1.1291
+smoke_gpu_bf16 / _r2        RTX 5070, bf16                 1.4802/1.1321   1.4496/1.1291   bit-equal (2 runs)
+smoke_cpu_fp32 / _r2        MISLABELLED: CUDA_VISIBLE_DEVICES="" does not hide the GPU on Windows;
+                            these ran on the GPU fp32: 1.4790/1.1298 1.4475/1.1225 and 1.4914/1.1313 1.4465/1.1230 (not repeated; cause not found)
+
+Findings
+- bf16 vs fp32 on the same GPU: <= 1e-4 at steps 1 and 50.
+- CPU vs GPU: step-1 train differs ~1 % (different device RNG streams); step-50 val 1.1284 vs 1.1291 (0.06 %).
+- To hide the GPU on Windows use CUDA_VISIBLE_DEVICES=-1, never "".
+
+Grace rule (replaces handoff section 5 items 2-3): same commit, npz hashes, seed; 4-member mean val loss at step 50
+within 1 % of 1.1291 (fp32 and bf16), and step-50 train within 1 % of 1.4496. Step-1 values are reported, not gated
+(device RNG). bf16 vs fp32 on Grace within 1e-3 of each other, else train fp32 and note the cost.

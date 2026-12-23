@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\upper_wind_eq_judge.py", line 155, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Senai\Tempest-ARKNET\scripts\global\upper_wind_eq_judge.py", line 102, in main
+    from tempest_arknet import api
+ModuleNotFoundError: No module named 'tempest_arknet'

@@ -1,0 +1,102 @@
+cases {'lidar': 2439, 'saber': 600, 'lidev': 300, 'mls': 300}; arms ['base', 'C', 'CK']; seeds [0, 1]; n 24; blend start 76920 m
+  1/3639 15s winds same so far True
+  51/3639 73s winds same so far True
+  101/3639 113s winds same so far True
+  151/3639 163s winds same so far True
+  201/3639 216s winds same so far True
+  251/3639 256s winds same so far True
+  301/3639 294s winds same so far True
+  351/3639 331s winds same so far True
+  401/3639 368s winds same so far True
+  451/3639 406s winds same so far True
+  501/3639 443s winds same so far True
+  551/3639 480s winds same so far True
+  601/3639 516s winds same so far True
+  651/3639 554s winds same so far True
+  701/3639 592s winds same so far True
+  751/3639 631s winds same so far True
+  801/3639 671s winds same so far True
+  851/3639 709s winds same so far True
+  901/3639 746s winds same so far True
+  951/3639 783s winds same so far True
+  1001/3639 820s winds same so far True
+  1051/3639 858s winds same so far True
+  1101/3639 895s winds same so far True
+  1151/3639 932s winds same so far True
+  1201/3639 969s winds same so far True
+  1251/3639 1008s winds same so far True
+  1301/3639 1045s winds same so far True
+  1351/3639 1084s winds same so far True
+  1401/3639 1129s winds same so far True
+  1451/3639 1170s winds same so far True
+  1501/3639 1207s winds same so far True
+  1551/3639 1252s winds same so far True
+  1601/3639 1309s winds same so far True
+  1651/3639 1367s winds same so far True
+  1701/3639 1412s winds same so far True
+  1751/3639 1449s winds same so far True
+  1801/3639 1493s winds same so far True
+  1851/3639 1536s winds same so far True
+  1901/3639 1574s winds same so far True
+  1951/3639 1616s winds same so far True
+  2001/3639 1657s winds same so far True
+  2051/3639 1694s winds same so far True
+  2101/3639 1731s winds same so far True
+  2151/3639 1769s winds same so far True
+  2201/3639 1807s winds same so far True
+  2251/3639 1844s winds same so far True
+  2301/3639 1881s winds same so far True
+  2351/3639 1927s winds same so far True
+  2401/3639 1970s winds same so far True
+  2451/3639 2011s winds same so far True
+  2501/3639 2050s winds same so far True
+  2551/3639 2088s winds same so far True
+  2601/3639 2126s winds same so far True
+  2651/3639 2162s winds same so far True
+  2701/3639 2200s winds same so far True
+  2751/3639 2238s winds same so far True
+  2801/3639 2276s winds same so far True
+  2851/3639 2314s winds same so far True
+  2901/3639 2349s winds same so far True
+  2951/3639 2382s winds same so far True
+  3001/3639 2416s winds same so far True
+  3051/3639 2451s winds same so far True
+  3101/3639 2485s winds same so far True
+  3151/3639 2518s winds same so far True
+  3201/3639 2552s winds same so far True
+  3251/3639 2584s winds same so far True
+  3301/3639 2621s winds same so far True
+  3351/3639 2661s winds same so far True
+  3401/3639 2707s winds same so far True
+  3451/3639 2754s winds same so far True
+  3501/3639 2799s winds same so far True
+  3551/3639 2845s winds same so far True
+  3601/3639 2892s winds same so far True
+C:\Users\Senai\Tempest-ARKNET\scripts\global\v3_s1177_tcurve_judge.py:168: RuntimeWarning: Mean of empty slice
+  "bands": {f"{z0 // 1000}-{z1 // 1000}": gmean(np.nanmean(np.where(((zo >= z0) & (zo <= z1))[None], C[a], np.nan), 1), grp)
+saber seed 0 n 600: base CRPS 3.818 cov 0.692 steep 0.0000 kink 1.36
+   C: -6.8% ci [-0.298, -0.218] cov 0.739 steep 0.0000 kink 1.12 bands 36-46:-0.9% 48-56:-10.4% 58-66:-8.0% 68-76:-4.5%
+   CK: -6.6% ci [-0.288, -0.214] cov 0.842 steep 0.0002 kink 1.25 bands 36-46:-0.7% 48-56:-10.9% 58-66:-8.2% 68-76:-6.6%
+saber seed 1 n 600: base CRPS 3.870 cov 0.629 steep 0.0000 kink 1.27
+   C: -5.5% ci [-0.257, -0.172] cov 0.697 steep 0.0000 kink 1.18 bands 36-46:-1.3% 48-56:-10.3% 58-66:-7.5% 68-76:-0.3%
+   CK: -6.4% ci [-0.289, -0.205] cov 0.789 steep 0.0001 kink 1.21 bands 36-46:-2.1% 48-56:-11.3% 58-66:-8.3% 68-76:-4.4%
+lidar seed 0 n 2439: base CRPS 4.453 cov 0.614 steep 0.0000 kink 1.33
+   C: -10.8% ci [-0.508, -0.454] cov 0.693 steep 0.0000 kink 0.67 bands 36-46:+0.6% 48-56:-12.4% 58-66:-15.8% 68-76:-10.3%  sites haute.provence:-7.3% hohenpeissenberg:-5.7% lauder:-12.7% mauna.loa.hi:-17.7% table.mountain.ca:-12.2%
+   CK: -10.7% ci [-0.509, -0.443] cov 0.795 steep 0.0000 kink 0.70 bands 36-46:+0.5% 48-56:-12.7% 58-66:-16.1% 68-76:-10.4%  sites haute.provence:-6.2% hohenpeissenberg:-6.1% lauder:-13.0% mauna.loa.hi:-17.7% table.mountain.ca:-11.6%
+lidar seed 1 n 2439: base CRPS 4.376 cov 0.541 steep 0.0000 kink 1.21
+   C: -10.8% ci [-0.504, -0.444] cov 0.646 steep 0.0000 kink 0.70 bands 36-46:+0.3% 48-56:-13.8% 58-66:-16.0% 68-76:-9.1%  sites haute.provence:-7.1% hohenpeissenberg:-5.4% lauder:-13.1% mauna.loa.hi:-19.0% table.mountain.ca:-11.5%
+   CK: -12.7% ci [-0.590, -0.516] cov 0.745 steep 0.0000 kink 0.73 bands 36-46:-1.1% 48-56:-15.7% 58-66:-17.2% 68-76:-15.5%  sites haute.provence:-8.2% hohenpeissenberg:-6.8% lauder:-15.9% mauna.loa.hi:-21.3% table.mountain.ca:-12.8%
+lidev seed 0 n 300: base CRPS 3.765 cov 0.728 steep 0.0000 kink 1.12
+   C: -5.6% ci [-0.263, -0.159] cov 0.778 steep 0.0000 kink 0.71 bands 36-46:-0.4% 48-56:-9.5% 58-66:-7.6% 68-76:-2.6%  sites haute.provence:-2.8% hohenpeissenberg:-8.4%
+   CK: -4.4% ci [-0.218, -0.118] cov 0.859 steep 0.0001 kink 0.85 bands 36-46:-0.1% 48-56:-10.4% 58-66:-5.8% 68-76:-2.6%  sites haute.provence:-2.6% hohenpeissenberg:-6.2%
+lidev seed 1 n 300: base CRPS 3.736 cov 0.665 steep 0.0000 kink 1.02
+   C: -4.5% ci [-0.223, -0.113] cov 0.732 steep 0.0000 kink 0.84 bands 36-46:-0.6% 48-56:-10.6% 58-66:-6.9% 68-76:+2.4%  sites haute.provence:-2.5% hohenpeissenberg:-6.6%
+   CK: -4.6% ci [-0.226, -0.115] cov 0.818 steep 0.0000 kink 0.91 bands 36-46:-1.1% 48-56:-11.9% 58-66:-6.1% 68-76:-1.3%  sites haute.provence:-3.2% hohenpeissenberg:-5.9%
+mls seed 0 n 300: base CRPS 3.323 cov 0.801 steep 0.0000 kink 1.33
+   C: +13.1% ci [+0.376, +0.492] cov 0.677 steep 0.0001 kink 1.39 bands 36-46:+1.2% 48-56:+18.3% 58-66:+18.4% 68-76:+6.6%
+   CK: +11.7% ci [+0.341, +0.429] cov 0.809 steep 0.0004 kink 1.56 bands 36-46:+1.6% 48-56:+15.5% 58-66:+16.0% 68-76:+2.9%
+mls seed 1 n 300: base CRPS 3.395 cov 0.769 steep 0.0000 kink 1.30
+   C: +14.4% ci [+0.431, +0.544] cov 0.664 steep 0.0000 kink 1.48 bands 36-46:+1.0% 48-56:+16.9% 58-66:+18.8% 68-76:+12.7%
+   CK: +12.8% ci [+0.383, +0.478] cov 0.804 steep 0.0001 kink 1.52 bands 36-46:+0.2% 48-56:+14.6% 58-66:+16.7% 68-76:+11.3%
+winds bit for bit: True  failed cases: 0
+s1.177 verdict: {"arms": {"C": {"pass": false, "why": ["s0 SABER cov90 0.739", "s0 saber steep 0.0000 > 0.0000", "s0 mls steep 0.0001 > 0.0000", "s1 SABER cov90 0.697", "s1 mls steep 0.0000 > 0.0000"]}, "CK": {"pass": false, "why": ["s0 SABER cov90 0.842", "s0 saber steep 0.0002 > 0.0000", "s0 lidar steep 0.0000 > 0.0000", "s0 lidev steep 0.0001 > 0.0000", "s0 mls steep 0.0004 > 0.0000", "s1 SABER cov90 0.789", "s1 saber steep 0.0001 > 0.0000", "s1 lidar steep 0.0000 > 0.0000", "s1 mls steep 0.0001 > 0.0000"]}}, "s1177": "FAIL", "pick": null}

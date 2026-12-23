@@ -1,0 +1,5 @@
+
+### X6 arms ['gx22k_tfade3_s100', 's2_gx19b_i17c_s100'] (DEV 2022-23, n = 1056)
+vario u: full -1.03%; halves 2022 -1.04% 2023 -1.01% even st -0.97% odd st -1.08%
+vario v: full -1.01%; halves 2022 -0.95% 2023 -1.08% even st -0.86% odd st -1.16%
+X6 PASS: 2/2 full-DEV wins replicate in all 4 halves

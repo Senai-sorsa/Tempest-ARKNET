@@ -1,0 +1,132 @@
+form ['b5', '~/AppData/Local/Temp/claude/s/635688087704/scratchpad/bank3.npz', '~/AppData/Local/Temp/claude/s/635688087704/scratchpad/b5_recipe.npz', 'k15f', '.25', '.75', '0']
+['case', 'station', 'lat', 'lon', 'elev', 'time_utc', 'year']
+== as it is 6 s; ln p spread check 10/12/14/16/18 km by belt [[0.88, 0.92, 1.0, 0.95, 0.76], [0.97, 0.93, 0.91, 0.89, 0.81], [0.97, 0.89, 0.87, 0.9, 0.95]] mean |1 - z| 0.094; density 5/10/12/15 [[1.13, 1.06, 0.82, 1.08], [1.06, 1.09, 1.04, 1.0], [1.14, 1.1, 1.06, 0.88]] ; steeper than 9.8 K/km above 1 km 16.86 per 1000 (balloons 1.67)
+belt 0-23.5 1000-2000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.09, 0.38]
+belt 0-23.5 2000-4000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.0, 0.0]
+belt 0-23.5 4000-8000 m: share of members kept below 8 / 9 / 9.5 K/km [0.11, 0.38, 0.8]
+belt 0-23.5 8000-12000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.35, 0.87]
+belt 0-23.5 12000-18000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.49, 0.93]
+belt 23.5-50 1000-2000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.06, 0.35]
+belt 23.5-50 2000-4000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.06, 0.59]
+belt 23.5-50 4000-8000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.28, 0.82]
+belt 23.5-50 8000-12000 m: share of members kept below 8 / 9 / 9.5 K/km [0.08, 0.56, 0.93]
+belt 23.5-50 12000-18000 m: share of members kept below 8 / 9 / 9.5 K/km [0.6, 0.89, 0.98]
+belt 50-91 1000-2000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.17, 0.45]
+belt 50-91 2000-4000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.43, 0.77]
+belt 50-91 4000-8000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.25, 0.76]
+belt 50-91 8000-12000 m: share of members kept below 8 / 9 / 9.5 K/km [0.0, 0.24, 0.81]
+belt 50-91 12000-18000 m: share of members kept below 8 / 9 / 9.5 K/km [0.86, 0.97, 0.98]
+weights half 0 belt 0 cases 90 [-0.004  0.001 -0.002  0.002 -0.003] left [-0.02 -0.09 -0.53  0.51 -0.32]
+weights half 0 belt 1 cases 206 [-0.003  0.003  0.004  0.002 -0.001] left [ 0.12  0.33  0.17  0.33 -0.45]
+weights half 0 belt 2 cases 109 [-0.006 -0.002 -0.002 -0.002  0.004] left [-0.13 -0.57 -0.69 -0.23  0.03]
+weights half 1 belt 0 cases 96 [-0.002  0.     0.002  0.     0.004] left [-0.58 -0.28  0.46 -0.11  0.63]
+weights half 1 belt 1 cases 242 [-0.004  0.002  0.004 -0.001 -0.002] left [ 0.08  0.29  0.1   0.17 -0.23]
+weights half 1 belt 2 cases 132 [-0.007 -0.002 -0.003 -0.002  0.009] left [-0.63 -0.44 -0.75 -0.08  0.71]
+belt 0-23.5 1000-2000 m: P(Ri limit < .25 / 1) [0.62, 0.62]
+belt 0-23.5 2000-4000 m: P(Ri limit < .25 / 1) [0.98, 0.98]
+belt 0-23.5 4000-8000 m: P(Ri limit < .25 / 1) [0.3, 0.3]
+belt 0-23.5 8000-12000 m: P(Ri limit < .25 / 1) [0.22, 0.22]
+belt 0-23.5 12000-18000 m: P(Ri limit < .25 / 1) [0.15, 0.15]
+belt 23.5-50 1000-2000 m: P(Ri limit < .25 / 1) [0.53, 0.53]
+belt 23.5-50 2000-4000 m: P(Ri limit < .25 / 1) [0.36, 0.36]
+belt 23.5-50 4000-8000 m: P(Ri limit < .25 / 1) [0.21, 0.21]
+belt 23.5-50 8000-12000 m: P(Ri limit < .25 / 1) [0.11, 0.11]
+belt 23.5-50 12000-18000 m: P(Ri limit < .25 / 1) [0.06, 0.06]
+belt 50-91 1000-2000 m: P(Ri limit < .25 / 1) [0.56, 0.56]
+belt 50-91 2000-4000 m: P(Ri limit < .25 / 1) [0.26, 0.26]
+belt 50-91 4000-8000 m: P(Ri limit < .25 / 1) [0.3, 0.3]
+belt 50-91 8000-12000 m: P(Ri limit < .25 / 1) [0.28, 0.28]
+belt 50-91 12000-18000 m: P(Ri limit < .25 / 1) [0.1, 0.1]
+members touched 0.77, mean |change| 0.183 K, 99 % 2.80 K
+  2000-4000 m steeper than 9.0: before 41.5 after 32.4 balloons 33.4 per 1000
+  2000-4000 m steeper than 9.5: before 28.1 after 7.0 balloons 11.1 per 1000
+  4000-8000 m steeper than 9.0: before 59.1 after 38.0 balloons 25.4 per 1000
+  4000-8000 m steeper than 9.5: before 36.3 after 4.3 balloons 7.0 per 1000
+  8000-12000 m steeper than 9.0: before 120.3 after 73.0 balloons 37.6 per 1000
+  8000-12000 m steeper than 9.5: before 81.6 after 6.4 balloons 7.3 per 1000
+  12000-18000 m steeper than 9.0: before 54.6 after 15.7 balloons 9.3 per 1000
+  12000-18000 m steeper than 9.5: before 42.3 after 1.2 balloons 1.6 per 1000
+rule 1: summed |log ratio| 12.24 -> 2.97, worse cells []
+== before 73 s; ln p spread check 10/12/14/16/18 km by belt [[0.88, 0.92, 1.0, 0.95, 0.76], [0.97, 0.93, 0.91, 0.89, 0.81], [0.97, 0.89, 0.87, 0.9, 0.95]] mean |1 - z| 0.094; density 5/10/12/15 [[1.13, 1.06, 0.82, 1.08], [1.06, 1.09, 1.04, 1.0], [1.14, 1.1, 1.06, 0.88]] ; steeper than 9.8 K/km above 1 km 16.86 per 1000 (balloons 1.67)
+== after 73 s; ln p spread check 10/12/14/16/18 km by belt [[0.88, 0.93, 0.98, 0.89, 0.71], [0.97, 0.92, 0.89, 0.85, 0.77], [0.97, 0.89, 0.87, 0.9, 0.95]] mean |1 - z| 0.109; density 5/10/12/15 [[1.13, 1.05, 0.85, 1.1], [1.07, 1.12, 1.05, 1.0], [1.14, 1.11, 1.06, 0.88]] ; steeper than 9.8 K/km above 1 km 0.00 per 1000 (balloons 1.67)
+   ln p 10-18 km              +0.03 % [-0.04,+0.10]
+   ln p 2-5 km                -0.00 % [-0.02,+0.01]
+   density 5 km               +0.00 % [-0.06,+0.07]
+   density 10 km              -0.01 % [-0.13,+0.10]
+   density 12 km              -0.02 % [-0.15,+0.12]
+   density 15 km              +0.02 % [-0.16,+0.20]
+   1 km T steps               -0.09 % [-0.14,-0.04]
+   largest 1 km T rise 5-18   -0.31 % [-0.65,-0.03]
+   T(16)-T(8)                 +0.01 % [-0.11,+0.13]
+   coldest T                  -0.02 % [-0.15,+0.09]
+   T 0-1 km                   -0.00 % [-0.01,+0.01]
+   T 1-5 km                   -0.00 % [-0.01,-0.00]
+   T 5-12 km                  +0.01 % [-0.05,+0.09]
+   T 12-18 km                 +0.05 % [+0.00,+0.12]
+   T energy                   +0.02 % [-0.01,+0.05]
+   u-v-T energy               -0.00 % [-0.04,+0.03]
+Ri shares per 1000: before, after, balloons
+  1000-2000 m Ri < 0.25: 93.3 53.5 25.1
+  1000-2000 m Ri < 1.0: 231.6 188.6 163.0
+  2000-4000 m Ri < 0.25: 38.9 17.4 10.0
+  2000-4000 m Ri < 1.0: 115.0 87.6 84.3
+  4000-8000 m Ri < 0.25: 48.3 16.2 7.0
+  4000-8000 m Ri < 1.0: 143.7 113.2 103.4
+  8000-12000 m Ri < 0.25: 98.4 28.9 10.6
+  8000-12000 m Ri < 1.0: 220.6 177.9 140.9
+  12000-18000 m Ri < 0.25: 60.1 18.6 3.1
+  12000-18000 m Ri < 1.0: 150.6 121.9 100.4
+rule 1 (Ri): summed |log ratio| 11.63 -> 5.63, worse cells []
+  link u-T belt 0-23.5 0-1000 m: before -0.04 after -0.07 balloons +0.00
+  link u-T belt 0-23.5 1000-2000 m: before +0.08 after +0.00 balloons +0.03
+  link u-T belt 0-23.5 2000-4000 m: before -0.04 after +0.00 balloons -0.03
+  link u-T belt 0-23.5 4000-8000 m: before +0.00 after +0.00 balloons +0.00
+  link u-T belt 0-23.5 8000-12000 m: before -0.03 after +0.05 balloons +0.03
+  link u-T belt 0-23.5 12000-18000 m: before +0.07 after +0.00 balloons -0.01
+  link u-T belt 23.5-50 0-1000 m: before +0.07 after +0.01 balloons +0.05
+  link u-T belt 23.5-50 1000-2000 m: before +0.12 after +0.07 balloons +0.09
+  link u-T belt 23.5-50 2000-4000 m: before -0.05 after +0.05 balloons -0.07
+  link u-T belt 23.5-50 4000-8000 m: before -0.03 after +0.04 balloons -0.01
+  link u-T belt 23.5-50 8000-12000 m: before +0.11 after +0.09 balloons +0.09
+  link u-T belt 23.5-50 12000-18000 m: before +0.03 after -0.01 balloons -0.09
+  link u-T belt 50-91 0-1000 m: before +0.06 after -0.12 balloons -0.08
+  link u-T belt 50-91 1000-2000 m: before +0.08 after -0.06 balloons -0.07
+  link u-T belt 50-91 2000-4000 m: before +0.00 after -0.05 balloons -0.01
+  link u-T belt 50-91 4000-8000 m: before +0.06 after -0.02 balloons +0.13
+  link u-T belt 50-91 8000-12000 m: before +0.04 after +0.01 balloons +0.17
+  link u-T belt 50-91 12000-18000 m: before -0.03 after +0.00 balloons +0.03
+  link v-T belt 0-23.5 0-1000 m: before +0.07 after +0.01 balloons -0.04
+  link v-T belt 0-23.5 1000-2000 m: before -0.06 after +0.00 balloons +0.04
+  link v-T belt 0-23.5 2000-4000 m: before -0.04 after -0.01 balloons -0.01
+  link v-T belt 0-23.5 4000-8000 m: before +0.00 after -0.01 balloons +0.03
+  link v-T belt 0-23.5 8000-12000 m: before +0.00 after -0.00 balloons -0.05
+  link v-T belt 0-23.5 12000-18000 m: before +0.04 after +0.00 balloons -0.07
+  link v-T belt 23.5-50 0-1000 m: before +0.09 after -0.00 balloons +0.05
+  link v-T belt 23.5-50 1000-2000 m: before +0.05 after +0.01 balloons -0.06
+  link v-T belt 23.5-50 2000-4000 m: before +0.03 after +0.00 balloons -0.06
+  link v-T belt 23.5-50 4000-8000 m: before +0.02 after +0.01 balloons -0.05
+  link v-T belt 23.5-50 8000-12000 m: before +0.01 after +0.00 balloons +0.04
+  link v-T belt 23.5-50 12000-18000 m: before +0.04 after +0.00 balloons +0.06
+  link v-T belt 50-91 0-1000 m: before +0.12 after -0.01 balloons +0.19
+  link v-T belt 50-91 1000-2000 m: before +0.11 after -0.05 balloons +0.10
+  link v-T belt 50-91 2000-4000 m: before +0.13 after -0.02 balloons +0.10
+  link v-T belt 50-91 4000-8000 m: before +0.03 after -0.01 balloons +0.08
+  link v-T belt 50-91 8000-12000 m: before +0.02 after -0.01 balloons -0.03
+  link v-T belt 50-91 12000-18000 m: before +0.07 after -0.00 balloons +0.13
+rule 3: mean |link error| 0.057 -> 0.061
+  ground link 10 m speed / T gain to 300 m     belt 0: before -0.07 after -0.40 balloons -0.12
+  ground link 10 m speed / T gain to 300 m     belt 1: before -0.06 after -0.33 balloons -0.41
+  ground link 10 m speed / T gain to 300 m     belt 2: before -0.05 after -0.67 balloons -0.27
+  ground link wind change / T gain 10-300 m    belt 0: before +0.10 after +0.06 balloons +0.17
+  ground link wind change / T gain 10-300 m    belt 1: before +0.11 after +0.27 balloons -0.05
+  ground link wind change / T gain 10-300 m    belt 2: before +0.13 after -0.45 balloons +0.13
+  ground link wind change / T gain 300-1000 m  belt 0: before +0.08 after -0.03 balloons +0.04
+  ground link wind change / T gain 300-1000 m  belt 1: before +0.12 after +0.46 balloons +0.36
+  ground link wind change / T gain 300-1000 m  belt 2: before +0.07 after -0.56 balloons +0.10
+  ground link 10 m speed / T gain 1-3 km       belt 0: before +0.07 after +0.21 balloons +0.02
+  ground link 10 m speed / T gain 1-3 km       belt 1: before +0.05 after +0.25 balloons -0.00
+  ground link 10 m speed / T gain 1-3 km       belt 2: before +0.09 after -0.25 balloons -0.08
+  ground link 10 m speed / 10 m T              belt 0: before +0.04 after +0.18 balloons +0.01
+  ground link 10 m speed / 10 m T              belt 1: before +0.01 after -0.18 balloons +0.14
+  ground link 10 m speed / 10 m T              belt 2: before -0.03 after +0.61 balloons +0.29
+near-ground |link error| 0.128 -> 0.268, largest single rise +0.629; x9 rule FAIL ; halved FAIL

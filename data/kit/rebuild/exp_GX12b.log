@@ -1,0 +1,21 @@
+selftest ok
+PIREPs 2022-23 with an icing statement: 297308 (0.63 icing)
+matched to a 00/12 UTC sounding: 21722 at 102 stations (0.63 icing)
+
+all   n  21722  proxy PSS +0.236 [+0.186,+0.268] (POD 0.44 POFD 0.21)  T-only PSS +0.270  diff -0.034 [-0.084,-0.002]
+2022  n   9913  proxy PSS +0.250 [+0.195,+0.281] (POD 0.45 POFD 0.20)  T-only PSS +0.265  diff -0.015 [-0.068,+0.015]
+2023  n  11809  proxy PSS +0.224 [+0.175,+0.266] (POD 0.43 POFD 0.21)  T-only PSS +0.274  diff -0.050 [-0.102,-0.006]
+
+report only (not tuned, DEV): proxy PSS by RH threshold
+  rh_ice 70: PSS +0.339
+  rh_ice 80: PSS +0.295
+  rh_ice 85: PSS +0.236
+  rh_ice 90: PSS +0.162
+  rh_ice 95: PSS +0.094
+  rh_ice 98: PSS +0.045
+
+report only: proxy PSS by height band (m above site)
+  300-1500: n  6329  proxy +0.354  T-only +0.373
+  1500-3000: n  5683  proxy +0.227  T-only +0.296
+  3000-5000: n  5475  proxy +0.225  T-only +0.143
+  5000-9000: n  4235  proxy +0.202  T-only +0.255
