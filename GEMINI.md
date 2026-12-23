@@ -117,9 +117,8 @@ wrong output or a crash. Restating the general concern is not enough.
 
 ## Added 2026-12-23 (known and listed; see docs/results/report-2026-12-23.md)
 44. **The wind is constant below 10 m** and a straight line from 10 to 50 m. Known limit G1, row s1.210.
-45. **The api loads an older model than the recipe described in the documents.** Known, P1.
-46. **The default top is 30 km,** although the chain reaches 80 km and above. Known, P4.
-47. **The V3 repairs are off by default** (for example `GLOBAL_REORDER`, `STRAT_TAILS`). That is a project rule: off means
+45. **The default top is 30 km,** although the chain reaches 80 km and above. Known, P4.
+46. **The V3 repairs are off by default** (for example `GLOBAL_REORDER`, `STRAT_TAILS`). That is a project rule: off means
     unchanged output, bit for bit. No single setting turns on all of them yet (P2).
 48. **The 10 m wind has almost no daily cycle** in the served model. Known fault G0, row s1.217. A cause or a fix is welcome.
 

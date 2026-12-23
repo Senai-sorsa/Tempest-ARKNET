@@ -1,5 +1,0 @@
-_b1a --conv 64
-_f1a --tail-weight 0.5
-_f1b --tail-weight 1.0
-_a2b --clim results/MF_global/clim_1deg_le2015.npz --lead-gate --gate-noclim --col-weight T:1000-18000:2
-_a2c --clim results/MF_global/clim_1deg_le2015.npz --lead-gate --gate-noclim --lr 3e-4

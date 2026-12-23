@@ -1,1 +1,0 @@
-_b1a_s1 --conv 64 --seed 1

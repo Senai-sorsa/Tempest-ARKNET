@@ -1,1 +1,0 @@
-_c1d_s1 --init results/MF_global/dp6_A.pt --freeze 1 --lr 3e-4 --seed 1

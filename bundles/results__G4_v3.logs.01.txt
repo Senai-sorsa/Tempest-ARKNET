@@ -1,7 +1,0 @@
-##### FILE: results/G4_v3/run.log
-2026-11-29 09:51:03 [G4_v3] BUILD_ONLY: data and model-free steps done, stopping before training (CPU node, no GPU SU)
-2026-11-29 09:51:06 [G4_v3] ONLY: [koppen:4 cont:6 cont:7 cont:1 block:0] done, stopping
-2026-11-29 09:51:17 [G4_v3] BUILD_ONLY: data and model-free steps done, stopping before training (CPU node, no GPU SU)
-2026-11-29 17:27:17 [G4_v3] G4 finished for generator_global_v3 seeds [0 100]; G5 packs results/G4_v3/pool_generator_global_v3_s0.pt; return results/G4 as in docs/global/RESULTS_FORMAT.md
-2026-11-29 17:27:34 [G4_v3] G4 finished for generator_global_v3 seeds [0 100]; G5 packs results/G4_v3/pool_generator_global_v3_s0.pt; return results/G4 as in docs/global/RESULTS_FORMAT.md
-

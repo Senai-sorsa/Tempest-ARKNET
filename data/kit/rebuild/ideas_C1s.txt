@@ -1,1 +1,0 @@
-_c1c_s1 --init results/MF_global/dp6_A.pt --lr 3e-4 --seed 1

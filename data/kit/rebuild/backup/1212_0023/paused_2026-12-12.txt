@@ -1,8 +1,0 @@
-suspend 23632 ok
-suspend 42336 ok
-suspend 4756 ok
-suspend 12336 ok
-Paused on user request (2026-12-12 ~00:2x). Nothing killed; jobs resume where they stopped.
-Resume: kill -CONT 1901 1242 1029  (bash queues: run_fc_H3, run_mf_retrain_g85, run_mf_stage2)
-        python: ntdll.NtResumeProcess on winpids 23632 (card h3a_s0), 42336 (mfr_conv64_s0 train), 4756 (I12b4r), 12336 (BUFR extract)
-A reboot loses all of them: then rerun the unfinished steps with new tags.

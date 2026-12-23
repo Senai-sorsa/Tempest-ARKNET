@@ -1,5 +1,7 @@
 # Data guide (gemini-research branch)
 
+**Slimmed on 2026-12-23 to about 40 MiB** so that a sandbox can sync it. Left out, although text below may still name them: `bundles/`, data files under `data/kit/`, `results/realism/`, `results/MF_global/`, `flight_sim_trial/`, the `.npz` files under `docs/ideas/`, `docs/results/evidence/ledger.jsonl`, and in `data/condensed/` the files `dev_ensemble_summary.npz`, `b5_ensemble_summary.npz`, `t40_ensemble_summary.npz`, `training_curves.csv`, `results_latest.csv.gz`. If you need one, say so and it can be attached to the chat. Code that loads them will not run here.
+
 This branch is kept under 100 MB and 5,000 files. The large arrays (full 100-member ensembles, satellite tables, the full score log) are replaced by small summaries in `data/condensed/`. Truth files, case lists, code, logs and research notes are here in full (logs are packed in `bundles/`).
 
 **Heights of the 0-18 km benches (44, m above ground):** 10, 50, 100, 150, 200, 300, 500, 750, 1000, 1250, 1500, then every 500 m from 2000 to 18000.
@@ -84,13 +86,11 @@ for f in glob.glob("bundles/*.txt"):
 ```python
 import numpy as np
 t = np.load("data/kit/rebuild/dev_truth.npz")
-s = np.load("data/condensed/dev_ensemble_summary.npz")
-assert (t["case"] == s["case"]).all()
-f = lambda k: np.where(s[k] == -32768, np.nan, s[k] / 100.0)      # unpack
-a, b = f("recipe_a_T_crps"), f("clim_T_crps")
-ok = np.isfinite(a) & np.isfinite(b)                              # same cases on both sides
-print(np.where(ok, a, 0).sum(0) / np.where(ok, b, 0).sum(0))      # by height, below 1 = better than climatology
-error = t["T"] - f("recipe_a_T_mean")                             # (case, height)
+s = np.load("data/condensed/dev_recipe_a_members20.npz")
+row = {c: i for i, c in enumerate(t["case"])}
+truth = t["T"][[row[c] for c in s["case"]]]                        # (case, height), same order as the members
+m = np.where(s["T"] == -32768, np.nan, s["T"] / 100.0)             # (case, member, height)
+print(np.nanmean(m.mean(1) - truth, axis=0))                       # mean T error by height
 ```
 
 ## Left out on purpose

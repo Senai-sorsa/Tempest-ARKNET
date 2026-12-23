@@ -1,4 +1,0 @@
-_c1a --init results/MF_global/dp6_A.pt --lr 1e-4
-_c1b --init results/MF_global/dp6_A.pt --freeze 2 --lr 1e-3
-_c1c --init results/MF_global/dp6_A.pt --lr 3e-4
-_c1d --init results/MF_global/dp6_A.pt --freeze 1 --lr 3e-4

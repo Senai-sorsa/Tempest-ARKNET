@@ -1,9 +1,0 @@
-ERA|f1a_era_c9108t05_s1|f1a_era_c9108t05|--train 1991 2008 --check 2009 2010 --dropout 0.1 --t-from 2005 --seed 1
-ERA|f1a_era_d9108t05uv60_s1|f1a_era_c9108t05_s1|--train 1991 2008 --check 2009 2010 --dropout 0.1 --t-from 2005 --t-from-uv-above 60000 --seed 1
-ERA|f1a_era_e9108t05uv55|f1a_era_d9108t05uv60|--train 1991 2008 --check 2009 2010 --dropout 0.1 --t-from 2005 --t-from-uv-above 55000
-S23|f1a_s23_b|f1a_s23_b|--train 1991 2019 --check 2020 2021 --dropout 0.1
-S23|f1a_s23_c|f1a_s23_b|--train 1991 2019 --check 2020 2021 --dropout 0.1 --t-from 2005
-S23|f1a_s23_d|f1a_s23_c|--train 1991 2019 --check 2020 2021 --dropout 0.1 --t-from 2005 --t-from-uv-above 60000
-S23|f1a_s23_c_s1|f1a_s23_b|--train 1991 2019 --check 2020 2021 --dropout 0.1 --t-from 2005 --seed 1
-S23|f1a_s23_e_lst|f1a_s23_d|--train 1991 2019 --check 2020 2021 --dropout 0.1 --t-from 2005 --t-from-uv-above 60000 --time-feat lst
-S23|f1a_s23_e_lst_s1|f1a_s23_d|--train 1991 2019 --check 2020 2021 --dropout 0.1 --t-from 2005 --t-from-uv-above 60000 --time-feat lst --seed 1

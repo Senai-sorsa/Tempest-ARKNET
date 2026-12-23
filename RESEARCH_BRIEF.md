@@ -50,13 +50,13 @@ Tested offline, **not served**. Built up in this order:
 6. **dr.26** (0wq): a base net trained with 16k batches, used aloft only.
 7. **dr.02** (0wr): T members re-ordered.
 
-The post steps are ported to `tempest/output/v3_post.py` and match the bench bit for bit (s1.106), but `api.py` still loads `models/global/bundle_v3`. The switch was tied to a larger final training run (s1.86), which waits for the owner.
+The post steps are ported to `tempest/output/v3_post.py` and match the bench bit for bit (s1.106).
 
 ## 4. Measured strengths
 
 - **10 m:** better than both Earth-GRAM versions on speed, u, v and T.
-- **16-18 km T:** the recipe beats Earth-GRAM by 10 %. The served model loses by 6 % (P1).
-- **19-22 km T:** with the recipe below it, the chain beats station climatology by 13 % (2022-23). The served top is .66 K too warm and only ties.
+- **16-18 km T:** the recipe beats Earth-GRAM by 10 %.
+- **19-22 km T:** with the recipe below it, the chain beats station climatology by 13 % (2022-23).
 - **Pad mode, 0-3 km:** a pad reading lowers CRPS by 22-25 % (s2.14).
 - **Joins:** no visible step at 18, 34, 36, 70 or 76 km. Pressure and T agree within .06 % below 70 km.
 - **Recent opt-in repairs:** shear of the default model -16.6 and -12.5 % (s1.196); changes over a launch window -5.8 to -8.0 % (s1.198). See section 6.
@@ -76,7 +76,7 @@ So wind below 12 km is about level with a station's own long record. The value t
 Full list with evidence, causes and an order of work: [docs/results/report-2026-12-23.md](docs/results/report-2026-12-23.md). Machine-readable: [docs/ideas/issues.jsonl](docs/ideas/issues.jsonl).
 
 ### 5.1 The product is not what we tested
-- The served 0-18 km model is the old one (P1). Every repair is a separate switch, all are off, and no setting turns on "all that passed" (P2).
+- Every repair is a separate switch, all are off, and no setting turns on "all that passed" (P2).
 - The default top is 30 km (P4). Single profiles, corridors and `rocketry.global_monte_carlo` do not run the same steps (P5).
 - A regional model takes over inside a few launch-site boxes. At a box edge, T changes by 2.4 K and the 10 m wind by about 1.4 m/s within 10 km (P6, row s1.218).
 

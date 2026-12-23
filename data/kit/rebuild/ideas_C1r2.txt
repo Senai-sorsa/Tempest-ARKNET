@@ -1,2 +1,0 @@
-_c1e --init results/MF_global/dp6_A.pt --lr 5e-4
-_c1f --init results/MF_global/dp6_A.pt --lr 2e-4

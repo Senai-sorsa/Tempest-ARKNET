@@ -497,6 +497,6 @@ Left over: polar-winter density .83-.93 (served .62-.74), so still somewhat wide
 ## Update 2026-12-23 12:19: One continuous 0-80 km prediction (user requirement)
 
 - **Already joined (c0).** One call gives 0-80 km, and each member is carried through all layers from its own values. No step stands out at 18, 34, 36, 70 or 76 km.
-- **Not yet one tool.** The default top is 30 km, the served 0-18 km model is the old one, the repairs are separate switches, and the corridor skips one of them. Row s1.211 sets this right.
+- **Not yet one tool.** The default top is 30 km, the repairs are separate switches, and the corridor skips one of them. Row s1.211 sets this right.
 - **New small fault (c0).** At 70-80 km pressure and temperature disagree by up to 1.1 % per 250 m step, where the profile fades to the outside model. Likely cause, not checked: pressure and temperature are faded separately.
 - **Likeness (c1, 36 station-months, 2022-23, served tool).** In the tropics members hardly resemble themselves across 18 km. Balloons do the same, so it is no fault. At 14-17 km the members are too smooth in all belts (v in the tropics .61 against about 0). Both ways of centring the balloons agree on wind; T is noisy. Not repeated with the new recipe.

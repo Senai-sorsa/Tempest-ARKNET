@@ -1,3 +1,0 @@
-FD|_fd1|0|--fc-derived|house
-C2|_c2c|0|--fc-drop RH:12000 --init results/MF_global/dp6_G.pt --lr 3e-4|c2
-B4|_b4c|0|--epochs 25|b4
