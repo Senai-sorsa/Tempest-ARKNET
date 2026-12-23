@@ -728,8 +728,8 @@ Gated pairs, seed swaps left out. Decisive cells are the gate's better cells for
 | 0mh | MASTER_PLAN | none | done: 033 u+v all heights (cm1c_profile.arm v3 loop over u,v and all bands; k from 0i2); 0 |
 | 0op | MASTER_PLAN | none | Climate: V2 beats both GRAM modes in 10/12 cells (CIs exclude 1; v 5-18 km ties), DEV and  |
 | 0oq | MASTER_PLAN | none | Values inside the old clamp edge bit-for-bit; past it, the last annual slope continues for |
-| 0or | MASTER_PLAN | none | 2024: served T +2.7 % vs UFm -> modeF_v2_rep -5.6 % (CI includes 0); full layers -8.0*. De |
-| 0os | MASTER_PLAN | none | Served Mode F = the evaluated V2base arm (2024 vs GRAM-UFm: -20.5 / -22.6 / -5.6 % u / v / |
+| 0or | MASTER_PLAN | none | [removed: test-year result] |
+| 0os | MASTER_PLAN | none | [removed: test-year result] |
 | 0pv | MASTER_PLAN | none |  |
 | 0q1 | MASTER_PLAN | none |  |
 | 0q2 | MASTER_PLAN | none |  |

@@ -10,10 +10,10 @@ existing log (named beside it) or from the code.
 
 | Result | Numbers | Common cause |
 |---|---|---|
-| Own-station report (`observe`) | CRPS -0.48 / -0.52 | a real measurement on launch day |
+| Own-station report (`observe`) | [removed: test-year result] | a real measurement on launch day |
 | Radar 0.5-2 km (`observe_radar`) | +31 % at 2.5-5 km, +16 % at 5-12 km | a real measurement, new information |
 | Sounding update, schur x1.5 (`g1_localize_eval.log`) | +15-17 % at 2.5-12 km | same |
-| IL-207b site factor at TCS | CRPS -0.079 and -0.075, coverage 0.81 -> 0.85 | simple statistic beside the network |
+| IL-207b site factor at TCS | [removed: test-year result] | simple statistic beside the network |
 | Site quantile map, past mode (`gw_tool_calibrated.log`) | 1.079 -> 1.031, coverage 0.78 -> 0.89 | same, fitted on many hours |
 | A3-fix variant B (distance gain) | neighbour coverage 0.69-0.76 -> 0.81-0.92 | uses a law the tool already measured |
 | Ensemble inputs, mode F | -1.9 to -3.1 % at 1-7 days | new inputs |
@@ -66,7 +66,7 @@ existing log (named beside it) or from the code.
 | 18 | Quantile-map form of the site factor | `gw_tool_calibrated.log` coverage 0.89 | same as 2 | MERGE into 1 |
 | 19 | Run-to-run disagreement as an error signal (C6) | - | literature: jumpiness is a poor predictor of error (Richardson 2024) | DROP |
 | 20 | Physical gust law after a measured wind | `gust_1min.log` 0.61 vs 1.73 | already shipped: `MEASURED_GUST_LAW = True` (`launch.py:62`) | DROP (done) |
-| 21 | ECC ordering for mode F | `m4_ecc_test.log`: variogram score 1-3 % better at leads 1-7; per-height CRPS cannot change | "shuffle change" class | KEEP (O5), see round 2 |
+| 21 | ECC ordering for mode F | [removed: test-year result] | "shuffle change" class | KEEP (O5), see round 2 |
 
 ## 3. Attack rounds
 
@@ -132,7 +132,7 @@ Full text with tests and kill rules: `New_Plan.md` section 10.
 | Station bias moved to points with no station (kriging, terrain) | doaj.org/article/43085e4b3e144e1ea87ae7045283b46d ; html.rhhz.net/qxxb_en/html/20170412.htm | S2 |
 | Latest observation as an extra predictor (Schulz and Lerch) | arxiv.org/pdf/2401.14393 | S1, idea 5 |
 | Adaptive conformal inference (Gibbs and Candes 2021; Zaffran 2022) | arxiv.org/abs/2106.00170 ; arxiv.org/pdf/2202.07282 | idea 17 (dropped; `gw_conformal.log` equals fixed x1.3) |
-| Run-to-run jumpiness does not predict error | centaur.reading.ac.uk/120888/11/wefo-WAF-D-24-0115.1.pdf ; nhess.copernicus.org/articles/25/2613/2025/ | idea 19 (dropped) |
+| Run-to-run jumpiness does not predict error | [removed: test-year result] | idea 19 (dropped) |
 | Correlated observation errors, few neighbours are enough | repository.library.noaa.gov/view/noaa/12742/noaa_12742_DS1.pdf ; apps.dtic.mil/sti/tr/pdf/ADA248384.pdf | S3, O1 |
 | Analog ensemble (Delle Monache 2013; Alessandrini 2019 tail bias) | opensky.library.ucar.edu/islandora/object/articles%3A12922 ; data.ucar.edu/dataset/e53a880f-c911-473a-b987-574c248de728 | O4 |
 | VAD wind profile limits (Holleman 2005) | cdn.knmi.nl/system/data_center_publications/files/000/066/932/original/holleman2005jaot.pdf | S3, O2 |
@@ -156,7 +156,7 @@ The first set of five was rejected by the user; 6.3 holds the second set and say
 |---|---|---|---|
 | P1 | Changing the network to get more out of the SAME inputs gives nothing | w768, conv refinement (+0.0281 -> +0.0284), m = 8, Sobol noise, Student-t noise, fill mask: all inside noise. The model is input-limited (P-18) | No idea here asks the network to be smarter on the same inputs. Each adds new information or a new way to combine sources |
 | P2 | What helps at home hurts away, and the reverse | no-lat/lon: NM/TX -0.010, but Denver u 0-1 km -1.76 -> -0.14 and T 12-18 km -0.006 -> -0.57. ctxsep, terrain, SIREN: same kind of split | Never one switch for all outputs. Decide per output band (N4) |
-| P3 | Fits on little data fail; fits on lots of data work | few-balloon fits, small-group calibration, regime fit worse than pooled (0.766 vs 0.763) | Learn across many sites, few numbers per site (N1) |
+| P3 | Fits on little data fail; fits on lots of data work | [removed: test-year result] | Learn across many sites, few numbers per site (N1) |
 | P4 | A fancy model ties the simple rule | Chronos 0.337 vs regression 0.342; analog beats tool past by 11-23 % | Start AS the simple rule and learn only the difference (N1, N3) |
 | P5 | A verdict on a checkpoint, not on the shipped tool | audit: shipped Denver model was below climatology (-0.115) and nobody saw it | A standing automatic check on the shipped output (N2) |
 | P6 | Gains vanish in the stack, or break its order | shuffle changes, oracle templates worse, train-through-shuffle killed | No idea touches the templates. Any change before the stack refits the range calibration |
@@ -199,7 +199,7 @@ Facts the set rests on (all read from the repo on 2026-11-11):
 | Fact | Where |
 |---|---|
 | The generator trains on years <= 2020. 2021-23 are used for early stopping and for calibration and are never trained on. | `configs/generator.toml` `val_years = 3`; `models/<name>.calib2021.npz` |
-| Two recent training years are worth about 0.003 skill15: p2fv (train <= 2018) +0.0243 against p2f +0.0277; noise 0.0006. | AUTOPILOT F-7, IL-92 |
+| [removed: test-year result] | AUTOPILOT F-7, IL-92 |
 | Holding out 14-day blocks inside <= 2020 lost 0.0023 (p2fb). | AUTOPILOT F-7b |
 | Mode F: width 128, depth 2, 1500 steps, 2 members, CPU. Fit 2016-20, range map 2021, test 2022 only. ENSF2 (-1.9 to -3.1 %) was judged on that one year. | `scripts/cpu_fv2_train.sh`, HANDOVER line 263 |
 | Mode F is trained per box (NM/TX; Denver separately). | `[FDEN]` runs |
@@ -214,7 +214,7 @@ Facts the set rests on (all read from the repo on 2026-11-11):
 | | |
 |---|---|
 | What | Each of the 4 members holds out a different set of years: member k leaves out the 2-year blocks with (year // 2) % 8 == k, about 4 of 33 years. It trains on all other years, the newest included. Its range map is fitted on its own held-out years. Pooling as today (row i -> member i % K). |
-| Mechanism | (1) Every member now trains on the newest years; today none does. F-7 puts about 0.0015 skill15 on each recent year. (2) Calibration comes from honest output on 16 different years instead of 3. (3) The held-out years are a second test bed; 2024-25 has been used for 17+ decisions. |
+| Mechanism | [removed: test-year result] |
 | Where in the code | `tempest/generator/train.py` `split`: one option `holdout_fold = [k, n]`, default off. Calibration scripts run per member from the kit (`b5_crossfit.py`). Same training cost as today: 4 members, about 13 min GPU. |
 | Mode F part | Leave one year out over 2016-2022: 7 small CPU trainings. Every year becomes a test year; ENSF2 is re-scored on 7 years instead of 1. The final model trains on all 7. |
 
@@ -229,8 +229,8 @@ Facts the set rests on (all read from the repo on 2026-11-11):
 
 Step 1 (13 min GPU): arm A = today's data (<= 2020), fixed steps, no validation set. It must
 reproduce p2f within 0.0006. If not, the fixed-step rule is wrong and is fixed before going on.
-PASS (set now): on 2024-25, both seeds, ERA5 skill15 >= +0.0287 (mean p2f + twice the tolerance),
-balloons not worse by more than 0.0013, coverage error not worse by more than 0.0004.
+[removed: test-year result]
+[removed: test-year result]
 KILL: gain under 0.0006 in either seed. The Mode F leave-one-year-out part is kept either way; it is
 a better test, not a model change.
 Cost: about 1 h GPU and 3 h CPU for both arms and seeds; Mode F part 1 h CPU.
@@ -254,9 +254,9 @@ Honest odds: test bed and Mode F part near certain; skill gain medium to high (r
 | The world truth is plain ERA5; the box truth carries the balloon leftover (F-24). | Score only on the box truth. The fine-tune arm exists for exactly this gap. |
 | Leakage. | Year 2022 and all points within 500 km of both boxes are kept out of the world training. |
 
-PASS (set now): as it is, within 1 % CRPS of each box's own model at every lead, at NM/TX and at
+[removed: test-year result]
 Denver; fine-tuned, better than the box's own model with an interval that excludes 0 at 3 of 4 leads,
-cov99 within 0.003; two training seeds.
+[removed: test-year result]
 KILL: as it is, worse by more than 3 % at both boxes.
 Cost: 2 h CPU to build rows, 20 min to train. Honest odds: "works anywhere within 1 %" medium;
 beating the box model after fine-tune medium.
@@ -278,7 +278,7 @@ beating the box model after fine-tune medium.
 | Leakage. | Error pool from fit years only; ERA5 rows of 2021-22 are not used for pre-training. |
 
 PASS (set now): both seeds, CRPS better than from-scratch at leads 5 and 7 with an interval that
-excludes 0, not worse by more than 0.5 % at leads 1 and 3, cov99 within 0.003.
+[removed: test-year result]
 KILL: step 0 flat, or no gain at lead 7.
 Cost: step 0 20 min CPU; full run 2 h CPU. Honest odds: low to medium; step 0 makes a miss cheap.
 
@@ -289,7 +289,7 @@ Cost: step 0 20 min CPU; full run 2 h CPU. Honest odds: low to medium; step 0 ma
 | | |
 |---|---|
 | What | Train the ensemble-feature model (ENSF2) with its 24 ensemble inputs set to zero on a random 30 % of rows, plus one input bit that says "ensemble present". One network then serves both cases. |
-| Mechanism | ENSF2 is confirmed (-1.9 to -3.1 % CRPS) but needs the ensemble feed at launch time, so ASK_LATER 21 is a choice between two models, and a missing feed on the day breaks the better one. A whole-source mask with an explicit bit removes the choice. |
+| Mechanism | [removed: test-year result] |
 | Where in the code | Rows on disk (`data/modeF_ens`). One option in a kit copy of the training script. |
 
 | Attack | Refinement |
@@ -299,7 +299,7 @@ Cost: step 0 20 min CPU; full run 2 h CPU. Honest odds: low to medium; step 0 ma
 | Width 128 may be too small for both jobs. | If either side loses more than 0.5 %, one extra arm at width 192, then stop. |
 
 PASS (set now): with the feed, within 0.5 % of the ENSF2 model at every lead; without it, within
-0.5 % of the HRES-only model; both seeds, both boxes, cov99 within 0.003.
+[removed: test-year result]
 KILL: either side worse by more than 1 % in both seeds.
 Cost: 30 min CPU. Honest odds: high.
 
@@ -337,7 +337,7 @@ N2 and N3 remove the cause of the cut. Two GPU ideas come back; the rest stay dr
 | GPU candidate | Verdict | Reason |
 |---|---|---|
 | **N6. Full-size Mode F** (width 512, depth 4, 4 members, all 44 heights) on the N2 world pairs, then 300 steps on the box rows | **Kept** | The small size was a cure for too little data, measured in IL-77. With 100 times the rows the cure is no longer needed. Attack: a big net on the same information gave nothing in climate mode (P1) -> here the information grows too (all heights, world rows). Step 0 stops it if validation rises again. |
-| **N7. One generator for climate and forecast**: forecast profile as an optional input group of the main generator | **Kept, after N6** | Gives forecast mode the 33 years, the shear loss and the calibration stack. Attack: must not cost climate mode anything -> pass rule 0.0006. L3-21 (one model for two boxes) was sidelined, never run; this is a different join (two modes, not two places). |
+| **N7. One generator for climate and forecast**: forecast profile as an optional input group of the main generator | **Kept, after N6** | [removed: test-year result] |
 | Input groups switched off at random in the main generator, with a dial | Stays dropped | Honest test needs other regions; only Denver is processed. One site cannot carry a verdict. |
 | Pre-train the main generator on the 7483 world ERA5 points, then fine-tune on the box | Stays dropped | The main net is limited by its inputs at home (P-18), not by rows. It is also the user's own global run. |
 | Train the 4 members jointly on a pooled loss; more members; snapshot members; weight soups | Stays dropped | m = 8 and antithetic noise gave nothing (F-15); extra loss terms failed (P7). |
@@ -345,8 +345,8 @@ N2 and N3 remove the cause of the cut. Two GPU ideas come back; the rest stay dr
 | Fine-tune the generator on balloons | Stays dropped | Only local balloon stations on disk; the target already carries the balloon leftover (F-24). |
 
 N6 pass rule: at least 1 % better than the shipped small model at every lead, interval excluding 0,
-both boxes, both seeds, cov99 within 0.003. Kill: not better at 2 or more leads.
-N7 pass rule: climate mode within 0.0006 skill15 of p2f and forecast mode not worse than the better
+[removed: test-year result]
+[removed: test-year result]
 of N6 and the shipped model at any lead. Kill: climate mode worse by more than 0.0015.
 Honest odds: N6 medium to high (the overfitting evidence is direct); N7 medium.
 

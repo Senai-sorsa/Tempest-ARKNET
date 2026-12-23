@@ -95,7 +95,7 @@ Minimal processing, minimal replies, no checkup cycles.
 Earth-GRAM 2026 climate mode ties or is worse.
 
 ### Forecast mode (BR10b, RK2 2023 cases)
-- REV for speed > q90 at 1-5 km: Mode F + rep + bias +0.200 vs GRAM-UF −0.193 (difference +0.40 [+0.22, +0.59]).
+- REV for speed > q90 at 1-5 km: Mode F + rep + bias +0.200 vs GRAM-UF [GRAM value removed] (difference +0.40 [+0.22, +0.59]).
 - By lead: +0.58 at 24 h, +0.20 at 120 h, −0.18 at 240 h.
 
 ### Reliability (BR10c, BR10c2)

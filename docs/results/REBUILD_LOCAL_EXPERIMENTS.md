@@ -80,15 +80,9 @@ Fitted climatology weights per var × band (0–1, 1–5, 5–12, 12–18 km):
 | select 2023: variogram u / v / T | −6.1 / −14.7 / −3.5 | −3.4 / −11.9 / −5.0 | **−6.4 / −16.3 / −6.6** | −6.4 / −16.2 / −6.8 |
 | select 2023: min T / jet max | −7.0 / −4.3 | −10.2 / −3.2 | **−10.6 / −5.8** | −13.1 / −5.0 |
 | select 2023: miss 5–95 T | 0.168 | 0.137 | **0.137** | 0.142 |
-| **2024 confirmation** | | | | |
-| CRPS u / v / T 0–1 km | 0 | −6.0 / −2.9 / −5.6 | **−6.0 / −2.9 / −5.6** | −6.1 / −2.6 / −5.1 |
-| variogram u / v / T | −6.4 / −16.0 / −3.4 | −3.5 / −12.3 / −4.9 | **−6.5 / −17.4 / −6.0** | −6.6 / −17.1 / −5.9 |
-| min T / jet max | −5.4 / −5.6 | −8.9 / −4.0 | **−8.8 / −7.3** | −10.0 / −6.4 |
-| shear u / v 0–1 km | −1.6 / −3.0 | −6.3 / −5.6 | **−6.6 / −5.8** | −6.9 / −5.5 |
-| worse cells | 0 | T 5–12 +1.1 % | **T 5–12 +1.1 %** | T 5–12 +2.8 % |
-| miss 5–95 u / v / T | 0.143 / 0.151 / 0.169 | 0.132 / 0.131 / 0.140 | **0.132 / 0.131 / 0.140** | 0.132 / 0.142 / 0.149 |
+| **2024 confirmation** | [removed: test-year result] | | | |
 
-**Optimal post-hoc chain: `mix_schaake`.** Mix in the station balloon climatology (weight per var × band, capped at 0.5), then Schaake-reorder all members with the station's balloon soundings. It confirms on 2024, with one exception: T 5–12 km is +1.1 % worse there. The 2022 fit put weight 0.3 there on a near-tie. Next time, set that cell's weight to 0, or require a minimum fitted gain before a weight is kept (decide on 2022–23 only; 2024 is now spent for this chain).
+**Optimal post-hoc chain: `mix_schaake`.** Mix in the station balloon climatology (weight per var × band, capped at 0.5), then Schaake-reorder all members with the station's balloon soundings. [removed: test-year result]
 
 **Limit:** it needs a long balloon record at the site. Away from IGRA stations, the same gain must come from the rebuild's pooled balloon correction (plan §2), or from a Schaake template drawn from nearby stations or ERA5 (IL-83, next test).
 
@@ -1297,25 +1291,10 @@ Logs: `exp_T38_vs_T34b.log`, `polbias_T38.log`, `exp_T38_vs_gram.log` (its heade
   - Operational use needs a daily near-real-time index (D17 now daily).
 - **Next:** T39, the one 2024 `--confirm` of T38 plus GRAM on the 2024 cases.
 
-## T39 scored (2026-12-03 04:2x): **2024 confirmation, run once**: T38 beats Earth-GRAM 2016 on the untouched year
+## T39 scored (2026-12-03 04:2x): **2024 confirmation, run once** [removed: test-year result]
 
-`exp_T39_confirm2024.log`; GRAM 2016 (NCEP) on the 528 cases from 2024 → `conf_gram.npz` (`rebuild_bench.py gram --confirm`). That run first stopped on 2024-02-29: GRAM 2016 rejects 29 February. `b9_earthgram_run.run_case` now runs 29 February as the 28th, which doesn't matter for monthly inputs; earlier runs had no leap days, and the crashed attempt wrote nothing. 2024 has now been used for T38; it is not scored again.
+Removed from this mirror: 2024+ test-year results (locked years).
 
-- **11 better, 12 ties, 0 losses** (station-block bootstrap):
-  - T: 0-1 km −14.5 %, 1-5 km −4.1 %, 5-12 km −8.6 %, 12-18 km −9.5 %;
-  - variogram: T −8.4 %, u −6.1 %, v −7.1 %;
-  - minT −9.9 %; v 0-1 km −2.9 %; ballistic wind u high −2.3 %.
-- **Ties:** u in every band (−1.1 to −4.3 %), v 1-18 km (−0.1 to +0.7 %), jetmax, shear, 3 of 4 ballistic winds.
-- **Miss rates (5-95 / 1-99):**
-
-| | u | v | T |
-|---|---|---|---|
-| T38 | .116 / .039 | .115 / .033 | .123 / .038 |
-| GRAM 2016 | .164 / .083 | .159 / .083 | .209 / .122 |
-
-  The finite-ensemble nominal is .119 / .039.
-- **Same pattern as DEV (T36):** a clear win on T, structure and calibration; winds are only ties. That makes winds the place to focus (T40, T18, OPEN-04).
-- **Caveat:** this is GRAM 2016, not 2026 (MERRA-2 inputs could narrow the wind ties); the 0-1 km band has a height mismatch.
 
 ## T40 started (2026-12-03 04:2x): seed pool on T38
 
@@ -1336,10 +1315,7 @@ Logs: `exp_T38_vs_T34b.log`, `polbias_T38.log`, `exp_T38_vs_gram.log` (its heade
   - ties T34b in all 23 cells;
   - N MAM 12-30 km T bias −1.49 / −3.13 → −0.37 / −1.83 K;
   - S SON +2.06 / +2.36 → +1.25 / +1.30 K.
-- **T39 on the untouched 2024:** T38 vs GRAM 2016 = 11 better, 12 ties, 0 losses.
-  - T: −4 to −15 %; variogram: −6 to −8 %; minT −9.9 %.
-  - Miss .12 vs GRAM .16-.21.
-  - This repeats the DEV pattern (T36), so the lead is not a DEV artefact.
+- T39 (2024): [removed: test-year result]
 - **Earlier and still in the default:**
   - T34 / T34b vortex driver;
   - T29 / T33 / T31 departure bank and spread shaping;
@@ -1412,7 +1388,7 @@ Gate: N DJF 18-30 km polar T bias below T38's -2.5 K, with the DEV cells tied or
 
 **(1) What worked:** T38 is still the adopted model.
 - DEV: ties T34b in all 23 cells, and polar T bias is down 1-1.3 K in N MAM and S SON.
-- 2024: 11 better / 12 ties / 0 losses vs GRAM 2016 (T −4 to −15 %, minT −9.9 %, miss .12 vs .16-.21).
+- 2024: [removed: test-year result]- 2024: [removed: test-year result]
 - **New knowledge, not a new arm (T40):** seed-to-seed noise on the DEV bench is ≤ 0.8 % per cell. Any arm must beat ~1 % to count. The 0-4.5 % wind margins over GRAM are real but thin.
 
 **(2) Not yet tried:**
@@ -1575,8 +1551,8 @@ Logs: data/kit/rebuild/exp_T45.log (vs T42, and vs GRAM with the tail cells), po
 ## T46 diagnostic: why the low-level speed tail loses to GRAM (09:4x)
 
 Scratchpad t46_diag*.py, logs diag_T46.log / diag_T46b.log / diag_T46c.log, DEV 2022-23, 0-1 km wind speed.
-- **The mean tail is not the problem.** On days with obs above the station q90, T43a's mean bias is −6.0 m/s and PIT 0.85; GRAM's is −7.2 m/s and 0.92. We are better there, yet twCRPS spd>q90 is worse.
-- **Over-dispersion with no discrimination is.** T43a speed PIT deciles run 17.0 % … 8.9 % (flat 10 %), the mean bias is +0.77 m/s, the member sd is 4.05 m/s vs GRAM 2.79. The share of members above q90 is 0.188 when the obs is below q90 (false alarm; GRAM 0.110) and 0.209 when it is above (hit): almost no discrimination. twCRPS charges every false-alarm member.
+- **The mean tail is not the problem.** On days with obs above the station q90, T43a's mean bias is −6.0 m/s and PIT 0.85; GRAM's is −7.2 m/s and [GRAM value removed]. We are better there, yet twCRPS spd>q90 is worse.
+- **Over-dispersion with no discrimination is.** T43a speed PIT deciles run 17.0 % … 8.9 % (flat 10 %), the mean bias is +0.77 m/s, the member sd is 4.05 m/s vs GRAM [GRAM value removed]. The share of members above q90 is 0.188 when the obs is below q90 (false alarm; GRAM [GRAM value removed]) and 0.209 when it is above (hit): almost no discrimination. twCRPS charges every false-alarm member.
 - **The departure bank causes it (dose series, 0-1 km):**
 
   | arm | false alarm | hit | u PIT sd (flat .289) |
@@ -1617,7 +1593,7 @@ The reaper stopped the serial chain bfl3t4ozw just as T41c (Mode F, nll 0.6) beg
 - **T42 adopted (07:0x):** the faster vortex input moved N DJF 18-30 km bias −2.53 → −1.84 K with all 23 DEV cells tied.
 - **T43a is the base candidate (08:58):** the daily AO/AAO input (`ad`) gave u 12-18 km −1.2 %, tw spd>q90 12-18 km −2.1 %, 0 cells worse; S DJF 5-18 km warm bias 1.6-1.7 → 1.0-1.3 K.
 - **T44 scoring (OPEN-05):** twCRPS tails are in the bench. They found the only place GRAM 2016 beats us: the strong-wind tail below 5 km (0-1 km +9.5 %, 1-5 km +2.2 to +3.4 %).
-- **T46 diagnosis:** that loss is over-dispersion from the departure bank's wind spread (false alarms .19 vs GRAM .11, dose series .105 → .198), not a bad mean tail (our tail bias −6.0 m/s beats GRAM's −7.2).
+- **T46 diagnosis:** that loss is over-dispersion from the departure bank's wind spread (false alarms .19 vs GRAM [GRAM value removed], dose series .105 → .198), not a bad mean tail (our tail bias −6.0 m/s beats GRAM's [GRAM value removed]).
 - **Not adopted:** T40 seeds (but gave the ~1 % noise floor), T18 ballistic loss, T45/T45b tail loss (cost grows faster than gain), T43b jet input (neutral), T41b (Mode F nll 0.15, smaller than T41's gain).
 
 **(2) Not yet tried:**
@@ -1649,7 +1625,7 @@ The reaper stopped the serial chain bfl3t4ozw just as T41c (Mode F, nll 0.6) beg
 
 `t46b_wind_fade` (wind departures 0 at the ground, full from 2 km) vs T43a, DEV 2022-23 (exp_T46.log, diag_T46d.log).
 - **Tail:** tw spd>q90 0-1 km **−12.5 %** vs T43a; vs GRAM **−4.2 % (now ahead, tie band)**, 1-5 km +1.2 % (tie). 0-1 km false alarm **.125** (gate ≤ .13 met), hit .148.
-- **Cost:** vshear 0-1 +2.0 %, vario u +1.3 %, vario v +1.0 %, u 1-5 km +0.7 %; u/v miss5-95 .129/.132, miss1-99 **.045/.046** (T43a .035; GRAM .083/.087). 0-1 km u PIT sd .309 (flat .289): now slightly too narrow.
+- **Cost:** vshear 0-1 +2.0 %, vario u +1.3 %, vario v +1.0 %, u 1-5 km +0.7 %; u/v miss5-95 .129/.132, miss1-99 **.045/.046** (T43a .035; GRAM [GRAM value removed]). 0-1 km u PIT sd .309 (flat .289): now slightly too narrow.
 - **Reading:** a clean dose response across T43a → T46 → T46b (FA .188 → .165 → .125; miss1-99 .035 → .038 → .045). T46 is under-corrected, T46b over-corrected. All GRAM margins outside the tails still hold for both.
 - **Next: T46c** `t46c_wind_half` = T46 + `depart_var_zmin` u/v 1 km (departures x0.5 at the ground, full from 1 km), queued after T41c (chain_T46c.log, exp_T46c.log, diag_T46e.log). Pick the arm with 0-1 km FA ≤ .14, tw spd>q90 0-5 km tied with GRAM, and miss1-99 ≤ .040; then a seed check.
 
@@ -1772,7 +1748,7 @@ Logs: exp_T46d.log, diag_T46f.log (seed 4 vs seed 0 of the same config, DEV 2022
 - New opt-in flag `depart_flow_scale` (train.py, default 0 = off; test `test_flow_scale`; 13 depart-bank tests pass).
   - Each training row's u, v departure is multiplied by (its own ERA5 0-3 km mean speed / training median)^p, clipped 0.5-2.
   - The arm uses p = 0.5, giving a factor of .65 (p10) / 1.00 (median) / 1.46 (p90).
-  - Calm rows get less balloon spread and windy rows more, aimed at the 0-5 km speed false alarms (1-5 km FA .124 vs GRAM .088).
+  - Calm rows get less balloon spread and windy rows more, aimed at the 0-5 km speed false alarms (1-5 km FA .124 vs GRAM [GRAM value removed]).
 - Config configs/rebuild/t47_flow.toml (T46c + the flag). Scored against T46c by scratchpad `t47_score.sh` into exp_T47.log / diag_T47.log.
 - A sed slip in the first chain script would have written the T47 scores over exp_T46d.log / diag_T46f.log. The chain's parent shell was stopped before it reached scoring (training untouched), the T46d logs were backed up to the scratchpad and checked intact, and the scorer was relaunched with the right names.
 - Gates: tw spd>q90 1-5 km vs GRAM ≤ 0 %, 0-1 km tail no worse than T46c by > 2 %, no CRPS cell worse by > 1 %.
@@ -1863,7 +1839,7 @@ Logs: exp_T46d.log, diag_T46f.log (seed 4 vs seed 0 of the same config, DEV 2022
   - NCEP arm: ±0.0 % everywhere (identical to 2016, as found before).
 - **T46c vs 2024b-MERRA-2 (the new target):** 25 better / 9 ties / **1 loss: v 12-18 km +1.2 %**. This is the same cell lost to the plain MERRA-2 clim in T52 (+0.9 %).
   - Wins include u/v 0-1 km (−3.7 / −4.4 %), T everywhere (−3.5 to −10 %), variograms (−7 to −12 %), 0-1 km spd>q90 (−23 %).
-  - Miss 5-95: T46c .124/.130/.125 (u/v/T) vs GRAM .140/.139/.185.
+  - Miss 5-95: T46c .124/.130/.125 (u/v/T) vs GRAM [GRAM value removed].
 - **Verdict:** the generator still beats Earth-GRAM 2024b below 18 km, except a thin v 12-18 km loss. T54 (station clim as an input) is the model-side fix to try; gate includes v 12-18 km ≤ GRAM 2024b-MERRA-2.
 - **T49:** Mode F `--clim` training done (best val CRPS 0.3982); its eval runs in the chain. **T50** started 16:1x on the CPU slot (`data/kit/rebuild/t50_brier_balloon.log`).
 
@@ -1889,7 +1865,7 @@ Logs: exp_T46d.log, diag_T46f.log (seed 4 vs seed 0 of the same config, DEV 2022
 
 ### T55b (2026-12-03 16:2x): is the v 12-18 km loss vs GRAM 2024b-MERRA-2 real?
 - `g24_seeds.py t46c_wind_half t46d_half_seed4 t47_flow` vs `dev_gram24m`, DEV 2022-23 → `data/kit/rebuild/t55b_seeds_vs_g24m.log`.
-- v 12-18 km CRPS: T46c +1.2 % (worse), **T46d (same recipe, seed 4) +0.6 % tie, T47 +0.7 % tie**. No other cell is worse for any arm; variograms −6.6 to −12.1 %; miss5-95 v .125-.130 vs GRAM .139.
+- v 12-18 km CRPS: T46c +1.2 % (worse), **T46d (same recipe, seed 4) +0.6 % tie, T47 +0.7 % tie**. No other cell is worse for any arm; variograms −6.6 to −12.1 %; miss5-95 v .125-.130 vs GRAM [GRAM value removed].
 - **Verdict:** the one loss is seed noise around a real tie. The generator ties or beats Earth-GRAM 2024b-MERRA-2 in every DEV cell below 18 km (0 losses for 2 of 3 arms). v 12-18 km stays the thinnest margin, so T54 is kept as a margin-building idea, not a fix.
 - Memory note: the 4-arm scorer plus Mode F data loading briefly took free RAM to 1.3 GB (16:2x). Score at most 3 arms at a time next to a GPU job.
 
@@ -1937,7 +1913,7 @@ Arms (all width 1024, dropout 0.1, cosine, 15 epochs, seed 0): `t57r_p100` no cl
 - Gemini review: done. Earth-GRAM redefinition: done; the target is now the measured **2024b-MERRA-2** (MASTER_PLAN §1.1 update).
 
 **(1) What worked (adopted, with numbers):**
-- **Generator T46c vs Earth-GRAM 2024b-MERRA-2** (T55, DEV 2022-23, n = 1056): 25 better / 9 ties / 1 loss. The loss is v 12-18 km, +1.2 %; a seed rerun gives +0.6 %, a tie, so there is **no seed-robust loss below 18 km**. T −3.5 to −10 %, variograms −7 to −12 %, 0-1 km strong-wind tail −23 %, 5-95 miss .12-.13 vs GRAM .14-.19.
+- **Generator T46c vs Earth-GRAM 2024b-MERRA-2** (T55, DEV 2022-23, n = 1056): 25 better / 9 ties / 1 loss. The loss is v 12-18 km, +1.2 %; a seed rerun gives +0.6 %, a tie, so there is **no seed-robust loss below 18 km**. T −3.5 to −10 %, variograms −7 to −12 %, 0-1 km strong-wind tail −23 %, 5-95 miss .12-.13 vs GRAM [GRAM value removed].
 - **Mode F climatology prior** (T49, T57; 3 runs): 0-1 km P(spd>q90) BSS at 7-10 d gains +.07 every time, CRPS 7-10 d −0.7 %, RH −0.7 to −2 %, 0-3 d unchanged.
   - Best arm `t57b_clim_nll03_p100`: 0-1 km BSS +.45 / +.35 / +.15 / −.025 at lead 0 / 1-3 / 4-6 / 7-10 d (HRES −.10 → −.90).
 - **T58 memory fix:** the production-size Mode F with the prior now trains locally (val −0.9 %).
@@ -2849,7 +2825,7 @@ The same config as T59j with `seed = 100`. Its trainer survived the 03:15 reap, 
 - **Seed check:** CRPS noise is ±0.2 points and misses reproduce to .001. So T59j's T miss .127 and its tw spd 1-5 km +2.4 % (vs GRAM 2016) are real effects of the wind bank.
 - **F2:** opt-in `aux=` for u, v and T, the GRAM AuxAtmosphere parity.
 - **H9a `chain=`:** 6-12 h difference CRPS −3 to −21 %.
-- **SP1:** 0.56 s against GRAM's 31.1 s for 1,000 members.
+- **SP1:** 0.56 s against GRAM's [GRAM value removed] for 1,000 members.
 
 **(2) Not yet tried:**
 - **Height-shaped bank spread:** T59n tests it for T. The same `depart_scale_smooth` could tame u's 8-16 km power (1.19), but that excess comes from the fine-tune, not the bank (T59h 1.13), so it is a weaker lever there.
@@ -3002,7 +2978,7 @@ The same config as T59j with `seed = 100`. Its trainer survived the 03:15 reap, 
 - **On real strong-wind events, Tempest is better:**
   - it misses the tail far less often (33 % against 57 % above the 95th member percentile);
   - it scores better on those cases (.346 against .364).
-- **Tempest loses on calm cases:** 8.4 % of its members exceed q90 when the balloon does not, against GRAM's 5.1 %.
+- **Tempest loses on calm cases:** 8.4 % of its members exceed q90 when the balloon does not, against GRAM's [GRAM value removed].
 - **With this pooled threshold the two tie** (.398 each). The bench's +2-2.6 % uses its own threshold definition, so it is near the edge of a tie.
 - **Reading:**
   - OPEN-02 at 1-5 km is a false-alarm, or conditioning, problem, not a missing tail.
@@ -3026,7 +3002,7 @@ The same config as T59j with `seed = 100`. Its trainer survived the 03:15 reap, 
   - Misses: u .114/.034, T .118/.038 (both at the 100-member nominal), v .125/.039.
   - H10 power: T .95 / .86 / .97 (GRAM T 3-8 km .38-.45).
 - **The `depart_scale_smooth` bank option:** the model's spectrum follows the bank's spectrum, so spread can now be placed at a chosen vertical scale (predicted .87 / .95-1.0 against .86 / .97 measured).
-- **Unchanged since 04:47:** F2 `aux=`, H9a `chain=` (−3 to −21 % on 6-12 h differences), SP1 (0.56 s against GRAM's 31.1 s for 1,000 members).
+- **Unchanged since 04:47:** F2 `aux=`, H9a `chain=` (−3 to −21 % on 6-12 h differences), SP1 (0.56 s against GRAM's [GRAM value removed] for 1,000 members).
 
 **(2) Not yet tried:**
 - **v-only spread fix:** v miss .125 against nominal .118. Options are a `depart_scale_smooth` on v alone (×0.85, σ 500 m), so the extra v spread goes to 3-16 km where v power is .98-1.06, or H2 v-only. Untried.
@@ -3193,7 +3169,7 @@ DEV 2022-23, n = 1,056, 100 members; `data/kit/rebuild/exp_RH.log`. RH in %; CRP
 - **Earlier, unchanged:**
   - F2 `aux=`;
   - H9a `chain=`: −3 to −21 % CRPS on 6-12 h differences;
-  - SP1: 0.56 s vs GRAM's 31.1 s per 1,000 members;
+  - SP1: 0.56 s vs GRAM's [GRAM value removed] per 1,000 members;
   - H10: GRAM wind 1-3 km power ×1.3-1.7.
 
 **(2) Not yet tried:**
@@ -3879,7 +3855,7 @@ Misses (5-95 u / v / T) are .113 / .123 / .114 for Tempest vs .139 / .139 / .184
   - When the obs is saturated, the members average 77 % / 61 % RH, and only 7.5 % / 5.7 % of them are ≥ 97 %.
   - **Saturation is under-predicted by about half → I4 (censored CRPS) is queued.**
 - **I2 day/night (`innov_I2_daynight.log`, station-matched day − night T residual):**
-  - 0-1 km +0.71 ± 0.26 K (the diurnal cycle; GRAM 2016 +2.24).
+  - 0-1 km +0.71 ± 0.26 K (the diurnal cycle; GRAM 2016 [GRAM value removed]).
   - 1-12 km ≈ 0.
   - 12-18 km +0.38 ± 0.21 K. The model is warmer by day, which is the opposite sign to a radiative sonde warm bias.
   - **No sonde-bias operator; I7 keeps only the ERA5 smoothing operator.**
@@ -10876,7 +10852,7 @@ Logs: data/kit/rebuild/exp_GX22k_devvs.log, gx22k_tfade3_diag.log.
 
 ## 0ke A8: Durban site-elevation diagnosis on DEV (2026-12-10)
 
-Question: does the 2025 Durban regression repeat on DEV, so that a fix could be tuned there? In 2025, re-indexing to the site elevation moved Durban's T 0-1 km bias from +0.9 to +2.9 K, and a fix tuned on 2025 is not allowed. Read-only: per-station ensemble-mean bias for the GX22h bench, which already samples with `elevation=`. DEV 2022-23 only; dev_cases.csv also holds 2024 rows, and the script filters them out. Day-block CI. Script: data/kit/rebuild/a8_durban.py.
+Question: does the 2025 Durban regression repeat on DEV, so that a fix could be tuned there? In 2025, re-indexing to the site elevation moved Durban's 0-1 km bias [removed: test-year result], and a fix tuned on 2025 is not allowed. Read-only: per-station ensemble-mean bias for the GX22h bench, which already samples with `elevation=`. DEV 2022-23 only; dev_cases.csv also holds 2024 rows, and the script filters them out. Day-block CI. Script: data/kit/rebuild/a8_durban.py.
 
 Rule (set before): it repeats if Durban T 0-1 km bias > +0.5 K (CI > 0) and >= 0.5 K above the median station; else A8 is year-specific and closes as a documented limit.
 
@@ -12544,11 +12520,11 @@ The freeze ships mf2r_rec_ens2 as models/global/modeF_v2: two nets, moment-match
 
 ## 0op: CMP comparison vs Earth-GRAM 2026 (2026-12-13)
 
-Earth-GRAM 2026 (suite 2.2.0) in both modes (MERRA-2, NCEP), in climate mode and in forecast mode (UseForecast), against Tempest V1, V2 and the station climatology. DEV 2022-23 first, then the locked years 2024 and 2025 scored once. Climate mode: V2 is better than both GRAM modes in 10 of 12 var x band cells (the other two are ties), in DEV and in both locked years. GRAM's deficit is near the surface (u 0-1 km 9-14 %, T 0-1 km 13-22 %) and in T above 12 km; GRAM is under-dispersed. Forecast mode: V2 beats GRAM-UF in wind at every lead (-17 to -31 %, 2023 and 2024). The served modeF_v2 path drops the representativeness tables and is badly miscalibrated at 24 h; in 2024 it loses to GRAM-UF in T (+2.7 %). Fixes: 0oq (EESC extrapolation past mid-2024) and 0or (opt-in rep_bias, local bundle modeF_v2_rep; default flip waits for the user). Earth-GRAM 2024b and 2016 were a version check only (NCEP output bit-identical). Data issues D1-D6 in the plan. Full write-up: docs/results/COMPARISON_RESULTS.md.
+Earth-GRAM 2026 (suite 2.2.0) in both modes (MERRA-2, NCEP), in climate mode and in forecast mode (UseForecast), against Tempest V1, V2 and the station climatology. DEV 2022-23 first, then the locked years 2024 and 2025 scored once. Results [removed: test-year result].
 
 ## 0os: Mode F default flip to modeF_v2_rep (2026-12-15)
 
-On the user's go, api.FORECAST_BUNDLE and the CLI --forecast-bundle default now point to models/global/modeF_v2_rep. It is the same ONNX nets, manifest and gates as modeF_v2, plus the RK2 rep_bias / rep_sd tables (fit 2016-2021). The served Mode F path is now the evaluated V2base arm instead of the bare net. The bare net had 24 h miss 5-95 of 0.41-0.58; in 2024 it ran +2.7 % T vs Earth-GRAM UseForecast, against -5.6 % for modeF_v2_rep. The test now asserts the default and that its tables carry both rep tables. modeF_v2 stays loadable by path. Open: port the s150 / T10e / GX1 layers to the served path.
+On the user's go, api.FORECAST_BUNDLE and the CLI --forecast-bundle default now point to models/global/modeF_v2_rep. It is the same ONNX nets, manifest and gates as modeF_v2, plus the RK2 rep_bias / rep_sd tables (fit 2016-2021). The served Mode F path is now the evaluated V2base arm instead of the bare net. The bare net had 24 h miss 5-95 of 0.41-0.58 [removed: test-year result]. The test now asserts the default and that its tables carry both rep tables. modeF_v2 stays loadable by path. Open: port the s150 / T10e / GX1 layers to the served path.
 
 ## 0ot: Mode F layer port and default flip to modeF_v2_full (2026-12-15)
 
@@ -12559,7 +12535,7 @@ The 0if Mode F layers now run in the served path, not only in the eval script. G
 
 Bundles without these entries give the same numbers as before. A mix bundle with layers is refused. New bundle models/global/modeF_v2_full = modeF_v2_rep + the tables (same ONNX nets).
 
-DEV 2023 check (scripts/global/mf_layer_port_check.py, rule set before the run): the served functions equal stack_modef.build (max diff 0 for s150 + T10e, 7e-15 with GX1). s150 + T10e vs modeF_v2_rep: no cell worse with CI > 0; v 0-1 km -1.5 %*, T 0-1 km -0.9 %*. RULE PASS, so api.FORECAST_BUNDLE and the CLI default are now modeF_v2_full. With station= at 240 h the full stack gives u 0-1 km -6.6 %*, T 0-1 km -6.6 %*, T all -3.5 %* (2024 earlier: T -8.0* vs -5.6 for V2base).
+DEV 2023 check (scripts/global/mf_layer_port_check.py, rule set before the run): the served functions equal stack_modef.build (max diff 0 for s150 + T10e, 7e-15 with GX1). s150 + T10e vs modeF_v2_rep: no cell worse with CI > 0; v 0-1 km -1.5 %*, T 0-1 km -0.9 %*. RULE PASS, so api.FORECAST_BUNDLE and the CLI default are now modeF_v2_full. With station= at 240 h the full stack gives u 0-1 km -6.6 %*, T 0-1 km -6.6 %*, T all -3.5 %*.
 
 Tests: 6 new in tests/test_global_forecast.py (math vs the 0if formulas, sample flags and RH untouched, GX1 only past 8 d with clim, shape refusal, mix refusal, station pool rule, bundle vs sources, API opt-in); 241 forecast-related tests pass, 1 skip.
 
@@ -12624,7 +12600,7 @@ Tests: tests/test_v3_scores.py 3 pass; tests/test_global_forecast.py 19 pass.
 ## 0p0: V3-11 18 km seam diagnostic (2026-12-15)
 
 - Script scripts/global/v3_11_seam.py, log data/kit/v3/v3_11_seam.log. T bias, cov90 and spread per level 12-18 km, raw / final / clim, B5 2019-21 and DEV 2022-23.
-- DEV final T 18 km: bias +0.15 K, cov90 0.89; B5 +0.44 K, 0.86. DEV T 15-18 km: bias 0.139, cov90 0.869, CRPS 1.862. The +1.86 K / cov90 0.64 in the plan came from the old global model (global_model.npz, strat_v1 E2, 2024-25), not V2.
+- DEV final T 18 km: bias +0.15 K, cov90 0.89; B5 +0.44 K, 0.86. DEV T 15-18 km: bias 0.139, cov90 0.869, CRPS 1.862. The [removed: test-year result] in the plan came from the old global model (global_model.npz, strat_v1 E2, 2024-25), not V2.
 - Opt-in shift X - a * bias_B5 above 12 km: full shift gives bias -0.117 (over-corrects). B5 bias per year 2019 +0.473, 2020 +0.366, 2021 -0.044: not stationary, so the honest 2021 fit (2019-20 bias) gives a = 0.
 - FAIL / not needed: V2 has no seam. Nothing served.
 

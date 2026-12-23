@@ -31,7 +31,7 @@ Tags: **[KEPT]** in the shipped system or an opt-in flag. **[FAIL]** tested, no 
 
 **Tails and gates**
 17. IL-103: fit the shear/wind tail on balloons, not ERA5.
-18. IL-104: cap the shear overshoot (stack gives 1.7x ERA5).
+18. [removed: test-year result]
 19. IL-105: calibrate shear as its own target after the shuffle.
 20. IL-106: regime-conditioned tails (jet, stability, hour, terrain).
 21. IL-107: tail-weighted scores (upper 1 %, exceedance).
@@ -94,7 +94,7 @@ Tags: **[KEPT]** in the shipped system or an opt-in flag. **[FAIL]** tested, no 
 2. P-2 [KEPT] step loss on height-to-height differences: variogram v -0.087 → -0.034.
 3. P-3 [KEPT] range calibration on ERA5: 99 % coverage 0.980-0.997 per band.
 4. P-5 [KEPT] calibration fitted on 5 years (2019-23): worst column T 5-12 km 0.963 → 0.982.
-5. P-7 [KEPT] balloon-leftover draws by moisture: RH CRPS 9-13 km 5.78 → 5.34.
+5. [removed: test-year result]
 6. P-9 [KEPT] fixed validation noise at early stopping (it moved the val loss by about 0.002).
 7. P-10 [KEPT] station-corrected model (st2) over the plain one.
 8. P-19 [KEPT] station correction fitted on 1991-2020 (leak fix).
@@ -108,27 +108,27 @@ Tags: **[KEPT]** in the shipped system or an opt-in flag. **[FAIL]** tested, no 
 
 **Tool and mode F**
 16. F-8 forecast mode in the tool (0.75-7.5 days).
-17. IL-73 mode F first version: CRPS skill 0.69 / 0.54 / 0.34 / 0.18 at 1 / 3 / 5 / 7 days (test 2022).
+17. [removed: test-year result]
 18. IL-80 [KEPT] 50:50 mix of network and ridge: 0.691 / 0.539 / 0.350 / 0.209.
 19. IL-82 [KEPT] Schaake shuffle for mode F: vertical correlation error 0.30-0.51 → 0.04-0.12.
-20. F-12 [KEPT] past-date surface spread: t2m CRPS 1.16 → 0.68 K, sp 48.8 → 25.9 Pa.
-21. F-11 part 1 [KEPT] station-correction hybrid for RH 12-18 km: CRPS 3.70 vs 4.76 (network).
+20. [removed: test-year result]
+21. [removed: test-year result]
 22. F-13 ridge-driver scoring for unknown drivers.
-23. F-27 [KEPT] w-head range map: cov99 0.984 → 0.990 (opt-in asset).
+23. [removed: test-year result]
 24. IL-98 B [KEPT] online EWMA bias tracker: surface MAE lower in nearly every cell, never worse.
 25. IL-101 [KEPT] station-scale widening of 10 m wind: 90 % interval 59-80 % → 88-89 %.
 
 **Shape stack (final system)**
-26. IL-91 / F-16 [KEPT] shuffle + whole-distribution shear map: vertical corr 0.08 → 0.03, shear KS 0.044 → 0.010.
-27. IL-16 [KEPT] final stack A = shuffle with 2° templates + refit shear map (dev: shear 0.0196 → 0.0090; 2026: 0.0333 → 0.0274).
-28. IL-92 / IL-93 noise floor and seed tolerance (ERA5 skill15 0.0006, balloons 0.0013).
+26. [removed: test-year result]
+27. [removed: test-year result]
+28. [removed: test-year result]
 29. IL-94 / IL-95 / IL-96 tool version of the shape stack, template resolution, refit shear map.
 30. IL-11 [KEPT as flag] seasonal widths for RH and surface: cov error 0.0034 → 0.0025 (ERA5).
 31. IL-58 [KEPT as flag] whole-distribution shear map (shape metrics better, headline unchanged).
 
 **Loop 3 (Denver transfer, all hours)**
 32. L3-29 DI-gated trust blend: Denver -0.1918 → +0.0099 (physics worse, see list 4, item 45).
-33. L3-33 stack + shuffle: NM/TX +0.0278; Denver +0.0100, every band skill15 > 0.
+33. [removed: test-year result]
 34. L3-35 [KEPT] shuffle blocks on the real grid (9 x 9); c8 kept.
 35. L3-38 / L3-39 [KEPT] all 24 hours: night -0.0072 → +0.0274, day unchanged over 3 seeds.
 36. L3-40 / L3-41 [KEPT] Denver all-hours stack: night +0.0088 → +0.0102, day inside tolerance.
@@ -138,9 +138,9 @@ Tags: **[KEPT]** in the shipped system or an opt-in flag. **[FAIL]** tested, no 
 38. L3-0b / L3-0c baselines: never-seen box -0.1764 vs local +0.0162.
 39. L3-25 Denver is harder than measured (mountain columns dropped 23 %): -0.1764 → -0.1918 with fill-top.
 40. L3-31 / L3-32 calibration adds the surface jumps and superadiabatic layers; Denver inversion error is in the model.
-41. IL-67 T 12-18 km target shifted around 2020 (balloon-ERA5 -0.5..-0.9 K to -1.05..-1.10 K).
+41. [removed: test-year result]
 42. P-18 audit: no overfitting; model is input-limited.
-43. D1-D7 data-need runs: keep 1991-2025 and every hour (13 yrs +0.0050, 23 +0.0221, 33 +0.0277); 0.5° lattice loses nothing.
+43. [removed: test-year result]
 
 ---
 
@@ -191,12 +191,12 @@ Tags: **[KEPT]** in the shipped system or an opt-in flag. **[FAIL]** tested, no 
 ## 4. FAILED OR INCONCLUSIVE
 
 **Pilot-phase model (PLAN items)**
-1. P-4 [FAIL] balloon range calibration on 2023: T 1-5 km 0.989 → 0.979, RH 1-5 km 0.997 → 0.983.
-2. P-8 [FAIL] range calibration split by season or spread tercile (cov99 0.990-0.991 vs 0.992).
+1. [removed: test-year result]
+2. [removed: test-year result]
 3. P-6 [?] liquid-water ERA5 RH: raw bias -8..-16 % → -1 %, but after the station fit almost no gain.
 4. P-11 [FAIL] moisture-tercile station leftovers (st2 kept).
 5. P-12 [FAIL] balloon calibration on 5 years: RH collapses where one pooled band is off.
-6. P-13 [FAIL] afCRPS alpha 0.99 (0.95 kept).
+6. [removed: test-year result]
 7. P-14 [FAIL] balloon calibration one map per column; flag removed.
 8. P-15 [FAIL] ERA5 calibration on the latest 3 years only.
 9. P-16 [FAIL] ERA5 calibration on 150k rows (60k kept).
@@ -207,11 +207,11 @@ Tags: **[KEPT]** in the shipped system or an opt-in flag. **[FAIL]** tested, no 
 14. P3-3 [?] thermals module built, off; check blocked.
 
 **Review-driven experiments (F-n)**
-15. F-7 / F-7b [FAIL] split validation windows: skill15 +0.0277 → +0.0254.
+15. [removed: test-year result]
 16. F-9 [?] u100 / 2 m dew-point ratios: neutral (kept: physical).
 17. F-10 [FAIL] ERA5 along the balloon path: not worth a retrain.
 18. F-11 part 2 [FAIL] post-2022 indicator: no gain.
-19. F-14 [FAIL] driver interactions: skill15 +0.0277 → +0.0003 (far worse).
+19. [removed: test-year result]
 20. F-15 [FAIL] m = 8 samples per row: no gain, vertical correlation slightly worse.
 21. F-19 [FAIL] RH in the loss (weight 0.3): +0.0277 → +0.0276.
 22. F-20 [FAIL] station-blend dataset (first run invalid; redo no better).
@@ -223,7 +223,7 @@ Tags: **[KEPT]** in the shipped system or an opt-in flag. **[FAIL]** tested, no 
 **Autopilot / loop items (IL-n)**
 27. IL-3, IL-10, IL-12, IL-13, IL-54..IL-57 [FAIL] discarded by the rule (gains under the 0.001 margin; IL-13 shift tiny).
 28. IL-66 [FAIL] shift fitted on 2011-2023 hurts ERA5 (+0.0277 → +0.0266).
-29. IL-72 [FAIL] recent-years balloon offset: zero for temperature, -3.2 % RH.
+29. [removed: test-year result]
 30. IL-77 [?] mode F regularisation: no gain over the existing settings.
 31. IL-85 [?] PIT recalibration for mode F: no gain on 2022.
 32. IL-86 [?] PIT recalibration for the climate generator alone: mixed.

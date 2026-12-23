@@ -38,7 +38,7 @@ The comparison in row 0op covers DEV and 2024/25, IGRA, 704 cases and 44 station
 **Where V2 ties or loses**
 - v at 5-18 km ties.
 - Mode F wind beats GRAM-UF by 17-31 %.
-- The served Mode F (modeF_v2_full since 0ot) beats GRAM-UF on T in 2024 (-8.0 %); the old +2.7 % loss was the earlier net. It is still under-dispersed at 24 h (cov90 ~0.84). Post-hoc spread fixes failed (V3-15 0p2, V3-15b 0pl), so F-T24 moves to the rebuild (C1, in-model spread).
+- [removed: test-year result]
 
 **V3 stage 1 is done:**
 - Gravity, geodesy, frames and solar terms.

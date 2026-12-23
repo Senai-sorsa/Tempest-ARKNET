@@ -12,10 +12,10 @@ How it was done: every claim in the plan was checked against the code (`tempest_
 
 | # | Severity | What is wrong | Evidence | What to apply |
 |---|---|---|---|---|
-| A1 | high | **`observe()` loses to plain persistence.** One hour after a wind report at the same station, tool + `observe` scores CRPS 1.140 (TCS) and 0.987 (MAF). A plain linear rule "next hour = a + b x this hour" scores 1.035 and 0.923. So the tool is 7-10 % worse than a two-number rule on its best case. The W6 update closed part of the gap (from 1.148 / 1.016) but not all. | `w6_observe_eval.log`; `scripts/w6_observe_eval.py` | (1) Rerun both on the same 300 hours so the comparison is paired (today the persistence number comes from another script, W3). (2) If the gap holds, make the 10 m speed follow the fitted persistence law (mean and spread by hour) when the report is from the site and under 3 h old, and keep the pool only for the profile above. Pass rule: tool + `observe` at or below persistence at both stations, 90 % coverage 0.86-0.92. |
-| A2 | high | **Past mode is over-confident at 10 m by default.** The fitted widening x1.2 exists but is off: `past_wind_spread=1.0` is the default. Measured 90 % coverage in past mode is 0.80 (GW-1) and 0.73-0.81 (conformal log). The first version of this document said the widening "is applied in past mode". It is not. | `launch.py` lines 111, 127; `LOOP3.md` GW-1; `gw_conformal.log` | Test `past_wind_spread=1.2` with the ERA5 anchor on (the anchor became default after 1.2 was fitted) at TCS, MAF, USCRN on 2024-25. If coverage reaches 0.86-0.92 with CRPS not worse, propose it as the default. A default change: needs the user's yes. |
-| A3 | medium | **`observe` has never been tested the way it is used.** Every score is for distance 0 (the report comes from the scored station). The real case is an airport 51 km away, where the fitted gain is 0.62 by day and 0.48 at night. No score exists for that case against any rival. The "(not yet validated)" label is therefore correct. | `w6_observe_eval.py` (`distance_km=0.0`); `obs.py` `REP_TABLE`; `launch.py` 631 | Leave-one-station-out test of the whole `observe` path: report from station S, score at station T, pairs 20-150 km apart, 2024-25. Rivals: no observation, and persistence of S scaled by the fitted gain. Remove the label only for the cases that pass. |
-| A4 | medium | **Radar levels are treated as independent.** The error is 3.0 m/s per level (from radar-minus-balloon differences, so it includes the balloon's error), with no correlation between levels. With all radar levels the 90 % coverage fell to 0.49, which is why only 4 levels are used. | `radar.py` line 21; `launch.py` `_sensor_sigma`; review line 607-612 | Measure the error and its level-to-level correlation from the data (Desroziers). Keep 4 levels until then. |
+| A1 | high | [removed: test-year result] | `w6_observe_eval.log`; `scripts/w6_observe_eval.py` | [removed: test-year result] |
+| A2 | high | [removed: test-year result] | `launch.py` lines 111, 127; `LOOP3.md` GW-1; `gw_conformal.log` | [removed: test-year result] |
+| A3 | medium | [removed: test-year result] | [removed: test-year result] | Leave-one-station-out test of the whole `observe` path: report from station S, score at station T, pairs 20-150 km apart, 2024-25. Rivals: no observation, and persistence of S scaled by the fitted gain. Remove the label only for the cases that pass. |
+| A4 | medium | [removed: test-year result] | `radar.py` line 21; `launch.py` `_sensor_sigma`; review line 607-612 | Measure the error and its level-to-level correlation from the data (Desroziers). Keep 4 levels until then. |
 | A5 | low | **Wind below 10 m: shape is rough.** A pad node already exists (see B1). Its limits: the factor 0.72 is the log-law value for 2 m but is placed at 0 m; it is fixed at roughness 3 cm even when `Launch(z0=...)` or the land-cover map says otherwise; the line between 0 and 10 m is straight. Result with z0 3 cm: 5 m is right (0.86 vs 0.88), 2 m is 8 % too strong (0.78 vs 0.72), 1 m is 24 % too strong (0.75 vs 0.60). If the samples have no `t2m`, `sp`, `rh2m` the node is skipped and the 10 m wind is held. | `flight_sim_readers.py` 63-72; `readers.py` 119-125, 165 | Optional `below_10m="loglaw"` in both readers (default unchanged), using the sample's own roughness. Small. Only matters for rails under about 3 m. |
 | A6 | low | **Stale text in the code.** The module docstring (line 9) and a comment (line 90) of `tempest_weather/flight_sim_readers.py` still say the 10 m value is used below 10 m. This misled the first version of this plan. | same file | Fix the two lines. No behaviour change. |
 | A7 | low | **Turbulence roughness may ignore the site.** The flight engine's default is `z0_roughness_m=0.03`. `Launch` has a land-cover roughness map (R1). Whether the map value reaches the turbulence step on every path was not traced. | `flight/engine.py` 277, 289; `launch.py` 675-694 | Trace it once; pass the sample's roughness if it is not passed. |
@@ -28,18 +28,18 @@ How it was done: every claim in the plan was checked against the code (`tempest_
 |---|---|---|---|---|
 | B1 | high | "Below 10 m the 10 m wind is held. A 5 m rail gets a wind 12 % too strong, a 2 m rail 28 %." | Wrong. Both readers have added a pad node since 2026-11-08 (IL-131, on by default): 0.72 x the 10 m wind at the ground, straight line to 10 m. At 5 m the error is about 2 %. | 5.2.5 idea 2 is mostly built. It drops from step 1 to a small optional fix (A5). |
 | B2 | high | "`observe` uses assumed scales. Fit `TAU_H` and `SIGMA_SCALE` on station pairs." | Wrong. There is no `SIGMA_SCALE`. The gains are already fitted on 9 station pairs, 2015-22, day and night (`scripts/obs_loso.py`, IL-156). `observe_latest()` already fetches the nearest METAR and weights it by age, distance and height. | 5.2.5 idea 1 and 5.2.17 idea 1 are replaced by A1 and A3 (the real gaps). The same stale text is in the To-do (C1). |
-| B3 | high | "A wind report 1 hour old cuts 10 m CRPS by 41 %." | Misread. That is the station's own report against **climate** mode (1.125 vs 1.897). Past mode alone already scores 1.126. Adding the report to past mode gives 1.021 vs 1.151, so the real gain is **11 %**. And it is for a report from the same spot. For an airport 51 km away it is smaller, and not measured (A3). | The launch-day report is worth having but is not the big win the plan claimed. With no pad data, the same-spot case does not exist for this user. |
+| B3 | high | [removed: test-year result] | [removed: test-year result] | The launch-day report is worth having but is not the big win the plan claimed. With no pad data, the same-spot case does not exist for this user. |
 | B4 | medium | "Coverage after `observe` is 72 % / 86 % today." | Old run. After W6 (default since 2026-11-10) it is 0.81 (TCS) and 0.91 (MAF). TCS is still under 0.90. | Smaller gap than stated. Folded into A1. |
 | B5 | high | "ERA5 model levels are on disk (`data/raw/era5_em`)." | Wrong. `era5_em` holds pressure levels and surface fields. Model levels are not on disk; the ARCO route was blocked (L5). | 5.2.5 idea 4 needs a model-level download first (now approved). |
 | B6 | high | "Compare the sodars with ERA5 from the store on disk." | Not possible. `data/raw/era5_global` has **one hour per day** (rotating), 13 pressure levels, and wind at 10 m and 100 m only. The NM/TX stores stop at about 101 W; all five sodars are east of that (Colorado City is just outside, the others further east and south). | The sodar referee needs an hourly ERA5 point pull for the five sites, 2011-07 to 2012-09 (approved). It tests ERA5 against sodar, not the tool against sodar: the tool does not run there. |
 | B7 | medium | "The sodars include vertical wind every 10 minutes: fit turbulence strength to it." | Wrong. The `W` column is the 10-minute **mean** vertical wind, not its scatter. It cannot give turbulence strength. | 5.2.11 fix (a) is withdrawn. Sodar speed scatter between 10-minute rows can check gustiness at hour scale only. |
-| B8 | medium | "The Gaussian copula makes joint extremes too rare; a rebuilt copula inflated tail shear 3.6-4.8x." | The two halves disagree. The one check run (IL-128) found the rebuild makes tail shear too **high**, and only on a made-up pool. The direction on a real pool is unknown. | 5.2.12 text corrected. Idea 3 (rerun on a real pool) stands and comes before any copula change. |
-| B9 | medium | "With the weight fitted on CRPS the blend cannot be worse" (5.2.6 idea 1). | True on the fit years only. On new years it is not guaranteed, and 2024-25 has been used for 30+ decisions. | Renamed "safe blend". Needs the paired test like any other change. Still a good bet (few numbers, many years). |
+| B8 | medium | [removed: test-year result] | The two halves disagree. The one check run (IL-128) found the rebuild makes tail shear too **high**, and only on a made-up pool. The direction on a real pool is unknown. | [removed: test-year result] |
+| B9 | medium | [removed: test-year result] | True on the fit years only. On new years it is not guaranteed, and 2024-25 has been used for 30+ decisions. | Renamed "safe blend". Needs the paired test like any other change. Still a good bet (few numbers, many years). |
 | B10 | medium | "Fallback with no hardware: regional factor (scale about 1.07, spread about 1.06). Small but free." | The two numbers have no source. The constant factor helps on average (0.960 -> 0.940) but **hurts** the two least airport-like sites (Monahans 0.615 -> 0.660, PEQ 0.974 -> 1.051). A remote pad is like those. | Do not apply the regional factor at the pad. With no pad data, 5.2.5 idea 5 has no fallback. |
 | B11 | medium | "Then the adaptive (conformal) interval" as part of the default launch-day path. | In the log it equals a fixed x1.3 widening (0.83-0.88 vs 0.84-0.88). It also needs a running record of measurements at the site, which the pad does not have. | Dropped from the default path. The fixed widening is A2. |
-| B12 | medium | "Turbulence on by default for load cases: the tool already has the missing tail." | IL-164's verdict was "no change". Turbulence fills the 0-1 km shear (0.46 -> 0.88 of balloon p99) but adds nothing above 1 km. The 2024-25 balloon shear in 0-1 km also rose because of an instrument change (IL-163), so the target itself moved. | Keep as a documentation step for 0-1 km only. Aloft the fix is the shear map (5.2.12 idea 2). |
+| B12 | medium | "Turbulence on by default for load cases: the tool already has the missing tail." | [removed: test-year result] | [removed: test-year result] |
 | B13 | low | "Ensemble features -1.9 to -3.1 %, two seeds, both boxes." | That is NM/TX. Denver is -1.2 to -2.2 %. Test year 2022 only, 00Z runs every 8 days. IL-195: 75-90 % of the gain is the ensemble mean, not the spread. | Numbers corrected. |
-| B14 | low | "Spread 15-25 % too narrow" (5.2.5) | That was against balloons for some seasons. At stations the climate-mode 10 m spread is about right (coverage 0.88, GW-1). The narrow one is past mode (A2). | Text corrected. |
+| B14 | low | [removed: test-year result] | [removed: test-year result] | Text corrected. |
 | B15 | low | An earlier reply said 5.2.4 was rated the same as 5.2.18. | 5.2.18 is 6, 5.2.4 is 5. | Heading already fixed. |
 
 ## C. Already built, but presented as new work
@@ -111,7 +111,7 @@ Status of the four earlier items is at the end (two of them are partly built alr
 
 ## 5.2.6 Wind is not better than a simple Gaussian baseline
 
-**The limitation:** On the untouched 2026 test the system beats an Earth-GRAM-style Gaussian baseline clearly for temperature (+13 to +16 %) but **not for wind**: u at 1-5 km is 3 % worse on both truths, and u/v at 5-12 km and v at 12-18 km are not better [FINAL_REPORT section 3]. Overall skill over a 15-year climatology is about +0.02 (2 %). The real NASA Earth-GRAM was never run; the comparison is against a stand-in built the same way.
+**The limitation:** [removed: test-year result]
 
 **Why it matters:** Wind is what drives dispersion, loads and drift. An engineer who already has Earth-GRAM or a monthly wind table can fairly ask what they gain. The honest answer today is "coherent whole profiles and calibrated ranges", not "more accurate wind".
 
@@ -145,7 +145,7 @@ Status of the four earlier items is at the end (two of them are partly built alr
 
 **The limitation:** 44 heights: 500 m steps from 2.5 km to 18 km, linear interpolation in between. The source data has only 13-21 pressure levels.
 
-**Why it matters:** Maximum dynamic pressure and the strongest jet-stream shear usually occur at 8-12 km. Real shear layers are often 100-300 m thick; a 500 m grid averages them, so peak shear (and bending load / angle of attack at max-q) is under-stated. The shear distribution is still off after correction (shear distance 0.027 vs goal; FINAL_REPORT section 4).
+[removed: test-year result]
 
 **Future improvement:** Finer grid in the jet layer, or a shear-detail layer fitted to high-resolution (1-second) radiosonde data.
 
@@ -163,11 +163,11 @@ Status of the four earlier items is at the end (two of them are partly built alr
 
 ## 5.2.12 Rare extremes are the weakest part of the distribution
 
-**The limitation:** The tail-rate error is 3-4 times the nominal rate (goal 0.2) and the report says the goal is "probably unattainable at these sample sizes" [FINAL_REPORT section 4]. End-to-end, the shipped tool's 90 % ranges hold only 85-93 % of outcomes [section 11]. Time, distance and observation coupling all use **Gaussian copulas**, which do not keep the joint tails of the pool. The direction of the error is not known: the one check, on a made-up heavy-tailed pool, gave tail shear 3.6-4.8x too high, not too low [To-do, IL-128; audit B8]. Convective storms are not represented (5.2.3).
+[removed: test-year result]
 
 **Why it matters:** A Monte Carlo is run to find the 1-in-100 and 1-in-1000 cases: highest shear, strongest crosswind, furthest landing. Those come from the part of the distribution the model knows least. A range safety or structural engineer cannot take the tails at face value.
 
-**Future improvement:** Heavy-tailed (t or empirical) copulas, extreme-value tails fitted per site, and scoring focused on the worst 1 % against balloons.
+[removed: test-year result]
 
 ## 5.2.13 Beyond about two weeks the answer is climatology
 
@@ -191,7 +191,7 @@ Status of the four earlier items is at the end (two of them are partly built alr
 - Real-profile truth is **two balloon stations**: Santa Teresa (about 120 km from the Spaceport America pad) and Midland (about 470 km). No balloon has ever been launched at the pad.
 - Balloons fly at 00Z and 12Z only (about 5 pm and 5 am local). Midday profiles, when most launches happen, are checked against ERA5 only.
 - ERA5 assimilates those same balloons, so past-mode balloon scores are not independent.
-- The 2024-25 "development" years were used for 30+ accept / reject decisions; their numbers are optimistic. Coverage on the clean 2026 test was looser (average miss 0.0049-0.0064 vs 0.0032-0.0038) [FINAL_REPORT section 3].
+- [removed: test-year result]
 - Denver has no balloons after mid-2022, so its two models (day and night) have no referee, and two of its correlation inputs are borrowed (18 km column copied from 16 km, nugget from NM/TX) [section 11].
 
 **Why it matters:** The calibration claims ("a 99 % range holds 99 %") are proven for a grid-cell average near two airports at dawn and dusk, not for a pad at noon.
@@ -224,7 +224,7 @@ Status of the four earlier items is at the end (two of them are partly built alr
 
 ## 5.2.19 Upper-air temperature and humidity weak spots
 
-**The limitation:** Temperature at 12-18 km has **negative skill** against recent climatology (-0.030 ERA5, -0.039 balloons) because the tropopause-region data changed around 2020; humidity at 12-18 km covers only 0.958 of a nominal 0.99; the balloon sensor changed in 2022 [FINAL_REPORT section 3].
+[removed: test-year result]
 
 **Why it matters:** Tropopause temperature sets speed of sound and density where many rockets are near maximum Mach; errors there shift drag and Mach-dependent stability. Humidity aloft matters for icing and contrail / optical tracking, less for trajectory.
 
@@ -250,10 +250,10 @@ Added 2026-11-10. Sources: `docs/notes/Innovative idea review.md`, `docs/notes/I
 
 The project's own history gives a clear rule for what succeeds, and every fix below is picked to follow it:
 
-- **Works here:** a simple statistical step placed after or beside the network (range calibration, Schaake shuffle, shear map, lapse map, 50:50 ridge mix, EWMA bias tracker, station-scale widening); fits with few free numbers on many years; real launch-day observations (radar +32 % aloft, a 1-hour-old wind report from the same spot -11 % on top of past mode); more training years (13 years +0.0050, 33 years +0.0277).
+- [removed: test-year result]
 - **Fails here:** changing the network body; fits on few balloons with many free numbers; splitting calibration into small groups; site patches judged on pooled numbers; "better" high-resolution models used as truth (HRRR, WTK).
 
-An honest note on "nearly 100 % chance": no experiment is certain. Below, an idea is marked **near-certain** only when (a) its core effect was already measured in this repo, or (b) it cannot be worse by construction (default off, or a weight that can fall back to zero). The size of the gain is still unknown until it is run on 2024-25.
+[removed: test-year result]
 
 ## All ratings, easiest first
 
@@ -329,7 +329,7 @@ Items rated 4 or below get no research section. Short notes for them: 5.2.9 is t
 
 ### Idea 5. One month of an anemometer at the pad (near-certain, parked: no pad data)
 
-- **What:** every failed test points the same way: the last error is the site's own. One month of pad data with hour-of-day factors cut MAE by 21-25 % in the M6 test, and the site's own factors are the best case in P7 (-6.7 % CRPS). `Launch.calibrate_site()` is built and tested.
+- [removed: test-year result]
 - **No fallback (audit B10):** the constant regional factor helps airports on average but hurts the two least airport-like sites (Monahans, PEQ). Do not apply it at a remote pad.
 
 **Order:** 1 (measure first) -> past-mode spread (audit A2) -> 3 and 4 with the downloads -> 2 when convenient -> 5 when pad data exists. Honest expectation: without pad data the ground wind improves a little, not a lot. Ideas 3 and 4 are the only ones that can move what moves apogee.
@@ -338,14 +338,14 @@ Items rated 4 or below get no research section. Short notes for them: 5.2.9 is t
 
 ## 5.2.6 Wind vs the Gaussian baseline: in-depth plan (rating 6, highest impact)
 
-**Why the gap exists.** In climate mode the tool knows only the date, hour, place and a few climate indices. Given only that, wind at a point is close to unpredictable, so a well-fitted monthly mean and spread is already near the best possible. The model is input-limited (P-18). Network changes have failed to move this many times. The cells below the baseline are always the same: v at 5-12 km and 12-18 km in development, plus u at 1-12 km on the 2026 test, each by a small margin (about 0.003 skill, 3 % at worst).
+[removed: test-year result]
 
 So the fixes are: stop losing where there is nothing to win, win where there is information, and close the "real Earth-GRAM was never run" hole.
 
 ### Idea 1. A safe blend of the marginals (likely; never worse on the fit years only)
 
 - **What:** for each variable and height band, pull the tool's marginal distribution toward the Gaussian baseline's by quantile averaging with one weight `w` (0 = today, 1 = baseline). Keep the tool's own ranks, so whole-profile coherence is untouched. This sits inside the range-calibration step, before the shuffle.
-- **Why likely:** with the weight fitted on CRPS, the result cannot be worse than the better of the two on the fit years. On new years that is not guaranteed (audit B9), so it needs the paired test like any change. It is 19 numbers fitted on 18 years, which is the "few numbers, lots of data" pattern that has always held up here. The same idea already worked once: the 50:50 ridge mix (IL-80) and the column blend (IL-167, +0.0005 to +0.0013).
+- [removed: test-year result]
 - **Trap respected:** never mix two sources of ranks (IL-161). Only the marginal values move.
 - **Work:** `scripts/gauss_blend_fit.py` (fit 2005-2022, test 2024-25, paired seeds), then an optional asset key, default off. CPU, 1-2 days.
 - **Kill rule:** every wind cell at or above the baseline within the paired tolerance (0.0009), no cell worse than today.
@@ -353,19 +353,19 @@ So the fixes are: stop losing where there is nothing to win, win where there is 
 
 ### Idea 2. Show, and ship, the wind gain where information exists (near-certain, already measured)
 
-- **What:** the tool's real wind advantage is that it can take in information a monthly table cannot. All of these are already measured: radar winds +32 % / +16 % / +7 % aloft (still +25 % from a radar 140 km away); past mode -11 % CRPS; forecast mode skill 0.69 at day 1; IFS-ensemble features a further -1.9 to -3.1 % in NM/TX and -1.2 to -2.2 % at Denver (two seeds, test year 2022 only, mostly from the ensemble mean); a 1-hour-old surface report from the same spot -11 % on top of past mode (not -41 %, audit B3).
+- [removed: test-year result]
 - **Work:** (a) add a "launch-day" row to the headline table: tool + radar + surface report vs the Gaussian baseline, per wind cell, on 2024-25. (b) Make it a fair fight by also giving the baseline the same observations through the same Gaussian update (the code exists in `observe`), and add plain persistence as a rival at 10 m (audit A1). (c) Turn on the ensemble features as an opt-in (ASK_LATER 21 waits for the user).
 - **Why near-certain:** every number above is on disk. Step (b) is new and is the honest part: the tool should still win there through its vertical structure, but that is not yet shown.
 
 ### Idea 3. Run the real Earth-GRAM once (near-certain to close the question)
 
-- **What:** NASA's GRAM Suite (Earth-GRAM, version 2.1 from November 2024, with a Python API since 2.0) is requested through the NASA Software Catalog. Generate its dispersed profiles at the two balloon stations and score them with the same code as the stand-in.
+- [removed: test-year result]
 - **Why it matters:** "we never ran the real thing" is the first question a reviewer will ask. The stand-in is fitted on local ERA5 per place and hour, so it is probably a harder rival than the real Earth-GRAM, whose climatology is global and coarser. That is likely, not certain.
 - **Work:** the request is a user action (NASA account, release terms). Scoring is half a day once the software is here.
 
 ### Idea 4. Train on more wind data (likely, pure compute)
 
-- **What:** the one training-side lever that always worked is more data: 13 years +0.0050, 23 years +0.0221, 33 years +0.0277, and a coarser lattice of points lost nothing [D1-D7]. The global store (7,483 points, 1991-2025) is complete on disk. The wind-specific loss term C4w was kept on two seeds (+0.0015 / +0.0032).
+- [removed: test-year result]
 - **Work:** the G-stage training on the supercomputer, then the same per-cell baseline table. Wind cells are the gate.
 - **Not certain:** gains have been monotone but may flatten before the wind cells turn positive.
 
@@ -386,11 +386,11 @@ Same work as ground-wind idea 1. The weights are already fitted (audit B2), so t
 
 ### Idea 2. Measure the radar error from the data itself (near-certain)
 
-`observe_radar` uses 3 m/s per level (taken from radar-minus-balloon differences, so it includes the balloon's own error) and treats the levels as independent (audit A4). The Desroziers method reads the real observation error from the differences "radar minus pool" and "radar minus updated pool", with no truth needed (review idea C4). Radar files are on disk (EPZ 611, FTG 485, HDX 127, MAF 133). Holloman is 75 km from the pad, closer than any balloon. Gain already measured with the assumed error: +32 % aloft. A correct error mostly fixes coverage (0.49 at radar levels in the review). CPU, 1 day.
+[removed: test-year result]
 
 ### Idea 3. Take in the morning balloon (near-certain)
 
-The sounding update is already validated on 100 held-out balloons: CRPS -6 to -20 % above the measured part, 90 % coverage 0.89-0.92 [Stage 6, module 2]. What is missing is the reader for a standard sounding file and the age handling (open item F5 / R2). About 1 day.
+[removed: test-year result]
 
 ### Idea 4. Tell the user when an observation should not be trusted (near-certain)
 
@@ -402,7 +402,7 @@ The Prometheus case (+8.8 % -> +11.5 %) is what scares an engineer. Half of this
 
 ### Idea 1. Local packs for the six boxes already on disk (near-certain)
 
-The local recipe has now worked twice: Denver went from -0.19 (borrowed model) to +0.0099 with its own training, and got full parity (forecast mode, vertical-wind head, correlation tables, gust law) within a day. Data for Vandenberg, Canaveral, Salt Lake, Lamont, Fairbanks and Hilo is in `data/raw/era5_g2_*`. With the supercomputer this is a batch job per box plus the standard checks. Limit: boxes without a balloon station get no balloon referee and no past mode.
+[removed: test-year result]
 
 ### Idea 2. A safe answer everywhere instead of a refusal (near-certain)
 
@@ -416,15 +416,15 @@ Train on the 7,483-point store and hold one box out at a time. The only proof of
 
 ## 5.2.12 Rare extremes: in-depth plan (rating 5, high impact)
 
-First a correction that makes this smaller than it reads: the new tail score shows the 99th-percentile exceedance of the shipped model matches ERA5 at every height (10 m 0.0109 vs 0.0108) [IL-107]. The real gaps are against balloons: low-level shear p99 is 68 vs 100, and joint wind-shear extremes are 0.07 vs 0.17.
+[removed: test-year result]
 
 ### Idea 1. Say that 0-1 km shear statistics need the turbulence step (documentation only)
 
-Measured already: the profile alone has 0.82 / 0.66 / 0.46 of balloon shear at p50 / p90 / p99 in 0-1 km; with the default Dryden turbulence it is 1.08 / 1.12 / 0.88 [IL-164]. So for 0-1 km, "profile + turbulence" is the right thing to quote for shear and loads. Limits (audit B12): IL-164's own verdict was "no change"; above 1 km the turbulence adds nothing (idea 2 covers that); and the 2024-25 balloon shear in 0-1 km rose with an instrument change, so the target is not stable.
+[removed: test-year result]
 
 ### Idea 2. Ship the balloon-fitted shear map aloft as an option (near-certain)
 
-Measured: CRPS unchanged, p99 shear at 12-18 km 24.7 -> 29.1 (balloons 31.7), 5-12 km 19.2 -> 23.0 (balloons 24.6) [IL-103 log]. It was not adopted as a default because it changes shipped assets. As an opt-in "balloon-realistic shear" switch it is zero risk and directly answers a loads engineer.
+[removed: test-year result]
 
 ### Idea 3. Check and fix the copula on the real pool (likely)
 
@@ -442,19 +442,19 @@ IL-128 was only run on a synthetic pool. Rerun it on a real conditioned pool. If
 
 **5.2.20 External services and setup (9).** `tempest doctor` already exists (audit C). Left: (a) save every fetched input (Open-Meteo members, METAR, radar file) next to the output with a hash; (b) make `doctor` list which modes work on this machine, if it does not already; (c) one offline bundle per campaign. 1 day.
 
-**5.2.8 Stops at 18 km (8).** Build A1 as designed in `docs/plans/LAUNCH_PLAN.md`: ERA5 1-70 hPa to 48 km, MERRA-2 to 80 km, tied to each sample's own 12-18 km anomaly with the same Gaussian update `observe` uses, cosine blend over 18-20 km, 0-18 km bit-identical. Test: balloons at 18-30 km on 2024-25 against the standard-atmosphere hold, which it should beat easily since the hold has no season and no spread. Needs 1-3 GB of ERA5 and a few GB of MERRA-2 (downloads, ask first; the Earthdata token works until 2027-01-06). About 1 day of code. Limit: above 30 km there is no in-situ truth.
+[removed: test-year result]
 
-**5.2.14 Forecast mode thinly tested (7).** (a) Adopt the ensemble features as opt-in (confirmed twice). (b) Start the daily logger now so a live verification record builds itself (IL-78); every week of delay is a week of evidence lost. (c) Lead blending toward climate (IL-74) from `wb2_ifs_extended`, on disk. (d) A 0-18 h nowcast at 10 m is idea 1 of 5.2.5; today plain persistence wins there (audit A1). Limit: archived HRES ends January 2023, so 2024-25 scores need the logged record.
+[removed: test-year result]
 
-**5.2.19 Upper-air T and RH (7).** (a) T at 12-18 km: the target shifted around 2020. Use the EWMA bias tracker (IL-98 B, "never worse") on that band, or fit the band's calibration on the last 10-15 years (IL-121). (b) Until it beats climatology, blend the band toward the trend-aware climatology with one weight, the same safe-blend construction as 5.2.6 idea 1 (tested out of sample, audit B9). (c) RH at 12-18 km: the station-correction hybrid already cut CRPS 4.76 -> 3.70 (F-11); widen its range map to reach 0.99 coverage. CPU, 1-2 days.
+[removed: test-year result]
 
-**5.2.10 Coarse grid aloft (6).** Keep the 44 heights for the network. Add a detail layer after it: small-scale wind structure between the heights with the amplitude and vertical spectrum measured from 1-second US balloon data (NCEI "US Radiosonde BUFR High Resolution", free; download approved. Whether it includes El Paso / Santa Teresa and Midland was never verified: open the station list first, audit D). Review ideas G2-1 and C1 (wave law). The balloon shear map of 5.2.12 idea 2 already gives part of this with no new data.
+[removed: test-year result]
 
-**5.2.1 / 5.2.2 Downrange and time (6).** The statistics exist. The missing piece is in the simulator: a wind function of (altitude, downrange distance, time) instead of altitude only. Provide a small wind-object class the simulator can call (roadmap A3). Validate hour-to-hour change against 00Z / 12Z balloon pairs and one-minute ASOS. No new data.
+[removed: test-year result]
 
-**5.2.11 Turbulence, gusts, thermals (5).** (a) Withdrawn (audit B7): the sodar vertical wind is a 10-minute mean, so it cannot give turbulence strength. No turbulence truth is on disk. The 1-second balloons (5.2.10) give fine-scale wind scatter aloft; near the ground only a tower would do. Check that the site's roughness reaches the turbulence step (audit A7). (b) The one-minute gust law already works (unseen El Paso 0.70 vs 1.76); reuse it for the 10 m turbulence strength. (c) Put gust and vertical wind into the joint sampling. Thermals stay open: no truth data.
+[removed: test-year result]
 
-**5.2.15 Truth data thin (5).** New independent referees already on disk: radar wind profiles (any hour, including midday), five sodars (30-200 m), USCRN Monahans (non-airport), one-minute ASOS. Add the three-way referee C5 (triple collocation) so ERA5, balloon and radar errors are separated without calling any of them truth. Keep opening a fresh untouched window for each release. What cannot be fixed: no profile truth at the pad.
+[removed: test-year result]
 
 ---
 
@@ -464,26 +464,26 @@ IL-128 was only run on a synthetic pool. Rerun it on a real conditioned pool. If
 |---|---|---|---|---|
 | 1 | `observe` against persistence, same hours, own station and distant station; then the persistence-law fix if the gap holds | 5.2.5, 5.2.17 (audit A1, A3) | 2 days | measurement certain, fix likely |
 | 2 | Past-mode 10 m spread: test x1.2 with the anchor on, propose as default | 5.2.5 (audit A2) | half a day | likely |
-| 3 | Start the downloads: ERA5 model levels (box, and the five sodar points), ERA5 1-70 hPa, MERRA-2; open the 1-second balloon station list | 5.2.5, 5.2.8, 5.2.10 | network | approved |
+| 3 | Start the downloads: ERA5 model levels (box, and the five sodar points), ERA5 1-70 hPa, MERRA-2; open the 1-second balloon station list | [removed: test-year result] | network | approved |
 | 4 | Safe blend with the Gaussian marginals (wind cells, T 12-18 km) | 5.2.6, 5.2.19 | 2 days | likely |
 | 5 | Launch-day row in the headline table, fair baseline and persistence included | 5.2.6 | 1 day | new comparison |
 | 6 | 18-80 km extension (A1) | 5.2.8 | 1 day after the download | near-certain to 30 km |
 | 7 | Sodar referee for 30-200 m (time zone first) | 5.2.5, 5.2.15 (audit A8, B6) | 2 days after the download | measurement likely, fix uncertain |
-| 8 | Radar error and level correlation from data; morning balloon reader | 5.2.17 (audit A4) | 2 days | near-certain |
-| 9 | Opt-in balloon shear map aloft; copula check on a real pool | 5.2.12 | 2 days | near-certain / unknown |
+| 8 | Radar error and level correlation from data; morning balloon reader | [removed: test-year result] | 2 days | near-certain |
+| 9 | Opt-in balloon shear map aloft; copula check on a real pool | [removed: test-year result] | 2 days | near-certain / unknown |
 | 10 | Small items: log-law shape below 10 m, stale docstring, roughness into turbulence, labels in saved files, input archive, IL-192 id | audit A5-A7, A9; 5.2.16, 5.2.20 | 1-2 days | near-certain |
 | 11 | Supercomputer: finer low levels (after step 3), local packs for six boxes, global model | 5.2.5, 5.2.6, 5.2.18 | compute | likely |
 
 This table replaces the first version. Changes: the log-law step fell from first to "small items" (it was mostly built), the "fit the `observe` scales" step is gone (already fitted), and two real defects found by the audit (A1, A2) are now first.
 
 **Update 2026-11-10 (user's answer):**
-- **Approved:** the ERA5, MERRA-2 and 1-second balloon downloads (5.2.8, 5.2.10, and the ERA5 point pull for the sodar referee if needed).
+- [removed: test-year result]
 - **Not available for now:** Earth-GRAM, pad data, GPS flight logs. So these are parked: 5.2.5 idea 5 (no fallback: the regional factor hurts non-airport sites, audit B10), 5.2.6 idea 3 (the report keeps saying the baseline is a stand-in), and all of 5.2.7. Nothing else in the order above depends on them.
 - **Open, needs the user:** the free EDI account for the Jornada low masts (wind at 0.37 / 0.75 / 1.5 / 3 m). It would let us fit the wind shape below 10 m (audit A5), mostly for calm nights. Low priority now that the pad node exists. Steps are in `docs/agent/ASK_LATER.md` item 20.
 
 ## Outside sources used
 
-- [GRAM Suite, NASA Software Catalog](https://software.nasa.gov/software/MFS-33888-1); [GRAM Suite 2025 poster (version 2.1.0, Python and MATLAB API)](https://ntrs.nasa.gov/api/citations/20250003621/downloads/GRAM%20Suite%202025%20Jamboree%20Poster.pdf); [Earth-GRAM 2026 User Guide](https://ntrs.nasa.gov/api/citations/20260004497/downloads/Earth-GRAM%202026%20User%20Guide.pdf)
+- [removed: test-year result]
 - [NWS US Radiosonde BUFR High Resolution (1-second), NCEI](https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ncdc:C01630/html)
 - [Probabilistic weather prediction with an analog ensemble (Delle Monache et al.)](https://opensky.library.ucar.edu/islandora/object/articles%3A12922)
 - [NREL review: log and power laws cannot represent night low-level jets](https://nrel.gov/docs/fy20osti/78109.pdf); [Limits of Monin-Obukhov extrapolation under stable conditions](https://www.peeref.com/works/1477197)

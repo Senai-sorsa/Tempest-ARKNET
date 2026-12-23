@@ -59,7 +59,7 @@ Do not judge C2 and the shear target on the same scores in the same week: C2 is 
 | G1-4 oracle test for similar-day templates | 5 | 1 hour | Uses perfect templates on purpose. If even that gains under 1 %, it closes the whole "better templates" direction (G1-4 and G3-4) for good. |
 | G2-3 gust factor, information test at Midland | 5 | half a day | The lowest 300 m drive 87 % of apogee spread and no radar sees them. Keep only if held-out error falls by 5 % or more. |
 | G2-6 quantile-average blend, first check only | 5 | 1 hour | Checks whether range calibration per lead already does the job for days 5-10 (open item IL-74). |
-| G1-2 mixed pool, 10-20 % real days, climate mode | 5 | hours | Small gain expected (co-extremes 0.052 to about 0.056). Drop if the rise is under 0.005 or CRPS worsens. |
+| G1-2 mixed pool, 10-20 % real days, climate mode | 5 | hours | [removed: test-year result] |
 | G2-5 count of double jets after `observe_radar` | 4 | 1 hour | Count only, nothing built. A check of today's engine that feeds C4 and G3-5. |
 
 Rated 6 in the first review but not listed as their own runs: #10 (trust-weighted blend) became G2-6, which fell to 5 in the stress test; A3 (stable-by-construction temperature) is what the lapse map and C2 already aim at.
@@ -76,10 +76,10 @@ One block per idea, in list order. File and function names were checked against 
 - A change inside a package is a new optional argument whose default keeps today's result bit for bit. Run `pytest tests tempest_weather_v2/tests` before and after.
 - Fit years 2005-2022 (templates and real days: 1991-2023). Test years 2024-25. Never 2026.
 - Tool samples: `api.atmosphere_set(lat, lon, iso_time, n=199, seed=k, mode="ai", elevation=station.ELEV[sid])` returns `atm["u"]`, `atm["v"]`, `atm["T"]`... as (199, 44).
-- Balloons: `data/igra_heights/<station>.npz` (986 stations, 93 US; `u`, `v`, `T`, `RH`, `lnp` at 81 heights, int16 times 0.1, missing = -32768). Reader: `balloons(sid)` in `scripts/il103_balloon_shearmap.py`. EPZ = `USM00072364`, MAF = `USM00072265`.
+- [removed: test-year result]
 - ERA5 at a balloon: `data/pilot/profiles.zarr` (NM/TX box only, 377 points, 44 heights), nearest point, as in `scripts/il103_balloon_shear.py`. ERA5 for stations outside the boxes: `data/raw/era5_global` exists, pairing not checked.
 - Radar: `data/raw/nexrad_nvw/<SITE>_NVW_<date>` read with `radar.parse_nvw`. On disk: EPZ 611 files, FTG 485, HDX 127, MAF 133.
-- Paired seeds on both sides of every comparison. A CRPS change under 0.0006 is noise. Intervals by resampling whole days.
+- [removed: test-year result]
 - Stack order is fixed: range calibration, shuffle, shear map, lapse map. After any change, refit every later map in that order.
 
 ### Step 1
@@ -87,16 +87,16 @@ One block per idea, in list order. File and function names were checked against 
 **G2-7 shape scores per stage.** New `scripts/shape_scores_by_stage.py`.
 1. Copy the stage switch from `scripts/a3_stage_audit.py`: delete keys from `api._assets()["post"]` in memory. Stages: raw network (no `spread`, `rank`/`tpl`, `smap`, `lmap`), + range calibration, + shuffle, + shear map, + lapse map (shipped).
 2. Cases: EPZ and MAF balloons, 00Z and 12Z, 2024-25, 400 per group. Truth: balloon layer-averaged onto the 44 heights. Also print the ERA5 row for the same hours.
-3. Score A, per band (`shear_map.EDGES`): share of layers with Ri < 1. Ri = N² / S², N² = (g / θ)·dθ/dz, θ = T·(1000 hPa / p)^0.286, S² = (du/dz)² + (dv/dz)², differences between neighbouring heights.
+3. [removed: test-year result]
 4. Score B: mean count per profile, below 3 km, of layers where T rises by more than 2 K.
 5. Score C: band-depth rank histogram. For each case stack truth + 199 members of u (then v, T). Depth of a profile = mean over heights of rank·(200 − rank + 1), normalised. Rank the truth's depth among the 200; 10 bins. Flat = good; print the largest bin deviation.
 6. Run seeds 0, 1, 2 and print the spread per score. Report only, no gate.
 
 **C5 three-way referee.** New `scripts/c5_triple_collocation.py`.
-1. Three systems at El Paso, 00Z, 0.5-5 km: balloon (`igra_heights`), radar (latest EPZ volume within 45 minutes, `radar.latest_profile(..., fetch=None)`, cached files only), 24-hour HRES forecast (`data/raw/wb2_hres_v2/YYYYMM_00z.nc`, nearest point; El Paso coverage of that file not checked, fall back to `data/raw/wb2_hres`).
+1. [removed: test-year result]
 2. Put all three on the radar's reported heights. Quantity x = wind difference between heights 500 m apart (u and v separately).
 3. Per height band, with covariances over days: error variance of balloon = Var(b) − Cov(b, r)·Cov(b, f) / Cov(r, f). Same pattern for r and f.
-4. Real shear ratio, lower bound = sqrt(Cov(b, r) / Var(f)) (the part balloon and radar share, over the forecast). Upper bound = sd(b) / sd(ERA5) = today's 1.7.
+4. [removed: test-year result]
 5. Print by band and season, with the share of days the radar covered. Day-block bootstrap, 1000 draws.
 6. Kill: bounds wider than 1.4-1.7 decide nothing; log and move on.
 
@@ -123,7 +123,7 @@ One block per idea, in list order. File and function names were checked against 
 4. Put the frozen range map (`calibrate/spread.py` table as a fixed tensor layer) before the sort.
 5. Start from the shipped weights, lr 1e-5, 5 % of the original steps.
 6. Refit range calibration, shear map and lapse map in order. Score with `tempest/scoring/score.py --shuffle` without and with `--shear-map --lapse-map`, seeds paired.
-7. Kill (measured before the shear and lapse maps): unstable share must fall from 0.32 to under 0.26, shear excess at least halve, CRPS inside 0.0006.
+7. [removed: test-year result]
 
 **C2 fallback: group-rank shuffle (CPU, if the check says "shuffle").** Change `tempest/calibrate/shuffle.py`.
 1. New argument `group_rank=False` in `group_template`. When True, also return each template's rank fraction per column within its whole group (thousands of rows), not only among the m drawn.
@@ -132,10 +132,10 @@ One block per idea, in list order. File and function names were checked against 
 
 **Shear target (C1's law or G1-1's ratio).** Change `tempest/calibrate/shear_map.py`.
 1. New argument `fit(..., target_shear=None)`. When given (same shape as `shears(uv_t)[1]`), it replaces the truth shear in the line `q_t = _quantiles(_band_values(shears(uv_t)[1], edges), lv)`.
-2. New `scripts/shear_target_fit.py` builds `target_shear` from the ERA5 truth rows. G1-1 form: ERA5 shear × ratio per band `[1.0, r, r, r]`, where r = C5's lower bound (1.7 if C5 was killed), and the 12-18 km ratio is capped at the 5-12 km value. C1 form: `sqrt(ERA5 shear² + c·N²)` with c from step 1 scaled so the 1-5 km mean ratio equals C5's lower bound; 0-1 km unchanged.
+2. [removed: test-year result]
 3. Save as `models/shear_map_balloon.npz`. The shipped table is not replaced; add the new one as an opt-in asset.
-4. Test like `il103_balloon_shearmap.py`: shear p50 / p99 / p99.9 per band against EPZ + MAF balloons 2024-25 and Denver, CRPS of u and v per band, and the G2-7 scores.
-5. Pass: p99 within 10 % of balloons in 1-5 and 5-12 km, CRPS against balloons not worse than 0.0006. The ERA5 shear score gets worse by design; report it, do not gate on it.
+4. [removed: test-year result]
+5. [removed: test-year result]
 6. Then refit the lapse map on top.
 
 **C4 radar error without truth.** New `scripts/c4_innovation_fit.py`.
@@ -149,8 +149,8 @@ One block per idea, in list order. File and function names were checked against 
 **G1-6 calibrate `observe`.** Change `tempest_weather_v2/obs.py` constants only.
 1. Two numbers: `TAU_H` (now 6.3) and one new multiplier `SIGMA_SCALE = 1.0` inside `observation_sigma` (returns `SIGMA_SCALE * prior_sd * sqrt(1/gain − 1)`).
 2. New `scripts/g16_observe_fit.py` from `scripts/w6_observe_eval.py`: all ASOS stations in `data/raw/asos`, 2015-22, lags 1, 3, 6 h. First print the bias after `observe`; if above 0.2 m/s fix the centre before the width.
-3. Grid search: TAU_H 3-12 h (10 values) × SIGMA_SCALE 0.6-1.6 (11 values). Pick the lowest CRPS among pairs with 90 % coverage in 0.88-0.92.
-4. Test on 2023-25 (TCS, MAF): CRPS ≤ linear persistence (1.035 / 0.923), coverage 0.88-0.92. Repeat aloft with `p3_vad_condition.py` before using the same numbers there.
+3. [removed: test-year result]
+4. [removed: test-year result]
 
 ### Step 3
 
@@ -158,20 +158,20 @@ One block per idea, in list order. File and function names were checked against 
 1. `day_id` = integer index of each training row's UTC date. `self.codes = nn.Embedding(n_days, 32)`, initialised normal(0, 0.01).
 2. `forward(cond, m, eps, code=None)`: pass `code` to the blocks through the existing `ctx_sep` path (`Block.forward(h, z, zc)`, zero-initialised FiLM), added to the context embedding if one exists. `code=None` = today's behaviour.
 3. Training: look up `codes(day_id)`, clamp its norm to 3, add loss `1e-4·code²`. Same loss otherwise. Full training run.
-4. Stage 1 (held-out days of 2024): network frozen, fit one code per day by 200 Adam steps on half the box points; score CRPS on the other half against the no-code model. Kill: under 40 % skill against climatology.
+4. [removed: test-year result]
 5. Stage 2: export the code bank (`n_days × 32`, float16) with the assets. In `observe`: weight w_k ∝ exp(−0.5·T·Σ((obs − mean_k) / sd)²) over the day codes of that season ± 30 days, T chosen so effective days ≥ 30; draw members by w; then today's update. Below 30 effective days fall back to today's engine.
 6. Test on `w6_observe_eval.py` and `p3_vad_condition.py`. Kill: must beat today's `observe` beyond seed noise, coverage ≥ 0.85.
 
 **G1-5 spread tracker and G1-7 drift tracker.** Extend the existing replay, `scripts/bias_backtest.py`; runtime side `tempest_weather/bias.py`.
 1. G1-5: per site, UTC hour and lead, r = (obs − pool mean)² / pool variance. EWMA with alpha = 1/60 per day, start 1. Factor = sqrt(clip(1 + n / (n + 60)·(r̄ − 1), 0.8², 1.5²)), n = cases seen. When r > r̄ use alpha = 1/20 (widen fast). Multiply member departures from the pool mean by the factor.
-2. Pass: 90 % coverage error falls at two thirds of sites or more; CRPS never worse at any site.
+2. [removed: test-year result]
 3. Runtime: one more field in the JSON state written by `scripts/update_bias.py`, read in `bias.correction`; used only when `bias_dir` is passed, as today. State format not opened.
 4. G1-7: new `scripts/g17_drift_replay.py`. Monthly mean of (ERA5 − climate-mode pool mean) per band and variable, 2015-25. Tracker = EWMA over 12 months (3 months only where the replay shows a step). Pass: mean absolute bias of the following month falls in most bands. Skip if the one-hour check shows the trend input already removes it.
 
 **G2-2 Student-t widening + #13 fault gate.** In `tempest_weather_v2/launch.py`, after `_conditioned_pool`.
 1. t rule: with k observed numbers (k ≤ 10), D² = Σ((obs − prior mean) / sqrt(prior var + obs var))², ν = 8. Scale the conditioned members' departures from their mean by sqrt((ν + D²) / (ν + k)), limited to 1.0-2.0 (never narrows).
 2. Fault gate in `_check_observation`: reject a reading only if it differs from the same sensor's previous reading by more than 4·prior sd·sqrt(1 − ρ^(2·Δt)), ρ = `SPEED_RHO_PER_HOUR`, or from a second sensor by more than 4 combined sd. A reading that is only surprising (the existing "> 4 sd from the prior" flag) is used in full.
-3. Flag `t_update=False` on `observe`. Test: `p3_vad_condition.py` and `w6_observe_eval.py`; coverage on the 10 % most surprising cases must move toward 0.90, CRPS on the rest inside noise.
+3. [removed: test-year result]
 
 **G2-4 two-scale persistence aloft.** New `scripts/g24_two_scale_persistence.py`.
 1. Radar volume pairs at the same site, 15 min to 6 h apart, all sites.
@@ -181,7 +181,7 @@ One block per idea, in list order. File and function names were checked against 
 5. Pass: CRPS aloft better beyond the day-block interval. Then the two rates go into `tempest_weather_v2/persistence.py` as a second table, opt-in.
 
 **G1-3 radar + station score.** New `scripts/g13_radar_station_score.py`.
-1. First check at El Paso: P(10 m speed and 0.5-1.5 km shear both above their q95) / 0.05 from balloons and from radar + ASOS of the same hours. If they disagree beyond the day-block interval, stop.
+1. [removed: test-year result]
 2. Model side: same number from the tool's pool at the same site, hours and heights, only for hours the radar reported, with normal noise of C4's sd added to the model winds.
 3. Report only (`coext` in `scripts/a3_coextremes.py`).
 
@@ -199,22 +199,22 @@ One block per idea, in list order. File and function names were checked against 
 1. `modeF.load_year_v2(year, ds, starts=("00z", "12z"))`; pair runs 12 h apart valid at the same hour and point.
 2. d = RMS(newer run − older run) per band. Premise: rank correlation of d with |newer run − ERA5|, 2016-2020. Kill: under 0.3.
 3. Spread factor f = a + b·d / median(d), fitted (2 numbers) on 2016-2020 so that mean squared error / variance = 1; multiply member departures by f.
-4. Test on 2022 next to `scripts/fv2_eval.py`: PIT deviation must fall by more than the date-block interval (0.06-0.09), CRPS not worse.
+4. [removed: test-year result]
 
 ### Step 5 (build only if asked for by a result)
 
-- **G3-1 detail network.** Input: ERA5 profile (44 × 4) + sonde type + year. Target: layer-averaged balloon minus ERA5. Same `Generator` class and `train()` with `cond` = the ERA5 profile. Hold out whole stations (Denver + 20 % of US stations). Needs ERA5 at stations outside the box (not checked). Must beat the shear target on held-out stations, paired seeds.
+- [removed: test-year result]
 - **G2-1 detail between heights.** Library of real between-grid pieces from 1-second soundings (not on disk; a download, ask first), straight line removed, smoothed to 50 m, in 3 × 3 classes of layer shear and N². Add in the height reader behind a flag.
-- **G3-3 select, then nudge.** Weights w ∝ exp(−0.5·T·D²) on 2-3 summary numbers of the observed levels (mean u, mean v, shear across them) over a pool of 20,000-50,000; T so that ≥ 50 members carry weight; resample; then `engine.conditioned`. Print the effective member count.
+- [removed: test-year result]
 - **G3-2 next-hour generator.** `train()` with lead (1, 2, 3, 6, 12 h) as an extra `cond` column and target = profile(t + lead) − profile(t); same `eps` for all leads of a member.
 
 ### Step 6
 
 - **G1-4 oracle templates.** In a copy of the scorer path, replace the template rows by the 199 training-year profiles nearest (RMS over standardised columns) to the true profile of each test row. Variogram score against today's templates. Under 1 % gain: close G1-4 and G3-4.
-- **G2-3 gust factor.** Midland, 12Z and 00Z: target = balloon speed at 300 m / ASOS 10 m speed. Ridge regression on hour and speed, then + gust factor (peak / mean from `data/raw/asos1min`). Fit 2015-22, test 2023-25. Keep only if the held-out error falls by 5 % or more.
-- **G2-6 blend check.** From the mode F score logs: CRPS and coverage per lead, days 5-10, with range calibration per lead. If coverage is already 0.88-0.92, nothing to build.
-- **G1-2 mixed pool.** After the stack, replace 15 % of members by whole real profiles (1991-2023, same month ± 1, same hour, nearest point). `coext` from `a3_coextremes.py` and CRPS. Drop if the rise is under 0.005 or CRPS worsens beyond 0.0006.
-- **G2-5 double jets.** After `observe_radar` on the 120 El Paso days: count members with two speed maxima above 1.5× the column mean, more than 2 km apart, against the same count in balloons. Count only.
+- [removed: test-year result]
+- [removed: test-year result]
+- [removed: test-year result]
+- [removed: test-year result]
 
 ---
 
@@ -222,7 +222,7 @@ Source: `Downloads/tempest_arknet_final_ideas.md` (40 ideas from several AIs, re
 
 **How they were judged.** The rating (1 to 10) is how much the idea would help Tempest-ARKNET itself, on its real open problems:
 
-- wind shear is too smooth (real balloons have 1.7x the ERA5 shear; our 0-1 km p99 is about 45 % of the balloons),
+- [removed: test-year result]
 - strong ground wind together with strong low shear is too rare at Santa Teresa (IL-187 on 2026-11-10 showed this is a one-site problem; Midland already matches),
 - the lowest 300 m drive 87 % of the apogee spread, and the ground-wind gap is site-specific,
 - hold / observation updates, long range, and transfer to Denver.
@@ -298,13 +298,13 @@ Nothing here was tested. Ratings are judgement from the logs.
 
 # New ideas
 
-Written 2026-11-10. Three groups, ranked inside each group. Same 1-10 scale as above. Nothing here has been run; every idea names its own test. Every test uses held-out 2024-25 data (never 2026) and must beat the seed noise (0.0005 on skill15, paired seeds).
+[removed: test-year result]
 
 ## What the history says
 
 **What has worked, again and again:**
 
-1. **Borrowing structure from real profiles after the network** (shuffle, shear map, range calibration). This gave the largest shape gains of the whole project (vertical correlation error 0.08 to 0.03, shear error 0.044 to 0.010).
+1. [removed: test-year result]
 2. **Simple statistics next to the network** (50:50 ridge mix, EWMA bias tracker, Weibull persistence, station-scale widening). Small, cheap, "never worse".
 3. **Fits on a lot of data** (5 calibration years, all 24 hours, 1991-2025). More rows beat cleverer methods every time.
 4. **Real observations on launch day** (radar: +32 % aloft; persistence: about +8 %).
@@ -326,7 +326,7 @@ Every idea below was attacked with the experiment log and the mistake log, then 
 **Traps that hit many ideas:**
 
 1. **Our headline is scored against ERA5.** Any idea that moves the pool toward balloons (more shear, sharper layers) lowers the headline by design. Such ideas need balloons as a declared second referee (2005-2022, above 1 km) and stay opt-in until you decide which truth the tool serves.
-2. **The stack has an order.** The shuffle adds extreme shear (4.7x ERA5's rate), then the shear map removes it (L14b). A new step in the wrong place is undone by the next one. Every new step must say where it sits and be fitted there.
+2. [removed: test-year result]
 3. **Never mix two sources of ranks.** IL-161: blending template ranks with the network's order made physics worse (superadiabatic share 0.324 to 0.437). Whole members may be mixed; ranks may not.
 4. **Samples close in time are not independent** (IL-110). Count days, not readings.
 5. **Low-level balloon tails after 2022 are not a safe target** (processing change, L18). Fit on 2005-2022.
@@ -366,11 +366,11 @@ Plain summary: four ideas hold at 7 or above. Most of the others shrink to a che
 
 **1. One pooled balloon-to-ERA5 shear curve. Rating 8.**
 - What: fit one smooth curve (shear ratio balloon / ERA5, by height and by quantile) on all IGRA stations pooled, and apply it on top of the shear map.
-- Why here: real shear is 1.7x ERA5 and this is our largest measured gap. Earlier balloon fits failed because they had many free numbers on two stations. This one has a handful of numbers on hundreds of stations.
+- [removed: test-year result]
 - Cost and test: CPU, about a day. Score shear quantiles on held-out balloons at stations left out of the fit.
 - Risk: the ratio may differ between flat land and mountains; check Denver separately.
-- Attack: (a) "On top of the shear map" is wrong. The shear map is fitted to ERA5 and changes shear against balloons by under 3 % (L18); two stacked maps would fight (trap 2). (b) This is close to IL-103, already planned, so it is less new than it looked. (c) Balloon shear includes instrument noise, largest at 12-18 km; the 2.6x there is partly noise, so the full ratio over-corrects. (d) At 0-1 km the balloon tails changed in 2023; before that balloon / ERA5 was 0.8-1.0, so there may be no real gap to fix there (trap 5). (e) Corrected 2026-11-10: balloons for 986 stations (93 US) are on disk in `data/igra_heights`; what is not confirmed is the matching ERA5 outside the NM/TX and Denver boxes. (f) The ERA5-based shear score gets worse by design (trap 1).
-- Patched version: do not add a map; change the shear map's *target*. Target = ERA5 shear quantiles times one ratio per band. The ratio is 1.7 at every quantile, so this is 2 numbers (1-5 km, 5-12 km). Leave 0-1 km alone. At 12-18 km cap the ratio at the 5-12 km value until the noise share is known. Fit on 2005-2022, test on 2024-25 balloons and on Denver (left out of the fit). Ship as an opt-in switch because of trap 1. Honest size: the model is already 1.4x ERA5, so the gap left is about 20 %, not 70 %.
+- [removed: test-year result]
+- [removed: test-year result]
 
 **2. Mixed pool: add real past days as members. Rating 5 (was 7).**
 - What: a share of each pool is real historical profiles for the same place, month and hour; the rest is the network. The share is one number, chosen on score.
@@ -378,7 +378,7 @@ Plain summary: four ideas hold at 7 or above. Most of the others shrink to a che
 - Cost and test: CPU, hours. Compare CRPS, variogram and co-extremes against the current pool.
 - Risk: real ERA5 days are smooth, so they go through the same shear map.
 - Attack: (a) IL-169 measured the ceiling: a pool of real ERA5 days has a co-extreme ratio of about 0.07; ours after the shuffle has 0.052. A 20 % share of real days moves 0.052 to about 0.056. Tiny. (b) Real days know nothing about today's drivers, so they dilute the small skill we have (+0.03 over climatology). (c) Real members must skip range calibration and the shuffle (they are already real). The pool then holds two kinds of members, and every map was fitted for one kind. (d) In past and forecast modes, climate days are far too wide: two bumps. (e) Leak risk if the real days come from test years.
-- Patched version: climate mode only. Real members are added whole, after the stack, never rank-mixed (trap 3). Share fixed at 10-20 %, not tuned. Days from 1991-2023 only. Kill rule set now: if co-extremes rise by less than 0.005 or CRPS worsens beyond seed noise, drop it. Expect a small gain at best.
+- [removed: test-year result]
 
 **3. Radar + 1-minute station data as the big sample for joint statistics. Rating 6 (was 7).**
 - What: use the radar wind archive (`data/raw/nexrad_nvw`) with the 1-minute ASOS wind (`asos1min`) as truth for "ground wind and wind aloft together", instead of two balloons a day.
@@ -402,12 +402,12 @@ Plain summary: four ideas hold at 7 or above. Most of the others shrink to a che
 - Cost and test: CPU, hours, on the forecast logger. Coverage before and after.
 - Risk: needs a few weeks of local data before it helps.
 - Attack: (a) Coverage is a yes / no signal. With 30 recent cases, a 90 % coverage is only known to about 5 points either way. The tracker would chase noise, the opposite of "never worse". (b) Misses come in runs (the same weather for days), so the independent cases are even fewer. (c) Narrowing after a lucky run is dangerous: ranges that are too narrow are the costly error.
-- Patched version: track a continuous number instead: squared error divided by the pool's variance (it should average 1). It carries several times more information per case. Shrink it toward 1, memory of 60 days or more, limits 0.8-1.5, widen fast and narrow slowly. Test by replaying the logger: coverage error must fall at two thirds of the sites or more, and CRPS must never be worse.
+- [removed: test-year result]
 
 **6. Calibrate `observe` itself with one or two numbers. Rating 7.** (added by the stress test)
-- What: W6 showed two faults. After `observe`, the 90 % range holds the truth only 72 % / 86 % of the time. And plain linear persistence (CRPS 1.035 / 0.923) beats tool + `observe` (1.156 / 1.006). Fit the two numbers behind this (how much we trust a reading, how fast that trust fades per hour) on many station-hours, so coverage returns to 90 % and the observed height matches the persistence law that already won.
+- [removed: test-year result]
 - Why here: simple statistics beside the network, on a big sample (1-minute ASOS, many stations). The hooks exist: the soft reading error, the 0.72 per hour fade, the IL-138 widening code (off).
-- Cost and test: CPU, 1 day. Fit on 2015-22, test on the 2023-25 W3 cases: CRPS no worse than linear persistence, coverage 0.88-0.92.
+- [removed: test-year result]
 - Risk: overlaps the running W6B (`speed_space=True`); wait for it and fit on top of whichever wins.
 - Attack: (a) the evidence is ground-only, two stations. (b) Fitting per station would repeat the "small groups" failure. (c) Widening to fix coverage can hide a wrong centre.
 - Patched version: one fit pooled over all stations. Check the centre (bias after `observe`) before widening. Aloft, repeat the check on the El Paso radar days before trusting the same numbers there.
@@ -429,7 +429,7 @@ Plain summary: four ideas hold at 7 or above. Most of the others shrink to a che
 - Why new: A4 was proposed on the grid. Using it only between grid points means no existing score, calibration or test can change. It adds the missing sharp layers without risk.
 - Cost and test: CPU, 2-3 days plus a download of US high-resolution soundings. Compare the shear spectrum at 50 m steps with soundings left out.
 - Risk: must not double-count with Dryden turbulence; set a scale split (detail above about 50-100 m, turbulence below).
-- Attack: (a) No score of ours can see it. That was the selling point; it is also the flaw: nothing can accept or reject it, and it only matters to a flight simulator (scope). (b) Double counting with Dryden is larger than I said: Dryden's length scale aloft is several hundred metres, the same scales as the wiggles. (c) "Scaled by the member's own shear and stability" is a fitted law on two balloon sites: the failed pattern. (d) 1-second soundings carry swing and GPS noise below about 50 m, and their processing changed in 2023 (trap 5). (e) The grid shear itself stays about 20 % low. (f) Where steps are 500 m (above 2 km) a small rocket is fast and stable, so the flight effect may be small.
+- [removed: test-year result]
 - Patched version: first an afternoon check: the spectrum of (grid profile drawn as straight lines + Dryden) against real 1-second soundings from a few dozen flights. Add only what is missing. If nothing is missing between 100 m and 1 km, stop. If something is: no fitted law. Re-use real between-grid pieces (the straight line between the two grid heights removed) from a library sorted by three classes of layer shear and three of stability. Smooth soundings to 50 m first, use pre-2023 soundings only, and keep it opt-in in the height reader.
 
 **2. Student-t update in `observe`: one number does two jobs. Rating 6 (was 7).** (from #3 and #13)
@@ -437,7 +437,7 @@ Plain summary: four ideas hold at 7 or above. Most of the others shrink to a che
 - Why new: the maths exists for ensemble filters (Le Provost et al. 2023), not for launch-weather pools. For us it is a few lines in the existing update. Radar conditioning already showed over-tightening (coverage 0.49 with all levels).
 - Cost and test: CPU, 1 day. Coverage after conditioning on the 120 El Paso radar days.
 - Risk: one extra number (tail weight) to fit; fit it once, pooled.
-- Attack: (a) After `observe` the range is too narrow on *ordinary* readings (truth inside 72 % of the time at TCS, not 90 %). The t rule only helps on surprising ones. (b) Rejecting surprising readings is dangerous. Our pool is barely better than climatology, so on an unusual day the reading is right and the pool is wrong. The gate would throw away the most valuable readings on the days users care about most. (c) "One number, two jobs" was too neat: where to reject and how much to widen are separate choices. (d) The method's known limit: the surprise measure collapses with fewer members than numbers. Fine for 8 radar numbers, not for a full profile. (e) An out-of-range reading still makes a shear spike (IL-129; the fix exists, switched off).
+- [removed: test-year result]
 - Patched version: never reject on surprise alone. Reject only when a sensor disagrees with itself: with its own reading minutes earlier (beyond what persistence allows) or with a second sensor. A surprising but consistent reading is used in full, and the spread stays wider afterwards (the t rule), on 10 numbers or fewer at a time. Do new Group 1 idea 6 first, and switch on IL-129.
 
 **3. Gust factor as a free low-level sensor. Rating 5 (was 7).** (from #12, the "virtual radiosonde" aim, with real physics)
@@ -446,7 +446,7 @@ Plain summary: four ideas hold at 7 or above. Most of the others shrink to a che
 - Cost and test: CPU, 2-3 days. Learn the link from 1-minute ASOS plus radar on disk; test on held-out days.
 - Risk: the link may be weak at night; ship only if it beats plain `observe`.
 - Attack: (a) Gust factor mostly measures ground roughness, which is a site constant we already have (`roughness.py`). Second, it measures daytime stirring, and hour of day plus wind speed already give most of that. (b) Low-level shear is most dangerous at night, with a jet above calm, cut-off surface air. Then the surface says nothing about the air above. So the sensor fails when it is needed. (c) No truth to learn from: radar is blind below 300-500 m, balloons fly twice a day, and mast and balloon share a site only at Midland. (d) Routine reports give gusts only above a threshold; only the 1-minute data works.
-- Patched version: an information test first, half a day. At Midland, predict the balloon wind ratio (300 m over 10 m) from hour and wind speed, then add gust factor. Keep the idea only if the held-out error falls by 5 % or more. If kept: no new formula with height. Use gust factor to weight existing pool members by their own low-level stability, so whole members are kept. Daytime only.
+- [removed: test-year result]
 
 **4. Persistence that depends on layer thickness. Rating 6 (was 7).** (from #14 and #20)
 - What: thick wind patterns last hours; thin layers change in minutes. During a hold, age each scale at its own rate.
@@ -477,7 +477,7 @@ Plain summary: four ideas hold at 7 or above. Most of the others shrink to a che
 - Why new: the file wanted these as training losses, which have failed here. As scores they are safe, and they test wind and temperature together, which no current score does.
 - Cost and test: CPU, 1 day. No model change.
 - Risk: none; it may reveal a new gap.
-- Attack: (a) Counts depend on resolution and thresholds. Balloon files list "significant levels", chosen because something changes there, so they show more features than an even grid. (b) On 500 m layers the Richardson number almost never drops below the textbook 0.25; a count at that threshold would be all zeros. (c) Stability must use exact potential temperature (IL-130: the shortcut was 31-45 % low). (d) Every new score is another way to fool ourselves on 2024-25 (trap 6). (e) Published rank tests already answer "does the truth look like one of the members" for whole profiles (band-depth and minimum-spanning-tree rank histograms). My Group 3 idea 6 score reinvented them badly.
+- [removed: test-year result]
 - Patched version: three numbers, fixed now: the share of layers with Richardson number below 1, per band; inversions stronger than 2 K per profile below 3 km; and the band-depth rank histogram for whole profiles. Balloons are first averaged onto the 44 heights by layer means. Print all three per stage of the stack, like the L14b audit that led to the lapse-map win. Report only; not a gate until the spread over 3 seeds is known. Rating up: cheapest idea here, and stage audits are where our last win came from.
 
 **8. Satellite temperature as a third referee at 12-18 km. Rating 4 (was 6).** (from #25)
@@ -495,11 +495,11 @@ Each keeps the engression training recipe that already works. Each attacks "the 
 **1. Detail network: ERA5 profile in, balloon-like profile out. Rating 6 (was 8).**
 - Mainstream part replaced: we train on smooth ERA5, then repair with several separate maps (station correction, shear map, tail fit).
 - New design: a second small generator. Input: one ERA5 profile plus place and time. Output: random draws of what a balloon would have measured. Train on ERA5-balloon pairs from all IGRA stations. Run it on the first network's members.
-- Why it should work: the input is a full profile, so it is not input-limited. It learns the 1.7x shear, sharp inversions and wind-temperature links in one step. It is learned once and used at any site, which helps Denver.
+- [removed: test-year result]
 - Closest published work: a plain (non-random) network restoring detail from coarsened soundings; diffusion models conditioned on IGRA. We found none doing ERA5 to balloon as a random 1-D generator.
 - Cost and test: small; hours on the 32 GB machine or one short supercomputer job. Test on stations and years left out.
 - Risk: ERA5 has already seen these balloons, so the gap looks smaller at balloon sites than elsewhere. Past balloon fits failed; this one differs by pooling hundreds of stations.
-- Attack: (a) It must beat a 2-number fit. Balloon shear is 1.7x ERA5 at every quantile, so most of what it would learn is one constant. Our history: simple fits beat networks. (b) A balloon reading carries instrument noise, an hour-long climb and 50-100 km of drift. The network would learn to add all of that as "detail". (c) It would learn sonde eras (the 2023 change) unless told. (d) It sits after a stack calibrated to ERA5. It changes the ranges, so the coverage we tuned is gone and needs a second calibration against few balloons. (e) The headline falls (trap 1). (f) The balloons of hundreds of stations are on disk (986 in `data/igra_heights`), but the matching ERA5 outside the two boxes is not confirmed. (g) ERA5 has already seen these balloons.
+- [removed: test-year result]
 - Patched version: build it only if a shape gap remains after Group 1 idea 1, shown by the Group 2 idea 7 scores. Then: predict only the difference balloon minus ERA5; average balloons to layer means first; give sonde type and year as inputs (set to "modern" at run time); hold out whole stations. It must beat Group 1 idea 1 on held-out stations with paired seeds, or it is dropped.
 
 **2. Next-hour generator. Rating 6 (was 7).**
@@ -512,7 +512,7 @@ Each keeps the engression training recipe that already works. Each attacks "the 
 - Patched version: no chaining. Lead time (1, 2, 3, 6, 12 h) is an input and the target is the *change* over that lead (recasting the target is what worked: P-1, P-2). Use the same random numbers for all leads of a member, which gives a smooth path in time. Aloft only; the ground stays with the persistence law. Gate: beat "persistence fading into climatology" per height on ERA5, and on real radar pairs aloft. Build only if Group 3 idea 5 is not built (there, an hour-old reading is just one more sensor).
 
 **3. Select, then nudge: a new `observe` engine. Rating 6 (was 7).**
-- Mainstream part replaced: `observe` rebuilds members in a Gaussian-copula space. The IL-128 check showed this inflates tail shear 3.6-4.8x on a heavy-tailed pool.
+- [removed: test-year result]
 - New design: make a very large pool (cheap). Keep the members closest to the readings, using the Student-t measure from Group 2 idea 2. Then apply only a small adjustment to those.
 - Why it should work: kept members are whole, coupled profiles. This is the open item IL-128 plus two additions (large pool, small final nudge).
 - Cost and test: CPU, 3-4 days, behind a flag. Same radar and METAR tests as today.
@@ -546,8 +546,8 @@ Added 2026-11-10. Each starts from a new published design in another field, then
 - Closest published work: diffusion models conditioned on mixed observations (2026), masked autoencoders for satellite data. We found none that is one-step, score-trained and aimed at launch profiles.
 - Cost and test: one training run of the current size plus four tiny encoders. Test: the 120 El Paso radar days and the METAR tests, against today's `observe`; coverage must stay near 0.90 (today's full-radar update drops to 0.49).
 - Risk: simulated sensors may be cleaner than real ones; the adaptation step is there for that. A radar 100 km from the pad sees other air; feed distance in as an input.
-- Attack: (a) "Zero change with no sensors" is not guaranteed by starting at zero; after training it drifts unless forced. (b) Bigger: a free change per member breaks the order the shuffle set, so the work of calibration, shear map and lapse map is lost. And trained on (random member, truth) pairs, the network learns to ignore the member and redraw from the sensors. (c) Adapting network weights on 120 days is the "few balloons, many free numbers" failure. (d) Simulated sensors read ERA5; a real radar reads the real air. That mismatch is the main error and it is unknown away from El Paso. (e) Four encoders are over-building for 44-height vectors. (f) Realistic gain: fix the over-tightening (coverage 0.49) and take part of the 8 % room. Not a leap.
-- Patched version: a **learned monotone update**. The network does not touch members. Input: the readings as one masked vector (value, noise size and age per height; no encoders) plus the pool's own quantiles. Output, per height and variable: a new set of quantiles. Each member is then moved by a quantile map from old to new. That is the same kind of step as range calibration and the lapse map: order is kept, so the shuffle's links survive. With no sensors the mask forces "no change". Train on real profiles hidden the way sensors hide them, with the noise size drawn at random and given as an input. No weight adaptation: on the 120 real days fit one number per sensor type (its effective noise). Gate: beat `observe` after Group 1 idea 6 on CRPS, with coverage 0.88-0.92 on all radar levels. Hole left open: a monotone map cannot change how heights move together after a reading; measure that with the variogram score.
+- [removed: test-year result]
+- [removed: test-year result]
 
 **6. "Every real day must be reachable": coverage score, then coverage training. Rating 5 (was 7).** (from ROMS-IMLE, image generator, July 2026)
 - The source: a small one-step image generator that matches diffusion models. Its training rule: for every real example, find the closest generated example and pull it closer. No real example may be left without a near neighbour.
@@ -572,8 +572,8 @@ Ranking: C1 (8), C2 (8 if its premise check passes, else 6), C3 (7), C4 (7), C5 
 
 **C1. Wave-law shear target: missing shear grows with stability, one constant. Rating 8.**
 - What: number 1 multiplies ERA5 shear by a ratio fitted at two balloon sites. C1 replaces the ratio with a physical law. Fine-scale shear in the free atmosphere comes mostly from gravity waves, and their strength follows a known rule: shear variance per scale is proportional to N squared (N is the stability of the air, which we already have from the temperature profile). So: target shear = sqrt(ERA5 shear squared + c x N squared), with one constant c. The shear map stays as it is; only its target changes, exactly as in number 1.
-- Why it could beat number 1: (a) one number instead of two, and no cap needed at 12-18 km: the stratosphere is about twice as stable, so the law predicts a larger gap there by itself, which is what we measured (2.6x against 1.7x). (b) It moves to any site, season and hour, because N comes from ERA5 everywhere. Number 1's ratio is only known at El Paso and Midland. (c) It ties shear to stability, which is what the Richardson-number shape score checks. (d) Published work agrees on both halves: ECMWF model shear is 2.5-3x too small against high-resolution balloons (Houchi et al. 2010), and the wave spectrum follows N squared (Smith, Fritts, VanZandt 1987). My own rough arithmetic with the textbook constant gives about 1.9x in the troposphere; the constant is not verified, so treat this as encouraging only.
-- Attack round 1: the measured ratio is 1.7 at every quantile. An added variance would lift small shears more than large ones. So a pure add-on may be the wrong shape. Patch: let the data choose between three forms on held-out balloons: ratio only, add-on only, both (2 numbers at most).
+- [removed: test-year result]
+- [removed: test-year result]
 - Attack round 2: the wave law holds best in the stratosphere; the troposphere also has convection and fronts. And 0-1 km is boundary layer, not waves. Patch: use the law only as the form of the fit, above 1 km. Leave 0-1 km alone (trap 5).
 - Attack round 3: balloons carry noise, so c fitted on balloons is too big. Patch: C5 gives a lower bound; ship the lower value. Opt-in switch, because the ERA5-based shear score gets worse by design (trap 1).
 - Cost and test: CPU, 1-2 days, data on disk (`il103_balloon_shear.py` already pairs balloons and ERA5). Step 1, one afternoon: sort the pairs into three classes of N squared; does (balloon shear squared minus ERA5 shear squared) rise in a straight line with N squared? Step 2: fit c at El Paso 2005-2022; predict Midland, Denver and the 12-18 km band without refitting.
@@ -581,14 +581,14 @@ Ranking: C1 (8), C2 (8 if its premise check passes, else 6), C3 (7), C4 (7), C5 
 - Paper angle: "A one-constant closure for the vertical shear that reanalysis leaves out."
 
 **C2. Train the network through the shuffle. Structural. Rating 8 if the premise check passes, else 6.**
-- What: today the network is trained on its own samples, then the shuffle throws away the network's joint structure and uses real rank orders instead. The shuffle then adds too much shear (4.7x) and too many unstable layers, and two more maps (shear, lapse) repair that. C2 fine-tunes the network with the shuffle inside the training loop: draw 16 samples, sort each column, re-order by the ranks of 16 real profiles from the same group, and compute the step loss on that shuffled result. Sorting passes gradients to the values, and the rank order is fixed by real data, so no special "soft sorting" is needed. The network then learns per-height distributions that give the right shear and lapse after the shuffle, which is the thing we ship.
-- Why it could beat number 1: it fixes at the root what the shear and lapse maps patch afterwards, and the whole-profile band (0.903 where 0.99 is asked) depends on the same thing. All ten failed network changes trained a joint structure that the shuffle discards; this one trains what survives. I found no published work that trains through a Schaake shuffle (differentiable sorting exists; nobody has joined the two).
+- [removed: test-year result]
+- [removed: test-year result]
 - Attack round 1: the network can only move per-height distributions, and the CRPS term pins those. If the excess shear comes from the shuffle itself (rank noise with few members, pooled 2-degree templates), training cannot remove it. Patch: a free premise check first. Shuffle the true climatology with the templates (the IL-169 log already has this row for co-extremes) and measure shear excess and unstable-layer share. If true distributions plus template ranks already give the excess, the fault is in the shuffle. Then do the fallback instead: read each template's rank against its whole group (thousands of profiles, a smooth number) and not among the 16-200 templates drawn. That is a CPU change of a few lines.
 - Attack round 2: range calibration sits between network and shuffle and is fitted afterwards; it creates surface jumps (L14b). Patch: put the frozen range map inside the loop as a fixed layer, fine-tune, refit all maps in order (trap 2), repeat once.
-- Attack round 3: "loss variants failed" and seed noise is 0.0006. Patch: headline CRPS is expected to stay flat (the shuffle never changes per-height distributions). Judge on shape scores before the shear and lapse maps, with paired seeds.
+- [removed: test-year result]
 - Attack round 4: template leak. Patch: templates from training years only, never the row's own day or the three days around it.
 - Cost and test: premise check, CPU, 2 hours. Fine-tune: one short GPU run (the C4b run already used 16 samples).
-- Kill rule: after fine-tuning, measured before the shear and lapse maps: unstable-layer share must fall from 0.32 to under 0.26 and the shear excess must at least halve, with CRPS inside seed noise. Otherwise stop.
+- [removed: test-year result]
 - Paper angle: "Learning distributions that survive the shuffle: end-to-end training through rank re-ordering."
 
 **C3. Day-coded generator: one learned code per real day. Structural. Rating 7.**
@@ -604,7 +604,7 @@ Ranking: C1 (8), C2 (8 if its premise check passes, else 6), C3 (7), C4 (7), C5 
 - Paper angle: "Day codes: giving an input-limited weather generator a memory of real days."
 
 **C4. Fit the observation error without truth, including error links between radar levels. Rating 7.**
-- What: radar at 4 levels gave +32 %; all levels to 5 km over-tightened (coverage 0.49). In data assimilation this is the classic sign of treating linked errors as independent: neighbouring radar levels share the same retrieval error. The fix there is the innovation method (Desroziers et al. 2005): the spread of (reading minus prior), compared with the prior's own spread, gives the reading's error and how errors at two levels move together. No balloon is needed, so every radar volume counts, not only the 120 balloon days. Fit three numbers: error size, vertical link length, fade per hour.
+- [removed: test-year result]
 - Why it could beat number 1: launch-day readings are our largest proven gain, and this unlocks the radar levels we now throw away. It is also the sound way to get the "one or two numbers" of Group 1 idea 6 aloft, where truth is scarce. Weather centres use exactly this for Doppler radar winds (Waller et al. 2016, 2019).
 - Attack round 1: the method assumes the prior's spread is right; if not, the reading gets blamed. Patch: accept it. What we need is the effective error that makes the update calibrated, and the monotone update (top four) asks for that same number.
 - Attack round 2: a full error table between 20 levels is many free numbers on linked days (traps 4 and 7). Patch: 3 numbers only, pooled over sites, confidence by whole-day blocks.
@@ -615,8 +615,8 @@ Ranking: C1 (8), C2 (8 if its premise check passes, else 6), C3 (7), C4 (7), C5 
 - Paper angle: "Truth-free tuning of observation error for conditioning a generated ensemble on radar winds."
 
 **C5. Three-way referee: how much of the balloon shear is real? Rating 7.**
-- What: number 1 and C1 both assume balloons are the truth for shear. Trap 1 says ERA5 is not; IL-114 says balloons and ERA5 are not independent. Use a third system. With three systems whose errors are independent, the error of each can be worked out without calling any of them truth (triple collocation, standard for satellite winds). Our three at El Paso, 0.5-5 km, 00Z: balloon, radar wind profile, and the 24-hour HRES forecast (it was made before that balloon flew, so it cannot have absorbed its noise). All on disk.
-- Why it matters as much as number 1: the model is already 1.4x ERA5 and balloons are 1.7x. If a fifth of balloon shear is noise or one-point detail, the model is already right and number 1 would add false shear. This decides the direction of our top idea for one or two days of CPU.
+- [removed: test-year result]
+- [removed: test-year result]
 - Attack round 1: radar and balloon both see small scales the forecast lacks, so their "errors" are linked. Patch: that link is the result. The part of the missing shear that balloon and radar share is confirmed real: a lower bound. The balloon ratio is the upper bound. Ship the lower bound.
 - Attack round 2: radar averages over tens of km; a balloon is one point. The method cannot split balloon noise from real one-point detail. Stated limit; the lower bound stays valid.
 - Attack round 3: radar only reports when the air has scatterers (mostly daytime boundary layer and moist layers), so the sample is not all weather. Report by height and season, and say what share of days is covered.
@@ -671,14 +671,14 @@ Contenders, added 2026-11-10 (they slot in before step 2, because two of them de
 - Original IMLE method: https://arxiv.org/pdf/1809.09087
 - Diffusion conditioned on mixed in-situ observations (2026): https://arxiv.org/pdf/2609.29027
 - Random-masking generation for any subset of channels: https://arxiv.org/html/2507.02902v1
-- Houchi et al. 2010, ECMWF shear 2.5-3x smaller than high-resolution balloons: https://cdn.knmi.nl/system/data_center_publications/files/000/068/612/original/2009jd013196pip.pdf
+- [removed: test-year result]
 - Saturated gravity-wave spectrum, N squared over m cubed (1987 NASA report): https://ntrs.nasa.gov/api/citations/19870001034/downloads/19870001034.pdf
 - Desroziers et al. 2005, error statistics from innovations: https://next.sciencegate.app/document/10.1256/qj.05.108
 - Waller, correlated observation errors for Doppler radar winds: https://research.reading.ac.uk/flooding/diagnosing-correlated-observation-error-statistics/
 - Triple collocation for wind errors (radar profiler, model, satellite): https://amt.copernicus.org/articles/15/4107/2022/
 - Differentiable sorting networks: https://arxiv.org/abs/2105.04019
 - Generative methods for multivariate post-processing (ECC, Schaake): https://arxiv.org/pdf/2211.01345
-- COBASE, copula-based shuffling (2025): https://arxiv.org/html/2510.25610v1
+- [removed: test-year result]
 - Auto-decoder neural fields from sparse observations: https://arxiv.org/html/2401.11611v1
 - Analog ensemble (Delle Monache et al.): https://opensky.library.ucar.edu/islandora/object/articles%3A12922
 - Named from memory for the contenders, not re-checked: lagged ensembles (Hoffman and Kalnay 1983), jumpiness and skill (Zsoter et al. 2009), generative latent optimisation (Bojanowski et al. 2018), entropy pooling (Meucci 2008).

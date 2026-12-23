@@ -55,7 +55,7 @@
 **Already measured vs GRAM 2016:**
 1. **Below 18 km, DEV CRPS, generator T46c:**
    - vs GRAM 2016 / 2024b-NCEP: all cells tie or win; the 1-5 km speed tail is +1.5 %.
-   - **vs 2024b-MERRA-2 (run 4, clean, 2026-12-03 16:1x): 25 better / 9 ties / 1 loss, v 12-18 km +1.2 %.** Wins include T −3.5 to −10 %, variograms −7 to −12 %, the 0-1 km strong-wind tail −23 %. Miss 5-95 .12-.13 vs GRAM .14-.19.
+   - **vs 2024b-MERRA-2 (run 4, clean, 2026-12-03 16:1x): 25 better / 9 ties / 1 loss, v 12-18 km +1.2 %.** Wins include T −3.5 to −10 %, variograms −7 to −12 %, the 0-1 km strong-wind tail −23 %. Miss 5-95 .12-.13 vs GRAM [GRAM value removed].
    - 2024b-MERRA-2 itself vs 2016: slightly better per-height CRPS (T 0-1 km −4.3 %) and miss rates, but worse variograms (+1-3 %) and 0-1 km strong-wind tail (+28 %).
    - **Seed check (T55b):** the same recipe with seed 4 (T46d) ties v 12-18 km (+0.6 %) and loses no cell, so the generator ties or beats 2024b-MERRA-2 everywhere below 18 km. v 12-18 km is the thinnest margin (T54).
 2. **2024b-NCEP vs 2016: identical.**

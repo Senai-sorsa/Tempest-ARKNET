@@ -7,11 +7,11 @@ Written 2026-11-14. The three issues we judge most important to resolve, each wi
 ## Issue A. Specific holes in the forecast and climate products
 
 1. **Temperature at 12-18 km has negative skill against recent climatology.**
-   - 2026 January-June: -0.030 on ERA5-type targets and -0.039 on balloons, for the shipped model and for E12 alike.
+   - [removed: test-year result]
    - Known cause: the tropopause-region target changed around 2020 (IL-67).
    - It is also one of the cells where the tool is not better than the Gaussian baseline.
 2. **Humidity at 12-18 km has weak coverage.**
-   - Balloon RH 12-18 km 99 % range holds 0.958 of outcomes, the weakest cell in the 2026 test.
+   - [removed: test-year result]
    - It is the RH 12-18 km failure that the cov99 clause kept stopping (AV2, NEST, AV30).
    - Seen-noise check (AU-5): 90 % coverage of RH and winds above 12 km can move up to 0.02.
 3. **Tail-rate error is 3-4 times the nominal rate.**
@@ -36,7 +36,7 @@ Written 2026-11-14. The three issues we judge most important to resolve, each wi
 2. **Near-ground wind has a known bias.**
    - Climate-mode 10 m wind is windier than ERA5 u10: speeds under 5 m/s are lower by 0.06-0.14, and the per-hour gap is 0.12-0.19.
    - Code read 2026-11-13: not an intended widening; `launch.widen_near_surface` is past mode only and off by default. So it is an unexplained bias that needs a measured check.
-   - This is the floor behind the STRAND miss, and it is larger than the link error (0.04-0.09).
+   - [removed: test-year result]
 3. **Past-mode coverage at 47-200 m was only 0.51-0.60** (tower check).
    - IL-207 found the Santa Teresa fault was bias, not spread.
    - Per-site factor IL-207b (PASS) and the map-first station work help, but the shipped station map still needs the refit (launch tolerance 30 m drops 914 Santa Teresa soundings launched 60 m off).
@@ -56,10 +56,10 @@ Written 2026-11-14. The three issues we judge most important to resolve, each wi
 ## Issue C. Verdict rules that fight the data
 
 1. **Rules the shipped baseline cannot pass.**
-   - "cov99 within 0.003 of binned" cannot be met when binned itself covers 0.96 at 7 days. This clause killed AV2, NEST and AV30.
-   - Proposed rule (a rule change, so the user's call): cov99 within 0.005 of 0.99 at every lead, CRPS not worse by more than 0.2 %.
+   - [removed: test-year result]
+   - [removed: test-year result]
 2. **The CRPS-only rule (ASK_LATER 28).**
-   - C6 / AV4 / AV25: PIT worsened while CRPS improved (-0.33 to -0.48 %), so the calibration line was closed.
+   - [removed: test-year result]
    - Open: whether CRPS alone may decide.
 3. **The looser multi-year rule (ASK_LATER 29).**
    - AV24 / AV26: the mix is better at every lead, 14 of 16 intervals below 0, but no clean third test year, so it is logged as MISS.

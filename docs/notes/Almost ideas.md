@@ -14,10 +14,10 @@ Experiments that failed their rule by a small margin or on one clause only, stil
 
 | # | Idea | Benefit that was measured | Why it failed | Untried variant |
 |---|---|---|---|---|
-| 1 | N6 big world-start Mode F | lead 1 d CRPS -4.7 to -5.8 %, lead 3 d -1.4 to -3.4 % | lead 7 d +2.2 to +4.0 % worse | use it for leads 1-3 only |
+| 1 | N6 big world-start Mode F | [removed: test-year result] | [removed: test-year result] | use it for leads 1-3 only |
 | 2 | N5 all-lead Mode F network | beyond 7.5 d: -2.9 to -3.7 % vs binned, beats climate at days 8-10 | leads 1-3 worse by +0.9 to +2.7 % | use it beyond 7.5 d only |
-| 3 | C6 run-to-run disagreement spread | CRPS -0.69 % [-1.19, -0.24] | PIT interval [-0.0051, +0.0007] touches 0 | wind bands only; CRPS rule; more test dates |
-| 4 | G1-5 spread tracker | coverage error down in 4 of 4 cells, CRPS better in 3 of 4 | one cell +0.002 over a 0.0009 limit | fixed widening; test on the tool's own forecast output |
+| 3 | C6 run-to-run disagreement spread | [removed: test-year result] | [removed: test-year result] | wind bands only; CRPS rule; more test dates |
+| 4 | G1-5 spread tracker | coverage error down in 4 of 4 cells, CRPS better in 3 of 4 | [removed: test-year result] | fixed widening; test on the tool's own forecast output |
 | 5 | O1 two neighbours at once | better than the best single neighbour in 4 of 4 runs | interval excludes 0 in 1 of 4 only | more hours per target |
 | 6 | N2 world-start fine-tune | -0.8 to -2.7 % vs own model, interval below 0 at 16 of 16 | the un-tuned world model missed the 1 % clause | adopt the fine-tuned model on its own evidence |
 
@@ -42,7 +42,7 @@ Items 1 and 2 fit together: one router with the big model at leads 1-3, the ship
 - Log: `docs/results/logs/kit_b5_modeF_alllead.log`.
 
 ### A3. C6, widen by run-to-run disagreement (FAIL by rule, 2026-11-12 09:50)
-- **Result:** CRPS -0.69 % [-1.19, -0.24] (u 2.301 -> 2.287, v 2.386 -> 2.369, T 0.890 -> 0.883). PIT distance 0.0545 -> 0.0527, change -0.0018 [-0.0051, +0.0007].
+- [removed: test-year result]
 - **Rule that failed:** the whole PIT interval had to be below 0.
 - **Premise step:** passed narrowly, 4 of 8 cells (wind 0-1 / 1-5 / 5-12 km rho 0.30 / 0.37 / 0.38, T 5-12 km 0.33; the other four 0.18-0.27).
 - **Untried variants:**
@@ -60,8 +60,8 @@ Items 1 and 2 fit together: one router with the big model at leads 1-3, the ship
 - Logs: `kit_b5_modeF_world.log`, `kit_b5_modeF_scarce.log`, `kit_b5_modeF_place.log`.
 
 ### A5. G1-5, forecast spread tracker (FAIL by rule, 2026-11-12 07:30)
-- **Result:** coverage error falls in 4 of 4 site x variable cells (MAF wind 0.27 -> 0.14, TCS T 0.17 -> 0.06). CRPS better at TCS wind, MAF wind, MAF T (MAF wind 1.315 -> 1.273).
-- **Rule that failed:** TCS T CRPS 1.290 -> 1.292, +0.002 against 0.0009 allowed.
+- [removed: test-year result]
+- [removed: test-year result]
 - **Caveat in the log:** the factor sat at its 1.5 cap almost always, so this was a fixed widening, not tracking.
 - **Untried variants:** a plain fixed widening factor; wind only; and the test the log itself names as missing, on the tool's forecast-mode output instead of the raw ensemble.
 - Script: `new_plan_kit/b3_g15_spread_replay.py`.
@@ -80,12 +80,12 @@ Items 1 and 2 fit together: one router with the big model at leads 1-3, the ship
 - **Untried variant:** more than 200 hours per target. The intervals are about +-0.06 m/s wide, the same size as the effect.
 
 ### B2. S1, site map first, then the observation update (FAIL, 2026-11-11 11:25)
-- **Result:** map + B beat B on CRPS at all 12 pair-seeds (-0.007 to -0.063 m/s).
+- [removed: test-year result]
 - **Rule that failed:** ONM coverage 0.78 in seed 1 (floor 0.80), and the cell factors differed by 0.086 between seeds (limit 0.05).
 - **Untried variants:** more prior hours per cell (40 per cell now) to steady the factors; dropping ONM, which lies outside the trained area (IL-209). IL-208 (a height-difference term for ONM) is logged as an idea with no result found.
 
 ### B3. O4, analog tail fix (FAIL, 2026-11-11)
-- **Result:** CRPS better at both sites with intervals below 0 (TCS -0.010 [-0.017, -0.004], MAF -0.027 [-0.033, -0.019]). Strong-wind under-prediction TCS 2.44 -> 2.11, MAF 1.87 -> 1.37 m/s.
+- [removed: test-year result]
 - **Rule that failed:** the under-prediction had to halve. TCS coverage also fell 0.89 -> 0.83.
 - **What the log says:** "a better analog overall, but not the fix the rule asked for".
 - **Untried variant:** use it as the referee analog anyway. This is a referee, not a tool feature.
@@ -110,19 +110,19 @@ Items 1 and 2 fit together: one router with the big model at leads 1-3, the ship
 ## C. Climate generator and shear
 
 ### C1. Balloon shear target, two forms (both FAIL, closed 2026-11-11 03:50)
-- **Result:** each form passed one band and failed the other. Form "ratio": p99 new / balloon 1.03 at 5-12 km, 1.22 at 1-5 km. Form "c1": 0.97 at 1-5 km, 0.82 at 5-12 km. CRPS unchanged in both.
+- [removed: test-year result]
 - **Untried variant:** c1 at 1-5 km with ratio at 5-12 km. The log refused it on purpose, because choosing per band on the test balloons would be fitting the test set. It needs a balloon block that neither form has seen.
-- **Related:** IL-103 balloon-fitted shear map brought 12-18 km p99 from 24.6 to 29.0 against 28.5 for pre-2023 balloons with CRPS unchanged, and was not adopted. An aloft-only version was not run.
+- [removed: test-year result]
 - **Weight against it:** IL-201 showed 100-300 m shear does not move apogee or landing for the trial rocket.
 
 ### C2. IL-10, trust layer refit on NM/TX (discarded by rule, 2026-11-05)
-- **Result:** ERA5 skill15 +0.0277 -> +0.0285, balloons +0.0083 -> +0.0090. Gains at u, v 0-1 km, T 5-12 km and rh2m (+0.0095).
-- **Rule that failed:** gains of 0.0008 and 0.0007 against a 0.001 margin; balloon coverage error 0.0039 -> 0.0045; T 12-18 km lost 0.0043 because that band's target changed around 2020.
+- [removed: test-year result]
+- [removed: test-year result]
 - **Untried variant:** the same fit with T and u 12-18 km switched off. The trust layer was later used at Denver, never again on NM/TX.
 
-### C3. IL-54, shear-tail loss weight 2.0 (discarded, 2026-11-05)
-- **Result:** balloons +0.0083 -> +0.0093, exactly at the 0.001 margin; ERA5 coverage error 0.0034 -> 0.0030.
-- **Why dropped:** its purpose, the 99.9th-percentile shear, did not rise. Single seed, and the balloon seed spread is 0.0013, so this is the weakest entry here.
+### [removed: test-year result]
+- [removed: test-year result]
+- [removed: test-year result]
 
 ---
 
@@ -152,7 +152,7 @@ Not near misses, but the same kind of unused value.
 | Item | Result | What is missing |
 |---|---|---|
 | A1 persistence law for `observe` | MAF gap +0.037 m/s [+0.007, +0.067], build rule met | judged too small; never built |
-| N1 cross-fitted members | ERA5 skill15 +0.0020 / +0.0026, balloons +0.0030 / +0.0037 | not exported (ASK_LATER 26); part of the gain may be the extra 2021-23 years |
+| N1 cross-fitted members | [removed: test-year result] | not exported (ASK_LATER 26); part of the gain may be the extra 2021-23 years |
 | N2-B world start for a data-poor box | -1.9 to -5.1 %, 16 of 16 | no adoption |
 | ENSF2 ensemble features | -1.9 to -3.1 % NM/TX, -0.7 to -2.2 % Denver, three seeds | opt-in code exists; shipped assets not re-exported |
 | G2-2 Student-t widening | surprising 10 %: cov90 0.85 -> 0.92 | flag off; radar path not evaluated |
@@ -170,4 +170,4 @@ These near misses did get a variant that was kept:
 - F-14 driver interactions -> IL-97 restricted version (also failed).
 - IL-207 TCS spread -> IL-207b per-site factor (opt-in).
 
-M4 ECC ordering looked like a near miss on 2022 (-2.5 % variogram score) but the replicate on 2023-24 (O5) was worse at leads 3-7, so it is not listed.
+[removed: test-year result]

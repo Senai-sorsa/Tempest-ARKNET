@@ -38,7 +38,7 @@ Sources: `docs/results/GLOBAL_EARTHGRAM_COMPARISON.md` §7, `docs/results/global
 |---|---|---|---|
 | A1 | **Altitude**: GRAM to orbit (MAP above 30 km, thermosphere models); Tempest stops 18 km above ground, std-76 shape above | — | model domain; ERA5 store only to 50 hPa |
 | A2 | **v profile shape** (variogram score p=0.5) | v +8.6 % worse (significant); u +1.5 % tie; T −4.0 % better | members too smooth / wrong vertical correlation in v; the loss has no multivariate-shape term besides energy score |
-| A3 | **Tropopause temperature** (min T 5–18 km) | CRPS 2.432 vs GRAM 2.213: **+9.9 % worse**; station climatology 2.132 | the 44-level grid is 500 m above 2.5 km and the model smooths the cold-point kink; known warm, overconfident T near the top (strat_v1 inherited +1.3 K at 19–22 km) |
+| A3 | **Tropopause temperature** (min T 5–18 km) | CRPS 2.432 vs GRAM [GRAM value removed]: **+9.9 % worse**; station climatology 2.132 | the 44-level grid is 500 m above 2.5 km and the model smooths the cold-point kink; known warm, overconfident T near the top (strat_v1 inherited +1.3 K at 19–22 km) |
 | A4 | **Near-ground wind shear** u 0→1 km | +2.9 % worse | winds are not re-read at site elevation (`reindex` moves T/RH only); grid boundary layer |
 | A5 | **Jet maximum** (max speed 5–16 km) | +2.9 %, tie | members too smooth to hold the peak (same root as A2) |
 | A6 | **Station balloon climatology** beats both at 0–1 km winds (u 0–1 km CRPS clim lower) and in tails (cov 1–99 u 0.051) | — | ERA5-trained model does not learn local balloon-scale variance; no pooled balloon correction in the global model |
@@ -52,7 +52,7 @@ Sources: `docs/results/GLOBAL_EARTHGRAM_COMPARISON.md` §7, `docs/results/global
 ### 1.3 Tried and not shipped (don't repeat as is)
 
 - **Mean shift + spread scale per var × band** (fit 2024, score 2025): no worthwhile gain.
-- **Mixture with the station's own balloon climatology**, one weight per var × band fit on 2024: the 2025 result is unstable. It helps where the weight is moderate (v 0–1 km −7.9 % vs GRAM, T 0–1 km −13.1 %, T 12–18 km −7.4 %, all better than GRAM) but the 2024 fit picks w = 1.0 in bands where that hurts in 2025 (T 5–12 km +44.8 % worse than the model). Conclusion: a **fixed global blend weight does not transfer between years**; a blend has to be conditioned (station record length, season, regime) and regularised toward the model. Also: 2025 has now been looked at twice, so it is no longer a blind test year for anything fitted on these 44 stations.
+- **Mixture with the station's own balloon climatology**, one weight per var × band fit on 2024. [removed: test-year result]
 - **strat_v1 balloon extension 19–34 km**: far better than std-76 but failed its gate (warm bias from the model top). Lesson: the top of the generator must be right before anything is stacked on it → train one model through the whole column.
 - **RRA site atmospheres** in GRAM: not better than NCEP in our tests.
 
@@ -154,7 +154,7 @@ Train bundle_v3's set-up with, one at a time (each a 1-seed trial, then 2 seeds 
 | 3 | Tropopause T, jet max, near-ground shear | not worse than GRAM |
 | 4 | 18–48 km T vs GNSS-RO/lidar, 48–80 km T vs lidar/MLS/SABER | CRPS better than GRAM |
 | 5 | Winds 18–80 km | vs MERRA-2 analysis: not worse than GRAM (flagged: weakly observed) |
-| 6 | Coverage | cov90 0.87–0.93, 1–99 % misses ≤ 0.03 (GRAM 0.087–0.114 today) |
+| 6 | Coverage | cov90 0.87–0.93, 1–99 % misses ≤ 0.03 (GRAM [GRAM value removed] today) |
 | 7 | Speed | 1000 members 0–80 km on this laptop ≤ GRAM's time |
 | 8 | Features | anywhere/any date, forecast 0–10 d, trajectory, species, dispersion scale, 0–80 km (+ MSIS above) |
 | 9 | Flight impact | impact-ellipse error ≤ GRAM's |

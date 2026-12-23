@@ -77,7 +77,7 @@ This route works, but only where a long balloon record exists.
 | ID | What | Numbers | Verdict |
 |---|---|---|---|
 | **E3** `mix_cap05` | Mix the station climatology into the members (cap 0.5) | u/v/T 0–1 −4.5 / −3.1 to −3.4 / −5.2 to −6.3 %; minT −10.2 % | Works |
-| **E4** `mix_schaake` | E3 + Schaake reordering, scored on 2024 | u/v/T 0–1 −6.0 / −2.9 / −5.6 %; T 5–12 +1.1 % worse; BLH 2023 −13.9 %, cov .80 | Works (opt-in) |
+| **E4** `mix_schaake` | E3 + Schaake reordering, scored on 2024 | [removed: test-year result] | Works (opt-in) |
 | **E5** | Schaake templates from the nearest station's balloons for a site without its own record | Keeps ~75 % of the gain overall; ~90 % within 1,000 km | Works close to a station |
 | **E6** | Climatology mixture from the nearest *other* station's balloons instead of your own | The fitted weight is ≈ 0 | The gain is site-specific |
 | **I8** | Few-sounding adaptation (bias + spread shrinkage, then residual mixture) | N = 30: u −2.3, v 0, T −0.5 to −0.6 vs E3 u −4.5, T −5.2 | FAIL, closed. T needs a multi-year record. |
@@ -270,8 +270,8 @@ What ships today is an AOA flag (`aoa`, `aoa_r`; r > 1 means outside the trainin
   - **+2.6 % worse at 1–5 km** (current rocketry table).
   - When first measured (T44, older model): +9.3 % at 0–1 km and +3.4 % at 1–5 km. The 0–1 km cell has since flipped to a win (−5.3 %).
 - **Cause: false alarms, not missed events** (T46 diagnostic). Too many members exceed q90 on calm days:
-  - False-alarm rate .188 vs GRAM .110; hit rate .209.
-  - Member sd 4.05 vs GRAM 2.79.
+  - False-alarm rate .188 vs GRAM [GRAM value removed]; hit rate .209.
+  - Member sd 4.05 vs GRAM [GRAM value removed].
   - The source is the wind departure bank: false alarms went from .105 (t1_base) to .198 (uv14) when it was added.
 
 ### 4.2 Experiments
@@ -307,7 +307,7 @@ What ships today is an AOA flag (`aoa`, `aoa_r`; r > 1 means outside the trainin
 
   Tempest loses on calm days (false alarms) and wins on the real events (it misses far fewer).
 - **H3a analog ceiling.** A k = 100 nearest-neighbour conditional climatology on the same 72 inputs matches the generator within 0.5 pt for u at 1–5 km and v above 1 km. **These cells are at the input ceiling:** more generator tuning cannot move them, only new information can.
-- **WT1** (vs GRAM 2026). The losing cells are tropics 1–5 km (gap 4.1) and mid-latitudes 5–12 km (4.3). sb4 is over-spread there: tropics SD 4.81 vs RMSE 4.66, exceedance .094, speed +0.36 m/s; GRAM SD 3.88, exceedance .145.
+- **WT1** (vs GRAM 2026). The losing cells are tropics 1–5 km (gap 4.1) and mid-latitudes 5–12 km (4.3). sb4 is over-spread there: tropics SD 4.81 vs RMSE 4.66, exceedance .094, speed +0.36 m/s; GRAM SD [GRAM value removed], exceedance [GRAM value removed].
 - **Rocketry review.** The +2.6 % comes from false alarms. For rocketry, crying wolf on a calm day is the safer failure than missing a real high-wind day, which GRAM does more often.
 - **RK1 scorecard** (composite vs i5f_ft):
 
