@@ -38,6 +38,12 @@ SOURCE = "ECMWF IFS (deterministic, Open-Meteo ecmwf_ifs025) + Tempest global mo
 RUN_START_FIX = False   # V3 fc.09 (opt-in): the 06/18 UTC IFS runs reach only 144 h, so hours beyond that are taken as
                         # the 00/12 UTC run 6 h before (lead + 6 h); False = the announced last run for every hour (as before)
 SHORT_RUN_MAX_H = 144
+# V3 fc.01 (the default of sample_places, D-33): tie of the forecast error between two places d km apart, c exp(-(d/a)^p), as (c, a km, p) for lead days
+# 1-3, 4-6, 7-10 (day 0 uses the first). Fitted by scripts/global/v3_fc01_places_judge.py fit on months 1, 4, 7, 10 of the years in the key.
+PLACE_TIE = {
+    "2016-2020": ((0.995, 426.0, 1.15), (0.991, 642.0, 1.44), (0.986, 838.0, 1.57)),
+    "2016-2021": ((0.995, 426.0, 1.15), (0.99, 646.0, 1.44), (0.986, 842.0, 1.57)),
+}
 
 
 def run_start_used(start, valid, fix=None):
@@ -49,6 +55,69 @@ def run_start_used(start, valid, fix=None):
     if start.hour % 12 == 6 and (valid - start).total_seconds() / 3600.0 > SHORT_RUN_MAX_H:
         return start - timedelta(hours=6)
     return start
+
+
+def place_km(lat, lon):
+    """Straight-line distances (km) between places, (P, P)."""
+    a, b = np.radians(np.asarray(lat, float)), np.radians(np.asarray(lon, float))
+    x = 6371.0 * np.stack([np.cos(a) * np.cos(b), np.cos(a) * np.sin(b), np.sin(a)], -1)
+    return np.sqrt(((x[:, None] - x[None]) ** 2).sum(-1))
+
+
+def place_tie(lat, lon, c, a_km, p):
+    """V3 fc.01: tie matrix (P, P) of different places, c exp(-(d/a)^p) off the diagonal. Positive definite for c < 1 and p <= 2: straight-line
+    distance and this shape give a valid covariance, and the rest 1 - c sits on the diagonal."""
+    if not (0 <= c < 1 and a_km > 0 and 0 < p <= 2):
+        raise ValueError(f"tie (c {c}, a {a_km} km, p {p}) needs 0 <= c < 1, a > 0, 0 < p <= 2")
+    R = c * np.exp(-(place_km(lat, lon) / a_km) ** p)
+    R[np.diag_indices(len(R))] = 1.0
+    return R
+
+
+# V3 fc.02 + fc.06 (opt-in, GlobalForecast.set_ties): the ties of u, v, T inside a column, from a table file written by
+# scripts/global/v3_fc02_rough_judge.py fit (balloons minus forecast, fit years and fit stations inside the file). RH is never touched.
+NT = 3 * NH                                     # the columns u, v, T
+TROPICS = 23.5                                  # deg; zones of the tables: 0 tropics, 1 north, 2 south, 3 = 1 and 2 together with poleward v
+
+
+def tie_zone(lat):
+    return 0 if abs(lat) < TROPICS else 1 if lat > 0 else 2
+
+
+def nearest_corr(c):
+    """Symmetric (k, k) with a few bad ties -> a positive definite correlation matrix (small eigenvalues raised to 1e-4)."""
+    w, q = np.linalg.eigh((c + c.T) / 2)
+    c = (q * np.maximum(w, 1e-4)) @ q.T
+    d = np.sqrt(np.diag(c))
+    return c / d[:, None] / d
+
+
+def size_normals(seed, shape):
+    """The extra N(0, 1) numbers of the patches, on their own stream, so that the seed's other numbers stay the same."""
+    return np.random.default_rng(None if seed is None else [*np.atleast_1d(seed).tolist(), 2]).standard_normal(shape)
+
+
+def column_ties(table, served, group, lat, rough=None, mirror=False, noise_share=None):
+    """V3 fc.02 / fc.06: correlation (NT, NT) of u, v, T for one place. served = the bundle's (D, D) for this lead bin, group = lead group 0-2.
+    rough "A": balloon residuals of this lead group and zone. "B": forecast error with the served ties plus balloon noise with its own ties,
+    noise_share (NT,) = noise sd / total sd. None: the served ties. mirror (fc.06): outside the tropics the ties of v come from both hemispheres
+    pooled on poleward v and change sign in the south; for "A" the whole table is that pooled one."""
+    z, iv = tie_zone(lat), slice(NH, 2 * NH)
+    pole = np.ones(NT); pole[iv] = -1.0 if z == 2 else 1.0
+    pooled = table["ties"][group, 3] * pole[:, None] * pole
+    if rough == "A":
+        return pooled if mirror and z else np.asarray(table["ties"][group, z], float)
+    c = np.array(served[:NT, :NT], float)
+    if mirror and z:
+        own = c[iv, iv].copy()
+        c[iv], c[:, iv] = pooled[iv], pooled[:, iv]
+        c[iv, iv] = own                          # v with itself has no sign: as served
+        c = nearest_corr(c)
+    if rough == "B":
+        w = np.clip(np.asarray(noise_share, float), 0, 1)
+        a = np.sqrt(1 - w ** 2)
+        c = c * a[:, None] * a + table["noise"] * w[:, None] * w
+    return c
 
 
 def _utc(t):
@@ -181,6 +250,8 @@ def bundle_sha256(bundle):
 
 
 class GlobalForecast:
+    ties = None   # V3 fc.02 + fc.06, opt-in: set_ties()
+
     def __init__(self, bundle="models/global/modeF_v1", override=False):
         import onnxruntime as ort
         j = lambda f: os.path.join(bundle, f)
@@ -216,6 +287,49 @@ class GlobalForecast:
         if self.mix and (self.s150 is not None or self.t10e is not None or self.gx1):
             raise SystemExit(f"{bundle}: the 0ot layers are not defined for mix bundles")
 
+    def set_ties(self, table=None, rough=None, mirror=False, patches=False, day_from=0):
+        """V3 fc.02 + fc.06 (opt-in): ties of u, v, T inside a column, see column_ties(); mean, spread and RH stay as served, bit for bit.
+        table: npz of v3_fc02_rough_judge.py fit. rough: None, "A" or "B". mirror: fc.06. patches: the noise gets a random size per member that
+        varies with height (rough and smooth layers, mean square 1, so every tie and spread stays the same). day_from: on from this
+        lead day (rounded, as the lead groups), served bit for bit before it. All off = served, bit for bit."""
+        if rough not in (None, "A", "B"):
+            raise ValueError(f"rough {rough!r}: None, 'A' or 'B'")
+        if not (rough or mirror or patches):
+            self.ties = None
+            return self
+        if self.mix:
+            raise SystemExit("set_ties is not defined for mix bundles")
+        if rough == "B" and self.rep_sd is None:
+            raise ValueError("rough 'B' needs a bundle with rep_sd (the balloon noise)")
+        if isinstance(table, (str, os.PathLike)):
+            with np.load(table) as t:
+                table = {k: t[k] for k in t.files}
+        if table is None or table["ties"].shape != (3, 4, NT, NT) or table["noise"].shape != (NT, NT) or table["size"].shape != (3, 4, NH, NH):
+            raise ValueError("set_ties needs a table file of v3_fc02_rough_judge.py fit")
+        if str(table["bundle_sha256"]) != self.sha256:
+            raise ValueError("this table was fitted for another bundle (its residuals are in units of that bundle's spread)")
+        self.ties = dict(table=table, rough=rough, mirror=bool(mirror), patches=bool(patches), day_from=int(day_from), chol={})
+        self.ties["name"] = "+".join([f"fc02{rough}"] * bool(rough) + ["fc06-mirror"] * bool(mirror) + ["fc02-patches"] * bool(patches)) + f"-fit{table['years']}"
+        return self
+
+    def _column_noise(self, e, size, b, lat, sd):
+        """(n, NT) noise of u, v, T with the ties of set_ties(); e (n, NT) and size (n, NH) independent N(0, 1), sd (D,) from correct()."""
+        t, g, zone = self.ties, max(b - 1, 0), tie_zone(lat)
+        L, Q = t["chol"].get((b, zone), (None, None))
+        if L is None:
+            share = self.rep_sd[:NT] / sd[:NT] if t["rough"] == "B" else None
+            L = np.linalg.cholesky(column_ties(t["table"], self.C[b], g, lat, t["rough"], t["mirror"], share) + 1e-6 * np.eye(NT))
+            U, _, V = np.linalg.svd(L.T @ self.chol[b][:NT, :NT])   # the rotation of e that brings the new normals closest to the served ones,
+            Q = U @ V                                               # so that RH, which keeps its numbers, also keeps its tie with T and wind
+            if share is None:                    # "B" depends on the case
+                t["chol"][b, zone] = L, Q
+        e = e @ Q.T
+        if t["patches"]:                         # log-normal size with E size^2 = 1, the same for u and v; T stays Gaussian
+            K = np.asarray(t["table"]["size"][g, 3 if t["mirror"] and zone else zone], float)
+            s = np.exp(size @ np.linalg.cholesky(K + 1e-6 * np.eye(NH)).T - np.diag(K) - 1e-6)
+            e[:, :NH] *= s; e[:, NH:2 * NH] *= s
+        return e @ L.T
+
     def correct(self, fc, lat, lon, oro, valid, lead_h):
         """fc (D,) -> mu, sd (D,) of the residual (truth - forecast), the training input recipe."""
         r = dict(fc=fc[None], lat=np.array([lat]), lon=np.array([lon]), oro=np.array([oro]),
@@ -250,11 +364,13 @@ class GlobalForecast:
             out.append((m_, sd if self.rep_sd is None else np.sqrt(sd ** 2 + self.rep_sd ** 2)))
         return out
 
-    def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None, clim=None, daci=None):
+    def sample(self, lat, lon, when, n=200, seed=0, now=None, fetch=None, clim=None, daci=None, eps=None):
         """clim (0ot, opt-in): {u|v|T: (n, NH)} station balloon launches (station_clim(..., m=n)) for a gx1 bundle; None, or
         a bundle without gx1, leaves the output as before.
         daci (V3-07, opt-in): a tempest.calibrate.daci.DelayedACI; u, v, T members are scaled about their mean by its scale
-        for this lead bin and run start (outcomes known by then). info["daci_lead_bin"] is the bin to observe() under."""
+        for this lead bin and run start (outcomes known by then). info["daci_lead_bin"] is the bin to observe() under.
+        eps (V3 fc.01, for sample_places): (n, D) independent N(0, 1) numbers to use instead of the seed's own; (n, D + NH) with the patches
+        of set_ties() on."""
         from tempest.geo.statics import statics
         from tempest.forecast.modeF_global_eval import lead_bin_index
         t = _utc(when)
@@ -282,7 +398,12 @@ class GlobalForecast:
         mu, sd = self.correct(fc, lat, lon, oro, np.datetime64(t_hr, "h"), lead_h)
         rng = np.random.default_rng(seed)
         b = int(lead_bin_index(np.array([round(lead_h / 24)]))[0])
-        z = rng.standard_normal((n, D)) @ self.chol[b].T
+        e = rng.standard_normal((n, D)) if eps is None else eps[:, :D]
+        z = e @ self.chol[b].T
+        if self.ties and round(lead_h / 24) >= self.ties["day_from"]:   # fc.02 / fc.06: u, v, T only; RH keeps its served numbers
+            size = eps[:, D:] if eps is not None else size_normals(seed, (n, NH)) if self.ties["patches"] else None
+            z[:, :NT] = self._column_noise(e[:, :NT], size, b, lat, sd)
+            flags.append("modeF-ties-" + self.ties["name"])
         if self.mix:   # 0nx: per-column arm choice (seeded), same copula normals
             w = self.mix_w if "lead_hi" not in self.mix else self.mix_w[int(np.searchsorted(self.mix["lead_hi"], lead_h))]   # served <= 240 <= last edge
             x = (fc + mf.mix_draw([(m_[None], s_[None]) for m_, s_ in self.arms(fc, lat, lon, oro, np.datetime64(t_hr, "h"), lead_h)], w, m=n, seed=(seed, 1),
@@ -327,3 +448,39 @@ class GlobalForecast:
         if daci is not None:
             info["daci_lead_bin"] = b
         return out, info
+
+    def sample_places(self, lats, lons, when, n=200, seed=0, now=None, fetch=None, tie=None):
+        """V3 fc.01 (default for several places, D-33): member k is one state of the air at all places -> (x (places, n, 179), [info per place]).
+        Each place goes through sample() and keeps its own distribution; only the noise is shared, by distance and lead (place_tie, one tie for
+        every column, so the ties inside a profile stay as served). The first place gives exactly sample(..., seed=seed); a repeated place gives equal
+        draws. tie: three (c, a km, p) as in PLACE_TIE; None = its newest fit; False = separate noise at each place (first and repeated places as above)."""
+        lats, lons = np.atleast_1d(np.asarray(lats, float)), np.atleast_1d(np.asarray(lons, float))
+        if lats.ndim != 1 or lats.shape != lons.shape or not len(lats) or not (np.isfinite(lats) & np.isfinite(lons)).all():
+            raise ValueError("lats and lons must be equally long lists of finite numbers")
+        if self.mix:
+            raise SystemExit("sample_places is not defined for mix bundles (their arm picks are not tied)")
+        from tempest.forecast.modeF_global_eval import lead_bin_index
+        separate = tie is False
+        name = "none" if separate else "custom" if tie is not None else max(PLACE_TIE)
+        tie = PLACE_TIE[name] if tie is None else tie
+        now = _utc(now) if now else datetime.now(timezone.utc).replace(tzinfo=None)   # one clock for all places
+        key = np.stack([lats, lons % 360], 1)
+        _, first, back = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        order = np.argsort(first)                                                     # unique places in the order given
+        first, back = first[order], np.argsort(order)[back.ravel()]
+        e = np.random.default_rng(seed).standard_normal((len(first), n, D))           # block 0 = the numbers sample(seed) draws
+        if self.ties and self.ties["patches"]:                                        # the patch sizes are tied between places like the noise
+            e = np.concatenate([e, size_normals(seed, (len(first), n, NH))], -1)
+        i0 = first[0]
+        got = [self.sample(lats[i0], lons[i0], when, n=n, seed=seed, now=now, fetch=fetch, eps=e[0])]
+        b = max(int(lead_bin_index(np.array([round(got[0][1]["lead_h"] / 24)]))[0]) - 1, 0)
+        L = np.eye(len(first)) if separate else np.linalg.cholesky(place_tie(lats[first], lons[first], *tie[b]))
+        for k, i in enumerate(first[1:], 1):
+            got.append(self.sample(lats[i], lons[i], when, n=n, seed=seed, now=now, fetch=fetch, eps=np.tensordot(L[k, :k + 1], e[:k + 1], 1)))
+        mixed_runs = len({g[1]["start_utc"] for g in got}) > 1                         # a cached older run at some place: the tie is then only roughly right
+        infos = []
+        for j in back:
+            q = got[j][1]
+            infos.append({**q, "place_tie": name if separate else f"{name}, lead group {b + 1}",
+                          "quality": [*q["quality"], "modeF-places-separate" if separate else "modeF-places-tied", *(["modeF-places-different-runs"] if mixed_runs else [])]})
+        return np.stack([got[j][0] for j in back]), infos

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Re-runs after two found mistakes: (1) IL-86 must be judged as part of the stack (PIT recalibration sorts the samples per column, the shuffle restores the dependence): pit + shuffle(2 degree) + shear map vs the same stack without pit; (2) IL-72: the sonde scorer did not load the offset-fit years (start year fixed). Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export PYTHONPATH=.
 M=models/generator_80_p2f.pt; C=models/generator_80_p2f.calib2021.npz; D=data/train/pilot80_dpd.npz; B=models/generator_80_p2f

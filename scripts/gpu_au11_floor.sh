@@ -2,7 +2,7 @@
 # AU-11 step 0 (New_Plan 15.3): the shipped l3_c4wl seed 0 ERA5 score (gpu_au1_fair flags without --fair-baseline), run through
 # scripts/au11_step0.py, which counts per column how often the batch width floor of the range map binds. Model copied to
 # models/au11_l3_c4wl_s0.pt so the shipped outputs stay. Writes models/au11_step0.csv. Log: data/l3.log [AU11].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz C=models/l3_c4w

@@ -8,7 +8,7 @@
 #          feed (00Z, leads 1-7 d): data/modeF_ens{,_denver}, or the older-run mixed ensemble rows data/chorus_<box>_mixall (AV24) when MIX=1
 #          (stage 4 kept). Two arms on the SAME rows: without (_e0) and with (_e1) the scale. b26 --stage 5.
 # Usage: BASE=nest MIX=0 STAGES="4 5" nohup bash scripts/gpu_ur2_stage45.sh &   Log: data/l3.log [UR2S45]; per run data/ur2s45_<name>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

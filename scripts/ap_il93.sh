@@ -1,6 +1,6 @@
 #!/bin/bash
 # IL-93: (1) shape diagnostics (new tie-aware tail metric) for p2f, its two extra seeds, p2fv, p2fb; (2) clean w-head: train <= 2018, early stop 2019-20, range map on 2021-23 with 6000 rows. Waits for IL-92 and F-13. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until grep -q "f13 done" data/ap_f13.log 2>/dev/null; do sleep 60; done

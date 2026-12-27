@@ -61,15 +61,20 @@ def weight(z_m, z0=Z0_M, z1=Z1_M):
     return 0.5 * (1.0 - np.cos(np.pi * s))
 
 
-def splice(cols, alt_m, lat, lon, t, space_weather=None, z0=Z0_M, z1=Z1_M):
+def splice(cols, alt_m, lat, lon, t, space_weather=None, z0=Z0_M, z1=Z1_M, mode="log"):
     """cols {temp, p, rho, sos, ...: (n, k)} on alt_m (m MSL) -> same dict with temp, p, rho, sos spliced into MSIS.
-    Columns at heights > z1 may hold anything (they are replaced); u, v, w, rh are untouched."""
+    Columns at heights > z1 may hold anything (they are replaced); u, v, w, rh are untouched.
+    mode="tv_hydro" (B4-01, opt-in): see _splice_hydro."""
+    if mode not in ("log", "tv_hydro"):
+        raise ValueError(f"mode must be 'log' or 'tv_hydro', got {mode!r}")
     alt = np.asarray(alt_m, float)
     sel = alt > z0
     if not sel.any():
         return cols
     m = column(alt[sel], lat, lon, t, space_weather)
     w = weight(alt[sel], z0, z1)[None, :]
+    if mode == "tv_hydro":
+        return _splice_hydro(cols, alt, sel, m, w, z1, lambda z: column(z, lat, lon, t, space_weather), z0)
     out = dict(cols)
     for c, mc, log in (("temp", "T", False), ("p", "p", True), ("rho", "rho", True), ("sos", "a", False)):
         lo = np.array(cols[c], np.float64)[:, sel]
@@ -79,4 +84,38 @@ def splice(cols, alt_m, lat, lon, t, space_weather=None, z0=Z0_M, z1=Z1_M):
         full = np.array(cols[c], np.float64)
         full[:, sel] = mix
         out[c] = full
+    return out
+
+
+def _splice_hydro(cols, alt, sel, m, w, z1, msis_at, z0, step=250.0):
+    """B4-01: only Tv is blended over z0-z1, Tv = (1 - w) Tv_column + w Tv_msis (Tv_msis = p / (rho Rd): the MSIS mean molar mass is
+    in it); p follows from it hydrostatically on a `step` m grid plus the asked heights, from the column's last height at or below z0
+    (so p depends only weakly on the asked heights), and rho = p / (Rd Tv). sos: gamma and molar mass blended with w. Above z1: MSIS T and sos, MSIS p and
+    rho times (integrated p / MSIS p at z1), so no step at z1. temp is the kinetic temperature Tv Mw / Mw_dry."""
+    from tempest.physics.constants import G0, R_D, R_EARTH
+    from tempest.physics.spine_hydro_ashl import msis_blend_tv_hydro
+    lo = np.flatnonzero(~sel)
+    if not lo.size:
+        raise ValueError("tv_hydro needs a column height at or below z0")
+    j, mw_d = lo[-1], R_UNIV / R_D
+    out = {k: (np.array(c, np.float64) if k in ("temp", "p", "rho", "sos") else c) for k, c in cols.items()}
+    fair = np.flatnonzero(sel & (alt <= z1))
+    G = np.unique(np.concatenate([[alt[j]], np.arange(z0, z1, step), [z1], alt[fair]]))
+    G = G[G >= alt[j]]
+    M = msis_at(G)
+    src = np.concatenate([[j], fair])                                     # the column's own T, held above its last height below z1
+    Tc = np.stack([np.interp(G, alt[src], r[src]) for r in np.asarray(cols["temp"], np.float64)])
+    wg = weight(G, z0, z1)
+    g = G0 * (R_EARTH / (R_EARTH + 0.5 * (G[1:] + G[:-1]))) ** 2
+    tv, lnp, rho = msis_blend_tv_hydro(Tc, (M["p"] / (M["rho"] * R_D))[None], wg[None], G, np.log(out["p"][:, j]), g)
+    mw, gam = (1 - wg) * mw_d + wg * M["mw"], (1 - wg) * 1.4 + wg * M["gamma"]
+    k = np.searchsorted(G, alt[fair])
+    T = tv * mw / mw_d
+    out["temp"][:, fair], out["p"][:, fair], out["rho"][:, fair] = T[:, k], np.exp(lnp[:, k]), rho[:, k]
+    out["sos"][:, fair] = np.sqrt(gam * R_UNIV / mw * T)[:, k]
+    up = alt > z1
+    f = np.exp(lnp[:, -1:]) / M["p"][-1]
+    ms = up[sel]
+    out["temp"][:, up], out["sos"][:, up] = m["T"][ms], m["a"][ms]
+    out["p"][:, up], out["rho"][:, up] = f * m["p"][ms], f * m["rho"][ms]
     return out

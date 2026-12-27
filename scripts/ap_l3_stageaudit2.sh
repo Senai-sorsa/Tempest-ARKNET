@@ -2,7 +2,7 @@
 # L14a pre-check: the stage audit (seed 0) said calibration raises the surface-jump row 0.0018 -> 0.0046, but the full stack at seeds 1, 2 has jump rows near ERA5 (0.0012). Repeat stages A (raw) and B (calibrated) on seeds 1 and 2 to see whether the calibration jump is real or a seed-0 sampling effect.
 #   A raw network   B + range calibration   C + shear map   E + calibration + shuffle (no shear map)   D = full stack (existing models/l3_s21l21_s0 mc.csv)
 # Copies of the model carry stage names so nothing collides. Waits for no other loop-3 queue, no GPU/build job and >= 6 GB free RAM; skips finished stages. Log: data/l3.log [AUDIT2]; verdicts: data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz B=models/l3_h_l21 CAL=models/l3_h_l21.calib2021.npz SM=models/l3_h_l21.shearmap2021_cell8.npz

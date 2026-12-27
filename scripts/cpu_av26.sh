@@ -2,7 +2,7 @@
 # AV26 (New_Plan 13, variation of AV24): score the AV24 mix networks (models/av24_mix{,_den}{,_s1}.pt) on 2021 too (--test-year 2021: range map on mixed
 # 2022; no training), to pool with 2022 against the newest-run networks' AV1 2021 scores. Outputs models/av24_mix*_t2021_* (new files only).
 # One evaluation at a time (14-17 GB RAM peak). Launch: nohup bash scripts/cpu_av26.sh &  Log: data/l3.log [AV26]. Verdict: new_plan_kit/b13_av26.py.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

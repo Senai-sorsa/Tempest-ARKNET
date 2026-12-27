@@ -3,7 +3,7 @@
 # and template cell 8, --mc), DAY seed-0 score against models/l3_s21l21_s0 (same data, same seed). Question: does the 0-1 km wind gain of C4b stay and its RH / rh2m loss go?
 # Waits for no other queue (the stuck copy of ap_g_c4b_stack.sh is ignored), no GPU/build/pytest job and >= 6 GB free RAM; every step skips when its output exists, retried once.
 # Log: data/l3.log [C4W]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 A21=data/train/pilot80_l21_all24_dpd.npz DA=data/train/pilot80_l21_day_dpd.npz

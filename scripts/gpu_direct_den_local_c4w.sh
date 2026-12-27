@@ -3,7 +3,7 @@
 # case there. Reference: l3_blocal (p2f config on data/train/denver_full_dpd.npz, 1991-2023, calibration 2021-23, score 2024-25 --extras, ap_l3.sh) and its seed-100 twin l3_blocal_s1
 # (the Denver training-seed tolerance). New: the same with configs/generator_c4w.toml (seed 0) and generator_c4w_s1.toml (seed 100), paired seed by seed. One runner (B27).
 # Log: data/l3.log [DENLC4W]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/denver_full_dpd.npz

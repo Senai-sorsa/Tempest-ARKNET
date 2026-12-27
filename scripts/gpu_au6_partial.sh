@@ -3,7 +3,7 @@
 # once plain (flag off: score.csv must equal models/l3_c4wl_s0_sonde_cal2021_smap.score.csv) and once with --partial
 # (keeps soundings with u, v, T to 5 km complete). The model is copied to models/au6_l3_c4wl_s0.pt so the shipped outputs stay.
 # Then runs scripts/gpu_au5_freshpool.sh (AU-5 step 1, de-meaned pool) so only one GPU job runs at a time. Log: data/l3.log [AU6].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz C=models/l3_c4w PR=data/pilot/profiles80.zarr

@@ -4,7 +4,7 @@
 # Part 2 after "[N6F] done" (scoring holds 11-14 GB RAM and the GPU): ERA5 score and balloon score on 2024-25, as scripts/phase2_variant.sh
 # without --joint (the joint band is not in the N1 rule). Verdict: new_plan_kit/b5_crossfit.py against p2f / p2f_s1.
 # Launch: powershell Start-Process bash.exe scripts/gpu_n1_crossfit.sh (detached). Log: data/l3.log [N1]; per-step data/n1_*.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=4 PYTHONPATH=.
 PY=.venv/Scripts/python

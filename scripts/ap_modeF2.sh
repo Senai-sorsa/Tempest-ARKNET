@@ -1,6 +1,6 @@
 #!/bin/bash
 # Autopilot IL-77: mode F evaluation of the first network again (the first evaluation used misaligned subsets), then regularised variants (CPU). Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

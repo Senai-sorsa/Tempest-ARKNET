@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 0q7 (2026-12-16): after e12e v4 (all MLS days) writes its climatology, cross-check it vs NDACC lidar (e12f v4) and build bundle upper_T_v2 (new tags).
 L=data/kit/v3/e12/chain_T_v4.log
 P="PYTHONPATH=. OMP_NUM_THREADS=4 nice .venv/Scripts/python.exe -W ignore -u"

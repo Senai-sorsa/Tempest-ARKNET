@@ -3,7 +3,7 @@
 # was trained on its own kind (B30). Independent referee: IGRA balloons EPZ + MAF, 2024-25, at 00Z (about 17 h solar) AND 12Z (about 05 h solar, night; new opt-in sonde --hour 12).
 # Shipped day model (generator_80_c4w) vs all-hours model (l3_c4w), each with its own range map and shear map (the balloon scorer has no shuffle / lapse map: same for both, paired).
 # Waits for the post-A24 test run ([TESTS] done after A24). Log: data/l3.log [A24B]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [A24B] $*" >> data/l3.log; }

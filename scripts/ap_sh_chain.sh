@@ -1,6 +1,6 @@
 #!/bin/bash
 # Autopilot group SH step 1 (IL-44): baseline shape diagnostics of the adopted model p2f. Waits for the S chain. Log data/ap_sh.log. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 until grep -q "group S done" data/ap_s.log 2>/dev/null; do sleep 60; done

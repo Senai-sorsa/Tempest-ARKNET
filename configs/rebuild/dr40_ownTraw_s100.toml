@@ -1,0 +1,54 @@
+# V3 dr.40 dr40_ownTraw_s100 (2026-12-24, same-balloon-t-rh): as dr40_ownT_s100, but the balloon T keeps its station-month mean offset from ERA5.
+# Without a random T departure nothing else brings that offset back, and dr40_ownT_s100 came out .22-.28 K colder than mr16_s100 below 12 km.
+# Train on rebuild_balloon_ft_ee_tfs_tfd25_ple16_ix_tle2018.npz with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+noise_dim = 32
+width = 512
+depth = 4
+m = 4
+crps_alpha = 1.0
+es_weight = 0.1
+step_weight = 0.5
+members = 4
+batch = 4096
+lr = 0.0004
+weight_decay = 0.0001
+steps = 4000
+eval_every = 250
+patience = 10
+val_years = 3
+val_block_frac = 0.1
+val_rows = 50000
+seed = 100
+cross_corr_weight = 0.3
+cross_on_data = true
+ssr_weight = 0.1
+cross_vars = ["u", "v"]
+shear_tail_weight = 1.0
+shear_tail_q = 0.9
+ema_decay = 0.999
+balance_groups = true
+noise_t_dims = 8
+noise_t_nu = 4.0
+noise_t_head = 4
+ignore_inputs = ["lat", "lon"]
+derived_weight = 0.3
+depart_bank = "data/train/depart_bank_le2018.npz"
+depart_vars = ["u", "v"]
+depart_scale = 1.0
+keep_last = true
+depart_prob = 0.7
+spec_weight = 0.1
+depart_var_scale = {"u" = 0.7, "v" = 0.7}
+depart_scale_anom = true
+depart_scale_zmax = {"u" = 16000.0, "v" = 16000.0}
+depart_scale_zmin = {"u" = [1000.0, 1000.0, 1000.0], "v" = [1000.0, 1000.0, 1000.0]}
+depart_scale_smooth = {}
+linear_features = ["year", "oni", "wwv", "qbo30", "qbo50", "vf50", "eesc"]
+depart_var_zmin = {"u" = 1000.0, "v" = 1000.0}
+init = "models/rebuild/mr16_base.pt"
+ft_anchor_zmin = 11000.0
+ft_anchor_vars = ["u", "v", "T"]
+ft_anchor_taper = 4500.0
+init_widen = true
+init_widen_lr = 10.0
+ft_anchor_fade = {}

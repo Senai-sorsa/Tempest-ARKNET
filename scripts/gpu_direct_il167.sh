@@ -3,7 +3,7 @@
 # (score --blend-wind / --blend-calib), then the base's shuffle, shear map and lapse map. In-box (l21, DAY seeds 0 / 1 / 2, NIGHT) against both parents: l21 + lapse map (models/l3_lapse*)
 # and C4w + its lapse map (models/l3_c4wl_*). Denver zero-shot (shipped base + Denver trust, wind from generator_80_c4w) against generator_80_p2f + trust (l3_p2fden_fx) and the C4w
 # version (l3_c4wden). Chained after gpu_direct_c4w80_t100.sh by "[T100X] done" (B27). Log: data/l3.log [IL167]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz NI=data/train/pilot80_l21_night_dpd.npz DEN=data/train/denver_full_fill_dpd.npz

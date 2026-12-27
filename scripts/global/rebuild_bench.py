@@ -5,7 +5,7 @@ no longer blind and is not used here). Fit on 2022, select on 2023. The old dev_
   python scripts/global/rebuild_bench.py cases            -> data/kit/rebuild/dev_cases.csv (+ truth)
   python scripts/global/rebuild_bench.py model            -> data/kit/rebuild/dev_model.npz (bundle_v3, site elevation, 100 members)
 Holdout places are never touched: the 44 stations are the comparison set, checked against configs/global_holdout.toml below."""
-import argparse, os, sys, tomllib
+import argparse, os, re, sys, tomllib
 import numpy as np, pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts", "global")]
@@ -16,6 +16,7 @@ CASES = os.path.join(OUT, "dev_cases.csv")
 YEARS = (2022, 2023)   # V3 s1.03: DEV only; 2024 is locked
 SEL_YEARS = (2021,)   # T15 selection set (--tag sel): before DEV, never 2025/26
 B5_YEARS = (2019, 2020, 2021)   # B5-lite (--tag b5): out-of-time check of a <= 2018 fine-tune; never DEV, never 2024-26
+from tempest.output.site_shift import METHODS as SHIFTS
 T40_SEED, T40_N = 1195, 40   # V3 s1.195 (--tag t40, opt-in): 40 new tropical stations drawn by this fixed seed, DEV years 2022-23 only
 
 
@@ -121,6 +122,13 @@ def cmd_cases(a):
     rng = np.random.default_rng(a.seed)
     if a.tag == "t40":   # V3 s1.195, opt-in: new tropical stations (never the 44 dev stations or b5's)
         st, n_all = t40_stations(); print(f"t40: {len(st)} of {n_all} stations below 23 deg (seed {T40_SEED})")
+    elif a.tag == "b5n":   # V3 mr.36, opt-in: 120 stations in no older case set, 2019-21; the list is written first (v3_mr36_newstations.py list)
+        import json
+        if not a.stations:
+            raise SystemExit("--tag b5n needs --stations (the list of v3_mr36_newstations.py)")
+        q = json.load(open(a.stations, encoding="utf-8"))
+        assert not q["smoke"], "a smoke list makes no case set"
+        st = pd.DataFrame(q["stations"])
     else:
         st = pd.read_csv(os.path.join(EG.KIT, "global_stations.csv"))
     check_not_holdout(st)
@@ -128,7 +136,7 @@ def cmd_cases(a):
     for r in st.itertuples():
         t, la, lo, el, p = EG.load_station(os.path.join(ROOT, "data", "igra_heights", r.station + ".npz"))
         k = EG.good(p)
-        for yr in (YEARS if a.tag.startswith("dev") or a.tag == "t40" else B5_YEARS if a.tag == "b5" else SEL_YEARS):
+        for yr in (YEARS if a.tag.startswith("dev") or a.tag == "t40" else B5_YEARS if a.tag in ("b5", "b5n") else SEL_YEARS):
             idx = np.flatnonzero(k & (t.year == yr))
             if len(idx) == 0:
                 continue
@@ -176,7 +184,35 @@ def obs_file_case(tab, case, H):
     return o, 0.0
 
 
-def pt_raw(ga, c, pt, site_elev_input=False, ix_fill0=False):
+DRAWN_FIRST_YEAR = 1991   # first year a daily index value may be drawn from (--drivers-drawn)
+DRAWN_STREAM = 7341       # rng stream of the driver draws: apart from the noise stream, so a drawn bench keeps the noise of the observed one
+
+
+def drawn_origin(t, lead):
+    """Last month known when the case at time t is planned `lead` months ahead."""
+    return pd.Timestamp(t).to_period("M").to_timestamp() - pd.DateOffset(months=lead)
+
+
+def drawn_monthly(ga, t, lead, n, rng):
+    """(n, 4) oni, wwv, qbo30, qbo50 at t, drawn from the ridge forecast law fitted on months <= t - lead (never the realised values)."""
+    from tempest.ingest import index_forecast
+    return index_forecast.draw(ga.table, drawn_origin(t, lead), lead, n, rng)[:, [0, 3, 1, 2]]
+
+
+def drawn_daily(look, names, t, lead, n, rng):
+    """(n, len(names)) daily index inputs, one past year per member at the same calendar day, all columns from that one year (their joint law).
+    Years DRAWN_FIRST_YEAR .. last full year before the planning date. look(name, times) -> values; a year with a gap in any column is left out."""
+    t = pd.Timestamp(t)
+    years = np.arange(DRAWN_FIRST_YEAR, drawn_origin(t, lead).year)
+    days = [t.replace(year=int(y), day=28 if (t.month, t.day) == (2, 29) else t.day) for y in years]
+    bank = np.stack([np.asarray(look(k, pd.DatetimeIndex(days).to_numpy()), float) for k in names], 1)
+    bank = bank[np.isfinite(bank).all(1)]
+    if len(bank) < 10:
+        raise ValueError(f"{t}: only {len(bank)} past years hold all of {names}")
+    return bank[rng.integers(len(bank), size=n)]
+
+
+def pt_raw(ga, c, pt, site_elev_input=False, ix_fill0=False, drawn=None):
     """D1b (2026-12-10): the --pt setup of cmd_model, shared with the opt-in runtime (tempest/output/stack_atmosphere.py).
     Replaces ga.raw with the local .pt generator and its extra inputs for the cases c -> (sampler, set_case); set_case(i, r) loads
     case i's extra inputs (r = c row) before ga.sample and returns True if a missing index day took 0 (ix_fill0)."""
@@ -258,6 +294,14 @@ def pt_raw(ga, c, pt, site_elev_input=False, ix_fill0=False):
         i8v = I8.values(dict(np.load(I8.BANK)), c.lat.to_numpy(), c.lon.to_numpy(), pd.to_datetime(c.time_utc).to_numpy(), c.station.astype(str).to_numpy())[0]
     vtab = {n: TABLES[parse(n)[0]]() for n in extra if n not in i8 and n not in ss and n not in sty and n not in ohl and n not in cw and n not in of and n not in cc and n not in st and n not in tf and n not in tfd and n not in tfu and n not in tfh and n not in ("eesc", "eesc_pol") and not n.endswith("_nl") and not n.startswith(("sol_", "ple_"))}   # T37: any vortex / annular-mode columns (parse raises on unknown names)
     vx = np.zeros(len(extra), np.float32)               # this case's values, set in the loop below
+    vdraw = [None]                                      # drawn = lead months, opt-in: rows -> (rows, columns of vtab) drawn daily indices
+    vcol = [extra.index(n) for n in vtab]
+
+    def vrows(k):
+        m = np.broadcast_to(vx, (k, len(vx)))
+        if vdraw[0] is not None:
+            m = m.copy(); m[:, vcol] = vdraw[0](k)
+        return m
     nl = [(len(ga.names) + j, ga.names.index(n[:-3])) for j, n in enumerate(extra) if n.endswith("_nl")]   # QBO1: copies of bundle inputs (add_dup_feature)
     sol = [len(ga.names) + j for j, n in enumerate(extra) if n.startswith("sol_")]   # GX14: solar columns from the bundle's own lat / doy / hour (add_solar_feature)
     if sol:
@@ -284,7 +328,7 @@ def pt_raw(ga, c, pt, site_elev_input=False, ix_fill0=False):
             return smp0(x)
     smp_obj = smp if isinstance(smp, Sampler) else smp0
     ga.raw = lambda cond, rng: (torch.manual_seed(int(rng.integers(2**31))),
-                                smp(np.concatenate([cond, np.broadcast_to(vx, (len(cond), len(vx)))], 1) if extra else cond))[1]
+                                smp(np.concatenate([cond, vrows(len(cond))], 1) if extra else cond))[1]
     if site_elev_input:
         es, raw0, site_e = ga.names.index("elev_site"), ga.raw, [0.0]
         ga.raw = lambda cond, rng: raw0(np.where(np.arange(cond.shape[1]) == es, np.float32(site_e[0]), cond), rng)
@@ -297,25 +341,63 @@ def pt_raw(ga, c, pt, site_elev_input=False, ix_fill0=False):
                 vx[~np.isfinite(vx)] = 0.0   # GX-I17c: the index's 1991-2020 mean; 2024+ rows are never scored (DEV = 2022-23)
                 fill0 = True
             assert np.isfinite(vx).all(), f"no vortex value for {r.time_utc}"
+            if drawn and vtab:
+                vdraw[0] = lambda k: drawn_daily(lambda n, tt: lookup(n, np.full(len(tt), float(r.lat)), tt, vtab[n]), list(vtab), r.time_utc, drawn,
+                                                 k, np.random.default_rng([DRAWN_STREAM, 1, i]))
         if site_elev_input:
             site_e[0] = float(r.elev)
         return fill0
     return smp_obj, set_case
 
 
+def swap_clim(ga, path):
+    """V4 (0x87), opt-in: this climatology table (clim_global fit) instead of the bundle's, for the clim_* inputs, the blend and the surface
+    pressure grid. The networks read scores on the served table's EOF coordinates, so a table with its own EOFs is refused."""
+    from tempest.geo import clim_global
+    from tempest.scoring import clim_blend as cb
+    t = clim_global.load(path)
+    for k in ["names"] + [f"{p}_{q}" for p in ("mu", "logvar") for q in ("eof", "mean", "scale", "m0_mean", "m0_scale", "m0_eof")]:
+        if not np.array_equal(t[k], ga.ctab[k]):
+            raise SystemExit(f"{path}: {k} differs from the bundle's table; refit on its coordinates (scripts/global/v3_mr14_clim.py)")
+    ga.ctab = t
+    ga.sp0, ga.oro_g = cb.grids(t)
+
+
+ONI_MARK = re.compile(r"_onic(?=_|$)")     # D-30: the name of a bench run on the causal ONI
+
+
+def oni_form(names):
+    """D-30: the one ONI form of these benches; a base and an arm on different forms are refused. Climatology and Earth-GRAM files have none."""
+    got = {}
+    for n in names:
+        with np.load(os.path.join(OUT, n + ".npz")) as z:
+            got[n] = str(z["oni_form"]) if "oni_form" in z.files else "centred"
+        if (got[n] == "causal") != bool(ONI_MARK.search(n)):
+            raise SystemExit(f"{n}: the name and the file name different ONI forms (file: {got[n]})")
+    if len(set(got.values())) > 1:
+        raise SystemExit(f"mixed ONI forms, not a fair pair: {got}")
+    return next(iter(got.values()))
+
+
 def cmd_model(a):
+    for k, v in dict(oni="centred", clim=None, site_shift=None, members=EG.M, drivers_drawn=None).items():   # callers with their own parser (rebuild_rh.py) lack the PC2 options
+        vars(a).setdefault(k, v)
     from tempest.output.global_atmosphere import GlobalAtmosphere
     from tempest.scoring.score import physical_names
     c = pd.read_csv(case_files(a.tag)[0])
     n_fill0 = 0
+    if (a.oni == "causal") != bool(ONI_MARK.search(a.model_out)):
+        raise SystemExit(f"--oni {a.oni} with --model-out {a.model_out}: a causal bench carries _onic before the seed (NAME_onic_s101), a centred one never")
     dst = os.path.join(OUT, a.model_out + ".npz")
     if os.path.exists(dst):
         raise SystemExit(f"{dst} exists: never overwritten, pick another --model-out")
-    ga = GlobalAtmosphere(a.bundle)
+    ga = GlobalAtmosphere(a.bundle, **(dict(oni="causal") if a.oni == "causal" else {}))
     if a.ztrop:   # AUD-105 (0mg), opt-in: the ztrop_clim input from this tropopause table instead of the bundle's tropo_clim.npz
         ga.ztab = dict(np.load(a.ztrop))
+    if a.clim:
+        swap_clim(ga, a.clim)
     if a.pt:
-        smp_obj, set_case = pt_raw(ga, c, a.pt, a.site_elev_input, a.ix_fill0)
+        smp_obj, set_case = pt_raw(ga, c, a.pt, a.site_elev_input, a.ix_fill0, a.drivers_drawn)
         if a.qmc:   # V3 s1.100a, opt-in: Sobol noise, one scrambled set per block of M_CAL rows (Sampler.qmc_m, L3-37)
             from tempest.output.global_atmosphere import M_CAL
             smp_obj.qmc_m = M_CAL
@@ -324,7 +406,8 @@ def cmd_model(a):
         ga.floor, ga.end = np.zeros_like(ga.floor), np.full_like(ga.end, 1e9)   # blend weight 0 everywhere
     names = physical_names(); H = EG.heights()
     col = {v: [names.index(f"{v}_{int(h)}") for h in H] for v in EG.VARS}
-    out = {v: np.empty((len(c), EG.M, len(H)), np.float32) for v in EG.VARS}
+    M = a.members
+    out = {v: np.empty((len(c), M, len(H)), np.float32) for v in EG.VARS}
     if a.obs:   # RA77, opt-in: condition an obs_head model on a scenario's observed profile; only --obs-year rows are sampled, the rest NaN
         assert a.pt and a.obs_year in (2021, 2022, 2023), "--obs needs --pt and a DEV / selection year (never 2024-26)"
         assert getattr(smp_obj.members[0][0], "obs_head", None), "--obs needs a model trained with obs_cond"
@@ -356,14 +439,16 @@ def cmd_model(a):
             smp_obj.obs = (val[None], msk[None], np.array([age])) + ((np.array(a.obs_sigma),) if a.obs_sigma else ())   # shortcut: obs heights are site AGL, the model's are grid AGL (dz = elev - grid ground ignored), fine for a rung-1 test
         if a.pt:
             n_fill0 += set_case(i, r)
-        x, _ = ga.sample(r.lat, r.lon, r.time_utc, 199, seed=i, elevation=float(r.elev))
+        if a.drivers_drawn:   # own rng stream: the noise stays that of the observed-driver bench
+            ga.drivers = lambda t, n, rng: (drawn_monthly(ga, t, a.drivers_drawn, n, np.random.default_rng([DRAWN_STREAM, 0, i])), f"drawn {a.drivers_drawn} months ahead")
+        x, _ = ga.sample(r.lat, r.lon, r.time_utc, max(199, M), seed=i, elevation=float(r.elev), site_shift=a.site_shift)
         for v in EG.VARS:
-            out[v][i] = x[:EG.M, col[v]]
+            out[v][i] = x[:M, col[v]]
         if i % 200 == 0:
             print(f"{i}/{len(c)}", flush=True)
     if n_fill0:
         print(f"ix_fill0: {n_fill0} cases (years >= 2024) took index value 0 for a missing day", flush=True)
-    np.savez_compressed(dst, case=c.case.to_numpy(str), **out)
+    np.savez_compressed(dst, case=c.case.to_numpy(str), **out, **(dict(oni_form=np.array("causal")) if a.oni == "causal" else {}))
     print(f"wrote {a.model_out}.npz")
 
 
@@ -396,19 +481,20 @@ def cmd_gram(a):
 
 
 def cmd_gram24(a):
-    """Earth-GRAM 2024b on the DEV cases (years <= 2023) -> OUT/dev_gram24m.npz (MERRA-2) or dev_gram24n.npz (NCEP), the dev_gram layout."""
+    """Earth-GRAM 2024b on the DEV cases (years <= 2023; --tag b5: the 2019-21 cases, OUT/b5_*) -> OUT/dev_gram24m.npz (MERRA-2) or dev_gram24n.npz (NCEP), the dev_gram layout."""
     from concurrent.futures import ThreadPoolExecutor
     from earthgram2024 import run_case24
     assert not a.confirm, "the 2024 confirmation year was scored once (T39): no 2024 rows for new GRAM runs"
     from earthgram2024 import SUITE
+    assert a.tag in ("dev", "b5"), "--gram24 runs the dev or b5 cases only"
     g = "gram24" if SUITE == "2.1.1" else "gram26"          # EARTHGRAM_SUITE=2.2.0 (Earth-GRAM 2026) -> dev_gram26m.npz; default name unchanged
-    f = os.path.join(OUT, f"dev_{g}{a.gram24[0]}{'_smoke' if a.limit else ''}.npz")
+    f = os.path.join(OUT, f"{a.tag}_{g}{a.gram24[0]}{'_smoke' if a.limit else ''}.npz")
     if os.path.exists(f):
         raise SystemExit(f"{f} exists: never overwritten")
-    c = pd.read_csv(CASES); H = EG.heights(); yr = c.year.to_numpy()
+    c = pd.read_csv(case_files(a.tag)[0]); H = EG.heights(); yr = c.year.to_numpy()
     run = np.flatnonzero(yr <= 2023)[:a.limit or None]
     assert yr[run].max() <= 2023
-    work = os.path.join(ROOT, "data", "earthgram", "runs", f"rebuild_dev_g{g[-2:]}{a.gram24[0]}"); os.makedirs(work, exist_ok=True)
+    work = os.path.join(os.environ.get("EARTHGRAM_WORK") or os.path.join(ROOT, "data", "earthgram", "runs"), f"rebuild_{a.tag}_g{g[-2:]}{a.gram24[0]}"); os.makedirs(work, exist_ok=True)   # EARTHGRAM_WORK: outside the repo, whose temporary case files a cloud sync copies (30 MB each)
     def one(i):
         try:
             return run_case24(int(i), c.iloc[i], c.elev.iloc[i] + H, a.gram24, EG.M, work)
@@ -438,7 +524,8 @@ def load():
     """-> cases, truth {v: (n, 44)}, model {v: (n, M, 44)}, clim {v: (n, M, 44)} (station balloons 1991-2020)."""
     c = pd.read_csv(CASES)
     z = np.load(os.path.join(OUT, "dev_truth.npz")); assert list(z["case"]) == c.case.tolist()
-    y = {v: z[v].astype(float) for v in EG.VARS}
+    import wind_qc
+    y = wind_qc.truth({v: z[v].astype(float) for v in EG.VARS}, years=c.year)   # E_WIND_QC=1, opt-in
     m = load_model("dev_model", c)
     f = os.path.join(OUT, "dev_clim.npz")
     if not os.path.exists(f):
@@ -456,8 +543,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("cases", "model", "gram"))
     ap.add_argument("--per-year", type=int, default=12)
-    ap.add_argument("--tag", default="dev", choices=("dev", "dev2", "sel", "b5", "gru", "cn", "arm", "armfit", "t40", "t41"), help="t40 = V3 s1.195 40 new tropical stations 2022-23 (t40_stations); armfit = DP4 ARM SGP lidar 2016-21 fit set (dp5_cloudnet_cases.py --armfit); case set: dev = 2022-24 bench (default; built before V3, never rebuilt); dev2 = 2022-23 rebuild (V3 s1.03); sel = 2021 T15 checkpoint-selection set; b5 = 2019-21 out-of-time set; gru = DEV 2022-23 GRUAN flights, GRUAN truth (GR1); cn = DP5 Cloudnet lidar sites 2022-23 (model only; cases from dp5_cloudnet_cases.py); arm = DP3 ARM SGP lidar 2022-23 (dp5_cloudnet_cases.py --arm)")
+    ap.add_argument("--tag", default="dev", choices=("dev", "dev2", "sel", "b5", "gru", "cn", "arm", "armfit", "t40", "t41", "b5n"), help="b5n = V3 mr.36 120 new stations 2019-21 (--stations); t40 = V3 s1.195 40 new tropical stations 2022-23 (t40_stations); armfit = DP4 ARM SGP lidar 2016-21 fit set (dp5_cloudnet_cases.py --armfit); case set: dev = 2022-24 bench (default; built before V3, never rebuilt); dev2 = 2022-23 rebuild (V3 s1.03); sel = 2021 T15 checkpoint-selection set; b5 = 2019-21 out-of-time set; gru = DEV 2022-23 GRUAN flights, GRUAN truth (GR1); cn = DP5 Cloudnet lidar sites 2022-23 (model only; cases from dp5_cloudnet_cases.py); arm = DP3 ARM SGP lidar 2022-23 (dp5_cloudnet_cases.py --arm)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--stations", help="cases --tag b5n: station list (v3_mr36_newstations.py list)")
     ap.add_argument("--bundle", default=os.path.join(ROOT, "models", "global", "bundle_v3"))
     ap.add_argument("--model-out", default="dev_model")
     ap.add_argument("--pt", help="local .pt generator instead of the bundle's ONNX graph (T1/T2 ablations)")
@@ -469,13 +557,22 @@ if __name__ == "__main__":
     ap.add_argument("--obs-year", type=int, default=2022, help="RA77: the only year sampled with --obs (2021-2023; 2024-26 refused)")
     ap.add_argument("--qmc", action="store_true", help="V3 s1.100a, opt-in, model with --pt: Sobol QMC noise (Sampler.qmc_m = M_CAL); default the usual torch.randn")
     ap.add_argument("--ix-fill0", action="store_true", help="GX-I17c, opt-in, model with --pt: a missing daily index (BoM RMM ends 2024-02-24) -> 0 (its 1991-2020 mean), case years >= 2024 only; DEV 2022-23 rows unchanged")
+    ap.add_argument("--clim", help="V4 (0x87), opt-in, model: climatology table for the clim_* inputs and the blend, on the bundle table's EOF coordinates; default the bundle's")
     ap.add_argument("--ztrop", help="AUD-105, opt-in, model: tropopause table (tempest.geo.tropo_clim fit output) for the ztrop_clim input; default the bundle's")
+    ap.add_argument("--site-shift", choices=SHIFTS, help="PC2 M1, opt-in, model: grid -> station height shift (tempest.output.site_shift.METHODS); default its DEFAULT")
+    ap.add_argument("--oni", choices=("centred", "causal"), default="centred", help="D-30, opt-in, model: causal = the last ONI season complete before the month, for clean and V4 scoring; --model-out must then carry _onic")
+    ap.add_argument("--members", type=int, default=EG.M, help="PC2, opt-in, model: members kept per case (default 100, the scorers' size; 1000 for v3_s2_score.py split-half)")
+    ap.add_argument("--drivers-drawn", type=int, metavar="LEAD", help="PC2 Goal 1 headline column, opt-in, model with --pt: monthly drivers from their forecast law LEAD months ahead, daily indices from past years; default observed")
     ap.add_argument("--jobs", type=int, default=2, help="gram: parallel GRAM processes")
     ap.add_argument("--confirm", action="store_true", help="gram: the 2024 confirmation rows only -> conf_gram.npz (T39, once)")
     ap.add_argument("--gram24", choices=("merra2", "ncep"), help="gram: Earth-GRAM 2024b instead of 2016 -> dev_gram24m/n.npz (DEV years only)")
     ap.add_argument("--limit", type=int, default=0, help="gram: run only the first N DEV cases (smoke test, writes dev_gram_smoke.npz)")
     a = ap.parse_args()
+    if a.members < 2 or (a.members != EG.M and a.obs):
+        ap.error("--members must be >= 2 and does not combine with --obs")
+    if a.drivers_drawn is not None and not (1 <= a.drivers_drawn <= 60 and a.pt):
+        ap.error("--drivers-drawn needs --pt and a lead of 1 .. 60 months")
     from tempest import runinfo     # V3 0wi: run record; outputs unchanged
     with runinfo.record("bench_" + a.cmd, os.path.join(OUT, a.model_out + ".npz") if a.cmd == "model" else None,
-                        inputs=(a.pt, a.ztrop, a.obs_file), tag=a.tag, model_out=a.model_out if a.cmd == "model" else None):
+                        inputs=(a.pt, a.ztrop, a.obs_file, a.clim), tag=a.tag, model_out=a.model_out if a.cmd == "model" else None):
         {"cases": cmd_cases, "model": cmd_model, "gram": cmd_gram}[a.cmd](a)

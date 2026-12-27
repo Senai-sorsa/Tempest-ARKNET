@@ -2,7 +2,7 @@
 # L3-39: is the all24 DAY result (+0.0278 vs p2f +0.0277, seed 0) real across held-out row draws? Scores all24 on the
 # NM/TX day file with seeds 0/1/2 using the same flags as the p2f seed baselines (models/g9_p2f_nmtx{,_s1,_s2}), and
 # compares each pair (same seed = same 5,000 held-out rows). No retrain. Runs after scripts/ap_l3_hours.sh logs done.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 M=models/l3_h_all24 C=models/l3_h_all24.calib2021.npz NX=data/train/pilot80_dpd.npz G=models/g9_p2f_nmtx

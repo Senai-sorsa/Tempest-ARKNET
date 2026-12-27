@@ -3,7 +3,7 @@
 # Head trained on the Denver ALL-HOURS rows (recipe of whead_a24: max-year 2020, early stop 2019-20). Range maps (whead_calib.py, fit 2021-23, score 2024-25) for each Denver generator:
 # the day set (l3_blocal_c4w, scored on the day file) and the all-hours set (a24den_c4w, scored on the all-hours file and on the night file). Copies per case so no file is overwritten.
 # Log: data/l3.log [WDEN]; tables data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export PYTHONPATH=.
 PY=.venv/Scripts/python

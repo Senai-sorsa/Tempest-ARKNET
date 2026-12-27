@@ -1,6 +1,6 @@
 #!/bin/bash
 # BLOCK 0 F-7: p2f retrained with separate early-stopping (2019-20) and calibration (2021-23) windows; train <= 2018. Waits for the GPU (phase2_variant.sh checks). Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until grep -q "il88 done" data/ap_stack.log 2>/dev/null; do sleep 60; done

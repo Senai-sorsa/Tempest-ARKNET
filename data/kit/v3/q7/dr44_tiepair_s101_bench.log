@@ -1,0 +1,11 @@
+RUN {"run": "ad811a7a344c", "event": "start", "kind": "bench_model", "out": "data/kit/rebuild/b5_dr44_tiepair_s101.npz", "time": "2026-12-26T20:44:46", "git": {"commit": "966f62cb5585", "dirty": 2, "dirty_files": ["docs/results/report-2026-12-23.md", "results/G5/run.log"]}, "argv": ["scripts/global/rebuild_bench.py", "model", "--tag", "b5", "--pt", "models/rebuild/dr44_tiepair_s101.pt", "--raw", "--ix-fill0", "--ztrop", "data/kit/v3/q7/tropo_clim_le2018.npz", "--model-out", "b5_dr44_tiepair_s101"], "inputs": [{"path": "models/rebuild/dr44_tiepair_s101.pt", "size": 53516571, "mtime": "2026-12-26T20:44:30", "sha256": "d3323feaf259816b1e2951180cfa47d2b7fbb0b6da5c507516b4fda70ea39cb9", "full": true}, {"path": "data/kit/v3/q7/tropo_clim_le2018.npz", "size": 480403, "mtime": "2026-12-24T15:34:05", "sha256": "2dfcddcac21797a8aa43da1162677618c7fe4c800c7a1501d0a4d2677624985d", "full": true}], "seed": null, "slurm_job": null, "tag": "b5", "model_out": "b5_dr44_tiepair_s101", "ideas": ["dr44-tie-pair"]}
+0/1538
+200/1538
+400/1538
+600/1538
+800/1538
+1000/1538
+1200/1538
+1400/1538
+wrote b5_dr44_tiepair_s101.npz
+RUN {"run": "ad811a7a344c", "event": "end", "kind": "bench_model", "out": "data/kit/rebuild/b5_dr44_tiepair_s101.npz", "time": "2026-12-26T20:47:06", "seconds": 139.7, "status": "ok", "output": {"path": "data/kit/rebuild/b5_dr44_tiepair_s101.npz", "size": 72498011, "mtime": "2026-12-26T20:47:06", "sha256": "ad3825608203a1cf1a5f3899bd8775acf792d356038b1a9f838c31b21f22881e", "full": true}, "versions": {"python": "3.14.8", "numpy": "2.5.4", "torch": "2.11.0+cu128", "onnxruntime": "1.32.0", "pandas": "3.1.0", "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"}}

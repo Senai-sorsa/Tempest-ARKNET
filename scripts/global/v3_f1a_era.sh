@@ -2,7 +2,7 @@
 # F1a era test (0qe): MERRA-2 upper T has breaks (1998-99 AMSU, 2004-08 MLS T assimilated: 70 km -12 K).
 # Arm A trains inside the MLS era only (2005-08), arm B adds the pre-MLS years (1991-2008); both checked on 2009-10.
 # Keeps the cache growing as D6 years land (f1a_cache.py skips done years). CPU, nice, 6 threads, new tags only.
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 L=data/kit/v3/f1a/chain_variants.log
 until test -e data/kit/v3/f1a/cache/2010.npz; do
   PYTHONPATH=. OMP_NUM_THREADS=2 nice .venv/Scripts/python.exe -W ignore -u scripts/global/f1a_cache.py >> data/kit/v3/f1a_cache_e.log 2>&1

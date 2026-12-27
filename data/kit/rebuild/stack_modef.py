@@ -9,7 +9,7 @@ REV events spd>q90 (0-1, 1-5 km): |mean p - base rate| not further from 0 than b
 removing it costs >= 0.2 pt in some cell. Read-only, CPU. python -I stack_modef.py ROOT"""
 import os, sys
 R = sys.argv[1]; os.chdir(R)
-OLD = "C:/Users/Senai/AppData/Local/Temp/claude/s/670539649372/scratchpad"
+OLD = "<HOME>/AppData/Local/Temp/claude/s/670539649372/scratchpad"
 sys.path[:0] = [R, os.path.join(R, "scripts", "global"), OLD]
 import numpy as np
 import rebuild_bench as RB

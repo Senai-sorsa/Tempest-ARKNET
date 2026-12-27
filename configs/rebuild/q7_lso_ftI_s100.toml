@@ -1,0 +1,10 @@
+# V3 mr.32 q7_lso_ftI_s100 (2026-12-26, claude3 task_049): mr33_ftI_noix_lr1_s100 without the balloon rows and bank donors of the 15 left-out stations (--exclude-points)
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21, those 15 stations only.
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+depart_bank = "data/train/depart_bank_le2018_siteT10_lso.npz"
+ft_anchor_vars = ["u", "v"]
+layer_weight = 0.3
+ignore_inputs = ["lat", "lon", "ixnao", "ixpna", "ixrmm1", "ixrmm2"]
+lr = 1e-4

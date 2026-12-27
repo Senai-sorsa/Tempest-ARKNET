@@ -1,7 +1,7 @@
 #!/bin/bash
 # Walk-forward fold 2 (PHASED_PLAN 5.3 E4): train 1991-2020 (validation 2018-20), calibrate 2018-20, test 2021-23, for the E12-style baseline and the adopted p2f
 # configuration. Waits for the GPU to be free. Log: data/fold2.log. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 P=data/pilot/profiles80.zarr

@@ -111,3 +111,32 @@ def test_nonfinite_storm_coef_is_flagged(bank, tmp_path):
     bal = _balloon(api._core.HEIGHTS, np.stack([off[v][0] for v in ("u", "v", "T")]), "2022-06-30 12:00", lat=-3.0)
     on, ii = api._global_climate_set(site, t, 10, 5, balloon=bal)
     assert np.array_equal(on["T"], off["T"]) and any("unavailable:ValueError" in q for q in ii["quality"])
+
+
+def test_carry_fresh_optin(bank):
+    # s1.200 v3: carry= / fresh= None is the served form bit for bit; factors 1 give the same; factors act below 5 km only
+    api = bank
+    import sys
+    sys.path[:0] = ["scripts/global"]
+    import v3_s1200_fit_carry as FC
+    M = ld.load(api.LAUNCH_DAY_BANK)
+    H = np.asarray(api._core.HEIGHTS, float)
+    rng = np.random.default_rng(3)
+    x = rng.normal(0, 3, (12, 3, len(H))) + np.array([5.0, 1.0, 270.0])[:, None]
+    m0 = x.mean(0) + 0.5
+    y = m0 + rng.normal(0, 2, m0.shape)
+    for arm in ("storm", "pattern", "uniform"):
+        a0 = ld.update_s1200(x, m0, y, 12.0, -23.0, M, arm=arm)
+        assert np.array_equal(a0, ld.update_s1200(x, m0, y, 12.0, -23.0, M, arm=arm, carry=None, fresh=None))
+        assert np.allclose(a0, ld.update_s1200(x, m0, y, 12.0, -23.0, M, arm=arm, carry=np.ones((3, len(H))), fresh=np.ones((3, len(H)))))
+    nb = len(M["E"])
+    C = {f"{k}_{l}": np.full((nb, 3, 2), 0.5) for k in ("ca", "fs") for l in ld.LAGS}
+    ca, fs = ld.carry_factors(C, 12, 0, H)
+    assert ca.shape == (3, len(H)) and (ca[:, H <= 5000] == 0.5).all() and (ca[:, H > 5000] == 1).all()
+    a0 = ld.update_s1200(x, m0, y, 12.0, -23.0, M)
+    a1 = ld.update_s1200(x, m0, y, 12.0, -23.0, M, carry=ca, fresh=fs)
+    assert np.array_equal(a0[:, :, H > 5000], a1[:, :, H > 5000]) and not np.allclose(a0[:, :, H <= 5000], a1[:, :, H <= 5000])
+    # fit: d = .4 c exactly -> carry .4, residual 0 -> fresh at its .3 floor
+    c = rng.normal(0, 1, (3, len(H)))
+    ca_, fs_ = FC.factors(FC.sums(c, 0.4 * c, rng.normal(0, 1, (5, 3, len(H)))))
+    assert np.allclose(ca_, 0.4) and np.allclose(fs_, 0.3)

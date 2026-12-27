@@ -1,7 +1,7 @@
 #!/bin/bash
 # AV19 shape inputs (fix 2026-11-14): compare_shape needs scripts/diagnose.py output (metric/var/band/value/goal), not the scorer's _diag.csv.
 # diagnose.py with the full stack (calib + shuffle cell 8 + shear map + lapse map), NM/TX 2024-25: p2f seeds 0/1/2 (seed spread = tolerance) and studt seed 0. Then the b46 verdict.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/pilot80_dpd.npz P=models/generator_80_p2f S=models/av19_studt

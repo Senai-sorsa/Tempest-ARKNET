@@ -4,7 +4,7 @@
 # else stop N6. Fit only (--fit-only: no evaluation, so it can run beside the CPU Mode F chain); the 300-step box fine-tunes and their
 # evaluations come after [N2B] done (one Mode F evaluation at a time, 14-17 GB).
 # Launch: powershell Start-Process bash.exe scripts/gpu_n6_step0.sh (detached). Log: data/l3.log [N6S0]; training log data/n6_world_s0.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=4 PYTHONPATH=.
 PY=.venv/Scripts/python

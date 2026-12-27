@@ -37,22 +37,22 @@ The default (standard-atmosphere extension) is unchanged.
 
 **E2 (end to end, using the model's own 16–18 km values):** 561 of 704 cases.
 
-CRPS by height band (lower is better):
+CRPS by height band as a ratio to GRAM (lower is better):
 
 | var | band (km) | strat | current | GRAM | clim | strat bias | strat cov90 |
 |---|---|---|---|---|---|---|---|
-| u | 19–22 | **3.52** | 6.21 | 3.82 | 3.81 | +0.45 | 0.86 |
-| u | 23–26 | **4.30** | 9.75 | 4.84 | 4.93 | +0.47 | 0.83 |
-| u | 27–30 | **5.21** | 11.09 | 6.00 | 5.82 | +0.70 | 0.82 |
-| u | 32–34 | **5.99** | 11.55 | 7.17 | 6.39 | +0.91 | 0.86 |
-| v | 19–22 | **3.17** | 3.35 | 3.23 | 3.26 | −0.07 | 0.84 |
-| v | 23–26 | **3.03** | 3.41 | 3.14 | 3.15 | −0.00 | 0.85 |
-| v | 27–30 | 3.65 | 4.19 | 3.76 | **3.64** | +0.25 | 0.83 |
-| v | 32–34 | **4.20** | 5.01 | 4.37 | 4.32 | +0.55 | 0.85 |
-| T | 19–22 | 2.13 | 2.97 | **2.03** | 2.07 | +1.31 | **0.79** |
-| T | 23–26 | **2.00** | 5.96 | 2.12 | 2.12 | +0.95 | 0.82 |
-| T | 27–30 | **1.96** | 8.79 | 2.37 | 2.12 | +0.57 | 0.86 |
-| T | 32–34 | **2.02** | 11.49 | 3.51 | 2.25 | +0.12 | 0.88 |
+| u | 19–22 | **0.92** | 1.63 | 1 | 1.00 | +0.45 | 0.86 |
+| u | 23–26 | **0.89** | 2.01 | 1 | 1.02 | +0.47 | 0.83 |
+| u | 27–30 | **0.87** | 1.85 | 1 | 0.97 | +0.70 | 0.82 |
+| u | 32–34 | **0.84** | 1.61 | 1 | 0.89 | +0.91 | 0.86 |
+| v | 19–22 | **0.98** | 1.04 | 1 | 1.01 | −0.07 | 0.84 |
+| v | 23–26 | **0.96** | 1.09 | 1 | 1.00 | −0.00 | 0.85 |
+| v | 27–30 | 0.97 | 1.11 | 1 | **0.97** | +0.25 | 0.83 |
+| v | 32–34 | **0.96** | 1.15 | 1 | 0.99 | +0.55 | 0.85 |
+| T | 19–22 | 1.05 | 1.46 | **1** | 1.02 | +1.31 | **0.79** |
+| T | 23–26 | **0.94** | 2.81 | 1 | 1.00 | +0.95 | 0.82 |
+| T | 27–30 | **0.83** | 3.71 | 1 | 0.89 | +0.57 | 0.86 |
+| T | 32–34 | **0.58** | 3.27 | 1 | 0.64 | +0.12 | 0.88 |
 
 Against the alternatives:
 
@@ -60,14 +60,14 @@ Against the alternatives:
 - **GRAM:**
   - u is 8–16 % lower (significant);
   - T is 17 % lower at 27–30 km and 42 % lower at 32–34 km (significant);
-  - T at 19–22 km is +0.10 worse, which is not significant.
+  - T at 19–22 km is 5 % worse, which is not significant.
 
 ## Gate (fixed before the test was run)
 
 | Check | QBO as observed | QBO forecast 12 months ahead |
 |---|---|---|
 | Beats current in every var/band | pass | pass |
-| Not significantly worse than GRAM | pass | **fail** (T at 19–22 km: +0.21, CI +0.05 to +0.35) |
+| Not significantly worse than GRAM | pass | **fail** (T at 19–22 km, interval clear of 0) |
 | cov90 in 0.80–0.97 | **fail** (T at 19–22 km: 0.793) | pass |
 
 **Cause:**

@@ -20,15 +20,17 @@ Sources: `docs/results/GLOBAL_EARTHGRAM_COMPARISON.md` §7, `docs/results/global
 
 ### 1.1 Already better than Earth-GRAM 2016 (NCEP)
 
+Scores in physical units are ratios to GRAM.
+
 | Check | Tempest | GRAM | Verdict |
 |---|---|---|---|
-| CRPS u / v / T (all heights) | 4.448 / 4.342 / 2.054 | 4.504 / 4.425 / 2.196 | 7 var×band cells better, 5 tied, 0 worse |
+| CRPS u / v / T (all heights) | 0.988 / 0.981 / 0.935 | 1 / 1 / 1 | 7 var×band cells better, 5 tied, 0 worse |
 | Stations where Tempest wins | 37 of 44 | | |
 | cov90 T | 0.836 | 0.795 | better (both under 0.90) |
-| Wind speed CRPS 0–18 km | 4.102 | 4.173 | −1.7 % better (0–1 km −4.6 %, 5–12 km −1.9 %) |
-| Shear 5→12 km u / v | 5.673 / 5.371 | 5.857 / 5.668 | −3.1 % / −5.2 % better |
+| Wind speed CRPS 0–18 km | 0.983 | 1 | −1.7 % better (0–1 km −4.6 %, 5–12 km −1.9 %) |
+| Shear 5→12 km u / v | 0.969 / 0.948 | 1 / 1 | −3.1 % / −5.2 % better |
 | Tail misses outside 1–99 % (nominal 0.02), u / v / T | 0.054 / 0.069 / 0.066 | 0.087 / 0.092 / 0.114 | better, but both too narrow |
-| Speed, 100 members (laptop) | 0.73 s | 1.45 s | 2× faster (1000: 2.6 s vs 5.6 s); first call ~10 s model load |
+| Speed, 100 members (laptop) | 0.5 | 1 | 2× faster (1000 members: 2.2× faster); first call ~10 s model load |
 | Mode F forecast 0–10 d | 80 % skill vs climate day 0–1, 55 % day 5, 15–20 % day 10 | none (climatology only) | GRAM has no forecast |
 | Anywhere / any date offline | global climate fallback in `tempest_arknet` (2026-12-01) | yes | closed (G4 gate failed: flagged) |
 
@@ -38,7 +40,7 @@ Sources: `docs/results/GLOBAL_EARTHGRAM_COMPARISON.md` §7, `docs/results/global
 |---|---|---|---|
 | A1 | **Altitude**: GRAM to orbit (MAP above 30 km, thermosphere models); Tempest stops 18 km above ground, std-76 shape above | — | model domain; ERA5 store only to 50 hPa |
 | A2 | **v profile shape** (variogram score p=0.5) | v +8.6 % worse (significant); u +1.5 % tie; T −4.0 % better | members too smooth / wrong vertical correlation in v; the loss has no multivariate-shape term besides energy score |
-| A3 | **Tropopause temperature** (min T 5–18 km) | CRPS 2.432 vs GRAM [GRAM value removed]: **+9.9 % worse**; station climatology 2.132 | the 44-level grid is 500 m above 2.5 km and the model smooths the cold-point kink; known warm, overconfident T near the top (strat_v1 inherited +1.3 K at 19–22 km) |
+| A3 | **Tropopause temperature** (min T 5–18 km) | CRPS **+9.9 % worse** than GRAM; station climatology 3.7 % better than GRAM | the 44-level grid is 500 m above 2.5 km and the model smooths the cold-point kink; known warm, overconfident T near the top (strat_v1 inherited +1.3 K at 19–22 km) |
 | A4 | **Near-ground wind shear** u 0→1 km | +2.9 % worse | winds are not re-read at site elevation (`reindex` moves T/RH only); grid boundary layer |
 | A5 | **Jet maximum** (max speed 5–16 km) | +2.9 %, tie | members too smooth to hold the peak (same root as A2) |
 | A6 | **Station balloon climatology** beats both at 0–1 km winds (u 0–1 km CRPS clim lower) and in tails (cov 1–99 u 0.051) | — | ERA5-trained model does not learn local balloon-scale variance; no pooled balloon correction in the global model |
@@ -154,7 +156,7 @@ Train bundle_v3's set-up with, one at a time (each a 1-seed trial, then 2 seeds 
 | 3 | Tropopause T, jet max, near-ground shear | not worse than GRAM |
 | 4 | 18–48 km T vs GNSS-RO/lidar, 48–80 km T vs lidar/MLS/SABER | CRPS better than GRAM |
 | 5 | Winds 18–80 km | vs MERRA-2 analysis: not worse than GRAM (flagged: weakly observed) |
-| 6 | Coverage | cov90 0.87–0.93, 1–99 % misses ≤ 0.03 (GRAM [GRAM value removed] today) |
+| 6 | Coverage | cov90 0.87–0.93, 1–99 % misses ≤ 0.03 (GRAM misses about 3 to 4 times that today) |
 | 7 | Speed | 1000 members 0–80 km on this laptop ≤ GRAM's time |
 | 8 | Features | anywhere/any date, forecast 0–10 d, trajectory, species, dispersion scale, 0–80 km (+ MSIS above) |
 | 9 | Flight impact | impact-ellipse error ≤ GRAM's |

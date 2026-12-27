@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # I4 ladder v3 = I4c: <= 2020 cloud / boundary-layer climatology inputs (cc_). Overlays after the I8d bank frees the CPU slot, base + ft after I8d (GPU). Run with nohup bash <file> &
 L=data/kit/rebuild/chain_H.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 .venv/Scripts/python -W ignore"

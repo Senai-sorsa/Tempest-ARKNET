@@ -1,0 +1,27 @@
+== dev
+years [np.int64(2022), np.int64(2023)] cases 689 stations 44 members 100
+x11 weights: mean error before 0.163 after 0.122, largest rise +0.067
+belt 0 cases 148 stations 7 SE of balloon links [0.064 0.045 0.087 0.099 0.052]
+belt 1 cases 360 stations 22 SE of balloon links [0.062 0.068 0.068 0.069 0.062]
+belt 2 cases 181 stations 15 SE of balloon links [0.098 0.128 0.112 0.074 0.092]
+noise only: mean |error| 0.063, 90 % range 0.039 to 0.090; target of the rule (half of before) 0.082; share of draws a perfect model passes 0.89
+  10 m speed / T gain to 300 m     -0.07 > -0.12 real -0.38 (0.06) | -0.06 > -0.38 real -0.24 (0.06) | -0.04 > -0.27 real -0.36 (0.10)
+  wind change / T gain 10-300 m    +0.10 > +0.17 real -0.03 (0.04) | +0.11 > -0.06 real +0.02 (0.07) | +0.13 > +0.13 real -0.05 (0.13)
+  wind change / T gain 300-1000 m  +0.06 > +0.02 real -0.01 (0.09) | +0.11 > +0.32 real +0.25 (0.07) | +0.05 > +0.10 real +0.16 (0.11)
+  10 m speed / T gain 1-3 km       +0.08 > +0.04 real -0.06 (0.10) | +0.05 > -0.00 real -0.05 (0.07) | +0.11 > -0.08 real +0.04 (0.07)
+  10 m speed / 10 m T              +0.05 > +0.05 real +0.33 (0.05) | +0.01 > +0.17 real +0.09 (0.06) | -0.05 > +0.29 real +0.19 (0.09)
+== b5
+years [np.int64(2019), np.int64(2020), np.int64(2021)] cases 875 stations 44 members 100
+x11 weights: mean error before 0.128 after 0.009, largest rise -0.007
+crossed halves, pooled (x10's number): 0.128 -> 0.020
+  half 0 alone: 0.148 -> 0.126, largest rise +0.222
+  half 1 alone: 0.141 -> 0.105, largest rise +0.140
+belt 0 cases 186 stations 7 SE of balloon links [0.118 0.106 0.054 0.068 0.096]
+belt 1 cases 448 stations 22 SE of balloon links [0.077 0.058 0.053 0.066 0.052]
+belt 2 cases 241 stations 15 SE of balloon links [0.086 0.093 0.05  0.067 0.068]
+noise only: mean |error| 0.059, 90 % range 0.037 to 0.086; target of the rule (half of before) 0.064; share of draws a perfect model passes 0.66
+  10 m speed / T gain to 300 m     -0.07 > -0.11 real -0.12 (0.12) | -0.06 > -0.37 real -0.41 (0.08) | -0.05 > -0.27 real -0.27 (0.09)
+  wind change / T gain 10-300 m    +0.10 > +0.16 real +0.17 (0.11) | +0.11 > -0.06 real -0.05 (0.06) | +0.13 > +0.13 real +0.13 (0.09)
+  wind change / T gain 300-1000 m  +0.08 > +0.04 real +0.04 (0.05) | +0.12 > +0.32 real +0.36 (0.05) | +0.07 > +0.10 real +0.10 (0.05)
+  10 m speed / T gain 1-3 km       +0.07 > +0.02 real +0.02 (0.07) | +0.05 > +0.01 real -0.00 (0.07) | +0.09 > -0.08 real -0.08 (0.07)
+  10 m speed / 10 m T              +0.04 > +0.02 real +0.01 (0.10) | +0.01 > +0.14 real +0.14 (0.05) | -0.03 > +0.29 real +0.29 (0.07)

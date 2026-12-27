@@ -1,7 +1,7 @@
 #!/bin/bash
 # Full-data pipeline (v4, mixed-era balloon map, honest split: train <=2020, val+calib 2021-23, test 2024-25, + range calibration): wait for all CDS months -> profiles_bl.zarr -> station map -> pilot_bl.npz (balloon-corrected) -> train -> score (ERA5 + balloons).
 # Every stage skips if its output exists, so rerunning after a fix resumes. Log: data/pipeline.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 1
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') $*" >> data/pipeline.log; }
 fetch_alive() { powershell -NoProfile -c "@(Get-CimInstance Win32_Process -Filter \"name='python.exe'\" | ? { \$_.CommandLine -match 'fetch_cds' }).Count" | tr -d '\r'; }

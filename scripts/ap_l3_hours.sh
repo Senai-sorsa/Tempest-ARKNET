@@ -8,7 +8,7 @@
 #   split p2f unchanged for the day + a night-only model (p2f config) for solar ~22-05 h
 # Starts when no other loop-3 queue or GPU/build job runs and >= 80 GB is free. Every step skips when its output
 # exists, so a relaunch resumes. Log: data/l3.log [HOURS ...]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NT=data/train/pilot80_dpd.npz; RAW=data/raw/era5_em80; PN=data/pilot/profiles80_night.zarr

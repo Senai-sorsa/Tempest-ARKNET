@@ -3,7 +3,7 @@
 # (surface jump, superadiabatic) and derived rows (inversion step < 3 km) vs the calibrated G9 p2f rows say whether the
 # per-column range calibration causes the surface jumps and the Denver inversion miss. Model copies l3_p2fraw*.pt keep
 # every existing score file untouched. Waits for the L3-30 runner, then for an idle GPU and >= 9 GB free RAM.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [L3-31] $*" >> data/l3.log; }

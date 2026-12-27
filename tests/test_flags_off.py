@@ -12,7 +12,7 @@ import sys
 import numpy as np
 import torch
 
-from tempest.generator.features import FEATURES
+from tempest.generator.features import BASE_FEATURES, FEATURES, set_active
 from tempest.generator.build_dataset import target_names
 from tempest.generator.train import train
 
@@ -20,6 +20,7 @@ GOLDEN = os.path.join(os.path.dirname(__file__), "golden_train.json")
 
 
 def run(extra_cfg=None, steep=False, **train_kw):
+    set_active(BASE_FEATURES)                               # an earlier test may have loaded a model with other columns
     rng = np.random.default_rng(7)
     n = 6000
     cond = rng.normal(size=(n, len(FEATURES))).astype(np.float32)

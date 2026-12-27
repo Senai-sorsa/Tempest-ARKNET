@@ -3,7 +3,7 @@
 # (l3_blocal), while the shipped Denver assets come from generator_denver.pt (tiny model, 2016-21, never scored on this footing). Before the export: score generator_denver.pt with its own
 # calibration (calib2023) on the same rows (data/train/denver_full_dpd.npz, 2024-25, m 199, --extras) and compare it with l3_blocal_c4w. Export only if l3_blocal_c4w is not worse.
 # Waits for [G3B] done (one GPU job, B27). Log: data/l3.log [DENEXP]; verdict data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/denver_full_dpd.npz

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Autopilot IL-83: Schaake shuffle on the climate generator p2f (dependence from real training-year profiles of the same group): diagnostics + ERA5 scoring. Waits for ap_next3. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12 PYTHONPATH=.
 until grep -q "il66 done" data/ap_next3.log 2>/dev/null; do sleep 60; done

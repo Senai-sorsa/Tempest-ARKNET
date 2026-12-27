@@ -1,6 +1,6 @@
 #!/bin/bash
 # Autopilot: after the baseline diagnostics (IL-44), the per-year bias table (IL-19 evidence). Log data/ap_next.log. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 until grep -q "il44 done\|FAILED il44" data/ap_sh.log 2>/dev/null; do sleep 60; done

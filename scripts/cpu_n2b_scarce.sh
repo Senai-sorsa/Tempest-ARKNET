@@ -5,7 +5,7 @@
 #   own1p300  own1 + 300 more steps on the same rows (control for extra training)
 #   ft1       world network (models/modeF_n2w_s$S.pt, no lat / lon) + 300 steps on the 1-year box rows
 # Waits for the N2 control (one Mode F job at a time). Verdict: new_plan_kit/b5_modeF_scarce.py. Log: data/l3.log [N2B]; per-run data/n2b_<name>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

@@ -1,6 +1,6 @@
 #!/bin/bash
 # F-11 part 2: mode P with the post-2022 indicator; compare with the current mode P (hybrid 2.571) in the same evaluation. Waits for the F-20 chain so the GPU stays single-job. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until grep -q "f20 done" data/ap_f20.log 2>/dev/null; do sleep 60; done

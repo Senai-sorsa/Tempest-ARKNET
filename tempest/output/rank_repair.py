@@ -86,6 +86,23 @@ def low_rc6t(x0, tmean, lat, lon, doy, lst, tb, sb, rng, lim=2021, station=None,
     return o.astype(x0.dtype)
 
 
+def high_rc6t(x0, tmean, lat, lon, doy, lst, tb, sb, lim=2021, station=None, time=None, H=None):
+    """V3 s1.214 (PASS 0x1b, opt-in): the high part of low_rc6t alone = j2 variant rc6t (NOSS=1). Nothing below 10 km moves; the
+    100 templates' 6 leading patterns at 9.5-18 km are shrunk to the members' spread (tropical taper), then u and v are dealt by
+    rank at 10-18 km (anchor 9.5 km). Same inputs as low_rc6t, no rng (the step draws nothing). -> (M, 2, L) in x0's dtype."""
+    from tempest.output import member_snap as MS
+    H = heights() if H is None else H
+    zl = np.flatnonzero((H >= 10000) & (H <= 18000)); za = int(np.flatnonzero(H == 9500)[0])
+    k, fl = MS.candidates(sb, lat, lon, doy, lst, lim)
+    b = sb["obs"][k][:, :2].astype(float); b[fl, 1] *= -1
+    xi = x0; M = len(xi)
+    t = _recolour(_deal_t(tb, x0, tmean, M, station, time), xi, b, E_RC, float(np.clip((35 - abs(lat)) / 12, 0, 1)), za, zl)
+    o = xi.astype(float).copy()
+    for q in range(2):
+        o[:, q] = SH.shuffle(xi[:, q].astype(float), t[:, q], zl, za)
+    return o.astype(x0.dtype)
+
+
 def _test():
     """Shapes, dtype, finite output, values at each height at 10-18 km unchanged, same seed -> same output (synthetic bank)."""
     rng = np.random.default_rng(0); H = heights(); L = len(H); M = 20
@@ -100,6 +117,10 @@ def _test():
     assert o1.shape == x0.shape and o1.dtype == x0.dtype and np.isfinite(o1).all() and np.array_equal(o1, o2)
     j = H >= 10000
     assert np.allclose(np.sort(o1[..., j], 0), np.sort(x0[..., j], 0), atol=1e-5), "10-18 km values changed"
+    h1 = high_rc6t(x0, tm, 5., 30., 100, 12., tb, sb, H=H)
+    assert h1.shape == x0.shape and h1.dtype == x0.dtype and np.isfinite(h1).all() and np.array_equal(h1, high_rc6t(x0, tm, 5., 30., 100, 12., tb, sb, H=H))
+    assert np.array_equal(h1[..., ~j], x0[..., ~j]), "high_rc6t moved a level below 10 km"
+    assert np.allclose(np.sort(h1[..., j], 0), np.sort(x0[..., j], 0), atol=1e-5), "high_rc6t changed 10-18 km values"
     print("rank_repair test ok")
 
 

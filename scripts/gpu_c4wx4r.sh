@@ -4,7 +4,7 @@
 # Then the shipped c4w alone (c4wref) and c4w + X4-R (c4wx4r) go through the same s25 arm pipeline (PRE=1: maps / calibration refit,
 # score (a) / (b), shape, Denver report), seed 0, so the X4-R effect on the shipped network is measured like-for-like on the same rows.
 # Launch: nohup bash scripts/gpu_c4wx4r.sh > /dev/null 2>&1 &   Log: data/l3.log [C4WX4R]
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python D=models/s25 L=docs/results/logs
 log() { echo "$(date '+%F %T') [C4WX4R] $*" >> data/l3.log; }

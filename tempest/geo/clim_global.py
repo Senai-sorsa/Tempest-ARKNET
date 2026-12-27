@@ -1,7 +1,7 @@
 """G4 global climatology anchor (GLOBAL_PLAN G4, D): mean and spread of every profile column as an annual x diurnal
 harmonic series (tempest.geo.clim basis, 35 terms), compressed to 12 EOFs over the columns and stored on a 1 deg grid.
 
-    python -m tempest.geo.clim_global fit --out models/global/clim_1deg.npz [--first-year 1991 --last-year 2023]
+    python -m tempest.geo.clim_global fit --out models/global/clim_1deg.npz [--first-year 1991 --last-year 2018]
     from tempest.geo import clim_global as cg
     tab = cg.load("models/global/clim_1deg.npz")
     mu, sd = cg.predict(tab, lat, lon, times)        # (n, K) in the columns of tab["names"] (u, v, T, RH at 44 heights, t2m, sp, rh2m)
@@ -76,6 +76,17 @@ def solve(xtx, xty, ridge=1e-6):
     return np.linalg.solve(xtx + reg, xty)
 
 
+def on_coords(c, tab, k):
+    """compress() on a served table's own coordinates (its EOFs, column means and scales; mr.14). The generator's climatology
+    inputs are scores on those EOFs, so a refit for a trained network must keep them: new EOFs would change every input's
+    meaning. -> the compress() keys, explained = share of the harmonic variance the kept EOFs hold."""
+    q = {n: np.asarray(tab[f"{k}_{n}"], float) for n in ("eof", "mean", "scale", "m0_mean", "m0_scale", "m0_eof")}
+    z = (c[:, 1:] - q["mean"]) / q["scale"]
+    load = z @ q["eof"].T
+    return q | dict(load=load, m0=(c[:, 0] - q["m0_mean"]) / q["m0_scale"],
+                    explained=float(1 - ((z - load @ q["eof"]) ** 2).sum() / (z ** 2).sum()))
+
+
 def compress(c, n_eof=N_EOF):
     """(P, B, K) coefficients -> the time-mean term (basis 0) kept exactly, standardised per column: m0 (P, K), and
     EOFs over K of the standardised harmonic terms: loadings (P, B-1, n_eof). Compressing the mean with the harmonics
@@ -106,7 +117,8 @@ def to_grid(lat, lon, values, res=1.0, k=4):
     return glat, glon, g.reshape(len(glat), len(glon), *np.asarray(values).shape[1:])
 
 
-def fit(first=1991, last=2023, store=None, every=1, res=1.0):
+def fit(first=1991, last=2023, store=None, every=1, res=1.0, coords=None):
+    """coords (opt-in): a served table whose EOF coordinates the result keeps (on_coords); None = its own EOFs."""
     pts, xtx, xty, var = accumulate(first, last, store, every)
     c_mu = solve(xtx, xty)
     eps = 1e-4 * np.maximum(var, 1e-12)                       # keeps log(r^2) finite where a column sits at its bound
@@ -114,7 +126,7 @@ def fit(first=1991, last=2023, store=None, every=1, res=1.0):
     c_lv = solve(xtx, xtz)
     tab = dict(names=np.array(columns()), first=first, last=last, n_eof=N_EOF)
     for k, c in (("mu", c_mu), ("logvar", c_lv)):
-        e = compress(c)
+        e = compress(c) if coords is None else on_coords(c, coords, k)
         glat, glon, g = to_grid(pts["lat"], pts["lon"], e["load"], res)
         g0 = to_grid(pts["lat"], pts["lon"], e["m0"], res)[2]
         tab |= {f"{k}_grid": g.astype(np.float16), f"{k}_m0_grid": g0.astype(np.float16)}     # m0 standardised: fits float16
@@ -125,7 +137,8 @@ def fit(first=1991, last=2023, store=None, every=1, res=1.0):
 
 
 def load(path):
-    return dict(np.load(path))
+    from tempest.geo.clim_pack import unpack
+    return unpack(dict(np.load(path)))                                              # packed tables (mr.14) come back with the same keys
 
 
 def _bilinear(tab, g, lat, lon):
@@ -214,7 +227,7 @@ def main():
     f = sp.add_parser("fit")
     f.add_argument("--out", required=True)
     f.add_argument("--first-year", type=int, default=1991)
-    f.add_argument("--last-year", type=int, default=2023)
+    f.add_argument("--last-year", type=int, default=2018, help="HYG-10: 2018 for a screen (default), 2021 for a DEV read; 2023 is only the shipped table's fit and must be asked for")
     f.add_argument("--every", type=int, default=1, help="keep one day in n (RAM / time)")
     f.add_argument("--res", type=float, default=1.0, help="grid step in degrees (G5 bundle: 2 deg ~40 MB, 1 deg ~160 MB)")
     a = ap.parse_args()

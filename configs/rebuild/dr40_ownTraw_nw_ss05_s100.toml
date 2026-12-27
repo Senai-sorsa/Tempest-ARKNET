@@ -1,0 +1,4 @@
+# V3 dr.40 dr40_ownTraw_nw_ss05_s100 (2026-12-25): arm B (dr40_ownTraw_nw_s100) plus the shear-stability pairing loss, weight .05
+base = "configs/rebuild/dr40_ownTraw_s100.toml"
+depart_prob = 0.0
+ss_link_weight = 0.05

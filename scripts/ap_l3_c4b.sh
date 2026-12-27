@@ -2,7 +2,7 @@
 # L8 / C4b: near-ground wind loss. One run behind flags (configs/generator_c4b.toml = p2f + m 16 + low_weight 3 + wind_vec_weight 0.5 below 300 m), trained on the same 21-level NM/TX data as models/l3_h_l21,
 # calibrated the same way, scored on the DAY and NIGHT 21-level truth with --extras, and compared with the existing l3_h_l21 headlines (models/l3_h_l21_l21day_cal2021_headline.csv and ..._l21night_...).
 # Waits for no other loop-3 queue, no GPU/build job and >= 6 GB free RAM; every step skips when its output exists and is retried once. Log: data/l3.log [C4B]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 A21=data/train/pilot80_l21_all24_dpd.npz DA=data/train/pilot80_l21_day_dpd.npz NI=data/train/pilot80_l21_night_dpd.npz

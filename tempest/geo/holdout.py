@@ -61,3 +61,34 @@ def check(lat=None, lon=None, times=None, what="rows", max_year=None):
         m = locked_mask(lat, lon)
         if m.any():
             raise HoldoutError(f"{what}: {int(m.sum())} points within the locked holdout radius (G6 only)")
+
+
+def min_dist_to_bank(lat, lon, bank_lat, bank_lon):
+    """Great-circle distance (km) from each point to the nearest bank point."""
+    from scipy.spatial import cKDTree
+
+    from tempest.geo.statics import R_KM, _xyz
+    d, _ = cKDTree(_xyz(np.asarray(bank_lat, float), np.asarray(bank_lon, float))).query(_xyz(np.asarray(lat, float), np.asarray(lon, float)))
+    return 2 * R_KM * np.arcsin(np.clip(d / 2, 0, 1))
+
+
+def regional_block_50km(lat, lon, frac=0.1, seed=0, min_km=50.0):
+    """B5-01 leave-stations-out: True for the held stations. Stations closer than min_km are linked and whole linked groups are held out, so every held
+    station is at least min_km from every kept one. Groups are drawn at random (own generator) until frac of the stations is held; a group that would
+    pass frac by more than 2 % of the stations is skipped, so a dense network that links up is never taken whole."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+
+    from tempest.geo.statics import R_KM, _xyz
+    lat, lon = np.asarray(lat, float), np.asarray(lon, float)
+    n = len(lat)
+    pr = cKDTree(_xyz(lat, lon)).query_pairs(2 * np.sin(min_km / R_KM / 2) + 1e-9, output_type="ndarray")
+    k, lab = connected_components(coo_matrix((np.ones(len(pr)), (pr[:, 0], pr[:, 1])), shape=(n, n)), directed=False)
+    size, held, got = np.bincount(lab, minlength=k), np.zeros(k, bool), 0
+    for g in np.random.default_rng(seed).permutation(k):
+        if got >= frac * n:
+            break
+        if got + size[g] <= (frac + 0.02) * n:
+            held[g], got = True, got + size[g]
+    return held[lab]

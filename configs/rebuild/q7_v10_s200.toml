@@ -1,0 +1,9 @@
+# V3 mr.35 q7_v10_s200 (2026-12-24, sprint plan 2.12.10): mr16_s200 with vario_weight, vario_fair, vario_var_weight
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 200
+init = "models/rebuild/mr16_base.pt"
+depart_bank = "data/train/depart_bank_le2018.npz"
+vario_weight = 1.0
+vario_fair = true
+vario_var_weight = { u = 1.0, v = 1.0, T = 0.0, RH = 0.0 }

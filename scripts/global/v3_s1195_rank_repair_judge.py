@@ -20,6 +20,7 @@ Miss = the recipe step stays. Station range: the j2 bootstrap (1000 station draw
   python scripts/global/v3_s1195_rank_repair_judge.py build
   python scripts/global/v3_s1195_rank_repair_judge.py judge OUT_PREFIX
   python scripts/global/v3_s1195_rank_repair_judge.py selftest
+  python scripts/global/v3_s1195_rank_repair_judge.py check_high OUT [TAG]   (s1.214: high_rc6t == j2 rc6t bit for bit, tag t41)
 """
 import json, os, re, runpy, sys, tempfile, time
 ROOT = os.getcwd(); sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts", "global")]
@@ -114,12 +115,17 @@ def run_j2(r, tag=TAG, variant="low_rc6t"):
     return g
 
 
-def served_check(g, r):
+def served_check(g, r, high=False):
+    """high=True (s1.214): rank_repair.high_rc6t against j2 variant rc6t; else low_rc6t against low_rc6t."""
     from tempest.output import rank_repair as RR
     tb = RR.template_bank(r); n_bad = 0; worst = 0.
     for i in range(len(g["c"])):
-        o = RR.low_rc6t(g["X0"][i], g["TM"][i], g["la"][i], g["lo"][i], g["doy"][i], g["lst"][i], tb, g["B"], np.random.default_rng([1, i]),
-                        lim=g["lim"], station=g["st"][i], time=g["tm"][i], H=g["H"])
+        if high:
+            o = RR.high_rc6t(g["X0"][i], g["TM"][i], g["la"][i], g["lo"][i], g["doy"][i], g["lst"][i], tb, g["B"],
+                             lim=g["lim"], station=g["st"][i], time=g["tm"][i], H=g["H"])
+        else:
+            o = RR.low_rc6t(g["X0"][i], g["TM"][i], g["la"][i], g["lo"][i], g["doy"][i], g["lst"][i], tb, g["B"], np.random.default_rng([1, i]),
+                            lim=g["lim"], station=g["st"][i], time=g["tm"][i], H=g["H"])
         if not np.array_equal(o, g["Z"][i]):
             n_bad += 1; worst = max(worst, float(np.nanmax(abs(o.astype(float) - g["Z"][i]))))
     return n_bad, worst
@@ -159,6 +165,20 @@ def judge(out):
     print("s1.195 verdict:", json.dumps(dict(verdict=verdict, rules=rule, worse=worse)))
 
 
+def check_high(out, tag="t41", seeds="abc"):
+    """V3 s1.214 served form: tempest/output/rank_repair.high_rc6t equals j2 variant rc6t bit for bit on every case of the tag
+    (the t41 files exist from nm_t41bench / nm_1214). Writes OUT.json; exit code 1 when any case differs."""
+    t0 = time.time(); rep = {}
+    for r in seeds:
+        g = run_j2(r, tag, "rc6t"); nb, wd = served_check(g, r, high=True); rep[r] = dict(cases=len(g["c"]), differ=nb, max_abs=wd)
+        print(f"seed {r}: high_rc6t vs j2 rc6t differ on {nb} of {len(g['c'])} cases (max |diff| {wd:.3g}); {time.time() - t0:.0f} s", flush=True)
+    ok = all(v["differ"] == 0 for v in rep.values())
+    tmp = out + ".json.tmp"; open(tmp, "w").write(json.dumps(dict(ok=ok, tag=tag, seeds=rep, seconds=round(time.time() - t0)), indent=1)); os.replace(tmp, out + ".json")
+    print("s1.214 served check:", "PASS" if ok else "FAIL", json.dumps(rep))
+    if not ok:
+        raise SystemExit(1)
+
+
 def selftest():
     """The array chain rebuilds the adopted dev files bit for bit (seed b: stages msw, lqm, sshigh_uv, full recipe)."""
     import rebuild_bench as RB
@@ -179,6 +199,8 @@ if __name__ == "__main__":
         build()
     elif a[:1] == ["judge"]:
         judge(a[1])
+    elif a[:1] == ["check_high"]:
+        check_high(a[1], *a[2:3])
     elif a[:1] == ["selftest"]:
         selftest()
     else:

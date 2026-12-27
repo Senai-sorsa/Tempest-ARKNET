@@ -1,0 +1,11 @@
+# V3 mr.33 mr33_ftI_noix_lr1_s300 (2026-12-26, sprint plan row s1.145, idea ft-no-date-key): seed 300 of mr33_ftI_noix_lr1_s100, nothing else changed.
+# Why: third seed of arm I, the reference for the third seed of the gap fill (0xbd).
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 300
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+ft_anchor_vars = ["u", "v"]
+layer_weight = 0.3
+ignore_inputs = ["lat", "lon", "ixnao", "ixpna", "ixrmm1", "ixrmm2"]
+lr = 1e-4

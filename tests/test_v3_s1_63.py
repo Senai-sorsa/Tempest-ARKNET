@@ -2,8 +2,18 @@
 import sys
 
 import numpy as np
+import pytest
 
 import tempest.generator.train as T
+from tempest.generator import features, sample
+
+
+@pytest.fixture(autouse=True)
+def _keep_active_columns():
+    """loading a data file switches the global column list; later tests in the same process need the old one back"""
+    names, rh = list(features.FEATURES), sample.RH_TARGET
+    yield
+    features.set_active(names); sample.set_rh_target(rh)
 
 
 def _run(tmp_path, monkeypatch, *extra):

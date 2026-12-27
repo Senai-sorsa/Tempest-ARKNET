@@ -270,8 +270,8 @@ What ships today is an AOA flag (`aoa`, `aoa_r`; r > 1 means outside the trainin
   - **+2.6 % worse at 1–5 km** (current rocketry table).
   - When first measured (T44, older model): +9.3 % at 0–1 km and +3.4 % at 1–5 km. The 0–1 km cell has since flipped to a win (−5.3 %).
 - **Cause: false alarms, not missed events** (T46 diagnostic). Too many members exceed q90 on calm days:
-  - False-alarm rate .188 vs GRAM [GRAM value removed]; hit rate .209.
-  - Member sd 4.05 vs GRAM [GRAM value removed].
+  - False-alarm rate .188, clearly more than GRAM; hit rate .209.
+  - Member sd 1.45 times GRAM's.
   - The source is the wind departure bank: false alarms went from .105 (t1_base) to .198 (uv14) when it was added.
 
 ### 4.2 Experiments
@@ -307,7 +307,7 @@ What ships today is an AOA flag (`aoa`, `aoa_r`; r > 1 means outside the trainin
 
   Tempest loses on calm days (false alarms) and wins on the real events (it misses far fewer).
 - **H3a analog ceiling.** A k = 100 nearest-neighbour conditional climatology on the same 72 inputs matches the generator within 0.5 pt for u at 1–5 km and v above 1 km. **These cells are at the input ceiling:** more generator tuning cannot move them, only new information can.
-- **WT1** (vs GRAM 2026). The losing cells are tropics 1–5 km (gap 4.1) and mid-latitudes 5–12 km (4.3). sb4 is over-spread there: tropics SD 4.81 vs RMSE 4.66, exceedance .094, speed +0.36 m/s; GRAM SD [GRAM value removed], exceedance [GRAM value removed].
+- **WT1** (vs GRAM 2026). The losing cells are tropics 1–5 km (gap 4.1) and mid-latitudes 5–12 km (4.3). sb4 is over-spread there: tropics SD / RMSE 1.03, exceedance .094, speed bias positive; GRAM SD / RMSE under 1, exceedance too high.
 - **Rocketry review.** The +2.6 % comes from false alarms. For rocketry, crying wolf on a calm day is the safer failure than missing a real high-wind day, which GRAM does more often.
 - **RK1 scorecard** (composite vs i5f_ft):
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 # UR15F resume (Denver only; nmtx already done). Appends to the logs. Log: data/l3.log [UR15F]
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export PYTHONPATH=.
 PY=.venv/Scripts/python

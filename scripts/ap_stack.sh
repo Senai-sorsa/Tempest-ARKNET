@@ -1,6 +1,6 @@
 #!/bin/bash
 # Autopilot IL-88: shuffle + shear map stack on p2f (map fitted on shuffled samples) vs p2f: diagnostics and ERA5 scoring. Waits for ap_next4. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12 PYTHONPATH=.
 until grep -q "il60 done" data/ap_next4.log 2>/dev/null; do sleep 60; done

@@ -7,7 +7,7 @@
 # shortcut: no Denver report (the Denver file has no 2021-23 rows for a trust fit); score (a) skipped (the judge uses stack (b) only).
 # Waits for no other scorer / s25 job and >= 6 GB free RAM (2 GB floor + ~4 GB peak) before each step.
 # Launch: nohup bash scripts/gpu_av34s25.sh > /dev/null 2>&1 &   Log: data/l3.log [AV34S25]; step logs docs/results/logs/s25_av34s25_s<S>_*.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz D=models/s25 L=docs/results/logs

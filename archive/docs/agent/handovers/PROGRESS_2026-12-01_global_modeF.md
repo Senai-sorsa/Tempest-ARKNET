@@ -37,7 +37,7 @@ exactly (all 4 arrays), so both agents check against the same baseline.
 **Facts:** the clim_global table G3 used was not packed (only `clim_fit.log` in pack_home); `clim_2deg.npz` in the bundle is the
 blend's quantile table, a different thing. Variant 2 (clim prior) needs a refit on ≤ 2020 (cost: one pass over 30 years of store).
 
-**Snapshot 1** at `C:/Users/Senai/Tempest-ARKNET_backups/modeF_global_20261201_0026/`; state: nothing changed yet.
+**Snapshot 1** at `~/Tempest-ARKNET_backups/modeF_global_20261201_0026/`; state: nothing changed yet.
 
 **Running:** `modeF_global rows --points 30` → `data/train/mfg_rows_p30.npz`, log `results/MF_global/rows_p30.log` (background).
 
@@ -130,7 +130,7 @@ copula/coherence → spatial hold-out → gate on 2021 → 2022 once → export 
   ratio RH 0.982, T 0.986, u 0.988, v 0.990; day-0 skill vs B3 ~7-8% (ref 4%). do01 = candidate.
 - Gate status so far: (a) pass (do01), (e) pass (ref; do01 shear step not finished), (b) B4 not yet run for do01
   (ref: F << B4 except RH day 9-10 tie), (c) Q2 hold-out not run (killed), (d) 2022 balloons not run.
-- 02:43 restore point: snapshot 2 at C:/Users/Senai/Tempest-ARKNET_backups/modeF_global_20261201_0243; state: do01 is the
+- 02:43 restore point: snapshot 2 at ~/Tempest-ARKNET_backups/modeF_global_20261201_0243; state: do01 is the
   candidate, gate (a) passed on 2021; (b)/(c)/(d) and the do01 (e) are not run; compute paused after 3 low-memory kills, waiting for the user's OK to restart (MemFree 15 GB now).
   Self-review: defaults changed? no (modeF_global train/CLI new args default to old behaviour, dropout 0 keeps state-dict keys; global_atmosphere/api not edited by me;
   the api.py diff is the site-elevation agent's). Looked at 2022? no (test_scorings.log not created). Read 2026 data or holdout stations? no.
@@ -191,7 +191,7 @@ copula/coherence → spatial hold-out → gate on 2021 → 2022 once → export 
   target/baseline), so no claim against it; the regional path stays in charge in NM/TX as planned. NM/TX points are
   in do01's train area (spatially in-sample).
 
-- **snapshot 3 at C:/Users/Senai/Tempest-ARKNET_backups/modeF_global_20261201_0443; state:** 2021 gate decision written
+- **snapshot 3 at ~/Tempest-ARKNET_backups/modeF_global_20261201_0443; state:** 2021 gate decision written
   (do01, full pass on 2021); 2022 confirmation running (ERA5 eval + B4 + copula, then balloons); Q4 NM/TX done (global ≥ G3
   box correctors); export/API/routing/docs not started.
   Self-review: defaults changed? no (no edits to global_atmosphere.py or tempest_arknet/api.py by me; the api.py diff is
@@ -248,13 +248,13 @@ copula/coherence → spatial hold-out → gate on 2021 → 2022 once → export 
   docstring edits: 51 passed.
 - **R10 (days 10-15): not done, listed as next work.** The HRES archive stops at 240 h and there is no ENS archive locally, so
   there is nothing to train or score a 10-15 d correction on without new data; beyond 10.5 d routing is unchanged (raw ensemble).
-- snapshot 4 at C:/Users/Senai/Tempest-ARKNET_backups/modeF_global_20261201_0523 (116 MB); state: SHIPPED (gate PASS), R9 routing
+- snapshot 4 at ~/Tempest-ARKNET_backups/modeF_global_20261201_0523 (116 MB); state: SHIPPED (gate PASS), R9 routing
   on, full suite 426 passed / 4 skipped, docs done; only the final report remains.
   Self-review: defaults changed? `global_atmosphere()` default no (bit-identical 9/9); `profile`/`monte_carlo` auto mode outside
   NM/TX yes, by design (R9, gate PASS), NM/TX untouched (test). Looked at 2022? No new scoring since the one logged do01 run;
   this hour only re-read the already-written 2022 CSVs to check the doc's numbers. 2026 data or holdout stations? No.
 - **DONE (§12):** all items checked; no commits, no SU, no 2026 data, no deletions, no bundle/asset changes.
-- snapshot 5 at C:/Users/Senai/Tempest-ARKNET_backups/modeF_global_20261201_0643; state: unchanged since snapshot 4 (SHIPPED, gate PASS, R9 on, docs done, awaiting user commit).
+- snapshot 5 at ~/Tempest-ARKNET_backups/modeF_global_20261201_0643; state: unchanged since snapshot 4 (SHIPPED, gate PASS, R9 on, docs done, awaiting user commit).
   Self-review: defaults changed? No change since snapshot 4 (global_atmosphere default bit-identical; R9 as logged). Looked at 2022? No.
   2026 data or holdout stations? No.
 - 07:15 improvement tick (2021 only): spread check of do01 on 2021 val (eval_do01_p100_2021/calibration.csv): cov90 u 0.889,
@@ -274,7 +274,7 @@ copula/coherence → spatial hold-out → gate on 2021 → 2022 once → export 
 
 - 2026-12-01 user decision: short-lead balloon weakness (Q3, 1-2 % worse than B3 at day 0 / T days 1-3, 1-12 km) left as is for now. Options noted: A short-lead blend toward B3 fitted on 2021 (as modeF_v1b), B fine-tune on IGRA truth; neither started.
 
-- snapshot 6 at C:/Users/Senai/Tempest-ARKNET_backups/modeF_global_20261201_0843; state: modeF_v1 shipped (gate PASS), R9 default outside NM/TX, suite 426 passed / 4 skipped, short-lead balloon weakness left as is by user decision.
+- snapshot 6 at ~/Tempest-ARKNET_backups/modeF_global_20261201_0843; state: modeF_v1 shipped (gate PASS), R9 default outside NM/TX, suite 426 passed / 4 skipped, short-lead balloon weakness left as is by user decision.
   Self-review: defaults unchanged since snapshot 5 (only a progress-log line added); 2022 not looked at or scored; no 2026 data and no holdout stations read.
 
 - 2026-12-01 ~08:50: PAUSED by user. Improvement loop stopped and 2-hour backup cron cancelled; last restore point is snapshot 6 (modeF_global_20261201_0843). Nothing running.

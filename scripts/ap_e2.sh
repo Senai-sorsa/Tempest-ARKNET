@@ -1,6 +1,6 @@
 #!/bin/bash
 # E2: rescore the final system (stack A) on 2024-25 and compare with the logged IL-16 numbers (same seeds: must match within noise). Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export PYTHONPATH=.
 M=models/generator_80_p2f.pt; C=models/generator_80_p2f.calib2021.npz; D=data/train/pilot80_dpd.npz; B=models/generator_80_p2f; SM=$B.shearmap2021_cell8.npz; P=data/pilot/profiles80.zarr

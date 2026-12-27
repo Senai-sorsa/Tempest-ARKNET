@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # I5 ladder v2 = I5b: station-scale ETOPO terrain inputs (tf_). Overlays once ETOPO is local and the I6v3 CPU job is done, base + ft after I4c (GPU). Run with nohup bash <file> &
 L=data/kit/rebuild/chain_H.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 .venv/Scripts/python -W ignore"

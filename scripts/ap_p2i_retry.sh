@@ -1,6 +1,6 @@
 #!/bin/bash
 # Autopilot IL-56 retry: p2i (step weight 1.0) failed with a CUDA/cuBLAS error right after p2h ended; rerun it alone when the GPU is free (after IL-83). Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until grep -q "il83 done" data/ap_shuf.log 2>/dev/null; do sleep 60; done

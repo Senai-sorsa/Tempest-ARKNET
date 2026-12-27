@@ -139,7 +139,7 @@ def main():
     rk = lambda k: f"{k[0]}{k[1]}"
     # ---- fit on B5 (2019-21 rows; w_low from 2021 only)
     B = "data/kit/rebuild/"
-    cb, rb, clb, yb = load(B + "b5_gx22le_s100.npz", B + "b5_clim.npz", B + "b5_truth.npz", B + "b5_cases.csv", (2019, 2020, 2021))
+    cb, rb, clb, yb = load(B + "b5_gx22le_s100.npz", B + "b5_clim_le2018.npz", B + "b5_truth.npz", B + "b5_cases.csv", (2019, 2020, 2021))
     assert cb.year.max() <= 2021
     Fb = final(rb, clb)
     yr = cb.year.to_numpy()

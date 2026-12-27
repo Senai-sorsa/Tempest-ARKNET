@@ -1,7 +1,7 @@
 #!/bin/bash
 # Waits for the Phase 2 variant runs to finish (one GPU job at a time), then trains and evaluates the vertical-wind head.
 # Log: data/whead.log. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 log() { echo "$(date '+%F %T') $*" >> data/whead.log; }
 busy() { powershell -NoProfile -c "@(Get-CimInstance Win32_Process -Filter \"name='python.exe'\" | ? { \$_.CommandLine -match 'generator.train|calibrate|scoring|build_dataset|to_heights' }).Count" | tr -d '\r'; }

@@ -6,7 +6,10 @@ Read in this order. Files stay where they are; "historical" files are kept becau
 | file | what it is |
 |---|---|
 | `HANDOVER_RULES_AND_LOCKS.md` | **The rulebook**: behavior, research method, locks, machine limits, protocol. Read first. |
-| `V3_HANDOVER_2026-12-21.md` | The newest state handover: what is done, what is next. |
+| `V3_HANDOVER_2026-12-24.md` | The newest state handover: what is done, what is next. |
+| `INNOVATION_PLAYBOOK.md` | How a new idea is found, written as an 8-field blueprint, attacked and tested. |
+| `QUEUE_AGENT_NOTES.md`, `CLAUDE3_RESEARCH_BRIEF.md` | How Main works the queue; the brief of the research partner `claude3`. |
+| `DECISIONS_FOR_USER.md` | Open questions for the user, each with a default. |
 | `V3_SPRINT_PLAN.md` | The live plan: rows s1.NN / g.NN / s2.NN, change log in §1.2. |
 | `MASTER_PLAN.md` | §7: every experiment id (0xx), with its rule and verdict. |
 | `V3_CLOSED_IDEAS.md` | Closed ideas with reasons; reopen one with evidence. |

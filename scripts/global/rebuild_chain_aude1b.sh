@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # AUD-E1b: AUD-E1 rerun with linear_features vf50g5 (AUD-E1 silently dropped the vortex linear term), MAXY 2021, benched on DEV 2022-23. Run with nohup bash <file> &
 L=data/kit/rebuild/chain_H.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 .venv/Scripts/python -W ignore"

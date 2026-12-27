@@ -1,6 +1,6 @@
 #!/bin/bash
 # Autopilot: IL-28 / IL-11 balloon check (seasonal factors for RH + surface scored on balloons). Waits for ap_next.sh. Log data/ap_next2.log. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 until grep -q "bias_by_year done\|FAILED bias_by_year" data/ap_next.log 2>/dev/null; do sleep 60; done

@@ -6,8 +6,10 @@ weights(doy, keep)  (n, 12) shares of the 12 calendar-month tables at day-of-yea
                     calendar month's own average over the month stays that month's table value (the weights then sum to 1 but
                     may be slightly negative).
 qbo(tab, t, n, seed) (n, 2) qbo30, qbo50 for the 19-34 km extension at time t: a line in time between the two nearest mid-month
-                    values (b5_qbo_slide.py 'slide' arm). A month past the record is the ridge forecast draw the served path
-                    makes for it (index_forecast.draw, rng [seed, 1]), so at mid-month the value is exactly the step-read one.
+                    values (b5_qbo_slide.py 'slide' arm). A month past the record is a ridge forecast draw from the
+                    distribution the served path uses (index_forecast.draw_z). Both months share their normals, so a member stays
+                    itself along the line and the spread does not shrink between two mid-months. At mid-month an observed value is
+                    exactly the step-read one; a forecast one has the same distribution, not the same numbers.
 """
 import numpy as np
 import pandas as pd
@@ -39,8 +41,16 @@ def weights(doy, keep=False):
 
 
 def doy_of(t: pd.Timestamp) -> float:
-    """0-based day of year with the hour as a fraction, in t's own clock (UTC for the served path)."""
-    return float(t.day_of_year - 1) + (t.hour + t.minute / 60.0 + t.second / 3600.0) / 24.0
+    """0-based day on the 365.25 day circle of this file, in t's own clock (UTC for the served path): start of the month plus
+    the elapsed share of the real month times its length here. So the 1st of a month is START in every year and there is no
+    jump at the year's end (the plain day of year slips by .75 day in leap years and by .25 day in the others)."""
+    share = (t.day - 1 + (t.hour + t.minute / 60.0 + t.second / 3600.0) / 24.0) / t.days_in_month
+    return float(START[t.month - 1] + share * ML[t.month - 1])
+
+
+def noon_share(hour):
+    """Weight of a 12 UTC table against its 00 UTC twin at this UTC hour: one daily cosine, 0 at 00, 1 at 12, .5 at 06 and 18."""
+    return float(0.5 - 0.5 * np.cos(2.0 * np.pi * hour / 24.0))
 
 
 def qbo(tab, t: pd.Timestamp, n: int, seed):
@@ -59,7 +69,7 @@ def qbo(tab, t: pd.Timestamp, n: int, seed):
         if m <= last:
             return np.tile(tab.loc[m, ["qbo30", "qbo50"]].to_numpy(float), (n, 1)), "observed"
         h = int(min(60, (m.year - last.year) * 12 + m.month - last.month))
-        return index_forecast.draw(tab, last, h, n, np.random.default_rng([seed, 1]))[:, 1:3], f"ridge-forecast-{h}mo"
+        return index_forecast.draw_z(tab, last, h, np.random.default_rng([seed, 1]).standard_normal((n, 4)))[:, 1:3], f"ridge-forecast-{h}mo"
     qa, sa = at(a)
     if f == 0.0:
         return qa, sa + "-month-slide"

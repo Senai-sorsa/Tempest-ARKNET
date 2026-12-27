@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # BUFR step-1 A/B (copied from rebuild_chain_template.sh): needs data/train/balloon_pairs_bufr{A,B}.npz from bufr_pairs.py. Run with nohup bash <file> &
 L=data/kit/rebuild/chain_H.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 .venv/Scripts/python -W ignore"

@@ -1,6 +1,6 @@
 # Stage 6: tools for the flight simulator (blueprint adjusted and built, 2026-11-06)
 
-Source: `C:\Users\Senai\Downloads\tempest_arknet_flight_sim_expansion_blueprint.md` (read after the final model, group E and group C were finished, as the user asked). Rules from the user: tools only, nothing vehicle-specific is trained into the weather model, no retraining, `observe()` by conditioning at sampling time, tail-directed importance sampling and the vehicle-sensitivity loss are discarded. Code: `tempest_weather/flight/` (numpy only). Tests: `tests/test_flight_engine.py`, `tests/test_flight_tools.py`. Evidence: `scripts/s6_condition_eval.py`, `data/s6_condition_eval.txt`.
+Source: `~\Downloads\tempest_arknet_flight_sim_expansion_blueprint.md` (read after the final model, group E and group C were finished, as the user asked). Rules from the user: tools only, nothing vehicle-specific is trained into the weather model, no retraining, `observe()` by conditioning at sampling time, tail-directed importance sampling and the vehicle-sensitivity loss are discarded. Code: `tempest_weather/flight/` (numpy only). Tests: `tests/test_flight_engine.py`, `tests/test_flight_tools.py`. Evidence: `scripts/s6_condition_eval.py`, `data/s6_condition_eval.txt`.
 
 ## What was built, what changed against the blueprint, and why
 | Module | Built | Changes against the blueprint |

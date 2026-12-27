@@ -15,7 +15,7 @@ Rules: `HANDOVER_RULES_AND_LOCKS.md`.
 
 ## D2. Where the packaged copy lives
 
-- The packaged copy is the **gemini-research** branch. Its worktree is `C:/Users/Senai/AppData/Local/Temp/claude/s/414480365268/scratchpad/gemwt_1210`.
+- The packaged copy is the **gemini-research** branch. Its worktree is `~/AppData/Local/Temp/claude/s/414480365268/scratchpad/gemwt_1210`.
   - It is at commit a84a587, the same as `origin/gemini-research`.
   - Leave its untracked `scripts/ap_*.sh` and `cpu_*.sh` alone.
   - The worktree is in the scratchpad, which can be wiped. If it is gone, recreate it with `git worktree add <scratchpad>/gemwt_1210 gemini-research`; that is not destructive.

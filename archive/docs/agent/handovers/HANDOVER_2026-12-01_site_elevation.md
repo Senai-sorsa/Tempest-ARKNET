@@ -1,6 +1,6 @@
 # Handover 2026-12-01: site-elevation correction for the global runtime
 
-**For:** a separate agent working on its own on the laptop (Windows, repo `C:\Users\Senai\Tempest-ARKNET`, branch `earthgram-comparison`).
+**For:** a separate agent working on its own on the laptop (Windows, repo `<repo>`, branch `earthgram-comparison`).
 **Goal:** finish the whole job. That means design, implementation, tests, validation against the balloons and Earth-GRAM, docs, and a final report. Work in a **30-minute improvement loop**, with a **backup snapshot every 2 hours** (§8).
 **Cost:** 0 SU. Nothing runs on the cluster.
 **This document contains no code on purpose.** You write the code. It tells you what, where, why, how to check it, and when to stop.
@@ -40,24 +40,24 @@ The global runtime (`tempest/output/global_atmosphere.py`, class `GlobalAtmosphe
 
 The 2026-11-30 comparison (`docs/results/GLOBAL_EARTHGRAM_COMPARISON.md`) used 44 IGRA stations and 704 cases in 2024–25. Truth and Earth-GRAM are both measured above the **station**. Results:
 
-| Mean CRPS | u | v | T |
+| Mean CRPS, ratio to Earth-GRAM | u | v | T |
 |---|---|---|---|
-| Tempest global (baseline) | 4.448 | 4.342 | 2.155 |
-| Earth-GRAM 2016 NCEP | 4.504 | 4.425 | 2.196 |
-| Station 1991–2020 balloon climatology | 4.436 | 4.353 | 2.099 |
+| Tempest global (baseline) | 0.988 | 0.981 | 0.981 |
+| Earth-GRAM 2016 NCEP | 1 | 1 | 1 |
+| Station 1991–2020 balloon climatology | 0.985 | 0.984 | 0.956 |
 
 - **Model vs station climatology:** **worse in 0–1 km** for u, v and T, by +0.21, +0.10 and +0.21. Ties elsewhere, and better at u 5–12 km.
 - **The loss follows the height mismatch.** Station-mean (model − clim) correlates with `dz_ground = ground_m − elev` at **r = 0.65**.
-- **With |dz| < 300 m** (41 stations): model − clim = −0.001 (a tie), and model − GRAM = −0.087 (34 of 41 better).
+- **With |dz| < 300 m** (41 stations): model − clim = −0.001 (a tie), and the model beats GRAM at 34 of 41.
 - **Clear losses to GRAM:**
 
-  | Station | ID | dz_ground | Model | GRAM |
-  |---|---|---|---|---|
-  | Tenerife | SPM00060018 | +688 m | 3.33 | 2.69 |
-  | Réunion | REM00061980 | +478 m | 3.24 | 2.85 |
-  | Durban | SFM00068592 | +296 m | 4.01 | 3.87 |
+  | Station | ID | dz_ground | Model / GRAM CRPS |
+  |---|---|---|---|
+  | Tenerife | SPM00060018 | +688 m | 1.24 |
+  | Réunion | REM00061980 | +478 m | 1.14 |
+  | Durban | SFM00068592 | +296 m | 1.04 |
 
-  Small losses: Hilo (+164 m, 2.90 vs 2.85) and Perth (+128 m, 3.83 vs 3.76).
+  Small losses: Hilo (+164 m, 1.02) and Perth (+128 m, 1.02).
 - **dz spread:** 38 of 44 stations have |dz| < 150 m. A good correction should therefore move the big-dz stations a lot and barely touch the rest.
 - **T 0–1 km coverage** is 0.81 (nominal 0.90). This is the same mismatch.
 
@@ -381,7 +381,7 @@ If you are running under `/loop` (dynamic, self-paced):
 
 ### 8.2 Every 2 hours (and before step 8 and step 10 of §6)
 
-- **Snapshot.** Copy every file you have changed or created (code, tests, scripts, docs, the progress log and the small result csvs) into a **new** directory `C:/Users/Senai/Tempest-ARKNET_backups/site_elev_<YYYYMMDD_HHMM>/`.
+- **Snapshot.** Copy every file you have changed or created (code, tests, scripts, docs, the progress log and the small result csvs) into a **new** directory `~/Tempest-ARKNET_backups/site_elev_<YYYYMMDD_HHMM>/`.
   - Keep the relative paths.
   - Include a `git diff` of tracked files as a patch file, and a list of the untracked files you added.
   - Never delete older snapshots.

@@ -4,7 +4,7 @@
 # refuses to train). Outputs <stem>_t2021_eval.csv / _rows.npz beside the 2022 ones. One evaluation at a time (14-17 GB RAM peak).
 # Launch: powershell Start-Process bash.exe scripts/cpu_av1.sh (detached). Log: data/l3.log [AV1]; per-run data/av1_<name>.log.
 # Verdict: new_plan_kit/b8_av1_lead_split.py.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

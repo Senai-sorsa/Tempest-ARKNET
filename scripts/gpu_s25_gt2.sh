@@ -3,7 +3,7 @@
 # pool (scripts/s25_pool.py: the paired base's 4 MLP members + the 4 token members in one file), full pipeline on the pool, against the
 # paired base (seeds 0 and 100). Judge gt2 (rule in its docstring). Cost: IL-8 ran ~1700 s per 500 steps, so ~3 h per seed.
 #   nohup bash scripts/gpu_s25_gt2.sh > /dev/null 2>&1 &         log: docs/results/logs/s25.log, verdict: docs/results/logs/kit_s25_gt2.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 PY=.venv/Scripts/python D=models/s25
 for s in 0 100; do bash scripts/s25_arm.sh base $s configs/s25/base.toml || exit 2; done
 for s in 0 100; do

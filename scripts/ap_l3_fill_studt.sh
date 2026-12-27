@@ -2,7 +2,7 @@
 # L3-26 studt retry (once): the first run's Student-t draws were unbounded (chi^2 near 0) and blew some T columns to
 # inf -> NaN RH and NaN calibration. model.py now clamps |t| <= 8; no retrain (only ~1e-4 of draws change).
 # Recalibrate + rescore via ap_l3.sh, then the fill-top Denver score. Named *ap_l3_fill* so ap_g9.sh waits for it.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [L3 studt-retry] $*" >> data/l3.log; }

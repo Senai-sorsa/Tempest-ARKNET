@@ -32,11 +32,13 @@ without moving anything.
 |---|---|
 | Rules, locks, research method | `docs/plans/HANDOVER_RULES_AND_LOCKS.md` |
 | The live plan and its change log | `docs/plans/V3_SPRINT_PLAN.md` §0-§1 (log: §1.2) |
-| Current state and next steps | the newest `docs/plans/V3_HANDOVER_*.md` |
+| Current state and next steps | `docs/plans/V3_HANDOVER_2026-12-24.md` (always the newest `docs/plans/V3_HANDOVER_*.md`) |
 | Index of all plans (live, kept, archived) | `docs/plans/README.md` |
 | Experiment ids (`0wi`, `AV19`, ...) | `docs/plans/MASTER_PLAN.md` §7 |
 | Closed ideas and why | `docs/plans/V3_CLOSED_IDEAS.md` |
 | Every idea, tried or not, with its evidence | `docs/ideas/ideas.jsonl` (schema: `docs/ideas/README.md`) |
+| How a new idea is found, written down, attacked and tested (both agents) | `docs/plans/INNOVATION_PLAYBOOK.md` |
+| Killed ideas with kill code and the part worth saving | `docs/ideas/slop_graveyard.jsonl` (add: `scripts/queue/bridge.py kill-idea`) |
 | Main issues the plan works on (iss.NN), which ideas target them | `docs/ideas/issues.jsonl`; LEDGER_REPORT §17 |
 | Pattern report (levers, hard cells, gate noise, ideas vs ledger) | `docs/results/LEDGER_REPORT.md` (made by `scripts/ledger_report.py`) |
 | Findings and next steps of the 2026-12-21 analysis; the research reports behind it | `docs/results/LOG_ANALYSIS_2026-12-21.md`; `docs/ideas/deep_research_2026-12-21/` |
@@ -46,11 +48,11 @@ without moving anything.
 | Recipe post-processing runtime | `tempest/output/v3_post.py` (test: `tests/test_v3_post.py`) |
 | Bench and scoring | `scripts/global/rebuild_bench.py`, `scripts/global/rebuild_exp.py`, gate: `scripts/global/v3_e_score.py` |
 | Shipped global runtime (no torch) | `tempest/output/global_atmosphere.py` -> `tempest_arknet/api.py`; `tempest/runtime/` |
-| GPU job queues and their logs | `scripts/queue/` (shared shell helpers); queues and logs in `data/kit/v3/gxs/` (not in git) |
-| Queue an experiment so it runs past usage limits | `bash scripts/queue/enqueue.sh NAME AFTER TAG OUT 'COMMAND'`, check with `bash scripts/queue/status.sh`; how-to: `ExpirmentationGuide.md` |
-| Work through finished queue steps and queue the next ones | `docs/plans/QUEUE_AGENT_NOTES.md`; `bash scripts/queue/keep.sh report`; after a reboot `bash scripts/queue/keep.sh`; step list `scripts/queue/jobs.txt` |
-| Newest list of known issues | `docs/results/report-2026-12-23.md` |
-| Build, check and push the Gemini branch; prompts for Gemini | `docs/gemini/` |
+| Queue logs and results | `data/kit/v3/gxs/` (not in git): `data/kit/v3/gxs/queue_digest.md` = finished jobs in short form, `data/kit/v3/gxs/chain.log` = history |
+| Queue an experiment so it runs past usage limits (default) | `scripts/queue/dispatch.py add / start / status / digest`; the jobs: `scripts/queue/queue.jsonl`, checked by `scripts/queue/validate_queue.py`; how-to: `ExpirmentationGuide.md` |
+| Talk to the research partner `claude3`; check a blueprint | `scripts/queue/bridge.py`; briefs: `.claude/loop.md` (Main), `docs/plans/CLAUDE3_RESEARCH_BRIEF.md` |
+| Retired legacy queue: must never run alongside `scripts/queue/dispatch.py` | `scripts/queue/enqueue.sh`, `scripts/queue/keep.sh`, `scripts/queue/status.sh`, `scripts/queue/jobs.txt` (kept for the record; `scripts/queue/lib.sh` holds the shell helpers they and the old `gemq*.sh` share) |
+| Work through finished jobs and queue the next ones | `docs/plans/QUEUE_AGENT_NOTES.md`; `scripts/queue/dispatch.py digest`; after a reboot `scripts/queue/dispatch.py start` |
 | Run records (who ran what, git state, args) | `tempest/runinfo.py` -> `data/kit/runs.jsonl` and `<out>.run.jsonl` (not in git) |
 | Paired-change ledger | `scripts/ledger_build.py` -> `data/kit/ledger.jsonl` (not in git) |
 | Every written plan row with verdict, levers, ideas, reason tags | `scripts/plan_rows.py` -> `data/kit/plan_rows.jsonl` (not in git; LEDGER_REPORT §12) |

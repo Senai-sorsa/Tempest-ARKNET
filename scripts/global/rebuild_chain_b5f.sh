@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # B5f (copied from rebuild_chain_template.sh): T46c on <= 2018, then T59p recipe on <= 2018, both benched on 2019-21 (--tag b5). Waits for H1c. Run with nohup bash <file> &
 L=data/kit/rebuild/chain_H.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 .venv/Scripts/python -W ignore"

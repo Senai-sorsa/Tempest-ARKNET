@@ -41,11 +41,16 @@ def _runs(obj, cols):
 
 # ------------------------------------------------------------------------------------------------ bridge: global -> MonteCarlo
 def global_monte_carlo(lat, lon, when, tz=None, *, n=199, seed=0, elevation=None, top_m=None, step_m=250, name="site",
-                       **global_kw) -> "api.MonteCarlo":
+                       upper=None, low_rows=False, **global_kw) -> "api.MonteCarlo":
     """global_atmosphere() samples as a MonteCarlo on an altitude grid (m MSL), so every helper here, the OpenRocket
     export and percentiles work for any site. p, rho and the speed of sound come from each row's own T, RH and surface
     pressure (profiles.thermo, as tempest.output.coupled); above 18 km AGL the standard-atmosphere extension answers
-    (flagged), as profile(). The site elevation is `elevation` or, if None, the grid ground (info["ground_m"])."""
+    (flagged), as profile(). The site elevation is `elevation` or, if None, the grid ground (info["ground_m"]).
+    upper="served" (s1.221, opt-in; None = the output above, bit for bit): above 18 km AGL the same extension that
+    api.monte_carlo serves (balloon-trained 18-34 km, F1a and MSIS above) with the same seed, up to 1000 km.
+    low_rows=True (s1.223, opt-in): extra rows 10 / 50 / 100 / 150 / 200 m above the site (api.LOW_ROWS_M)."""
+    if upper not in (None, "served"):
+        raise ValueError(f"upper must be None or 'served', got {upper!r}")
     from tempest.profiles.to_heights import HEIGHTS, PROFILE
     df, info = api.global_atmosphere(lat, lon, when, tz, n=n, seed=seed, elevation=elevation, **global_kw)
     x = df.to_numpy(np.float64)
@@ -61,7 +66,13 @@ def global_monte_carlo(lat, lon, when, tz=None, *, n=199, seed=0, elevation=None
     th = api._core.thermo_column(HEIGHTS, blk["T"], blk["RH"], sp, t_sfc=t2m, rh_sfc=rh2m, z_sfc=elev)   # audit S6-01: honours set_speed_of_sound (bit-equal to thermo.column when fixed)
     atm = dict(u=blk["u"], v=blk["v"], T=blk["T"], RH=blk["RH"], t2m=t2m, sp=sp, rh2m=rh2m, p=th["p"], rho=th["rho"], a=th["a"])
     site = api.LaunchSite(name, float(lat), float(lon), elev)
-    alt_m = api._altitudes(site, top_m, step_m)
+    if upper == "served":
+        t = api._utc(when, tz)
+        alt_m = api._altitudes(site, top_m, step_m, api.MSIS_TOP_M, low_rows)
+        cols, info = api._site_columns(atm, site, t, alt_m, api._run_seed(seed, lat, lon, t), api.DEFAULT_EXTENSION, None,
+                                       dict(info, quality=list(info.get("quality", []))))
+        return api.MonteCarlo(site, t, api._mean_table(alt_m, cols), info, api._runs_table(alt_m, cols))
+    alt_m = api._altitudes(site, top_m, step_m, low_rows=low_rows)
     cols = api._columns(atm, elev, alt_m)
     info = dict(info, quality=list(info.get("quality", [])) + ([f"above-{elev + api.TOP_AGL_M:.0f}m-msl-standard-atmosphere-"
                                                                  "extension-not-model-output"] if alt_m[-1] > elev + api.TOP_AGL_M + 1e-6 else []))
@@ -145,9 +156,10 @@ def realisation(mc: "api.MonteCarlo", i: int):
 
 
 # ------------------------------------------------------------------------------------------------ 3: landing dispersion, ballistic wind
-# V3 s1.219 opt-in: "density" = each parachute falls at its terminal speed, v_* at the ground times sqrt(rho_ground / rho(z))
-# of that run (same drag, same mass: 1/sqrt(rho)). "constant" = one speed per stage at every height (the old rule, default).
-DESCENT = "constant"
+# V3 s1.219, the default since 2026-12-24 (mr.04 passed): "density" = each parachute falls at its terminal speed, v_* at the
+# ground times sqrt(rho_ground / rho(z)) of that run (same drag, same mass: 1/sqrt(rho)). "constant" = one speed per stage at
+# every height (the old rule; it gives the old numbers bit for bit).
+DESCENT = "density"
 
 
 def landing_dispersion(mc, apogee_agl_m=wc.FLIGHT_DEFAULT["apogee_m"], main_agl_m=wc.FLIGHT_DEFAULT["main_m"],
@@ -157,9 +169,9 @@ def landing_dispersion(mc, apogee_agl_m=wc.FLIGHT_DEFAULT["apogee_m"], main_agl_
     that run's wind for dz / v_descent seconds. -> (points, ellipses). points: run, east_m, north_m (from the pad;
     apogee_offset_m = where apogee is, east/north of the pad). ellipses: q, semi_major_m, semi_minor_m, azimuth_deg (of the
     major axis, clockwise from north), centre east/north; Gaussian ellipses from the sample covariance.
-    descent (default DESCENT, "constant"): "constant" = the descent rates are constant per stage (no density correction);
-    "density" (s1.219) = v_drogue and v_main are the rates at the ground, each layer falls at that rate times
-    sqrt(rho_ground / rho) of the run (terminal speed), so thin air high up is crossed faster and drifts less."""
+    descent (default DESCENT, "density"): "density" (s1.219) = v_drogue and v_main are the rates at the ground, each layer
+    falls at that rate times sqrt(rho_ground / rho) of the run (terminal speed), so thin air high up is crossed faster and
+    drifts less; "constant" = the old rule, the descent rates are constant per stage (no density correction)."""
     descent = DESCENT if descent is None else descent
     if descent not in ("constant", "density"):
         raise ValueError(f"descent must be 'constant' or 'density', not {descent!r}")

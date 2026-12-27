@@ -1,0 +1,7 @@
+# V3 mr.33 mr33_lx10_lw3 (2026-12-25): mr33_lx6_lw3 plus the turning pairs in the layer cross loss (iss.17); 10 rows at weight 1.0 = the first 6 as at .6
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+layer_weight = 0.3
+layer_cross_weight = 1.0
+layer_cross_turn = true

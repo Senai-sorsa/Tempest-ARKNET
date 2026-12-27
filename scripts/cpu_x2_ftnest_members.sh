@@ -6,7 +6,7 @@
 # so the start gate is 19 GB free: idle MemFree on this 32 GB PC is only ~19.5 GB (22 never opens), and ~8 GB of
 # Windows standby cache (not in MemFree) is reclaimed first. Waits for no other il6_modeF.py job. A rerun keeps finished files.
 # Launch: nohup bash scripts/cpu_x2_ftnest_members.sh &   Log: data/l3.log [X2]; per run data/x2_<name>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

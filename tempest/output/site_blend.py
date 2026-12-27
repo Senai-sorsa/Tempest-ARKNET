@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 WEIGHTS = "data/kit/v3/s1209/weights.json"
+WEIGHTS_V1 = "data/kit/v3/s1209/weights_v1.json"   # s1.209 v1 (0x20, kept): u v T at 750 m x .5, 1000 m 0
 NZ = 9                       # 10, 50, 100, 150, 200, 300, 500, 750, 1000 m
 V = ("u", "v", "T", "speed")
 KT = 0.514444

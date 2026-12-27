@@ -1,6 +1,6 @@
 #!/bin/bash
 # Loop 2 H1/H1b: variants of the final stack A with a damped PIT map and/or seasonal widths for the RH profile only; shape vs stack A (seed-spread tolerance) and ERA5 headline. CPU only. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export PYTHONPATH=. CUDA_VISIBLE_DEVICES=-1
 M=models/generator_80_p2f.pt; C=models/generator_80_p2f.calib2021.npz; D=data/train/pilot80_dpd.npz; B=models/generator_80_p2f

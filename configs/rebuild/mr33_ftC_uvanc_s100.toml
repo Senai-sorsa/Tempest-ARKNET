@@ -1,0 +1,8 @@
+# V3 mr.33 mr33_ftC_uvanc_s100 (2026-12-25, sprint plan row s1.145): mr33_ft_s100 with T out of the splice above 11 km and the clean tropical bank in the fine-tune too.
+# Why: the spliced T target has a link 5-10 / 12.5-17 km of +.2 within 30 deg whatever the start net; without the splice -.11 (old bank), -.55 (clean bank), balloons -.61.
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+ft_anchor_vars = ["u", "v"]

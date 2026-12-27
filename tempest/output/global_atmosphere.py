@@ -37,6 +37,10 @@ CHAIN_CHI_TAU_H = None   # I6 v5, opt-in (with CHAIN_CHI): chi chain rho = exp(-
 CHAIN_CHI = False   # I6 (MASTER_PLAN §4.5), opt-in: chain= also carries chi by chi_step (Gaussian copula, same rho); False = chi shared, as before
 CHAIN_MIX = None   # GX16, opt-in: (w, tau_h, ell_h) -> chain= eps follows w OU(tau) + (1 - w) Matern-3/2(ell) (Markov, 3 states per element; D29 fit ~ (0.4, 30, 31)); None = the OU below, as before
 CHAIN_TAU_DIM = None   # V3-21b-d (0pg), opt-in: (tau_slow_h, tau_fast_h, fast_dims) -> chain= eps rho per code dimension; (200, 24, (0, 2, 3)) for u v T users (V3-21c validation: launch-window memory err 0.112 -> 0.044), but with RH scored no spec passes (V3-21d: best 100/57 drop 0.008 < 0.02; RH memory is short and overshoots), so it stays off; None = the scalar CHAIN_TAU_H, as before
+NEAR_GROUND_CYCLE = None   # s1.217, opt-in: path of a near_ground_cycle table (scripts/global/v3_s1217_fit_cycle.py); wind speed below 1 km moved by solar hour x height x month group x belt; None = unchanged output
+KEYED_STREAM = 1222  # mr.11 / s1.222: with keyed=True block b draws from default_rng([seed, KEYED_STREAM, b, k]), k = 0 drivers, 1 noise
+BLEND_DAY_MEAN = None   # mr.07 (CP-BT-5), opt-in: the climatology blend below 3 km pulls toward the table's day mean plus this factor times the model's own hour-of-day departure (1.0 = all of it); None = the table's own hour, unchanged output
+BLEND_DAY_TOPS = (1000.0, 3000.0)   # m: used in full below the first height, fading to the table's own hour at the second
 CHAIN_TAU_H = 57.0   # h: chain= noise correlation rho = exp(-|dt| / tau); H9a fit on 400+400 IGRA pairs (6 h, 12 h lags, <= 2021)
 
 
@@ -157,6 +161,40 @@ def rh_spread_members(x, f, top_m=5000.0):
     return y.astype(np.float32)
 
 
+def hydrostatic_lnp(z, T, lnp0):
+    """mr.06 (U2 + U6): ln p (n, k) at the nodes z (k,) m MSL from ln p0 (n,) at z[0] and T (n, k), dry, trapezoid T, gravity
+    at mid height. One integration on a fixed grid, so the pressure does not depend on the caller's step."""
+    from tempest_weather import _core
+    z, T = np.asarray(z, float), np.asarray(T, float)
+    if z.ndim != 1 or len(z) != T.shape[1] or not (np.diff(z) > 0).all() or not (np.isfinite(T).all() and (T > 0).all()):
+        raise ValueError("hydrostatic_lnp: z must rise and T must be (n, k), finite and > 0")
+    g = _core.G0 * (_core.R_EARTH / (_core.R_EARTH + 0.5 * (z[1:] + z[:-1]))) ** 2
+    d = g * np.diff(z) / (_core.RD * 0.5 * (T[:, 1:] + T[:, :-1]))
+    return np.asarray(lnp0, float)[:, None] - np.concatenate([np.zeros((len(T), 1)), np.cumsum(d, 1)], 1)
+
+
+def hydrostatic_at(z, T, lnp, zq):
+    """(T, ln p) at heights zq inside [z[0], z[-1]]: T linear between the nodes, ln p by the same step rule from the node below
+    (equal to the node values at the nodes)."""
+    from tempest_weather import _core
+    z, zq = np.asarray(z, float), np.asarray(zq, float)
+    if len(zq) and (zq.min() < z[0] - 1e-6 or zq.max() > z[-1] + 1e-6):
+        raise ValueError("hydrostatic_at: heights outside the grid")
+    i = np.clip(np.searchsorted(z, zq, "right") - 1, 0, len(z) - 2)
+    f = (zq - z[i]) / (z[i + 1] - z[i])
+    t = T[:, i] + f * (T[:, i + 1] - T[:, i])
+    g = _core.G0 * (_core.R_EARTH / (_core.R_EARTH + 0.5 * (zq + z[i]))) ** 2
+    return t, lnp[:, i] - g * (zq - z[i]) / (_core.RD * 0.5 * (t + T[:, i]))
+
+
+def day_mean_weight():
+    """(179,) weight of the day-mean form per column: 1 below BLEND_DAY_TOPS[0], 0 above [1]; t2m, rh2m 1; sp 0."""
+    from tempest.profiles.to_heights import HEIGHTS, PROFILE
+    lo, hi = BLEND_DAY_TOPS
+    w = np.clip((hi - np.asarray(HEIGHTS, float)) / (hi - lo), 0, 1)
+    return np.concatenate([np.tile(w, len(PROFILE)), [1.0, 0.0, 1.0]])
+
+
 def blend_block(x, q, r, floor, end, col_band):
     """x (m, D) calibrated members, q (m, D) sorted table quantiles, r = DI / thr, floor / end (B,) -> (blended, w (B,))."""
     from tempest.scoring import clim_blend as cb
@@ -169,7 +207,7 @@ class BundleError(RuntimeError, SystemExit):
 
 
 class GlobalAtmosphere:
-    def __init__(self, bundle="models/global/bundle_v3", indices_root="data/raw/indices", threads=4):
+    def __init__(self, bundle="models/global/bundle_v3", indices_root="data/raw/indices", threads=4, oni="centred"):
         from tempest.runtime.onnx import session          # s2.02: torch-free (tempest.export_onnx imports torch)
         from tempest.generator import features as feat
         from tempest.generator import sample
@@ -192,7 +230,9 @@ class GlobalAtmosphere:
         self.aoa = dict(np.load(j("aoa_v3.npz")))
         if [str(x) for x in self.aoa["cond_names"]] != self.names:
             raise BundleError("aoa_v3.npz input columns differ from the model's")
-        self.ctab, self.ztab = dict(np.load(j("clim_2deg.npz"))), dict(np.load(j("tropo_clim.npz")))
+        from tempest.geo import clim_global
+        cp = j("clim_2deg_p1.npz")                       # mr.14: the packed table, when the bundle has one
+        self.ctab, self.ztab = clim_global.load(cp if os.path.exists(cp) else j("clim_2deg.npz")), dict(np.load(j("tropo_clim.npz")))
         if [str(x) for x in self.ctab["names"][-3:]] != ["t2m", "sp", "rh2m"]:
             raise BundleError("clim_2deg.npz: last columns are not t2m, sp, rh2m")
         cv = np.load(j("curve.npz"))
@@ -203,13 +243,16 @@ class GlobalAtmosphere:
         sample.set_rh_target("dpd")                      # v3 targets are dew-point depressions (g4.sh --rh-target dpd)
         self.sess = session(j("generator_int8.onnx"), threads)
         from tempest.ingest import indices
-        tab = indices.load(indices_root).dropna(subset=["oni", "qbo30", "qbo50", "wwv"])
+        tab = indices.load(indices_root, oni).dropna(subset=["oni", "qbo30", "qbo50", "wwv"])
         self.table = tab[tab.index < "2026-01-01"]       # G stages never read 2026 (the laptop's copy runs into 2026): later months are forecast
+        self.oni = oni                                   # D-30: "causal" for clean, V4 and live use; "centred" matches the older V3 cards
 
     def drivers(self, t, n, rng):
         """(n, 4) oni, wwv, qbo30, qbo50 for t's month: the record when known, else ridge forecast draws (as output.atmosphere)."""
         from tempest.ingest import index_forecast
         month, last = t.to_period("M").to_timestamp(), self.table.index[-1]
+        if month < self.table.index[0]:                  # mr.17: was a bare KeyError
+            raise ValueError(f"{month:%Y-%m} is before the climate-index record of the global generator, which starts in {self.table.index[0]:%Y-%m}")
         if month <= last:
             return np.tile(self.table.loc[month, ["oni", "wwv", "qbo30", "qbo50"]].to_numpy(float), (n, 1)), "observed"
         h = int(min(60, (month.year - last.year) * 12 + month.month - last.month))
@@ -233,6 +276,26 @@ class GlobalAtmosphere:
         if c.shape != (len(drv), len(self.names)) or not np.isfinite(c).all():
             raise ValueError(f"inputs: {c.shape[1]} columns for {len(self.names)}, or non-finite values at ({lat}, {lon}, {t})")
         return c.astype(np.float32), float(st["oro_m"][0])
+
+    def day_mean_q(self, lat, lon, t, z0, q, drv, seed, factor):
+        """mr.07 (CP-BT-5): q (M_CAL, 179), the table's sorted quantiles at t -> the table's mean over eight hours of the day
+        plus factor x the model's own departure of hour t from its day mean, rank by rank. The model runs on one own noise
+        block for all eight hours (a stream of its own, so the main draws do not move)."""
+        from tempest.calibrate import spread
+        from tempest.generator.sample import clip_ranges, to_physical
+        from tempest.scoring import clim_blend as cb
+        if not (np.isfinite(factor) and 0 <= factor <= 3):
+            raise ValueError(f"BLEND_DAY_MEAN must be None or in 0 .. 3, got {factor}")
+        rng = np.random.default_rng([int(seed), 1707])
+        noise, hours, qs, xs = self.noise(M_CAL, rng), [t + pd.Timedelta(hours=3 * k) for k in range(-4, 4)], [], []
+        for h in hours:
+            qs.append(cb.table_quantiles(self.ctab, self.sp0, self.oro_g, np.array([lat], float), np.array([lon], float),
+                                         np.array([z0]), np.array([np.datetime64(h)]), M_CAL)[0].astype(np.float64))
+            x = to_physical(self.raw(self.cond(lat, lon, h, drv[:M_CAL])[0], rng, noise))[None]
+            xs.append(np.sort((spread.apply(self.cal, x) if self.cal is not None else x)[0].astype(np.float64), 0))
+        new = np.mean(qs, 0) + factor * (xs[4] - np.mean(xs, 0))        # hours[4] = t
+        w = day_mean_weight()
+        return clip_ranges(np.sort(np.where(w > 0, w * new + (1 - w) * q, q), 0).astype(np.float32))
 
     def noise(self, n, rng):
         """-> (eps (n, noise_dim), chi (n, chi_dims)) generator noise, drawn as raw draws it."""
@@ -274,7 +337,7 @@ class GlobalAtmosphere:
         return chi2.ppf(np.clip(norm.cdf(z), 1e-12, 1 - 1e-12), nu).astype(np.float32)   # audit AUD-037: cdf 1.0 gave +inf
 
     def sample(self, lat, lon, when, n=M_CAL, seed=0, elevation=None, site_shift=None, chain=None, aux=None, scale=1.0, rh_spread=None,
-               noise=None):
+               noise=None, keyed=False):
         """-> (n, 179) physical samples and info (AOA r / flag, blend weight per band, drivers, ground height).
         elevation (m above MSL, default None = heights above the grid ground, unchanged output): heights above this site
         instead, by tempest.output.site_shift method site_shift (default site_shift.DEFAULT) after the blend.
@@ -290,7 +353,9 @@ class GlobalAtmosphere:
         unnamed variables keep 1.0. Scaled output is stressed dispersion, not calibrated.
         rh_spread (B4): RH profile spread factor below 5 km, see rh_spread_members; default None = RH_SPREAD (1.30 since 0oa), 1.0 = the old output.
         noise (V3-20, opt-in, default None = drawn from seed as before): (eps (N, noise_dim), chi (N, chi_dims)) generator noise for
-        the N = noise_rows(n) rows, e.g. spatially correlated codes for corridor columns (tempest_arknet.corridor). Not with chain=."""
+        the N = noise_rows(n) rows, e.g. spatially correlated codes for corridor columns (tempest_arknet.corridor). Not with chain=.
+        keyed (mr.11, opt-in, default False = unchanged output): every block of M_CAL rows draws from its own streams of seed, and the
+        whole-set steps (scale, rh_spread, the aux mean) use that block's rows, so member i is the same for every n. Not with chain=."""
         noise_in = noise
         from tempest.calibrate import spread
         from tempest.generator.sample import to_physical
@@ -322,7 +387,14 @@ class GlobalAtmosphere:
         t = t.tz_convert("UTC").tz_localize(None) if t.tzinfo is not None else t   # naive = UTC
         rng = np.random.default_rng(seed)
         blocks = -(-n // M_CAL)
-        drv, note = self.drivers(t, blocks * M_CAL, rng)
+        if keyed:
+            if chain is not None:
+                raise ValueError("keyed= and chain= cannot be combined")
+            krng = lambda b, k: np.random.default_rng([int(seed), KEYED_STREAM, b, k])
+            drv, note = zip(*(self.drivers(t, M_CAL, krng(b, 0)) for b in range(blocks)))
+            drv, note = np.concatenate(drv), note[0]
+        else:
+            drv, note = self.drivers(t, blocks * M_CAL, rng)
         cond, z0 = self.cond(lat, lon, t, drv)
         noise, rho = None, None
         if noise_in is not None:
@@ -335,6 +407,8 @@ class GlobalAtmosphere:
             if not (np.isfinite(e).all() and np.isfinite(c).all() and (c > 0).all()):
                 raise ValueError("noise: eps must be finite and chi finite and > 0")
             noise = (e, c)
+        elif keyed:
+            noise = tuple(np.concatenate(a_) for a_ in zip(*(self.noise(M_CAL, krng(b, 1)) for b in range(blocks))))
         if chain is not None:
             key = (float(lat), float(lon), len(cond))
             step = chain.get("step", 0) + 1 if chain.get("key") == key else 0
@@ -356,11 +430,16 @@ class GlobalAtmosphere:
             else:
                 chain.pop("mix", None); chain.pop("k2", None)
             chain.update(key=key, time=t, eps=noise[0], chi=noise[1])
-        r = self.raw(cond, rng) if noise is None else self.raw(cond, rng, noise)   # 2-arg call kept: rebuild_bench patches raw
+        if keyed:                                         # block by block: the INT8 graph scales its ranges over the whole batch
+            r = np.concatenate([self.raw(cond[i:i + M_CAL], rng, tuple(a_[i:i + M_CAL] for a_ in noise)) for i in range(0, len(cond), M_CAL)])
+        else:
+            r = self.raw(cond, rng) if noise is None else self.raw(cond, rng, noise)   # 2-arg call kept: rebuild_bench patches raw
         x = to_physical(r).reshape(blocks, M_CAL, -1)
         x = spread.apply(self.cal, x) if self.cal is not None else x   # D1b, opt-in: cal = None skips the calibration (stack_atmosphere raw path)
         q = cb.table_quantiles(self.ctab, self.sp0, self.oro_g, np.array([lat], float), np.array([lon], float),
                                np.array([z0]), np.array([np.datetime64(t)]), M_CAL)[0]
+        if BLEND_DAY_MEAN is not None:                    # mr.07, opt-in
+            q = self.day_mean_q(lat, lon, t, z0, q, drv, seed, float(BLEND_DAY_MEAN))
         r = (aoa_di(self.aoa, cond) / float(self.aoa["thr"])).reshape(blocks, M_CAL)
         rb = np.median(r, 1)                              # shortcut: one r per block (forecast driver draws move DI a little); per-row weights if that matters
         out, ws = [], []
@@ -369,19 +448,27 @@ class GlobalAtmosphere:
             out.append(y), ws.append(w)
         full = np.concatenate(out)
         if not (isinstance(scale, float) and scale == 1.0):
-            full = scale_members(full, scale)
+            full = scale_members(full, scale) if not keyed else np.concatenate([scale_members(y, scale) for y in out])
         if rh_spread != 1.0:
-            full = rh_spread_members(full, rh_spread)
+            full = (rh_spread_members(full, rh_spread) if not keyed
+                    else np.concatenate([rh_spread_members(y, rh_spread) for y in np.split(full, blocks)]))
+        if NEAR_GROUND_CYCLE is not None:                 # s1.217, opt-in
+            from tempest.output import near_ground_cycle as _ngc
+            full = _ngc.apply(full, _ngc.load(NEAR_GROUND_CYCLE), lat, lon, t)
         out = full[:n].astype(np.float32)
         dz = None if elevation is None else elevation - z0
         if dz:                                            # None or 0: no shift, the same numbers as without elevation
             out = ss.apply(out.astype(np.float64), dz, method).astype(np.float32)
         if aux is not None:
             ref = ss.apply(full.astype(np.float64), dz, method) if dz else full
-            out = aux_override(out, ref.astype(np.float64).mean(0), aux)
+            if keyed:
+                out = np.concatenate([aux_override(out[b * M_CAL:(b + 1) * M_CAL], ref[b * M_CAL:(b + 1) * M_CAL].astype(np.float64).mean(0), aux)
+                                      for b in range(blocks)])
+            else:
+                out = aux_override(out, ref.astype(np.float64).mean(0), aux)
         r_all = float(np.median(rb))
         flag = str(FLAGS[int(r_all > 1) + int(r_all > 1.5)] if np.isfinite(r_all) else FLAGS[-1])   # audit S6-03: a NaN distance is not 'inside'
-        info = dict(lat=lat, lon=lon, time_utc=str(t), ground_m=z0, n=n, drivers=note, aoa_r=r_all, aoa=flag,
+        info = dict(lat=lat, lon=lon, time_utc=str(t), ground_m=z0, n=n, drivers=note, oni_form=self.oni, aoa_r=r_all, aoa=flag,
                     blend_w=dict(zip(self.bands, np.mean(ws, 0).round(3).tolist())),
                     elevation_m=elevation, grid_elevation_m=z0, dz_m=dz, heights_above="grid" if elevation is None else "site",
                     site_shift=method if dz else None)
@@ -405,9 +492,10 @@ def main(argv=None):
     ap.add_argument("--out", help="write samples + info to this .npz")
     ap.add_argument("--elevation", type=float, help="site elevation (m above MSL): heights above the site instead of the grid ground")
     ap.add_argument("--site-shift", default=None, help="shift method with --elevation (tempest.output.site_shift.METHODS; default its DEFAULT)")
+    ap.add_argument("--oni", choices=("centred", "causal"), default="centred", help="D-30: causal = the last ONI season complete before the month (clean, V4, live)")
     a = ap.parse_args(argv)
     from tempest.scoring.score import physical_names
-    x, info = GlobalAtmosphere(a.bundle).sample(a.lat, a.lon, a.when, a.n, a.seed, elevation=a.elevation, site_shift=a.site_shift)
+    x, info = GlobalAtmosphere(a.bundle, oni=a.oni).sample(a.lat, a.lon, a.when, a.n, a.seed, elevation=a.elevation, site_shift=a.site_shift)
     print(json.dumps(info, indent=1))
     if a.out:
         np.savez(a.out, samples=x, names=np.array(physical_names()), info=json.dumps(info))

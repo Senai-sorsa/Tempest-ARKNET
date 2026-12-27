@@ -2,7 +2,7 @@
 # Direct sequential runner (2026-11-09): ap_g_c4w.sh and ap_g_lmap80.sh wait on each other (each one's "another queue" pattern matches the other: mistake B27), and stopping either was
 # refused by the permission check. This runs the SAME steps with the SAME output names, one GPU job at a time: L21b lapse map on the shipped stack + its two scores, then C4w train /
 # calibrate / shear map / score. A stuck queue that is later released finds the outputs and skips its steps. Waits for >= 6 GB free RAM before each GPU step. Log: data/l3.log [DIRECT].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [DIRECT] $*" >> data/l3.log; }

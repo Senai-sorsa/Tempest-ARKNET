@@ -3,7 +3,7 @@
 # climatology offset (k = 2, tables from rows <= 2020 of NM/TX and Denver) to models/s25/base_s<S>.pt, then the s25 arm with PRE=1
 # (range calibration, shear / lapse maps refit, score a / b, shape, Denver report on the same file; no table swap). Rule: s25_judges.py x4rs25.
 # Launch: nohup bash scripts/gpu_x4rs25.sh > /dev/null 2>&1 &   Log: data/l3.log [X4RS25]
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python D=models/s25 L=docs/results/logs
 log() { echo "$(date '+%F %T') [X4RS25] $*" >> data/l3.log; }

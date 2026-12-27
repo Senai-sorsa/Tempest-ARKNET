@@ -1,6 +1,6 @@
 # Handover 2026-12-01: corrected forecast mode everywhere (global mode F)
 
-**For:** a separate agent working on its own on the laptop (Windows, repo `C:\Users\Senai\Tempest-ARKNET`, branch `earthgram-comparison`).
+**For:** a separate agent working on its own on the laptop (Windows, repo `<repo>`, branch `earthgram-comparison`).
 
 **Goal:** answer three questions, then finish whatever the answers allow.
 1. **Does it fit?** Can one learned forecast corrector, trained on the WeatherBench2 IFS HRES archive against ERA5, improve forecasts **everywhere on Earth** at leads up to 10 days?
@@ -410,7 +410,7 @@ If you are running under `/loop` (dynamic, self-paced):
 
 ### 9.2 Every 2 hours (and before steps 9, 10 and 13)
 
-- **Snapshot:** copy every file you changed or created (code, tests, scripts, docs, the progress log, small csv/json results, and `models/global/modeF_v1/` once it exists, since it is small) to a **new** directory, `C:/Users/Senai/Tempest-ARKNET_backups/modeF_global_<YYYYMMDD_HHMM>/`.
+- **Snapshot:** copy every file you changed or created (code, tests, scripts, docs, the progress log, small csv/json results, and `models/global/modeF_v1/` once it exists, since it is small) to a **new** directory, `~/Tempest-ARKNET_backups/modeF_global_<YYYYMMDD_HHMM>/`.
   - Keep the relative paths.
   - Include a `git diff` patch of tracked files and a list of the added untracked files.
   - For large files (row npz, `.pt` checkpoints), record the path, size and sha256 instead of copying. Copy the final chosen `.pt` once (it is small).

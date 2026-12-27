@@ -1,6 +1,15 @@
 """Step-0 checks of the seven bold ideas sl.01-sl.07 (V3_SPRINT_PLAN.md §2.11), with a longer test that starts by itself.
 
-usage: v3_sl_step0_checks.py sl01..sl07 OUT [--smoke] | selftest
+usage: v3_sl_step0_checks.py sl01..sl07 OUT [--smoke] [--kinds=vmix,var2,vsea,vmsea (sl04) | aexp,asinc,ssinc (sl05) | tk (sl02) |
+       nearpause,twoaxes,belts (sl01) | scale,covloss (sl03)] [--screen-only] [--subsets (sl06)] | selftest
+
+--screen-only (2026-12-24): no long test, so 2022-23 is never read; verdict = the screen's own rule; OUT.json also gets `cells`
+(% change, positive = worse, for the queue digest) and the gains are written as {gain, lo, hi}.
+sl01 kinds (round 2, plan §2.12.10): nearpause = heights move only around the tropopause (its zone-mean height is the fixed place);
+  twoaxes = fixed-height members moved toward the tropopause-axis members near the drawn tropopause, rank by rank; belts = the whole
+  column stretched so the tropopause sits at its own latitude belt's mean height. WMO tropopause, models lin and net.
+sl03 kinds (v3): scale = net_masks with its spread widened by one factor / one per band, fitted on half of the stations and scored on
+  the other half, both ways; covloss = net_masks with a 90 % cover loss added in the last tenth of the steps.
 
 Ladder (same for every idea, fixed before the first run):
   screen  several variants, fitted <= 2018, judged on 2019-21 with a short training.
@@ -32,6 +41,9 @@ import earthgram_global as EG
 H = np.asarray(EG.heights(), float)
 ZE = np.array([-90, -60, -23.5, 23.5, 60, 90.1])
 SMOKE = "--smoke" in sys.argv
+SCREEN_ONLY = "--screen-only" in sys.argv
+SUBSETS = "--subsets" in sys.argv                                                                  # sl.06 v2 only
+KINDS = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--kinds=")), None)   # sl.04 / sl.05 only; default = v1 kinds
 Y1, Y2, Y3 = (2012, 2015, 2017) if SMOKE else (2018, 2021, 2023)      # fit <= Y1, screen to Y2, long test to Y3
 STEPS, LONG = (300, 400) if SMOKE else (12000, 60000)
 RNG = np.random.default_rng(0)
@@ -113,8 +125,10 @@ class Net:
             n = yb.shape[1] ** .5
             es = ((a - yb).norm(dim=1) + (b - yb).norm(dim=1) - (a - b).norm(dim=1)).mean() / n
             cr = ((a - yb).abs() + (b - yb).abs() - (a - b).abs()).mean()
-            opt.zero_grad(); (es + cr).backward(); opt.step(); sch.step()
+            opt.zero_grad(); (es + cr + s.extra(xb, yb, i, steps)).backward(); opt.step(); sch.step()
         assert torch.isfinite(es), "training diverged"
+
+    def extra(s, xb, yb, i, steps): return 0.                # sl.03 v3 covloss adds its cover loss here
 
     def raw(s, x): return s.net(s.t.cat([x, s.t.randn(len(x), 32, device=s.dev)], 1))
 
@@ -170,13 +184,29 @@ def gain(new, ref, st, nb=500):
     return [round(float(v), 2) for v in (100 * (1 - A.sum() / B.sum()), *np.percentile(q, [2.5, 97.5]))]
 
 
+def screen_cells(sc):
+    """gains (% better) in the screen dict -> ({name: [% worse, lo, hi]}, the same dict with each gain as {gain, lo, hi})"""
+    cells = {}
+    def walk(d, path):
+        if isinstance(d, dict): return {k: walk(v, path + [str(k)]) for k, v in d.items()}
+        if isinstance(d, (list, tuple)) and len(d) == 3 and all(isinstance(v, (float, np.floating)) for v in d):
+            m, lo, hi = map(float, d); cells[" ".join(p for p in path if p not in ("cells", "gains"))] = [-m, -hi, -lo]
+            return dict(gain=m, lo=lo, hi=hi)
+        return d
+    return cells, walk(sc, [])
+
+
 def ladder(sid, out, screen, long):
     """screen() -> ({variant: {'score': x, ...}}, extra); long(best variants) -> (passed, detail)"""
     t0 = time.time(); sc, extra = screen()
     print(json.dumps(sc, indent=1, default=float), flush=True)
     order = sorted(sc, key=lambda v: -sc[v]["score"]); best = sc[order[0]]["score"]
     res = dict(id=sid, smoke=SMOKE, screen=sc, screen_extra=extra, best=order[0], best_score=best, long=None)
-    if best >= .5 or SMOKE:
+    if SCREEN_ONLY:
+        ok = [v for v in order if sc[v]["score"] >= .5 and sc[v].get("not_behind", True) and sc[v].get("cover_ok", True)]
+        res["cells"], res["screen"] = screen_cells(sc); res["screen_only"] = True
+        res["verdict"] = f"PASS (screen: {', '.join(ok)})" if ok else f"FAIL (screen: best {order[0]} {best:.2f}, needs .5 and the rule's side conditions)"
+    elif best >= .5 or SMOKE:
         print(f"{sid} screen best {order[0]} {best:.2f} >= .5: long test starts", flush=True)
         ok, res["long"] = long(order[:2]); res["verdict"] = "PASS" if ok else "FAIL"
         print(json.dumps(res["long"], indent=1, default=float))
@@ -186,6 +216,36 @@ def ladder(sid, out, screen, long):
     os.replace(out + ".json.tmp", out + ".json")
     print(f"{sid} verdict: {res['verdict']}{' (smoke, means nothing)' if SMOKE else ''} best {order[0]} score {best:.2f}, "
           f"{'long test ' + json.dumps(res['long'], default=float)[:400] if res['long'] else 'no long test (< .5)'}")
+
+
+# ---------- sl.01 round 2 (--kinds) ----------
+def zone_mean(zt, lat):
+    """mean tropopause height per latitude zone (5,), the overall mean where a zone has no row"""
+    z = zone(lat); return np.array([zt[z == k].mean() if (z == k).any() else zt.mean() for k in range(5)])
+
+
+def near_axis(zt, zr, half=6000.):
+    """(n, 44) heights of the axis nodes H: the node at zr sits at the tropopause zt, the shift fades to 0 within `half` (or at 18 km)"""
+    up, dn = np.minimum(half, 18000 - zr), np.minimum(half, zr - 10); d = np.clip(zt - zr, -.7 * dn, .7 * up)
+    a = H[None] - zr[:, None]; w = np.where(a >= 0, 1 - a / up[:, None], 1 + a / dn[:, None])
+    return H[None] + d[:, None] * np.clip(w, 0, 1)
+
+
+def belt_axis(zt, zr):
+    """(n, 44) heights of the axis nodes H: the column below / above the tropopause stretched so that it sits at zr"""
+    zt = np.clip(zt, 5000, 17000)[:, None]; zr = zr[:, None]
+    return np.where(H <= zr, 10 + (H - 10) * (zt - 10) / (zr - 10), zt + (H - zr) * (18000 - zt) / (18000 - zr))
+
+
+def on_axis(Y, Z): return np.stack([[np.interp(Z[i], H, Y[i, v]) for v in range(3)] for i in range(len(Y))]).astype("f4")
+def off_axis(W, Z): return np.stack([[np.interp(H, Z[i], W[i, v]) for v in range(3)] for i in range(len(W))]).astype("f4")
+
+
+def two_axes(a, b, zt, width=2000.):
+    """a, b (n, m, 3, 44) fixed-height and tropopause-axis members, zt (n, m) -> a moved toward b's value of the same rank, weight
+    exp(-((z - median zt) / width)^2); the members keep a's order"""
+    w = np.exp(-((H[None] - np.median(zt, 1)[:, None]) / width) ** 2)[:, None, None].astype("f4")
+    r = a.argsort(1).argsort(1); return (1 - w) * a + w * np.take_along_axis(np.sort(b, 1), r, 1)
 
 
 # ---------- sl.01 ----------
@@ -234,9 +294,22 @@ def sl01(out):
                     c = crps(unwarp(e[:, 1:].reshape(-1, 3, 45), e[:, 0]).reshape(n, 100, 3, 44), y)
                     r = {v: gain(c[:, i][:, k].mean(1), ref[:, i][:, k].mean(1), te["st"]) for i, v in enumerate("uvT")}
                     res.setdefault(nm, []).append(r); print(nm, seed, r, flush=True)
+                for ax in ("nearpause", "twoaxes", "belts"):                    # round 2
+                    nm = f"{model}_{ax}"
+                    if nm not in names: continue
+                    zt = trop(tr["Y"][:, 2], "wmo").astype(float); zm = zone_mean(zt, tr["lat"]); zr = zm[zone(tr["lat"])]; zq = np.repeat(zm[zone(te["lat"])], 100)
+                    if ax == "twoaxes":
+                        a = fit(tr["Y"].reshape(len(zt), -1)).reshape(n, 100, 3, 44); e = fit(np.c_[zt, warp(tr["Y"], zt).reshape(len(zt), -1)]).reshape(n * 100, -1)
+                        p = two_axes(a, unwarp(e[:, 1:].reshape(-1, 3, 45), e[:, 0]).reshape(n, 100, 3, 44), e[:, 0].reshape(n, 100))
+                    else:
+                        axis = near_axis if ax == "nearpause" else belt_axis
+                        e = fit(np.c_[zt, on_axis(tr["Y"], axis(zt, zr)).reshape(len(zt), -1)]).reshape(n * 100, -1)
+                        p = off_axis(e[:, 1:].reshape(-1, 3, 44), axis(e[:, 0].astype(float), zq)).reshape(n, 100, 3, 44)
+                    c = crps(p, y); r = {v: gain(c[:, i][:, k].mean(1), ref[:, i][:, k].mean(1), te["st"]) for i, v in enumerate("uvT")}
+                    res.setdefault(nm, []).append(r); print(nm, seed, r, flush=True)
         return res
     def screen():
-        r = run(["lin_wmo", "lin_cold", "net_wmo", "net_cold"], False, [0])
+        r = run([f"{m}_{q}" for m in ("lin", "net") for q in KINDS] if KINDS else ["lin_wmo", "lin_cold", "net_wmo", "net_cold"], False, [0])
         return {n: dict(score=max(v[0]["T"][0], v[0]["u"][0]) / 2, gains=v[0]) for n, v in r.items()}, None
     def long(best):
         r = run(best, True, [0, 1])
@@ -253,12 +326,14 @@ def lowhigh(e):
 
 
 def sl02(out):
-    def patterns(tr):
+    TK = bool(KINDS) and "tk" in KINDS                       # sl.02 v2 (opt-in --kinds=tk): patterns from the T layers only, u and v left to stage 2
+    def patterns(tr, t=False):
         r = Ridge(tr["X"], tr["Y"].reshape(len(tr["Y"]), -1), tr["lat"])
-        R = np.concatenate([v[1] for v in r.f.values()]); sd = R.std(0)
-        return np.linalg.svd((R[RNG.permutation(len(R))[:40000]] / sd), full_matrices=False)[2], sd
+        R = np.concatenate([v[1] for v in r.f.values()]); sd = R.std(0); R = R[RNG.permutation(len(R))[:40000]] / sd
+        if not t: return np.linalg.svd(R, full_matrices=False)[2], sd
+        V = np.zeros((44, 132)); V[:, 88:] = np.linalg.svd(R[:, 88:], full_matrices=False)[2]; return V, sd
     def screen():
-        tr, _ = split(False); V, sd = patterns(tr)
+        tr, _ = split(False); V, sd = patterns(tr, TK); pre = "two_tk" if TK else "two_k"
         q = np.load("data/kit/rebuild/b5_truth.npz"); Y = np.stack([q[v] for v in EG.VARS], 1)
         share = {}
         for a in "a" if SMOKE else "abc":
@@ -271,13 +346,14 @@ def sl02(out):
             def co(C): c = w @ C @ w.T; return c[0, 1] / np.sqrt(c[0, 0] * c[1, 1])
             c0, c1 = co(Cm), co(Cb)
             for k in (3, 5, 10, 20):
+                if TK and k > 10: continue
                 P = V[:k].T @ V[:k]; Q = np.eye(132) - P
                 share.setdefault(k, []).append((co(P @ Cb @ P + Q @ Cm @ Q) - c0) / (c1 - c0))
             print("members", round(c0, 3), "balloons", round(c1, 3), flush=True)
-        s = {f"two_k{k}": dict(score=float(np.mean(v)) / .7 if k <= 10 else 0., share=float(np.mean(v))) for k, v in share.items()}
+        s = {f"{pre}{k}": dict(score=float(np.mean(v)) / .7 if k <= 10 else 0., share=float(np.mean(v))) for k, v in share.items()}
         return s, dict(corr_members=c0, corr_balloons=c1)
     def long(best):
-        tr, te = split(True); n = len(te["X"]); Yt = tr["Y"].reshape(len(tr["Y"]), -1); V, sd = patterns(tr); mu = Yt.mean(0)
+        tr, te = split(True); n = len(te["X"]); Yt = tr["Y"].reshape(len(tr["Y"]), -1); V, sd = patterns(tr, TK); mu = Yt.mean(0)
         S = ((Yt - mu) / sd).astype("f4"); res, z = {}, zone(te["lat"])
         def judge(e):
             m = e.mean(1); return crps(e, te["Y"]).mean((1, 2)) , [(lowhigh((e - m[:, None])[z == k]), lowhigh((te["Y"] - m)[z == k])) for k in range(5) if (z == k).sum() > 20]
@@ -285,7 +361,7 @@ def sl02(out):
             b, cb = judge(Net(tr["X"], S, LONG, seed).draw(te["X"]).reshape(n, 100, 3, 44) * sd.reshape(3, 44) + mu.reshape(3, 44))
             res.setdefault("one", []).append(dict(corr=cb))
             for nm in best:
-                k = int(nm[5:]); a = S @ V[:k].T
+                k = int(nm.split("k")[-1]); a = S @ V[:k].T
                 n1, n2 = Net(tr["X"], a, LONG // 2, seed), Net(np.c_[tr["X"], a], S - a @ V[:k], LONG // 2, seed)
                 d = n1.draw(te["X"]); e = n2.draw(np.concatenate([np.repeat(te["X"][:, None], 100, 1), d], -1)) + d @ V[:k]
                 c, co = judge((e * sd + mu).reshape(n, 100, 3, 44))
@@ -297,9 +373,23 @@ def sl02(out):
 
 
 # ---------- sl.03 ----------
+def widen_halves(e, y, st, bands, per_band, grid=np.arange(.8, 2.01, .02)):
+    """members (n, m, 3, 44) widened about their mean; the factor (one, or one per band) brings the 90 % cover of u, v, T at 5-12 km
+    nearest .90 on one half of the stations and is used on the other half, both ways -> (members, factors)"""
+    ids = np.unique(st); a = np.isin(st, np.random.default_rng(7).permutation(ids)[:len(ids) // 2]); m = e.mean(1, keepdims=True); d = e - m; out = e.copy(); fs = {}
+    lo, hi = np.percentile(d, [5, 95], 1); r = y - m[:, 0]
+    groups = {b: (k, k) for b, k in bands.items()} if per_band else {"all": (np.concatenate(list(bands.values())), np.arange(44))}
+    for tag, fit, use in (("half 1", a, ~a), ("half 2", ~a, a)):
+        for b, (kf, ku) in groups.items():
+            cov = [np.mean((r[fit][:, :, kf] >= g * lo[fit][:, :, kf]) & (r[fit][:, :, kf] <= g * hi[fit][:, :, kf])) for g in grid]
+            g = float(grid[int(np.argmin(np.abs(np.array(cov) - .90)))]); fs[f"{tag} {b}"] = round(g, 2)
+            q = np.ix_(np.where(use)[0], np.arange(e.shape[1]), np.arange(3), ku); out[q] = (m + g * d)[q]
+    return out, fs
+
+
 def sl03(out):
     low, bands = np.where(H <= 3000)[0], {"5-8": lev(5000, 7900), "8-12": lev(8000, 12000)}
-    def masked(X, Y, steps, seed, F):
+    def masked(X, Y, steps, seed, F, covloss=False):
         """one net for any part of the profile: input = features + shown values + mask, random part shown in training"""
         class M(Net):
             def mask(s, x, train=True):
@@ -312,6 +402,13 @@ def sl03(out):
                 else: k = (s.t.arange(44, device=s.dev) <= int(low[-1]))[None].expand(len(x), 44)
                 k = k.repeat(1, 3).float()
                 return s.t.cat([x[:, :F], p * k, k], 1)
+            def extra(s, xb, yb, i, steps):
+                """covloss: soft 90 % cover of 20 members per hidden column, squared distance from .90, last tenth of the steps"""
+                if not covloss or i < steps - steps // 10: return 0.
+                x, y = xb[:512], yb[:512]; e = s.raw(x.repeat_interleave(20, 0)).reshape(len(x), 20, -1)
+                q = s.t.quantile(e, s.t.tensor([.05, .95], device=s.dev), dim=1); h = 1 - x[:, -132:]
+                c = s.t.sigmoid((y - q[0]) / .05) * s.t.sigmoid((q[1] - y) / .05)
+                return 10 * (((c * h).sum(0) / h.sum(0).clamp(min=1) - .90) ** 2).mean()
         n = M.__new__(M); X2 = np.c_[X, Y]
         # the first layer must fit the extra mask columns: build with a zero block, dropped again by mask()
         import torch
@@ -332,6 +429,14 @@ def sl03(out):
             ens = {"linear": sh(Ridge(XL, Y, tr["lat"], seed=seed).draw(TL, te["lat"]))}
             if "net_fixed" in names: ens["net_fixed"] = sh(Net(XL, Y, st, seed).draw(TL))
             if "net_masks" in names: ens["net_masks"] = sh(masked(tr["X"], Y, st, seed, tr["X"].shape[1]).draw(np.c_[te["X"], y.reshape(n, -1)]))
+            if "net_covloss" in names or any(q.startswith("scale") for q in names):                 # v3 (--kinds)
+                net = masked(tr["X"], Y, st, seed, tr["X"].shape[1], covloss="net_covloss" in names); e = sh(net.draw(np.c_[te["X"], y.reshape(n, -1)]))
+                f = None
+                if "net_covloss" in names: ens["net_covloss"] = e
+                else:
+                    ens["net_masks"] = e; f = {q: widen_halves(e, y, te["st"], bands, q == "scale_band") for q in names}
+                    ens.update({q: v[0] for q, v in f.items()}); f = {q: v[1] for q, v in f.items()}; print("widening factors", f, flush=True)
+                net.t.save(dict(net=net.net.state_dict(), xm=net.xm, xs=net.xs, ym=net.ym, ys=net.ys, F=tr["X"].shape[1], factors=f, fit_to=int(tr["year"].max()), seed=seed), out + ".pt")
             cl = crps(ens["linear"], y)
             for nm, e in ens.items():
                 c, d = crps(e, y), {}
@@ -348,7 +453,7 @@ def sl03(out):
     def long(best):
         r = run(best, True, [0, 1]); ok = {n: all(q["mean_gain"] >= 15 and q["not_behind"] and q["cover_ok"] for q in r[n]) for n in r}
         return any(ok[n] for n in ok if n != "linear"), dict(passed=ok, detail=r)
-    ladder("sl.03", out, lambda: ({n: v[0] for n, v in run(["net_fixed", "net_masks"], False, [0]).items()}, None), long)
+    ladder("sl.03", out, lambda: ({n: v[0] for n, v in run(sum([dict(scale=["scale_one", "scale_band"], covloss=["net_covloss"])[q] for q in KINDS], []) if KINDS else ["net_fixed", "net_masks"], False, [0]).items()}, None), long)
 
 
 # ---------- sl.04, sl.05: station series ----------
@@ -393,6 +498,11 @@ def lagpairs(s, h):
     return np.where(ok)[0], j[ok]
 
 
+def season(s):
+    """0 DJF, 1 MAM, 2 JJA, 3 SON from the 12 h step index counted from 1990-01-01"""
+    return (((np.asarray(s) / 2) % 365.25 + 31) // 91.3125).astype(int) % 4
+
+
 def runs(x, s, q):
     """mean length of spells above q; a gap in the record ends a spell"""
     a = x > q; new = a & ~np.r_[False, a[:-1] & (np.diff(s) == 1)]
@@ -418,20 +528,72 @@ class Slow:
         elif kind == "mix":
             h = np.arange(1, s.LM + 1); f = lambda h, w, a, b: w * a ** h + (1 - w) * b ** h
             s.w, s.a, s.b = np.array([curve_fit(f, h, r[:, k], [.7, .6, .9], bounds=([0, 0, 0], [1, .97, .999]))[0] for k in range(s.K)]).T
-        else:
+        elif kind == "var1":
             s.A = np.linalg.solve(s.C0, C[1]).T; rad = np.abs(np.linalg.eigvals(s.A)).max()
             s.A *= min(1, .995 / rad)
             e, U = np.linalg.eigh(s.C0 - s.A @ s.C0 @ s.A.T); s.Q = U * np.sqrt(np.clip(e, 0, None))
+        elif kind == "vmix":                 # sl.04 v2: var1 matrix + a slow memory per pattern (two decay times, matrix form)
+            h = np.arange(1, s.LM + 1); f = lambda h, w, a, b: w * a ** h + (1 - w) * b ** h
+            p = np.array([curve_fit(f, h, r[:, k], [.7, .6, .9], bounds=([0, 0, 0], [1, .97, .999]))[0] for k in range(s.K)])
+            hi = p[:, 1] < p[:, 2]; s.rho = np.where(hi, p[:, 2], p[:, 1]); s.sv = np.clip(np.where(hi, 1 - p[:, 0], p[:, 0]), 0, .6) * s.v
+            s.C0f = s.C0 - np.diag(s.sv); s.A = np.linalg.solve(s.C0f, C[1] - np.diag(s.sv * s.rho)).T
+            s.A *= min(1, .995 / np.abs(np.linalg.eigvals(s.A)).max())
+            e, U = np.linalg.eigh(s.C0f - s.A @ s.C0f @ s.A.T); s.Q = U * np.sqrt(np.clip(e, 0, None))
+        elif kind == "var2":                 # sl.04 v2: VAR(2) by Yule-Walker on lags 1-2 (longer memory than var1)
+            G1, G2, K = C[1].T, C[2].T, s.K; S = np.block([[s.C0, G1], [G1.T, s.C0]])
+            A12 = np.linalg.solve(S, np.hstack([G1, G2]).T).T; s.F = np.zeros((2 * K, 2 * K)); s.F[:K] = A12; s.F[K:, :K] = np.eye(K)
+            s.F[:K] *= min(1, .995 / np.abs(np.linalg.eigvals(s.F)).max()); s.S = S
+            e, U = np.linalg.eigh((S - s.F @ S @ s.F.T)[:K, :K]); s.Q = U * np.sqrt(np.clip(e, 0, None))
+        elif kind == "vmsea":                # sl.04 v3: vmix with its var1 matrix fit per season (slow memory per pattern kept whole-year)
+            h = np.arange(1, s.LM + 1); f = lambda h, w, a, b: w * a ** h + (1 - w) * b ** h
+            p = np.array([curve_fit(f, h, r[:, k], [.7, .6, .9], bounds=([0, 0, 0], [1, .97, .999]))[0] for k in range(s.K)])
+            hi = p[:, 1] < p[:, 2]; s.rho = np.where(hi, p[:, 2], p[:, 1]); s.sv = np.clip(np.where(hi, 1 - p[:, 0], p[:, 0]), 0, .6) * s.v
+            s.A, s.Q, s.C0s, s.ws = [], [], [], []
+            for q in range(4):
+                c0, c1, m, n1 = np.zeros((s.K, s.K)), np.zeros((s.K, s.K)), 0, 0
+                for x, t in P:
+                    k = season(t) == q; c0 += x[k].T.astype("f8") @ x[k]; m += k.sum()
+                    i, j = lagpairs(t, 1); i, j = i[k[i]], j[k[i]]; c1 += x[i].T.astype("f8") @ x[j]; n1 += len(i)
+                c0 = c0 / max(m, 1) - np.diag(s.sv); A = np.linalg.solve(c0, c1 / max(n1, 1) - np.diag(s.sv * s.rho)).T
+                A *= min(1, .995 / np.abs(np.linalg.eigvals(A)).max())
+                e, U = np.linalg.eigh(c0 - A @ c0 @ A.T); s.A.append(A); s.Q.append(U * np.sqrt(np.clip(e, 0, None))); s.C0s.append(c0); s.ws.append(m)
+            s.ws = np.array(s.ws) / sum(s.ws)
+        else:                                # "vsea", sl.04 v2: one var1 matrix per season (slow draw per season)
+            s.A, s.Q, s.C0s, s.ws = [], [], [], []
+            for q in range(4):
+                c0, c1, m, n1 = np.zeros((s.K, s.K)), np.zeros((s.K, s.K)), 0, 0
+                for x, t in P:
+                    k = season(t) == q; c0 += x[k].T.astype("f8") @ x[k]; m += k.sum()
+                    i, j = lagpairs(t, 1); i, j = i[k[i]], j[k[i]]; c1 += x[i].T.astype("f8") @ x[j]; n1 += len(i)
+                c0 /= max(m, 1); A = np.linalg.solve(c0, c1 / max(n1, 1)).T; A *= min(1, .995 / np.abs(np.linalg.eigvals(A)).max())
+                e, U = np.linalg.eigh(c0 - A @ c0 @ A.T); s.A.append(A); s.Q.append(U * np.sqrt(np.clip(e, 0, None))); s.C0s.append(c0); s.ws.append(m)
+            s.ws = np.array(s.ws) / sum(s.ws)
 
     def lagcov(s, h):
         """cov(x_t, x_t+h)"""
         if s.kind == "var1": return s.C0 @ np.linalg.matrix_power(s.A, h).T
+        if s.kind == "vmix": return s.C0f @ np.linalg.matrix_power(s.A, h).T + np.diag(s.sv * s.rho ** h)
+        if s.kind == "var2": return (np.linalg.matrix_power(s.F, h) @ s.S)[:s.K, :s.K].T
+        if s.kind == "vmsea": return sum(w * c @ np.linalg.matrix_power(A, h).T for w, c, A in zip(s.ws, s.C0s, s.A)) + np.diag(s.sv * s.rho ** h)
+        if s.kind == "vsea": return sum(w * c @ np.linalg.matrix_power(A, h).T for w, c, A in zip(s.ws, s.C0s, s.A))
         return np.diag(s.v * (s.w * s.a ** h + (1 - s.w) * s.b ** h))
 
-    def sim(s, n, rng):
+    def sim(s, n, rng, s0=0):
         e = rng.standard_normal((n + 60, 2, s.K)); x = np.zeros((n + 60, s.K))
         if s.kind == "var1":
             for t in range(1, n + 60): x[t] = s.A @ x[t - 1] + s.Q @ e[t, 0]
+        elif s.kind == "vmix":
+            f, p, q = np.zeros(s.K), np.zeros(s.K), np.sqrt(1 - s.rho ** 2)
+            for t in range(1, n + 60): f = s.A @ f + s.Q @ e[t, 0]; p = s.rho * p + q * e[t, 1]; x[t] = f + np.sqrt(s.sv) * p
+        elif s.kind == "var2":
+            y = np.zeros(2 * s.K)
+            for t in range(1, n + 60): y = s.F @ y; y[:s.K] += s.Q @ e[t, 0]; x[t] = y[:s.K]
+        elif s.kind == "vmsea":
+            z = season(s0 - 60 + np.arange(n + 60)); f, p, q = np.zeros(s.K), np.zeros(s.K), np.sqrt(1 - s.rho ** 2)
+            for t in range(1, n + 60): f = s.A[z[t]] @ f + s.Q[z[t]] @ e[t, 0]; p = s.rho * p + q * e[t, 1]; x[t] = f + np.sqrt(s.sv) * p
+        elif s.kind == "vsea":
+            z = season(s0 - 60 + np.arange(n + 60))
+            for t in range(1, n + 60): x[t] = s.A[z[t]] @ x[t - 1] + s.Q[z[t]] @ e[t, 0]
         else:
             p = e[0].copy(); a = np.stack([s.a, s.b]); q = np.sqrt(1 - a ** 2); W = np.sqrt(np.stack([s.w, 1 - s.w]) * s.v)
             for t in range(n + 60): p = a * p + q * e[t]; x[t] = (W * p).sum(0)
@@ -464,7 +626,7 @@ def sl04(out):
                     if len(s) < 200: continue
                     t = s - s[0]
                     for rep in range(1 if SMOKE else 3):
-                        p = M.sim(t[-1] + 1, rng)[t]
+                        p = M.sim(t[-1] + 1, rng, s0=s[0])[t]
                         for i in IZ:
                             f = lambda k: C[:, k] + (p @ M.V[:, k]) * M.sd[k] + rng.standard_normal(len(t)) * M.rs[k]
                             a, b = np.hypot(z[:, i] + C[:, i], z[:, i + 44] + C[:, i + 44]), np.hypot(f(i), f(i + 44))
@@ -474,7 +636,7 @@ def sl04(out):
             res[nm] = dict(score=min(near / .9, 1.5) * (.5 + .5 * good / 3), near=near, spell_ratio=ratio, spells_ok=good, worst=float(err.max()), err=err.round(3).tolist())
             print(nm, round(near, 2), ratio, flush=True)
         return res
-    names = [f"{k}{z}" for k in ("ar1", "mix", "var1") for z in ("", "_zone")]
+    names = [f"{k}{z}" for k in (KINDS or ("ar1", "mix", "var1")) for z in ("", "_zone")]
     def long(best): r = run(best, True); ok = {n: q["near"] >= .9 and q["spells_ok"] == 3 for n, q in r.items()}; return any(ok.values()), dict(passed=ok, detail=r)
     ladder("sl.04", out, lambda: (run(names, False), None), long)
 
@@ -488,13 +650,20 @@ def sl05(out):
          "two": lambda d, p: p[0] * (p[3] * np.exp(-(d / p[1]) ** p[2]) + (1 - p[3]) * np.exp(-(d / (6 * p[1])) ** p[2]))}
     P0 = {"exp": ([.95, .8, 1.3], [.3, .05, .5], [1, 20, 2]), "sinc": ([.95, 1.2, 1.3, .8], [.3, .05, .5, .15], [1, 20, 2, 20]),
           "two": ([.95, .5, 1.3, .7], [.3, .05, .5, 0], [1, 20, 2, 1])}                    # distances in 1000 km
+    # sl.05 v2 (opt-in --kinds=aexp,asinc): direction of the pair, north-south and east-west lengths apart (aspect p[-1], area kept);
+    # a stretched distance is not proven valid on the sphere: a check of the idea, not a served form
+    ad = lambda q, a: np.sqrt(q[:, 4] ** 2 * a + q[:, 5] ** 2 / a)
+    F.update(aexp=lambda q, p: F["exp"](ad(q, p[3]), p), asinc=lambda q, p: F["sinc"](ad(q, p[4]), p))
+    P0.update(aexp=([.95, .8, 1.3, 1], [.3, .05, .5, .25], [1, 20, 2, 4]), asinc=([.95, 1.2, 1.3, .8, 1], [.3, .05, .5, .15, .25], [1, 20, 2, 20, 4]))
+    X1 = lambda form, q: np.c_[q[:, :4], q[:, -2:]] if form in ("aexp", "asinc") else q[:, 1]
     def run(names, long):
         fit_to, top = (Y2, Y3) if long else (Y1, Y2)
         S = series(120 if SMOKE else 986 if long else 600, fit_to - 7, top, True); D = anomalies(S, fit_to, 300, 100)
         s0 = min(d["s"][0] for d in D); n = max(d["s"][-1] for d in D) - s0 + 1
-        def pairs(idx, fit):
+        def pairs(idx, fit, sea=None):
             X = np.full((len(idx), n, 12), np.nan, "f4")
             for a, i in enumerate(idx): d = D[i]; k = d["fit"] == fit; X[a, d["s"][k] - s0] = d["Z"][k]
+            if sea is not None: X[:, season(s0 + np.arange(n)) != sea] = np.nan      # sl.05 v3: pair correlations from one season only
             la, lo = (np.radians([D[i][c] for i in idx]) for c in ("lat", "lon"))
             xyz = np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], 1)
             ch = np.linalg.norm(xyz[:, None] - xyz[None], axis=-1); gc = 2 * 6371 * np.arcsin(np.clip(ch / 2, 0, 1)); R = []
@@ -505,10 +674,11 @@ def sl05(out):
                 if not g.any(): continue
                 a, b = np.where(m[..., None], a, 0)[g], np.where(m[..., None], b, 0)[g]
                 r = (a * b).sum(1) / np.sqrt((a ** 2).sum(1) * (b ** 2).sum(1))
-                R.append(np.c_[gc[i, j[g]], ch[i, j[g]] * 6.371, np.full(g.sum(), np.degrees((la[i])) * .5) + np.degrees(la[j[g]]) * .5, r])
+                ns = np.abs(la[i] - la[j[g]]) * 6.371; R.append(np.c_[gc[i, j[g]], ch[i, j[g]] * 6.371, np.full(g.sum(), np.degrees((la[i])) * .5) + np.degrees(la[j[g]]) * .5, r, ns, np.sqrt(np.clip((ch[i, j[g]] * 6.371) ** 2 - ns ** 2, 0, None))])
             return np.concatenate(R)
         o = np.random.default_rng(7).permutation(len(D)); fitp, test = pairs(o[::2], True), pairs(o[1::2], False)
         print(len(D), "stations", len(fitp), "fit pairs", len(test), "test pairs", flush=True); res = {}
+        fitS = [pairs(o[::2], True, q) for q in range(4)] if any(m.startswith("ssinc") for m in names) else None
         Z3 = lambda l: np.digitize(np.abs(l), [25, 55])
         for nm in names:
             form, zoned = nm.split("_")[0], nm.endswith("zone"); pred = np.full((len(test), 12), np.nan); par = {}
@@ -516,8 +686,16 @@ def sl05(out):
                 a, b = (np.ones(len(q), bool) if g is None else Z3(q[:, 2]) == g for q in (fitp, test))
                 if a.sum() < 50: a = np.ones(len(fitp), bool)
                 for c in range(12):
-                    p = least_squares(lambda p: F[form](fitp[a, 1], p) - fitp[a, 3 + c], P0[form][0], bounds=P0[form][1:], loss="soft_l1", f_scale=.1).x
-                    pred[b, c] = F[form](test[b, 1], p); par[f"{g} {c}"] = p.round(3).tolist()
+                    if form == "ssinc":              # sl.05 v3: asinc fit per season, the pooled correlation predicted as the mean of the 4
+                        pr = 0
+                        for q in range(4):
+                            fq = fitS[q]; aq = np.ones(len(fq), bool) if g is None else Z3(fq[:, 2]) == g
+                            if aq.sum() < 50: aq = np.ones(len(fq), bool)
+                            p = least_squares(lambda p: F["asinc"](X1("asinc", fq[aq]), p) - fq[aq, 3 + c], P0["asinc"][0], bounds=P0["asinc"][1:], loss="soft_l1", f_scale=.1).x
+                            pr = pr + F["asinc"](X1("asinc", test[b]), p) / 4; par[f"{g} {c} s{q}"] = p.round(3).tolist()
+                        pred[b, c] = pr; continue
+                    p = least_squares(lambda p: F[form](X1(form, fitp[a]), p) - fitp[a, 3 + c], P0[form][0], bounds=P0[form][1:], loss="soft_l1", f_scale=.1).x
+                    pred[b, c] = F[form](X1(form, test[b]), p); par[f"{g} {c}"] = p.round(3).tolist()
             k = np.digitize(test[:, 0], E) - 1
             err = np.array([[abs((pred[k == q, c] - test[k == q, 3 + c]).mean()) for c in range(12)] for q in range(6) if (k == q).sum() >= 10])
             by = {f"zone{g}": float((np.array([[abs((pred[s, c] - test[s, 3 + c]).mean()) for c in range(12)] for q in range(6)
@@ -525,7 +703,7 @@ def sl05(out):
             near = float((err <= .05).mean()); res[nm] = dict(score=near / .9, near=near, near_by_zone=by, worst=float(err.max()), err=err.round(3).tolist(), par=par)
             print(nm, round(near, 2), by, flush=True)
         return res
-    names = [f"{k}{z}" for k in F for z in ("", "_zone")]
+    names = [f"{k}{z}" for k in (KINDS or ("exp", "sinc", "two")) for z in ("", "_zone")]
     def long(best): r = run(best, True); ok = {n: q["near"] >= .9 for n, q in r.items()}; return any(ok.values()), dict(passed=ok, detail=r)
     ladder("sl.05", out, lambda: (run(names, False), None), long)
 
@@ -577,7 +755,12 @@ def sl06(out):
     def long(_):
         B = score(tags[1], [n for n in common if n in st["dev"].index]); D = st["dev"].loc[B.index]; k = min(10, len(B) // 2); sp = lambda x: float(x.corr(B.out, method="spearman"))
         d = dict(arms=len(B), outcome_order=sp(D.out), gate_order=sp(D.gate), top_by_outcome=float(B.out[D.out.nsmallest(k).index].mean()), top_by_gate=float(B.out[D.gate.nsmallest(k).index].mean()))
-        return d["outcome_order"] > d["gate_order"] and d["top_by_outcome"] <= d["top_by_gate"], d
+        if not SUBSETS: return d["outcome_order"] > d["gate_order"] and d["top_by_outcome"] <= d["top_by_gate"], d
+        # sl.06 v2 (opt-in --subsets): order arms by a part of the outcomes, still judged on the mean of all 2019-21 outcomes
+        oc = [c for c in D.columns[2:]]; sub = {f"no_{o}": [c for c in oc if c != o] for o in oc}; sub["only_limit"] = ["limit"]
+        d["subsets"] = {nm: dict(order=sp(D[c].mean(1)), top=float(B.out[D[c].mean(1).nsmallest(k).index].mean())) for nm, c in sub.items()}
+        d["passed"] = {nm: q["order"] > d["gate_order"] + .02 and q["top"] < d["top_by_gate"] for nm, q in d["subsets"].items()}
+        return any(d["passed"].values()), d
     ladder("sl.06", out, screen, long)
 
 
@@ -629,13 +812,20 @@ def selftest():
     for t in range(1, 20000): f[t] = .8 * f[t - 1] + .6 * e[t]
     x = (f @ np.linalg.qr(rng.standard_normal((132, 5)))[0].T * 12 + .1 * rng.standard_normal((20000, 132))).astype("f4")
     D = [dict(Z=x, s=np.arange(20000), fit=np.ones(20000, bool))]
-    for k in ("ar1", "mix", "var1"):
+    for k in ("ar1", "mix", "var1", "vmix", "var2", "vsea", "vmsea"):
         M = Slow(D, k); r = (np.diag(M.lagcov(2)) / M.v)[:5]; q = M.sim(20000, rng)[:, :5]; assert abs(r.mean() - .64) < .03, (k, r.mean())
         assert abs((q[1:] * q[:-1]).mean() / (q ** 2).mean() - .8) < .03 and abs(q.var(0).mean() / M.v[:5].mean() - 1) < .06, k
     o = outcomes(Y[:, None]); assert np.allclose(o["shear"][:, 0], np.hypot(1, .5), atol=1e-4) and np.allclose(o["top_wind"][:, 0], np.hypot(22, 6), atol=1e-3)
     assert gain(np.ones(10) * .9, np.ones(10), np.arange(10.))[0] == 10
     X = rng.standard_normal((4000, 3)).astype("f4"); lat = rng.uniform(-90, 90, 4000); T = X @ np.ones((3, 2)) + rng.standard_normal((4000, 2))
     r = Ridge(X, T, lat).draw(X, lat); assert abs(crps(r, T).mean() - .564) < .03
+    zt = np.array([9000., 12000., 16000.]); zr = np.array([10000., 11000., 16500.])
+    for ax in (near_axis, belt_axis):
+        Z = ax(zt, zr); assert (np.diff(Z, axis=1) > 0).all() and Z.min() >= 10 - 1e-6 and Z.max() <= 18000 + 1e-6, ax
+        b = off_axis(on_axis(Y, Z), Z); assert np.abs(b - Y)[..., 8:].max() < 1.2, (ax, np.abs(b - Y).max((0, 1)))
+    e = rng.standard_normal((400, 100, 3, 44)); y = 1.3 * rng.standard_normal((400, 3, 44)); w, f = widen_halves(e, y, np.arange(400.) // 10, {"5-8": lev(5000, 7900), "8-12": lev(8000, 12000)}, True)
+    assert all(1.2 < v < 1.42 for v in f.values()), f
+    c, q = screen_cells(dict(a=dict(cells={"u 5-8": dict(vs_clim=[2., 1., 3.])}))); assert c == {"a u 5-8 vs_clim": [-2., -3., -1.]} and q["a"]["cells"]["u 5-8"]["vs_clim"]["gain"] == 2
     print("selftest ok")
 
 
@@ -643,5 +833,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "selftest": selftest(); sys.exit()
     fn, out = globals()[sys.argv[1]], sys.argv[2]
     assert sys.argv[1] in {f"sl0{i}" for i in range(1, 8)}
+    ok = dict(sl01=("nearpause", "twoaxes", "belts"), sl03=("scale", "covloss")).get(sys.argv[1])
+    if KINDS and ok and (not set(KINDS) <= set(ok) or len(set(KINDS) & {"scale", "covloss"}) > 1): sys.exit(f"--kinds for {sys.argv[1]}: {', '.join(ok)} (sl03: one at a time)")
     if os.path.exists(out + ".json"): sys.exit(out + ".json exists: use a new _vN")
     fn(out)

@@ -1,4 +1,4 @@
-You are taking over the Tempest-ARKNET project (C:\Users\Senai\Tempest-ARKNET) from another Claude session. You have none of its memory, so the files are your only context.
+You are taking over the Tempest-ARKNET project (<repo>) from another Claude session. You have none of its memory, so the files are your only context.
 
 STEP 0: GET CONTEXT (do this before anything else)
 1. Read docs/agent/HANDOVER.md in full. It covers the rules, the machine limits, current state and past results.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # IL-80 (capped loop 5/6): 50:50 mixture of the network and the ridge predictive samples for mode F, same evaluation as r1 (test 2022). Waits for IL-77. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 until grep -q "il77 done" data/ap_il77.log 2>/dev/null; do sleep 60; done

@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 E0 mini baseline (V3_FINAL_PLAN §4): train e0_mini (i5e_base recipe, width 192), bench raw, score vs i5e_base + clim. nohup bash <file> &
 L=data/kit/v3/e0/chain_e0.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=8 nice .venv/Scripts/python -W ignore"

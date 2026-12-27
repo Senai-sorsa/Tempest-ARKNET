@@ -15,7 +15,7 @@
 # (D21 / D) and the same PREVIOUS model as before. Tool-only parts are not in the scorers: AV35 aloft map (checked on balloons by b88), WD1 ur5 (sequences only), NOW2, O3, AV13.
 # DRY_RUN=1 bash scripts/final_test_2026h2.sh = every guard and file check, then prints the scoring plan; no data build, no lock, no scoring.
 # on ERA5-type targets of July-October 2026 (5,000 random held-out rows, the scorer default used by every development score and the first final test; more rows do not fit in RAM: N x 199 x 179 floats per array) and on the July-October 2026 balloons of Santa Teresa and Midland (balloon scorer: no lapse-map option, so both models without it).
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 [ "$CONFIRM_FINAL" = "yes" ] || [ "$DRY_RUN" = "1" ] || { echo "set CONFIRM_FINAL=yes to run the one-time 2026 July-October final test"; exit 2; }
 [ -f data/FINAL_TEST_2026H2_DONE ] && { echo "the 2026 July-October final test was already run: $(cat data/FINAL_TEST_2026H2_DONE)"; exit 3; }
 for m in 202607 202608 202609 202610; do for k in pl1 pl2 pl3 sfc; do [ -f data/raw/era5_2026h2/${k}_$m.grib ] || { echo "missing data/raw/era5_2026h2/${k}_$m.grib"; exit 4; }; done; done

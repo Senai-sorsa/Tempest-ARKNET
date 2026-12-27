@@ -1,6 +1,6 @@
 #!/bin/bash
 # BLOCK 0 F-7 (relaunch): p2fv = p2f with separate early-stopping (2019-20) and calibration (2021-23) windows. The first launch collided with the p2f balloon rescoring (GPU out of memory). Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 VAR=p2fv MAXY=2020 FEAT=base DS=pilot80_dpd bash scripts/phase2_variant.sh >> data/ap_f7_chain.log 2>&1

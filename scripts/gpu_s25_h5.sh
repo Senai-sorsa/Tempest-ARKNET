@@ -3,7 +3,7 @@
 # (STAGE=train), compose each with the paired base_s{seed} as the frozen draft (scripts/s25_compose_refine.py, member k with member k)
 # -> h5_t02 / h5_t04, then the full pipeline on the composed model (PRE=1). Judge h5.
 #   nohup bash scripts/gpu_s25_h5.sh > /dev/null 2>&1 &         log: docs/results/logs/s25.log, verdict: docs/results/logs/kit_s25_h5.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 JUDGE() { [ "$DRY" = "1" ] && exit 0; env "PYTHONPATH=.;new_plan_kit;scripts" .venv/Scripts/python -W ignore new_plan_kit/s25_judges.py "$1"; }
 for s in 0 100; do bash scripts/s25_arm.sh base $s configs/s25/base.toml || exit 2; done
 for s in 0 100; do for t in t02 t04; do

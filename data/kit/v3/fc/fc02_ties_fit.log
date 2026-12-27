@@ -1,0 +1,97 @@
+201601 5.9 s, peak 0.40 GB
+201602 4.6 s, peak 0.40 GB
+201603 6.5 s, peak 0.41 GB
+201604 4.6 s, peak 0.43 GB
+201605 6.6 s, peak 0.44 GB
+201606 6.5 s, peak 0.44 GB
+201607 4.6 s, peak 0.44 GB
+201608 6.3 s, peak 0.45 GB
+201609 4.8 s, peak 0.45 GB
+201610 6.4 s, peak 0.45 GB
+201611 4.6 s, peak 0.46 GB
+201612 6.4 s, peak 0.46 GB
+201701 4.5 s, peak 0.65 GB
+201702 6.5 s, peak 0.65 GB
+201703 4.9 s, peak 0.65 GB
+201704 6.4 s, peak 0.65 GB
+201705 4.6 s, peak 0.65 GB
+201706 6.5 s, peak 0.65 GB
+201707 6.2 s, peak 0.65 GB
+201708 4.2 s, peak 0.65 GB
+201709 6.6 s, peak 0.65 GB
+201710 4.8 s, peak 0.65 GB
+201711 6.6 s, peak 0.65 GB
+201712 4.8 s, peak 0.65 GB
+201801 6.6 s, peak 0.70 GB
+201802 4.6 s, peak 0.70 GB
+201803 6.4 s, peak 0.70 GB
+201804 5.0 s, peak 0.70 GB
+201805 6.7 s, peak 0.70 GB
+201806 4.9 s, peak 0.70 GB
+201807 6.6 s, peak 0.70 GB
+201808 6.8 s, peak 0.70 GB
+201809 4.7 s, peak 0.70 GB
+201810 6.6 s, peak 0.70 GB
+201811 4.9 s, peak 0.70 GB
+201812 6.4 s, peak 0.70 GB
+201901 4.7 s, peak 0.74 GB
+201902 6.6 s, peak 0.74 GB
+201903 4.8 s, peak 0.74 GB
+201904 6.6 s, peak 0.74 GB
+201905 4.8 s, peak 0.74 GB
+201906 6.4 s, peak 0.74 GB
+201907 4.8 s, peak 0.74 GB
+201908 6.9 s, peak 0.74 GB
+201909 4.9 s, peak 0.74 GB
+201910 6.8 s, peak 0.74 GB
+201911 6.8 s, peak 0.74 GB
+201912 5.0 s, peak 0.74 GB
+202001 6.5 s, peak 0.77 GB
+202002 4.4 s, peak 0.77 GB
+202003 6.3 s, peak 0.77 GB
+202004 4.4 s, peak 0.77 GB
+202005 6.0 s, peak 0.77 GB
+202006 4.3 s, peak 0.77 GB
+202007 6.4 s, peak 0.77 GB
+202008 4.6 s, peak 0.77 GB
+202009 6.0 s, peak 0.77 GB
+202010 6.2 s, peak 0.77 GB
+202011 4.5 s, peak 0.77 GB
+202012 6.2 s, peak 0.77 GB
+202101 4.6 s, peak 0.80 GB
+202102 6.1 s, peak 0.80 GB
+202103 4.3 s, peak 0.80 GB
+202104 6.0 s, peak 0.80 GB
+202105 4.4 s, peak 0.80 GB
+202106 5.9 s, peak 0.80 GB
+202107 4.1 s, peak 0.80 GB
+202108 6.0 s, peak 0.80 GB
+202109 4.3 s, peak 0.80 GB
+202110 5.9 s, peak 0.80 GB
+202111 4.4 s, peak 0.80 GB
+202112 6.1 s, peak 0.80 GB
+2016-2020 group 0 zone 0: 23588 rows, 19790 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.194 0.173 0.131 0.087 0.064 0.055]
+2016-2020 group 0 zone 1: 77999 rows, 53832 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.183 0.163 0.125 0.081 0.056 0.043]
+2016-2020 group 0 zone 2: 6859 rows, 5762 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.158 0.138 0.099 0.058 0.035 0.028]
+2016-2020 group 0 zone 3: 84858 rows, 59594 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.182 0.163 0.123 0.08  0.055 0.043]
+2016-2020 group 1 zone 0: 23535 rows, 19746 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.185 0.161 0.118 0.072 0.05  0.04 ]
+2016-2020 group 1 zone 1: 77829 rows, 53712 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.195 0.177 0.139 0.097 0.07  0.051]
+2016-2020 group 1 zone 2: 6846 rows, 5751 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.17  0.148 0.108 0.073 0.05  0.041]
+2016-2020 group 1 zone 3: 84675 rows, 59463 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.194 0.175 0.137 0.095 0.069 0.052]
+2016-2020 group 2 zone 0: 31380 rows, 26328 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.185 0.161 0.118 0.071 0.049 0.035]
+2016-2020 group 2 zone 1: 103767 rows, 71616 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.207 0.189 0.152 0.112 0.088 0.066]
+2016-2020 group 2 zone 2: 9128 rows, 7668 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.18  0.154 0.112 0.08  0.052 0.046]
+2016-2020 group 2 zone 3: 112895 rows, 79284 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.206 0.187 0.149 0.11  0.085 0.065]
+2016-2021 group 0 zone 0: 27194 rows, 23096 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.193 0.172 0.131 0.085 0.064 0.052]
+2016-2021 group 0 zone 1: 91454 rows, 63930 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.182 0.163 0.124 0.08  0.054 0.042]
+2016-2021 group 0 zone 2: 8017 rows, 6758 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.162 0.141 0.099 0.056 0.038 0.03 ]
+2016-2021 group 0 zone 3: 99471 rows, 70688 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.182 0.162 0.123 0.079 0.053 0.042]
+2016-2021 group 1 zone 0: 27141 rows, 23052 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.185 0.161 0.118 0.071 0.049 0.038]
+2016-2021 group 1 zone 1: 91284 rows, 63810 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.194 0.175 0.138 0.096 0.069 0.05 ]
+2016-2021 group 1 zone 2: 8004 rows, 6747 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.173 0.15  0.108 0.072 0.052 0.043]
+2016-2021 group 1 zone 3: 99288 rows, 70557 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.193 0.174 0.136 0.095 0.068 0.051]
+2016-2021 group 2 zone 0: 36188 rows, 30736 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.186 0.162 0.118 0.071 0.048 0.034]
+2016-2021 group 2 zone 1: 121707 rows, 85080 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.205 0.187 0.151 0.111 0.086 0.065]
+2016-2021 group 2 zone 2: 10672 rows, 8996 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.182 0.156 0.111 0.078 0.054 0.048]
+2016-2021 group 2 zone 3: 132379 rows, 94076 complete, size covariance at 0, 1, 2, 4, 8, 16 steps [0.205 0.186 0.148 0.109 0.084 0.064]
+wrote data/kit/v3/fc/fc02_ties_fit.json | peak 1.21 GB

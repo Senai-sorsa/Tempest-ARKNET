@@ -4,7 +4,7 @@
 # Dumps calibrated samples for 2021-23 (fit) and 2024-25 (score) with scripts/s25_shape.py --dump, fits scripts/s25_gf4_condcal.py,
 # then the judge (new_plan_kit/s25_judges.py gf4, rule in its docstring).
 #   nohup bash scripts/cpu_s25_gf4.sh > /dev/null 2>&1 &         log: docs/results/logs/s25_gf4.log, verdict: docs/results/logs/kit_s25_gf4.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python D=models/s25 L=docs/results/logs/s25_gf4.log DA=data/train/pilot80_l21_day_dpd.npz T=base_s0
 M=$D/$T.pt C=$D/$T.calib2021.npz SM=$D/${T}_smap_cell8.npz LM=$D/${T}_lmap_cell8.npz

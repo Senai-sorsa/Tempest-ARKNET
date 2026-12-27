@@ -1,0 +1,16 @@
+weak balloon                      1-3 km 0.813  3-6 km 0.814  6-12 km 0.707
+weak b5_mr33_siteT10_lw3          1-3 km 1.331  3-6 km 1.391  6-12 km 1.297
+weak b5_mr33_siteT10_lw3_b2       1-3 km 1.313  3-6 km 1.386  6-12 km 1.274
+weak b5_dr46_lawtie_s101          1-3 km 1.071  3-6 km 1.105  6-12 km 1.122
+against b5_mr33_siteT10_lw3: T step sd 0.999, shear rms 0.998, column mean T -0.024 K, peak shear 3-12 km CRPS -0.84 % [-1.62, -0.03]
+  MISS weak 3-6 km <= 1.10
+  PASS T step sd within 2 %
+  PASS shear rms within 2 %
+  PASS column mean T within .05 K
+  PASS peak shear not > 1 % worse clear
+against b5_mr33_siteT10_lw3_b2: T step sd 0.997, shear rms 0.998, column mean T -0.008 K, peak shear 3-12 km CRPS -1.17 % [-1.83, -0.50]
+  MISS weak 3-6 km <= 1.10
+  PASS T step sd within 2 %
+  PASS shear rms within 2 %
+  PASS column mean T within .05 K
+  PASS peak shear not > 1 % worse clear

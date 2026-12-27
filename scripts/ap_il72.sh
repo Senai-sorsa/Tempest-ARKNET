@@ -1,6 +1,6 @@
 #!/bin/bash
 # IL-72 (capped loop 4/6): balloon score of p2f with a median offset fitted on the 2022-23 balloons, vs the plain p2f balloon score. Waits for IL-86. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export PYTHONPATH=.
 until grep -q "il86 done" data/ap_il86.log 2>/dev/null; do sleep 60; done

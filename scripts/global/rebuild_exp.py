@@ -71,18 +71,23 @@ def scores(x, y, sel):
     return out
 
 
-def tails(x, y, sel, st, q=0.9):
+def tails(x, y, sel, st, q=0.9, thr=None):
     """T44 / OPEN-05: threshold-weighted CRPS (chaining v(z) = max(z, t) or min(z, t)) for wind speed above, and T above and below, the
-    station's q / 1-q quantile per height. Thresholds come from the scored truth itself, the same for every arm (a relative comparison only)."""
+    station's q / 1-q quantile per height. Thresholds come from the scored truth itself, the same for every arm (a relative comparison only).
+    thr (mr.01, I-00a, opt-in): frozen thresholds from tempest.scoring.tail_thresholds.load()["thresholds"]; None = the rule above. A station
+    or height without a frozen threshold is left out of the cell for every arm."""
     xs, ys = (np.hypot(d["u"][sel], d["v"][sel]) for d in (x, y))
     out, s_ = {}, st[sel]
     for name, xx, yy, qq, f in (("spd>q90", xs, ys, q, np.maximum), ("T>q90", x["T"][sel], y["T"][sel], q, np.maximum),
                                 ("T<q10", x["T"][sel], y["T"][sel], 1 - q, np.minimum)):
-        thr = np.full(yy.shape, np.nan)
+        t = np.full(yy.shape, np.nan)
         for k in np.unique(s_):
             m = s_ == k
-            thr[m] = np.nanquantile(yy[m], qq, 0)
-        cr = EG.crps(f(xx, thr[:, None]), f(yy, thr))
+            if thr is None:
+                t[m] = np.nanquantile(yy[m], qq, 0)
+            elif str(k) in thr[name]:
+                t[m] = thr[name][str(k)]
+        cr = EG.crps(f(xx, t[:, None]), f(yy, t))
         for b, j in BAND.items():
             out[f"tw {name} {b}"] = np.nanmean(cr[:, j], 1)
     return out

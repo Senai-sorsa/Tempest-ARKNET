@@ -116,6 +116,14 @@ with the same info keys. It was chosen and scored on the climate generator only,
 ```python
 df, info = ta.global_atmosphere(67.89, 21.1, "2026-12-03 12:00", tz="UTC", mode="auto")
 ```
+From lead day 4 on, the members carry balloon-like small-scale wind and temperature (checked on 2022 balloons, days 4-10: wind
+shear error 0-12 km 18 % lower, 0-18 km 38 % lower; mean wind 2-6 km .3 % worse). `info["quality"]` then has a `modeF-ties-...` flag.
+It needs the table file `<bundle>_ties.npz` beside the bundle; without it a warning is given and the members stay smooth, as they are
+on days 0-3. Off: `tempest_arknet.api.FORECAST_ROUGH = False`.
+Several places in one forecast run: row `k` of every table is the same state of the air (`tied=False`: separate noise at each place).
+```python
+dfs, infos = ta.global_atmosphere_places([67.89, 68.4], [21.1, 22.5], "2026-12-03 12:00", tz="UTC")
+```
 ```bash
 python -m tempest_arknet global --mode auto --lat 67.89 --lon 21.1 --when "2026-12-03 12:00" --n 199 --out kiruna.npz
 ```

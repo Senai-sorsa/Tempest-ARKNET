@@ -11,7 +11,10 @@ unlocked stations):
   (d) not offered at 48 h: the served s1200 form leaves a 48 h old balloon unapplied (flag), checked on every 48 h case.
 Reported, not judged: storm against none, pattern, uniform (o1 / o2 arms on the same normal); dr.31 against none.
 Quantities, CRPS, bootstrap: copies of docs/ideas/upper_levels_2026-12-22/scripts_flight/o2_storm_memory.py.
-usage: v3_s1200_launch_day_judge.py OUT [--per 4] [--n 100] [--bank DIR] [--smoke]
+v3 opt-in --carry FILE (carry_coef.npz of v3_s1200_fit_carry.py): adds arms storm_c (carry factor 0-5 km) and storm_cf
+(carry + fresh-size factor 0-5 km); rules (b) and (c) are then judged on each of them instead of the served storm arm
+(a) and (d) still on the served form; PASS if either passes (rule in the s1.200 row, set before the v3 run).
+usage: v3_s1200_launch_day_judge.py OUT [--per 4] [--n 100] [--bank DIR] [--carry FILE] [--smoke]
 """
 import argparse
 import json
@@ -93,12 +96,16 @@ def main():
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--bank", default=None, help="default api.LAUNCH_DAY_BANK")
+    ap.add_argument("--carry", default=None, help="v3: carry_coef.npz -> arms storm_c, storm_cf judged")
     a = ap.parse_args()
     if a.bank:
         api.LAUNCH_DAY_BANK = a.bank
     if os.path.exists(a.out + ".json"):
         raise SystemExit(f"{a.out}.json exists: not overwritten")
     M = ld.load(api.LAUNCH_DAY_BANK)
+    CF = dict(np.load(a.carry)) if a.carry else None
+    arms = ARMS + (("storm_c", "storm_cf") if CF else ())
+    judged = ("storm_c", "storm_cf") if CF else ("storm",)
     ga = api._global_runtime(api.GLOBAL_BUNDLE)
     st = FS.stations()
     if a.smoke:
@@ -137,6 +144,10 @@ def main():
                      "uniform": ld.update_s1200(x1, m0, y, lag_s, la, M, arm="uniform"),
                      "pattern": ld.update_s1200(x1, m0, y, lag_s, la, M, arm="pattern"),
                      "storm": uvt(on_s) if l != 48 else ld.update_s1200(x1, m0, y, lag_s, la, M, arm="storm")}
+                if CF:
+                    ca, fs = ld.carry_factors(CF, lag_s, b, H)
+                    X["storm_c"] = ld.update_s1200(x1, m0, y, lag_s, la, M, arm="storm", carry=ca)
+                    X["storm_cf"] = ld.update_s1200(x1, m0, y, lag_s, la, M, arm="storm", carry=ca, fresh=fs)
                 T = stat(truth[None], xa)
                 ST[l].append(s)
                 for arm, Xa in X.items():
@@ -148,6 +159,7 @@ def main():
         if si % 25 == 0:
             print(f"  {si + 1}/{len(st)} stations {time.time() - t0:.0f}s cases " + " ".join(f"{l}h:{len(v)}" for l, v in ST.items()), flush=True)
     R, why = {"a_problems": A_bad[:20], "d_problems": D_bad[:20], "cases": {l: len(v) for l, v in ST.items()}}, []
+    why_arm = {}
     if A_bad:
         why.append(f"(a) {len(A_bad)} cases")
     if D_bad:
@@ -160,10 +172,13 @@ def main():
         rl = {}
         print(f"== balloon {l} h old: {len(st_)} pairs, {len(set(st_))} stations. CRPS change of storm against each arm [range] | 90 % holds per arm", flush=True)
         for Q in Qs:
-            Av = {arm: np.array(S[l, Q, arm]) for arm in ARMS}
+            Av = {arm: np.array(S[l, Q, arm]) for arm in arms}
             rl[Q] = {f"storm/{arm}": boot(Av["storm"], Av[arm], st_) for arm in ARMS if arm != "storm"}
+            for j_ in (judged if CF else ()):
+                rl[Q][f"{j_}/dr31"] = boot(Av[j_], Av["dr31"], st_)
+                rl[Q][f"{j_}/storm"] = boot(Av[j_], Av["storm"], st_)
             rl[Q]["dr31/none"] = boot(Av["dr31"], Av["none"], st_)
-            rl[Q]["cov90"] = {arm: float(np.mean(C[l, Q, arm])) for arm in ARMS}
+            rl[Q]["cov90"] = {arm: float(np.mean(C[l, Q, arm])) for arm in arms}
             print(f"  {Q:44s} " + " ".join(f"{k} {v[0]:+6.1f} [{v[1]:+.1f},{v[2]:+.1f}]" for k, v in rl[Q].items() if k != "cov90")
                   + " | " + " ".join(f"{v:.2f}" for v in rl[Q]["cov90"].values()), flush=True)
         mean = {k: float(np.mean([rl[Q][k][0] for Q in Qs])) for k in rl[Qs[0]] if k != "cov90"}
@@ -171,14 +186,21 @@ def main():
         R[f"{l}h"] = dict(quantities=rl, mean=mean)
         if l in (12, 24):
             need = -5.0 if l == 12 else -2.0
-            if not mean["storm/dr31"] <= need:
-                why.append(f"(b) {l} h mean storm/dr31 {mean['storm/dr31']:+.2f} % (rule {need:+.0f})")
-            worse = [Q for Q in Qs if rl[Q]["storm/dr31"][1] > 0]
-            if worse:
-                why.append(f"(b) {l} h worse than dr31: {worse}")
-            cv = rl[SHEAR]["cov90"]["storm"]
-            if not .85 <= cv <= .95:
-                why.append(f"(c) {l} h largest 1 km shear cov90 {cv:.3f}")
+            for j_ in judged:
+                wj = why_arm.setdefault(j_, [])
+                if not mean[f"{j_}/dr31"] <= need:
+                    wj.append(f"(b) {l} h mean {j_}/dr31 {mean[f'{j_}/dr31']:+.2f} % (rule {need:+.0f})")
+                worse = [Q for Q in Qs if rl[Q][f"{j_}/dr31"][1] > 0]
+                if worse:
+                    wj.append(f"(b) {l} h {j_} worse than dr31: {worse}")
+                cv = rl[SHEAR]["cov90"][j_]
+                if not .85 <= cv <= .95:
+                    wj.append(f"(c) {l} h {j_} largest 1 km shear cov90 {cv:.3f}")
+    ok_arms = [j_ for j_ in judged if not why_arm.get(j_)]
+    if not ok_arms:
+        for j_ in judged:
+            why.extend(why_arm.get(j_, []))
+    R["passing_arms"] = ok_arms
     R["pass"] = not why
     R["why"] = why
     R["secs"] = round(time.time() - t0)

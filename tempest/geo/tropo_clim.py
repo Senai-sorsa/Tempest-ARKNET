@@ -1,7 +1,7 @@
 """G2 climatological tropopause input (GLOBAL_PLAN G2, D stage 2): per store point and calendar month, the median
 tropopause height (m above sea level, WMO 2 K/km rule on the 13 store levels) over the training years only.
 
-    python -m tempest.geo.tropo_clim fit --out models/global/tropo_clim.npz [--last-year 2023]
+    python -m tempest.geo.tropo_clim fit --out models/global/tropo_clim.npz [--last-year 2018]
     python -m tempest.geo.tropo_clim overlay --data data/train/X.npz --table models/global/tropo_clim.npz --out data/train/X_ztrop.npz
 
 overlay writes a train.load_npz overlay file (base_npz + a wider cond with the extra column `ztrop_clim`): the
@@ -115,7 +115,7 @@ def main():
     f = sp.add_parser("fit")
     f.add_argument("--out", required=True)
     f.add_argument("--first-year", type=int, default=1991)
-    f.add_argument("--last-year", type=int, default=2023)
+    f.add_argument("--last-year", type=int, default=2018, help="HYG-10: 2018 for a screen (default), 2021 for a DEV read; 2023 is only the shipped table's fit and must be asked for")
     f.add_argument("--next-level", action="store_true", help="AUD-105 v2: use the next level up when none lies within 2 km (write to a new file, never the bundle)")
     o = sp.add_parser("overlay")
     o.add_argument("--data", required=True)

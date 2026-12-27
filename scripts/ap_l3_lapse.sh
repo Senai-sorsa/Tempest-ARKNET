@@ -1,7 +1,7 @@
 #!/bin/bash
 # L14d / IL-162: lapse-rate quantile map. Fit on 2021-23 samples that went through calibration, shuffle (c8) and the shear map, then score the l21 stack with --lapse-map (DAY seed 0, --mc) and compare with the
 # plain stack (models/l3_s21l21_s0): headline rules and the physics rows (superadiabatic 0.324 -> toward 0.199, shear 0.0145, surface jump 0.0027). Waits for no other loop-3 queue, no GPU/build job, >= 6 GB RAM. Log: data/l3.log [LAPSE].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 A21=data/train/pilot80_l21_all24_dpd.npz DA=data/train/pilot80_l21_day_dpd.npz B=models/l3_h_l21 CAL=models/l3_h_l21.calib2021.npz SM=models/l3_h_l21.shearmap2021_cell8.npz BASE=models/l3_s21l21_s0_cal2021_smap_shufc8

@@ -3,7 +3,7 @@
 # from the small NM/TX harmonics left at k = 2; k = 3 (probe: NM/TX kept 0.004, Denver ~74 % of the full gain) keeps NM/TX ~ the base.
 # Same arm (PRE=1, maps / calibration refit, Denver report on the same file). Rule: s25_judges.py x4ers25.
 # Launch: nohup bash scripts/gpu_x4ers25.sh > /dev/null 2>&1 &   Log: data/l3.log [X4ERS25]
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python D=models/s25 L=docs/results/logs
 log() { echo "$(date '+%F %T') [X4ERS25] $*" >> data/l3.log; }

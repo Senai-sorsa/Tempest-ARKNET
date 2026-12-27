@@ -1,0 +1,6 @@
+# V3 mr.33 mr33_ft_s100 (2026-12-24, sprint plan row s1.145): mr16_s100 with one change, the start net: mr33_siteT10_lw3 (clean bank + layer loss) in place of mr16_base
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+depart_bank = "data/train/depart_bank_le2018.npz"

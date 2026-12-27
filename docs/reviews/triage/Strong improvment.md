@@ -1,6 +1,6 @@
 # Strong improvements
 
-Filtered from `C:\Users\Senai\Downloads\tempest_arknet_ai_weather_models_comparison.md` and the Gemini audit, then checked against `docs/results/APPLIED_STATUS.md`, `docs/research/FUTURE_OPTIONS.md`, `docs/plans/PLAN.md` (IL log), `docs/logs/PHASE4_LOG.md` and `docs/logs/AUTOPILOT.md`.
+Filtered from `~\Downloads\tempest_arknet_ai_weather_models_comparison.md` and the Gemini audit, then checked against `docs/results/APPLIED_STATUS.md`, `docs/research/FUTURE_OPTIONS.md`, `docs/plans/PLAN.md` (IL log), `docs/logs/PHASE4_LOG.md` and `docs/logs/AUTOPILOT.md`.
 
 **How to judge every item:** use the usual rule. Run `compare_headline.py` and then `compare_shape.py` against the seed spread (IL-92: skill15 spread 0.0006 on ERA5, 0.0013 on balloons). A gain smaller than the seed spread counts as no gain. Mode F items are scored at the 1/3/5/7 d skill (r1 = 0.690/0.537/0.347/0.196; ridge = 0.679/0.524/0.332/0.191).
 

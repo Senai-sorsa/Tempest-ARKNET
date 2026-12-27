@@ -1,0 +1,196 @@
+{
+ "row": "mr.50",
+ "verdict": "FAIL",
+ "would_be": "FAIL",
+ "why": [
+  "6 h balloon only: cover 0.879",
+  "6 h lowest 3 km, served: cover 0.877",
+  "24 h balloon only: v -0.6 % [-1.7, +0.6]"
+ ],
+ "smoke": false,
+ "cells": {
+  "6 h balloon only u": [
+   -5.781565188725357,
+   -7.300115894339382,
+   -4.277959224076961
+  ],
+  "6 h balloon only v": [
+   -6.8423489141533995,
+   -8.78119530807173,
+   -5.000616493350678
+  ],
+  "6 h balloon only T": [
+   -8.506280945761691,
+   -10.41032521913872,
+   -6.795320616532607
+  ],
+  "6 h balloon only largest wind change 0-5 km": [
+   -1.7857691757789957,
+   -5.586243844302915,
+   1.9033861086344255
+  ],
+  "6 h lowest 3 km, served u": [
+   -5.362869774437769,
+   -7.069965619390014,
+   -3.6277856988374175
+  ],
+  "6 h lowest 3 km, served v": [
+   -6.578735879938267,
+   -8.70980300236825,
+   -4.586613934299766
+  ],
+  "6 h lowest 3 km, served T": [
+   -9.401673792203955,
+   -11.228435732220323,
+   -7.479385785938432
+  ],
+  "6 h lowest 3 km, served largest wind change 0-5 km": [
+   -5.532930407537116,
+   -10.605457572542518,
+   -0.6344999559263109
+  ],
+  "12 h balloon only u": [
+   -2.97672109021679,
+   -4.05881672992874,
+   -1.8839885141100834
+  ],
+  "12 h balloon only v": [
+   -2.7691495533717525,
+   -4.113808631392626,
+   -1.3373419699571627
+  ],
+  "12 h balloon only T": [
+   -8.807364021034958,
+   -10.378195830955494,
+   -7.279666493059874
+  ],
+  "12 h balloon only largest wind change 0-5 km": [
+   -3.5237632378161745,
+   -6.059140060749346,
+   -1.0868269126749823
+  ],
+  "12 h lowest 3 km, served u": [
+   -4.26313215359823,
+   -5.701944472154068,
+   -2.7484273336008638
+  ],
+  "12 h lowest 3 km, served v": [
+   -5.090705214927591,
+   -7.032214488167267,
+   -3.230729573121145
+  ],
+  "12 h lowest 3 km, served T": [
+   -11.375099157277138,
+   -13.11039590562961,
+   -9.63239613565989
+  ],
+  "12 h lowest 3 km, served largest wind change 0-5 km": [
+   -6.178112465580599,
+   -10.180989922998485,
+   -2.40421310729901
+  ],
+  "24 h balloon only u": [
+   -2.0175546328248974,
+   -3.0562520722363797,
+   -1.0151796136023226
+  ],
+  "24 h balloon only v": [
+   -0.5629312331551797,
+   -1.7195815978452966,
+   0.6498121640422975
+  ],
+  "24 h balloon only T": [
+   -4.901019660626993,
+   -6.06136104466042,
+   -3.752150689493952
+  ],
+  "24 h balloon only largest wind change 0-5 km": [
+   -3.2738724636129777,
+   -5.622785865495664,
+   -0.9377323049825913
+  ],
+  "24 h lowest 3 km, served u": [
+   -3.367832209546881,
+   -4.810341515625861,
+   -1.8849664740805858
+  ],
+  "24 h lowest 3 km, served v": [
+   -5.4360775994220205,
+   -7.262230633483767,
+   -3.737899140257651
+  ],
+  "24 h lowest 3 km, served T": [
+   -9.956486940220184,
+   -11.734374162233692,
+   -8.138377601298005
+  ],
+  "24 h lowest 3 km, served largest wind change 0-5 km": [
+   -9.435450438505198,
+   -12.889059860196717,
+   -6.162809394140741
+  ]
+ },
+ "seconds": 4703.8,
+ "passed_fields": [],
+ "cases": {
+  "6 h": {
+   "fit_pairs": 1687,
+   "judge_pairs": 1000,
+   "judge_places": 190
+  },
+  "6 h balloon only": {
+   "cover": 0.8792651515151515,
+   "cover_before_widening": 0.8792651515151515,
+   "cover_reference": 0.8780681818181818,
+   "widening": null,
+   "gated": 0.006
+  },
+  "6 h lowest 3 km, served": {
+   "cover": 0.8773,
+   "cover_before_widening": 0.8773,
+   "cover_reference": 0.8989,
+   "widening": null,
+   "gated": 0.048
+  },
+  "12 h": {
+   "fit_pairs": 6603,
+   "judge_pairs": 1000,
+   "judge_places": 493
+  },
+  "12 h balloon only": {
+   "cover": 0.8866969696969697,
+   "cover_before_widening": 0.8866969696969697,
+   "cover_reference": 0.8657424242424242,
+   "widening": null,
+   "gated": 0.007
+  },
+  "12 h lowest 3 km, served": {
+   "cover": 0.8853777777777778,
+   "cover_before_widening": 0.8853777777777778,
+   "cover_reference": 0.8882111111111111,
+   "widening": null,
+   "gated": 0.031
+  },
+  "24 h": {
+   "fit_pairs": 7689,
+   "judge_pairs": 1000,
+   "judge_places": 552
+  },
+  "24 h balloon only": {
+   "cover": 0.8867803030303031,
+   "cover_before_widening": 0.8867803030303031,
+   "cover_reference": 0.8622954545454545,
+   "widening": null,
+   "gated": 0.005
+  },
+  "24 h lowest 3 km, served": {
+   "cover": 0.8879666666666667,
+   "cover_before_widening": 0.8879666666666667,
+   "cover_reference": 0.8764111111111111,
+   "widening": null,
+   "gated": 0.03
+  }
+ },
+ "sized": true,
+ "seed": 51
+}

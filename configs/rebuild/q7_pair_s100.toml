@@ -1,0 +1,7 @@
+# V3 s1.146 q7_pair_s100 (2026-12-24, sprint plan 2.12.10): mr16_s100 with ft_anchor_pair (dr.24, no splice: same-noise pull to the base net from 11 km up)
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr16_base.pt"
+depart_bank = "data/train/depart_bank_le2018.npz"
+ft_anchor_pair = 1.0

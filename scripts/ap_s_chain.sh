@@ -1,7 +1,7 @@
 #!/bin/bash
 # Autopilot group S (AUTOPILOT.md): IL-13 median shift, IL-12 shear patches at 5-12 km, IL-11 seasonal factors for RH/surface, IL-10 trust refit with gain margin.
 # Waits for the IL-8 chain, runs one GPU job at a time, skips finished outputs (relaunch resumes), writes verdicts to data/ap_s_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 M=models/generator_80_p2f.pt; C=models/generator_80_p2f.calib2021.npz; D=data/train/pilot80_dpd.npz; P=data/pilot/profiles80.zarr

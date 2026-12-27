@@ -49,8 +49,11 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--rows", type=int, default=16000)
+    ap.add_argument("--max-year", type=int, default=YMAX, help="last year of the rows; 2018 for the rule S screens")
     ap.add_argument("--draws", type=int, default=24, help="per init member")
     a = ap.parse_args()
+    if a.max_year > YMAX:
+        raise SystemExit(f"--max-year {a.max_year} is after {YMAX}")
     if os.path.exists(a.out):
         raise SystemExit(f"{a.out} exists; give a new name")
     torch.manual_seed(5)
@@ -58,7 +61,7 @@ def main():
     cfg = {**tr.DEFAULTS, **tr.load_config(a.config)}   # V3 s1.145: follows `base = ...` (a config may hold only its changes)
     D = tr.load_npz(a.data)
     yr = np.asarray(D["year"])
-    idx = np.sort(rng.choice(np.flatnonzero(yr <= YMAX), a.rows, replace=False))
+    idx = np.sort(rng.choice(np.flatnonzero(yr <= a.max_year), a.rows, replace=False))
     mb = torch.load(cfg["init"], map_location="cpu", weights_only=True)["members"][0]
     n, nc = {k: v.float() for k, v in mb["norm"].items()}, mb["n_cond"]
     nm = [str(x) for x in D["cond_names"]]

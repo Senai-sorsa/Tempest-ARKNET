@@ -4,7 +4,7 @@
 # 1. overlays (scripts/av20_overlay.py on the l3x overlays) if missing; 2. train configs/generator_av39.toml on NM/TX (as scripts/ap_l3.sh run());
 # 3. range calibration 2021-23; 4. NM/TX score 2024-25; 5. shape diag; 6. Denver fill-top zero-shot score with the NM/TX calibration (as ap_l3_fill.sh);
 # 7. verdict. Steps skip when their output exists. One GPU job at a time. Log: data/l3.log [AV39].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NT=data/train/pilot80_dpd_av20.npz DEN=data/train/denver_full_fill_dpd_av20.npz CFG=configs/generator_av39.toml

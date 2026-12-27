@@ -1,6 +1,6 @@
 #!/bin/bash
 # Autopilot IL-89: shear map with seven layer groups (fit on 6000 rows of 2021-23): ERA5 + balloon scoring, physics table, shear-by-layer table. Waits for ap_stack. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12 PYTHONPATH=.
 until grep -q "il88 done" data/ap_stack.log 2>/dev/null; do sleep 60; done

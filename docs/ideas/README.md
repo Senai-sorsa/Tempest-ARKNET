@@ -38,6 +38,20 @@ The main problems the plan works on, one per line, so every idea can name the pr
 
 `python scripts/ledger_report.py` checks both files (an idea naming an unknown issue fails) and writes §17: each issue with its ideas, their pairs and plan verdicts.
 
+## Killed ideas (`slop_graveyard.jsonl`)
+
+Ideas that must not come back under a new name, one per line. Add with `python scripts/queue/bridge.py kill-idea`, never by hand. The gates and kill codes are in `docs/plans/INNOVATION_PLAYBOOK.md` §4. A tested idea with an unfair test does not go here: it stays in `ideas.jsonl` with `reason: confounded`.
+
+| field | meaning |
+|---|---|
+| `id`, `title` | short unique slug, one line |
+| `code` | `KILL_GRAVEYARD`, `KILL_SLOP`, `KILL_POSTHOC_OR_BLOAT`, `KILL_MATH_OR_LEAK` or `KILL_UNTESTABLE` |
+| `kind` | `TRUE_DEAD_END` (failed or cannot work: hard ban), `HIDES_BACKUP` (covers a fault; plan row mr.77), `SUPERSEDED` (a better form is live), `KILLED_ON_PAPER` (stopped by the critic) |
+| `evidence` | `repo` (own runs), `handoff` (tests of an outside kit, not repeated here), `paper` (argued, not run) |
+| `reason`, `salvage` | why it died; the small part worth keeping |
+| `reopen_if` | what has to change before it may come back |
+| `source`, `date` | where it came from, when it was logged |
+
 ## Taking in an outside answer (Gemini)
 
 `python scripts/ideas_intake.py ANSWER.json` (or a markdown table) is a dry run: it refuses ideas with no issue id or an unknown one, holds duplicates (same lever, or a title or mechanism that reads like an idea in this list or in `V3_CLOSED_IDEAS.md`), and prints draft plan rows with the pass rule and seed rule for the plan's session section. Add `--apply` to append the new ideas as `open`, `source: gemini`, `sources: ["gemini:<file>"]`. A held duplicate is not lost: if it is really a new dose or variant, add it to the old idea's `next_variant` by hand.

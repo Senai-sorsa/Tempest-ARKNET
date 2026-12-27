@@ -4,7 +4,7 @@ rule written in the plan row before this ran:
   300-600 km (tool, its other seed and every variant on the same cases); chosen = among variants passing (b) and (c)
   in both bands, the lowest (b) mean at 100-300 km; if none passes, the one with the fewest failed items, then the
   lowest mean. Writes OUT.json with the choice; the 2022-23 judge then runs with --law on the chosen folder.
-usage: v3_s1199v2_screen.py OUT [--cases 300] [--smoke]
+usage: v3_s1199v2_screen.py OUT [--cases 300] [--smoke] [--root DIR --vars a,b] (opt-in, s1.199 v3; default v2 folders)
 """
 import argparse
 import glob
@@ -81,7 +81,15 @@ def run(D, cases, laws):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out"); ap.add_argument("--cases", type=int, default=300); ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--root", default=None); ap.add_argument("--vars", default=None)
     a = ap.parse_args()
+    global ROOT, VARS
+    if a.root:
+        ROOT = a.root
+    if a.vars:
+        VARS = tuple(a.vars.split(","))
+    if os.path.exists(a.out):
+        sys.exit(f"{a.out} exists; use a new tag")
     if a.smoke:
         a.cases = 6
     for v in VARS:

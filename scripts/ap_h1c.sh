@@ -1,6 +1,6 @@
 #!/bin/bash
 # Loop 2 H1b headline check: stack A + damped PIT + RH-profile seasonal above 1 km, ERA5 CRPS skill vs stack A. CPU only. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export PYTHONPATH=. CUDA_VISIBLE_DEVICES=-1
 B=models/generator_80_p2f

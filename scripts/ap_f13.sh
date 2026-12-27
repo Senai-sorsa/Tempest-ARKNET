@@ -1,6 +1,6 @@
 #!/bin/bash
 # F-13: score p2f with ridge-forecast drivers (lead 6 months) in the 'unknown' set; compare unknown-driver skill with the analog draw. Waits for IL-92. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until grep -q "il92 done" data/ap_il92.log 2>/dev/null; do sleep 60; done

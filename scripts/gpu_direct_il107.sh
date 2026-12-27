@@ -1,7 +1,7 @@
 #!/bin/bash
 # IL-107 (2026-11-10): tail-weighted baseline for the installed NM/TX stack (l3_c4w + calibration + shuffle c8 + shear map + lapse map), DAY 21-level truth and NIGHT, seed 0, `score --tail`
 # (threshold-weighted CRPS above the climatological 99th percentile + exceedance rates of the wind speed at 10 / 100 / 300 m / 1 / 3 km and the 10 m - 1 km shear). Waits for the G3 test run.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [IL107] $*" >> data/l3.log; }

@@ -1,0 +1,8 @@
+# V3 dr.44 dr44_tiepair_s101: b5_mr33_siteT10_lw3 plus a departure whose wind steps follow the row's own stability, plus a layer pair score of T step with wind step size (no donor swap: dr.42 is closed, 0xf2)
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S). One part alone: set the other key to 0.
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+layer_weight = 0.3
+depart_retie = 0.25
+tie_pair_weight = 0.3
+seed = 101

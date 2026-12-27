@@ -1,6 +1,6 @@
 #!/bin/bash
 # Autopilot IL-91: shuffle + shear map fitted on the WHOLE shear distribution (not only above the median), on p2f. Waits for the F-7 chain (GPU). Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12 PYTHONPATH=.
 until grep -q "f7 done" data/ap_f7.log 2>/dev/null; do sleep 60; done

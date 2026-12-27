@@ -1,6 +1,6 @@
 #!/bin/bash
 # Members ablation: E12 with its first k members (no retrain); range map refitted per k as E12's was.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 1
 export OMP_NUM_THREADS=12 PYTHONPATH=.
 PY=.venv/Scripts/python
 D=data/train/pilot80_smix.npz

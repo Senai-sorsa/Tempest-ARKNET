@@ -144,12 +144,15 @@ def storm_feature(p, q):
     return np.log(np.clip(_size(p[0], (q ** 2).mean(0)), 0.1, 10.0))
 
 
-def update_s1200(x, m0, y, age_h: float, lat: float, M: dict, arm: str = "storm"):
-    """-> (n, 3, 44) updated u, v, T. arm "storm" (served), "pattern" or "uniform" (o1 arms, for the judge)."""
+def update_s1200(x, m0, y, age_h: float, lat: float, M: dict, arm: str = "storm", carry=None, fresh=None):
+    """-> (n, 3, 44) updated u, v, T. arm "storm" (served), "pattern" or "uniform" (o1 arms, for the judge).
+    carry / fresh: opt-in (3, 44) factors on the carried balloon departure and on the storm arm's fresh part, per height
+    (s1.200 v3 near-ground variant, scripts/global/v3_s1200_fit_carry.py); None (default) = unchanged, bit for bit."""
     lag = min(LAGS, key=lambda l: abs(age_h - l))
     b = belt(M, lat)
     m1, mu, fr, q, p = pieces(x, m0, y, lag, b, M)
-    g = m1 + _back(mu, b, M)[0]
+    c = _back(mu, b, M)[0]
+    g = m1 + (c if carry is None else c * np.asarray(carry, float))
     if arm == "pattern":
         return g + _back(fr, b, M)
     if arm == "uniform":
@@ -157,7 +160,25 @@ def update_s1200(x, m0, y, age_h: float, lat: float, M: dict, arm: str = "storm"
         return g + uniform_shrink(fh, e) * e
     co = M["storm"][lag][b]
     sc = np.exp(0.5 * (co[:, 0] + co[:, 1:] @ storm_feature(p, q)))
-    return g + _back(fr * sc[GR], b, M)
+    f = _back(fr * sc[GR], b, M)
+    return g + (f if fresh is None else f * np.asarray(fresh, float))
+
+
+CARRY_EDGES_M = (1000.0, 5000.0)   # s1.200 v3: carry / fresh factors fitted for 0-1 and 1-5 km, 1 above
+
+
+def carry_factors(C: dict, lag: int, b: int, H=None):
+    """carry_coef.npz dict (ca_<lag>, fs_<lag>: (belts, 3, 2)) -> (carry, fresh) (3, 44) factors on H (1 above 5 km)."""
+    from tempest_weather import _core
+    H = np.asarray(_core.HEIGHTS if H is None else H, float)
+    lay = np.digitize(H, CARRY_EDGES_M, right=True)
+    out = []
+    for k in ("ca", "fs"):
+        f = np.ones((3, len(H)))
+        for L in range(2):
+            f[:, lay == L] = np.asarray(C[f"{k}_{lag}"], float)[b, :, L][:, None]
+        out.append(f)
+    return tuple(out)
 
 
 LAYER_EDGES_M = (1000.0, 5000.0, 12000.0)

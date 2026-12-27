@@ -1,7 +1,7 @@
 #!/bin/bash
 # IL-169 (2026-11-10): co-extreme ratio after each step of the shipped stack (scripts/g3b_coextreme_stages.py), seeds 0 and 1. Waits for [DENEXP] done (one GPU job, B27) and >= 10 GB free RAM.
 # Log: data/l3.log [IL169]; output docs/results/logs/il169_coextreme_stages.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [IL169] $*" >> data/l3.log; }

@@ -1,6 +1,6 @@
 #!/bin/bash
 # IL-16 (capped loop 6/6): the stack check. A = shuffle (2 degree templates) + refit shear map; B = A + seasonal widths for RH and surface. ERA5 (score + shape) and balloons (sonde: shear map and seasonal; the balloon scorer has no shuffle). Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export PYTHONPATH=.
 M=models/generator_80_p2f.pt; C=models/generator_80_p2f.calib2021.npz; D=data/train/pilot80_dpd.npz; B=models/generator_80_p2f; SM=$B.shearmap2021_cell8.npz; SE=$B.seasonal2021_rhsfc.npz; P=data/pilot/profiles80.zarr

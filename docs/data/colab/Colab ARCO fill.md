@@ -166,7 +166,7 @@ print(f"PART {PART}: {have} of {len(MINE)} months present,", "OK" if bad == 0 el
 
 1. Wait for `ALL DONE` and `52 of 52 months present, OK` in every portion.
 2. On each account, in Google Drive (web), right-click `tempest_fill` and choose **Download**. Your folder also holds the months the earlier run finished, so copy those too.
-3. Unzip the `.nc` files into `C:\Users\Senai\Tempest-ARKNET\data\raw\era5_cds\`, next to the `.grib` files. Do not overwrite anything there. If a month already has a `.grib`, the grib is used.
+3. Unzip the `.nc` files into `data\raw\era5_cds\`, next to the `.grib` files. Do not overwrite anything there. If a month already has a `.grib`, the grib is used.
 4. Tell Claude. The CDS downloader (`fetch_cds`) only looks for `.grib` files, so it keeps asking CDS for months from 1998 onward that ARCO will cover. Stop it once the ARCO portions are done (or restart it with `--last 1997`).
 
 **Disk:** `data/raw` is about 65 GB. All ARCO months together add about 10 GB; with the HRES and ENS pulls the total is about 85 GB, under the 100 GB cap.

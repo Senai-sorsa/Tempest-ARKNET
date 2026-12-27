@@ -1,0 +1,8 @@
+# V3 pc2_b1_dr20_nosplice_emafix_s300 (2026-12-25, PC2 brief 4): no teacher splice above 11 km, balloon u, v, T on every level up to the top of each sounding, no EMA start lag
+# Train on rebuild_balloon_ft_Tgrid_top_ee_tfs_tfd25_ple16_ix_tle2018.npz with --min-year 1991 --max-year 2018; scored raw on 2019-21 against mr16_s300 (rule S2).
+base = "configs/rebuild/dr40_ownTraw_s100.toml"
+seed = 300
+ft_anchor_zmin = 0.0      # no base-model splice
+ft_anchor_taper = 0.0
+fill_mask = true          # levels above the top of the sounding are not trained on
+ema_lag_steps = 500

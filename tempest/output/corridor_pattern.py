@@ -13,10 +13,14 @@ finished VP blend at the net heights.
 Copies of docs/ideas/upper_levels_2026-12-22/scripts_flight/n4_track.py (joint draw, pattern blend) with the
 distance law n1_law.npz (E, wt, belts, L, p) and, for launch hours, the time law m3_law.npz (tau, p) of s1.198,
 both copied unchanged to data/kit/v3/s1199 (same pattern basis E).
+
+s1.199 v3 opt-in: a law folder may hold opts.json {"share_uv": true}; then v takes u's member order at each anchor and
+height (each re-dealt member keeps its own tool u-v pair). Without opts.json nothing changes (bit for bit).
 """
 from __future__ import annotations
 
 import functools
+import json
 import os
 
 import numpy as np
@@ -32,8 +36,14 @@ def load(path: str) -> dict:
     t = np.load(os.path.join(path, "m3_law.npz"))
     if not np.array_equal(d["E"], t["E"]):
         raise ValueError("n1_law.npz and m3_law.npz must share one pattern basis E")
+    o = os.path.join(path, "opts.json")
+    share = False
+    if os.path.exists(o):
+        with open(o, encoding="utf-8") as f:
+            share = bool(json.load(f).get("share_uv", False))
     return dict(E=d["E"].astype(float), wt=d["wt"].astype(float), belts=d["belts"].astype(float),
-                L=d["L"].astype(float), p=d["p"].astype(float), tau=t["tau"].astype(float), q=t["p"].astype(float))
+                L=d["L"].astype(float), p=d["p"].astype(float), tau=t["tau"].astype(float), q=t["p"].astype(float),
+                share_uv=share)
 
 
 def belt(M: dict, lat: float) -> int:
@@ -64,7 +74,10 @@ def joint_order(X, W, D_km, dt_h, b: int, M: dict):
     Y = np.einsum("vkab,bmvk->amvk", root, amps(W, b, M))
     o = X.mean(1, keepdims=True) + np.einsum("amvk,vkh->amvh", Y, M["E"][b]) / M["wt"]
     rank = o.argsort(1, kind="stable").argsort(1, kind="stable")
-    return np.take_along_axis(X.argsort(1, kind="stable"), rank, 1)
+    idx = np.take_along_axis(X.argsort(1, kind="stable"), rank, 1)
+    if M.get("share_uv", False):
+        idx[:, :, 1] = idx[:, :, 0]     # v follows u's member order: each slot gets one tool member's u and v
+    return idx
 
 
 def halfway(Xa, Xb, w1: float, b: int, M: dict):

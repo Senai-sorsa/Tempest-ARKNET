@@ -1,7 +1,7 @@
 #!/bin/bash
 # L14 ENSF2 second training seed (CPU): HRES-only base and IFS-ensemble features, same rows (data/modeF_ens), --seed 1, same recipe as the F-V2 runs.
 # Compare models/modeF_ensbase_s1_eval.csv with models/modeF_ens_s1_eval.csv (mean CRPS by lead). Log: data/l3.log [ENSF2S1].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

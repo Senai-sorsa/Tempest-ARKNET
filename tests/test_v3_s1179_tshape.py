@@ -129,3 +129,15 @@ def test_served_steep_limit_only_raises_and_recomputes():
     assert out["p"] is p and out["u"] is cols["u"]
     flat = {c: v[:1] for c, v in cols.items()}
     assert api._t_steep_limit(flat, alt, 85_000.0) is flat     # nothing to raise: same dict back
+
+
+@pytest.mark.skipif(not (api.is_installed() and HAVE_BUNDLE), reason="Tempest assets or the F1a bundle not installed")
+def test_shape_replaces_the_curve_and_only_its_flag_is_named(tmp_path, monkeypatch):
+    from tests.test_v3_s1177_tcurve import _npz as curve
+    s, kw = api.LaunchSite("t", 43.9, 5.7, 650.0), dict(tz="UTC", n=4, seed=3, step_m=2000, top_m=90000, extension="balloon_msis_f1a")
+    monkeypatch.setattr(api, "UPPER_T_SHAPE", _npz(tmp_path)); api._upper_t_shape.cache_clear()
+    a = api.monte_carlo(s, "2022-07-01 00:00", **kw)
+    monkeypatch.setattr(api, "UPPER_T_CURVE", curve(tmp_path))
+    b = api.monte_carlo(s, "2022-07-01 00:00", **kw)
+    assert a.info["quality"] == b.info["quality"] and any("s1179" in q for q in b.info["quality"])
+    assert np.array_equal(np.asarray(a.values("temp")), np.asarray(b.values("temp")), equal_nan=True)

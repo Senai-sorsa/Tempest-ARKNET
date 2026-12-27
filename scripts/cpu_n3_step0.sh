@@ -2,7 +2,7 @@
 # N3 step 0 (New_Plan 10.4): does Mode F still gain from more real years? ENSF2 HRES-only recipe on data/modeF_ens, seed 0, trained on the last
 # 1 / 2 / 3 / 4 years before the fixed 2020 validation year (--fit-years; 4 = the shipped split 2016-20). Range map 2021, test 2022 as always.
 # Out: models/modeF_n3_fy{1..4}_eval.csv; with arg 1: seed 1, fit years 3 and 4 only -> models/modeF_n3_fy{3,4}_s1_eval.csv (the 3 -> 4 gain is near seed noise). Verdict: new_plan_kit/b5_n3_step0.py. Log: data/l3.log [N3S0].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

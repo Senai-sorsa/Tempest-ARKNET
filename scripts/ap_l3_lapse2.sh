@@ -1,7 +1,7 @@
 #!/bin/bash
 # L14d confirmation: the lapse map (models/l3_lapse.lapsemap2021.npz, fitted once) scored on DAY seeds 1 and 2 and NIGHT seed 0, each paired with the existing plain l21 stack of the same seed and data
 # (models/l3_s21l21_{s1,s2,night}). Verdict rows to data/l3_verdicts.txt. Waits for no other loop-3 queue, no GPU/build job, >= 6 GB RAM. Log: data/l3.log [LAPSE2].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz NI=data/train/pilot80_l21_night_dpd.npz B=models/l3_h_l21 CAL=models/l3_h_l21.calib2021.npz SM=models/l3_h_l21.shearmap2021_cell8.npz LM=models/l3_lapse.lapsemap2021.npz

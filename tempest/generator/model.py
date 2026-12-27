@@ -82,7 +82,8 @@ class Generator(nn.Module):
                  geo: dict | None = None, context_cols: list[int] | None = None, terrain_head: dict | None = None,
                  ctx_sep: bool = False, noise_t: dict | None = None, jump: dict | None = None, conv: dict | None = None,
                  nest: dict | None = None, anom: dict | None = None, lowrank: dict | None = None, obs_head: dict | None = None, ddm: dict | None = None,
-                 regime: dict | None = None):
+                 regime: dict | None = None, chart: dict | None = None, film_sa07: dict | None = None,
+                 ri_shear: dict | None = None, loc_head: dict | None = None, obs_tok: dict | None = None, noise_local: dict | None = None):
         """Loop-3 options, all off by default (= the adopted network, same parameters and outputs):
         geo = dict(cols=[lat, lon positions], mu=[..], sd=[..], L=10, siren=0): spherical harmonics of the real
           lat/lon (un-normalised with mu/sd) replace the two raw columns; siren > 0 passes them through a 2-layer
@@ -121,7 +122,11 @@ class Generator(nn.Module):
           profile differences after the head. Noise enters past the layer norms with an explicit level-to-level correlation.
         regime = dict(tau=4.0) (BR16, via model_kw_extra): a two-regime head. Each member gets a soft switch p = sigmoid(tau * gate(state)) and
           out += p * regime_out(state), so members can split into two profile shapes (surface inversion vs mixed layer) instead of
-          averaging them; gate and regime_out start at zero (p = 0.5, no effect), so the network starts as without it."""
+          averaging them; gate and regime_out start at zero (p = 0.5, no effect), so the network starts as without it.
+        chart = dict(cols, tm, ts, elev, ashl, nshear) (PC2, ashl.ThermoChart): the last step reads the T outputs as an ASH-L chart, corrects it
+          and closes it between the anchors, and / or scales the wind steps with the layer stability; starts as without it.
+        noise_local = dict(cols=[output columns]) (V3 dr.43): one more N(0, 1) number per listed output, out[j] += g_j * softplus(net(inputs))[j]. The size
+          sees the inputs only, never the member's own noise. noise_dim grows by len(cols); the trunk still reads the first ones only."""
         super().__init__()
         self.linear_cols = list(linear_cols or [])
         self.geo = dict(geo) if geo else None
@@ -182,6 +187,25 @@ class Generator(nn.Module):
             nn.init.zeros_(self.jump_net.bias)
             self.register_buffer("jump_z", torch.tensor(self.jump["height"], dtype=torch.float32))
             self.register_buffer("jump_inv_ts", torch.tensor(self.jump["inv_ts"], dtype=torch.float32))
+        if chart:
+            from tempest.generator.ashl import ThermoChart
+            self.chart = ThermoChart(width, chart)
+        else:
+            self.chart = None
+        self.film_sa07 = self.ri_shear = None
+        if film_sa07:                                    # V4 B6-01: both start at 0 and draw no random number
+            from tempest.generator.film_sa07 import HeteroFiLM1D
+            self.film_sa07 = HeteroFiLM1D(n_out, film_sa07)
+        if ri_shear:
+            from tempest.generator.film_sa07 import RiShear
+            self.ri_shear = RiShear(ri_shear)
+        self.loc_head = self.obs_tok = None
+        if loc_head:                                     # V4 B5-01: starts at 0 and draws no random number
+            from tempest.generator.loc_head import LocHead
+            self.loc_head = LocHead(n_cond, n_out, loc_head)
+        if obs_tok:                                      # V4 B3-01: train.py adds its output to the conditions
+            from tempest.generator.obs_tokens import ObsTokenEncoder
+            self.obs_tok = ObsTokenEncoder(n_cond, obs_tok)
         self.conv = dict(conv) if conv else None
         if self.conv:
             C, nv, nh, k = int(self.conv["C"]), int(self.conv["n_var"]), int(self.conv["n_h"]), int(self.conv["k"])
@@ -248,6 +272,16 @@ class Generator(nn.Module):
             self.slope = nn.Sequential(nn.Linear(n_cond if interactions else n_slope, 128), nn.SiLU(), nn.Linear(128, n_out * (len(self.linear_cols) + len(self.product_pairs))))
             nn.init.zeros_(self.slope[-1].weight)  # start with no effect; training adds what the data supports
             nn.init.zeros_(self.slope[-1].bias)
+        self.noise_local = dict(noise_local) if noise_local else None
+        if self.noise_local:
+            cols = [int(i) for i in self.noise_local["cols"]]
+            assert cols and len(set(cols)) == len(cols) and 0 <= min(cols) and max(cols) < n_out
+            with torch.random.fork_rng(devices=[]):      # every other weight and later draw stays as without it
+                self.nl_net = nn.Sequential(nn.Linear(n_cond, 64), nn.SiLU(), nn.Linear(64, len(cols)))
+            nn.init.zeros_(self.nl_net[-1].weight)
+            nn.init.constant_(self.nl_net[-1].bias, math.log(math.expm1(0.1)))   # size .1 at the start: at 0 the fair CRPS has no slope in the size
+            self.nl_ix = [cols.index(j) if j in cols else len(cols) for j in range(n_out)]   # per output its number, else the zero column put after them
+            self.noise_dim = noise_dim + len(cols)       # what callers must draw
 
     def _terrain(self, th_in):
         """Terrain head offset (B, n_out), normalised. Default: exp(-h/H) on each output (height differences decay, so the
@@ -266,6 +300,9 @@ class Generator(nn.Module):
         """cond (B, F) normalised -> m samples per row, (B, m, n_out) normalised. eps (B * m, noise_dim) overrides the Gaussian
         noise draw (L3-37 quasi-random sampling, sample.sobol_normal); None = the usual torch.randn. chi (B * m, dims) overrides
         the Student-t Chi2(nu) draw of noise_t models (G5 ONNX export: no random ops in the graph); None = drawn here."""
+        raw = cond
+        if self.loc_head is not None:
+            cond = self.loc_head.hide(cond)
         th_in = cond[:, self.th["cols"]] if self.th else None
         if self.th and self.th.get("head_only"):
             cond = cond * self.th_keep
@@ -287,6 +324,9 @@ class Generator(nn.Module):
             eps = torch.randn(*c.shape[:2], self.noise_dim, device=cond.device, dtype=cond.dtype)
         else:
             eps = eps.to(device=cond.device, dtype=cond.dtype).view(*c.shape[:2], self.noise_dim)
+        if self.noise_local:
+            n_nl = len(self.noise_local["cols"])
+            eps, e_nl = eps[..., :-n_nl], eps[..., -n_nl:]
         if self.noise_t:
             d, nu = int(self.noise_t["dims"]), float(self.noise_t["nu"])
             if chi is None:
@@ -320,6 +360,9 @@ class Generator(nn.Module):
         if self.noise_t and self.noise_t.get("head"):
             K = int(self.noise_t["head"])
             out = out + torch.einsum("bmk,bmkd->bmd", eps[..., :K], self.tail(hn).view(*hn.shape[:-1], K, -1))
+        if self.noise_local:   # dr.43
+            add = e_nl * nn.functional.softplus(self.nl_net(full)).unsqueeze(1)
+            out = out + nn.functional.pad(add, (0, 1))[..., self.nl_ix].to(out.dtype)      # not index_add: its ONNX graph keeps the batch size of the trace
         if self.regime:   # BR16: per-member switch between two profile shapes
             out = out + torch.sigmoid(float(self.regime.get("tau", 4.0)) * self.regime_gate(hn)) * self.regime_out(hn)
         if self.jump:
@@ -339,6 +382,14 @@ class Generator(nn.Module):
                 x = torch.cat([x, torch.stack([x[:, a] * x[:, b] for a, b in self.product_pairs], 1)], 1)
             s = self.slope(slope_in).view(cond.shape[0], x.shape[1], -1)              # shape[0], not len(): stays dynamic in an ONNX trace
             out = out + torch.einsum("bk,bkd->bd", x, s).unsqueeze(1)
+        if self.film_sa07 is not None:
+            out = self.film_sa07(out, full)
+        if self.chart is not None:
+            out = self.chart(out, hn, full)
+        if self.ri_shear is not None:
+            out = self.ri_shear(out, full)
+        if self.loc_head is not None:
+            out = out + self.loc_head(raw)[0][:, None]
         if self.anom:
             out = self._anom(full, out)
         if self.obs_head and obs is not None:   # RA77: obs (B, 2n + 1) normalised = [values (0 where unobserved), mask, age]; None = unconditioned

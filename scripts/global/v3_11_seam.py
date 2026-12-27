@@ -12,7 +12,7 @@ import v3_10_lowwind as L, earthgram_global as EG
 H = L.H
 print("H top:", H[-12:])
 B = "data/kit/rebuild/"; D = "data/kit/cmp/"
-for nm, args, yrs in (("B5", (B+"b5_gx22le_s100.npz", B+"b5_clim.npz", B+"b5_truth.npz", B+"b5_cases.csv"), (2019,2020,2021)),
+for nm, args, yrs in (("B5", (B+"b5_gx22le_s100.npz", B+"b5_clim_le2018.npz", B+"b5_truth.npz", B+"b5_cases.csv"), (2019,2020,2021)),
                       ("DEV", (D+"cmp_v2raw.npz", D+"cmp_clim.npz", D+"cmp_truth.npz", D+"cmp_cases.csv"), (2022,2023))):
     c, raw, C, y = L.load(*args, yrs); F = L.final(raw, C)
     for src, X in (("raw", raw), ("final", F), ("clim", C)):
@@ -27,8 +27,8 @@ for nm, args, yrs in (("B5", (B+"b5_gx22le_s100.npz", B+"b5_clim.npz", B+"b5_tru
             row.append(f"{H[j]/1000:.1f}:{b:+.2f}/{cv:.2f}/{np.mean(sd[ok,j]):.2f}")
         print(nm, src, " ".join(row))
 
-cb, rb, clb, yb = L.load(B+"b5_gx22le_s100.npz", B+"b5_clim.npz", B+"b5_truth.npz", B+"b5_cases.csv", (2019,2020,2021))
-cb, rb, clb, yb = L.load(B+"b5_gx22le_s100.npz", B+"b5_clim.npz", B+"b5_truth.npz", B+"b5_cases.csv", (2019,2020,2021))
+cb, rb, clb, yb = L.load(B+"b5_gx22le_s100.npz", B+"b5_clim_le2018.npz", B+"b5_truth.npz", B+"b5_cases.csv", (2019,2020,2021))
+cb, rb, clb, yb = L.load(B+"b5_gx22le_s100.npz", B+"b5_clim_le2018.npz", B+"b5_truth.npz", B+"b5_cases.csv", (2019,2020,2021))
 Fb = L.final(rb, clb)
 bias = np.nanmean(np.nanmean(Fb["T"], 1) - yb["T"], 0)
 c, raw, C, y = L.load(D+"cmp_v2raw.npz", D+"cmp_clim.npz", D+"cmp_truth.npz", D+"cmp_cases.csv", (2022,2023))

@@ -1,0 +1,10 @@
+# V3 stack_base (2026-12-25, sprint plan rows dr.14 and mr.84): what passed its own seed 0 rule, together, on mr33_lx6_lw3 (siteT10 bank, layer loss .3, cross loss .6).
+# Added: rtf12 (u, v departure above 12 km tied to the row's own ERA5, factor 1.3 on fine detail only), fitted again on the siteT10 rows.
+# Files: fit_depart_cond.py --bank data/train/depart_bank_le2018_siteT10.npz --year-max 2018 --tropics-first-year 2010 --wind-from 11000 13000 --fine-gain 1.3 10000 12000 1500.
+# Seed 0, against mr33_lx6_lw3. Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_le2018_siteT10_rw12f.npz"
+depart_cond = "data/train/depart_cond_w12f_le2018_siteT10.npz"
+depart_scale_zmax = { u = 10000.0, v = 10000.0, T = 16000.0 }
+layer_weight = 0.3
+layer_cross_weight = 0.6

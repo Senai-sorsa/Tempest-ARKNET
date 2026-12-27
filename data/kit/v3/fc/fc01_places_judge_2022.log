@@ -1,0 +1,59 @@
+202201 336.9 s, 21654 sample() calls so far, peak 0.85 GB
+202202 232.6 s, 36666 sample() calls so far, peak 0.87 GB
+202203 333.8 s, 58302 sample() calls so far, peak 0.88 GB
+202204 227.4 s, 72972 sample() calls so far, peak 0.88 GB
+202205 363.4 s, 95436 sample() calls so far, peak 0.90 GB
+202206 242.2 s, 110160 sample() calls so far, peak 0.92 GB
+202207 433.3 s, 136224 sample() calls so far, peak 1.00 GB
+202208 292.3 s, 153702 sample() calls so far, peak 1.01 GB
+202209 436.1 s, 179982 sample() calls so far, peak 1.03 GB
+202210 271.1 s, 196866 sample() calls so far, peak 1.04 GB
+202211 414.0 s, 222012 sample() calls so far, peak 1.05 GB
+202212 299.8 s, 239706 sample() calls so far, peak 1.08 GB
+d1-3 0-300 km u          pair-times   4618 dates  30 | vs one seed -22.9 [-24.27, -21.5] | vs separate -5.2 [-7.7, -2.93]
+d1-3 0-300 km v          pair-times   4618 dates  30 | vs one seed -22.1 [-23.51, -20.39] | vs separate -6.5 [-9.01, -3.87]
+d1-3 0-300 km T          pair-times   4673 dates  30 | vs one seed -21.0 [-23.55, -18.46] | vs separate -6.8 [-11.39, -2.76]
+d1-3 300-600 km u        pair-times  20884 dates  30 | vs one seed -22.8 [-23.51, -22.02] | vs separate -1.0 [-1.82, -0.19]
+d1-3 300-600 km v        pair-times  20883 dates  30 | vs one seed -22.2 [-23.05, -21.3] | vs separate -1.3 [-2.1, -0.45]
+d1-3 300-600 km T        pair-times  21042 dates  30 | vs one seed -20.7 [-21.98, -19.27] | vs separate -3.7 [-5.17, -2.36]
+d1-3 0-600 km u          pair-times  25502 dates  30 | vs one seed -22.8 [-23.54, -22.09] | vs separate -1.6 [-2.57, -0.74]
+d1-3 0-600 km v          pair-times  25501 dates  30 | vs one seed -22.2 [-22.98, -21.35] | vs separate -2.0 [-3.04, -1.09]
+d1-3 0-600 km T          pair-times  25715 dates  30 | vs one seed -20.8 [-22.0, -19.38] | vs separate -4.2 [-5.96, -2.63]
+d1-3 600-1000 km u       pair-times  41134 dates  30 | vs one seed -22.7 [-23.32, -21.99] | vs separate -0.3 [-0.85, 0.25]
+d1-3 600-1000 km v       pair-times  41129 dates  30 | vs one seed -21.9 [-22.63, -21.21] | vs separate -0.1 [-0.64, 0.38]
+d1-3 600-1000 km T       pair-times  41369 dates  30 | vs one seed -21.2 [-22.33, -19.95] | vs separate -1.2 [-1.73, -0.6]
+d1-3 1000-1500 km u      pair-times  68289 dates  30 | vs one seed -22.3 [-22.97, -21.63] | vs separate -0.1 [-0.6, 0.34]
+d1-3 1000-1500 km v      pair-times  68270 dates  30 | vs one seed -21.9 [-22.54, -21.24] | vs separate +0.0 [-0.42, 0.46]
+d1-3 1000-1500 km T      pair-times  68586 dates  30 | vs one seed -21.2 [-22.1, -20.01] | vs separate -0.4 [-0.81, 0.02]
+d4-6 0-300 km u          pair-times   4618 dates  30 | vs one seed -21.6 [-22.94, -20.15] | vs separate -11.2 [-15.15, -7.45]
+d4-6 0-300 km v          pair-times   4618 dates  30 | vs one seed -20.6 [-21.93, -19.04] | vs separate -15.2 [-19.41, -10.98]
+d4-6 0-300 km T          pair-times   4673 dates  30 | vs one seed -17.1 [-19.36, -14.72] | vs separate -19.5 [-25.35, -13.68]
+d4-6 300-600 km u        pair-times  20884 dates  30 | vs one seed -22.1 [-22.93, -21.13] | vs separate -1.9 [-3.07, -0.74]
+d4-6 300-600 km v        pair-times  20883 dates  30 | vs one seed -21.2 [-22.08, -20.3] | vs separate -3.0 [-4.36, -1.68]
+d4-6 300-600 km T        pair-times  21042 dates  30 | vs one seed -16.2 [-17.94, -14.04] | vs separate -9.0 [-11.03, -7.02]
+d4-6 0-600 km u          pair-times  25502 dates  30 | vs one seed -22.0 [-22.75, -21.24] | vs separate -3.2 [-4.68, -1.88]
+d4-6 0-600 km v          pair-times  25501 dates  30 | vs one seed -21.1 [-21.93, -20.24] | vs separate -4.7 [-6.27, -3.13]
+d4-6 0-600 km T          pair-times  25715 dates  30 | vs one seed -16.4 [-17.9, -14.29] | vs separate -10.7 [-12.98, -8.49]
+d4-6 600-1000 km u       pair-times  41134 dates  30 | vs one seed -22.1 [-22.77, -21.31] | vs separate +0.0 [-0.51, 0.65]
+d4-6 600-1000 km v       pair-times  41129 dates  30 | vs one seed -21.4 [-22.08, -20.51] | vs separate -0.4 [-1.02, 0.25]
+d4-6 600-1000 km T       pair-times  41369 dates  30 | vs one seed -16.5 [-17.82, -14.78] | vs separate -2.3 [-3.18, -1.52]
+d4-6 1000-1500 km u      pair-times  68289 dates  30 | vs one seed -21.9 [-22.56, -21.17] | vs separate +0.0 [-0.49, 0.46]
+d4-6 1000-1500 km v      pair-times  68270 dates  30 | vs one seed -21.1 [-21.76, -20.26] | vs separate -0.2 [-0.74, 0.3]
+d4-6 1000-1500 km T      pair-times  68586 dates  30 | vs one seed -16.7 [-17.87, -15.26] | vs separate -0.2 [-0.79, 0.41]
+d7-10 0-300 km u         pair-times   4618 dates  30 | vs one seed -21.7 [-22.55, -20.71] | vs separate -19.9 [-23.81, -16.19]
+d7-10 0-300 km v         pair-times   4618 dates  30 | vs one seed -20.7 [-21.72, -19.52] | vs separate -22.7 [-26.52, -18.78]
+d7-10 0-300 km T         pair-times   4673 dates  30 | vs one seed -17.8 [-19.41, -16.11] | vs separate -29.4 [-34.03, -23.81]
+d7-10 300-600 km u       pair-times  20884 dates  30 | vs one seed -22.6 [-23.03, -22.06] | vs separate -4.2 [-5.88, -2.84]
+d7-10 300-600 km v       pair-times  20883 dates  30 | vs one seed -21.4 [-21.98, -20.83] | vs separate -5.5 [-6.84, -4.05]
+d7-10 300-600 km T       pair-times  21042 dates  30 | vs one seed -17.9 [-19.01, -16.69] | vs separate -13.5 [-15.82, -11.33]
+d7-10 0-600 km u         pair-times  25502 dates  30 | vs one seed -22.4 [-22.91, -21.95] | vs separate -6.5 [-8.36, -4.71]
+d7-10 0-600 km v         pair-times  25501 dates  30 | vs one seed -21.3 [-21.89, -20.69] | vs separate -7.9 [-9.65, -6.31]
+d7-10 0-600 km T         pair-times  25715 dates  30 | vs one seed -17.9 [-18.84, -16.73] | vs separate -16.0 [-18.45, -13.76]
+d7-10 600-1000 km u      pair-times  41134 dates  30 | vs one seed -22.7 [-23.14, -22.3] | vs separate +0.3 [-0.31, 0.97]
+d7-10 600-1000 km v      pair-times  41129 dates  30 | vs one seed -21.7 [-22.22, -21.11] | vs separate +0.1 [-0.53, 0.75]
+d7-10 600-1000 km T      pair-times  41369 dates  30 | vs one seed -18.7 [-19.56, -17.78] | vs separate -3.4 [-4.39, -2.49]
+d7-10 1000-1500 km u     pair-times  68289 dates  30 | vs one seed -22.5 [-22.98, -22.02] | vs separate +0.5 [0.16, 0.78]
+d7-10 1000-1500 km v     pair-times  68270 dates  30 | vs one seed -21.4 [-22.02, -20.78] | vs separate +0.5 [0.19, 0.89]
+d7-10 1000-1500 km T     pair-times  68586 dates  30 | vs one seed -19.2 [-19.93, -18.37] | vs separate -0.5 [-0.88, -0.13]
+PASS: ['u', 'v', 'T'] meet the rule; one place alone bit for bit: True; first place of a list bit for bit: True
+wrote data/kit/v3/fc/fc01_places_judge_2022.json | peak 1.08 GB

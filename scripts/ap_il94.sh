@@ -1,6 +1,6 @@
 #!/bin/bash
 # IL-94: the tool's version of the shape stack (shuffle with templates pooled over grid points + the whole-distribution shear map) scored on ERA5 + shape diagnostics, vs p2f and vs the per-point-template stack (IL-91). Waits for IL-93. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until grep -q "il93 done" data/ap_il93.log 2>/dev/null; do sleep 60; done

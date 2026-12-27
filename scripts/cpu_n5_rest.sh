@@ -2,7 +2,7 @@
 # N5 full run, the 3 runs cpu_n5_full.sh did not finish (its shells stopped 2026-11-11 ~18:01): all_s1 (its .pt exists, so evaluation only),
 # bin_den_s1, all_den_s1. Same options as scripts/cpu_n5_full.sh (see its header); ends with "[N5F] done" so the N2 control starts.
 # Launch: nohup bash scripts/cpu_n5_rest.sh > /dev/null 2>&1 &     Verdict: new_plan_kit/b5_modeF_alllead.py.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

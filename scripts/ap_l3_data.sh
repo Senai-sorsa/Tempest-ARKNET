@@ -3,7 +3,7 @@
 # p2f config, trained on a thinned copy of the data (fewer years / points / hours), calibrated and scored on the FULL
 # data 2024-25 (so unseen points and hours count), compared with the full-data model. Starts after the loop-3 queue
 # (data/l3.log "queue done") so only one GPU job runs at a time. Every step skips when its output exists.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NT=data/train/pilot80_dpd.npz; DEN=data/train/denver_full_dpd.npz; VLOG=data/l3_verdicts.txt

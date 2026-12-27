@@ -1,7 +1,7 @@
 #!/bin/bash
 # F-20 + F-35 (+ the dataset half of F-24): rebuild the training set with the blended station correction and provenance sidecar, retrain the p2f configuration on it, judge on balloons (independent truth)
 # and on its own ERA5-type targets (different truth: the blend changes the targets, so ERA5 numbers are not comparable one to one with p2f). Build runs now (CPU/disk); training waits for the GPU chain. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/pilot80_dpdblend.npz

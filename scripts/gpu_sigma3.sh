@@ -5,7 +5,7 @@
 # Phase 1: GPU fits (--fit-only, low RAM) beside AV29, each started only with >= 12 GB free. Phase 2: evaluations (20-24 GB peak) after [AV29] done,
 # one at a time. Reference: the N5 binned models modeF_n5_bin{,_den}_s{0,1}; same rows. Verdict: new_plan_kit/b20_sigma_stage3.py.
 # Launch: nohup bash scripts/gpu_sigma3.sh &  Log: data/l3.log [SIG3]; per-run logs data/sig3_<name>{,_eval}.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

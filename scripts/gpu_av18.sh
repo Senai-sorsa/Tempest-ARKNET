@@ -3,7 +3,7 @@
 # (scripts/phase2_variant.sh, FEAT=base DS=pilot80_dpd; every stage skips when its output exists, so a relaunch resumes), then the verdict
 # new_plan_kit/b57_av18_shear_tail_seeds.py (rule in its header). One GPU job at a time: phase2_variant waits while a train / calibrate / score runs.
 # Log: data/l3.log [AV18]; stage log data/phase2.log [p2g_sN].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [AV18] $*" >> data/l3.log; }

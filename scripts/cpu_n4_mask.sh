@@ -1,7 +1,7 @@
 #!/bin/bash
 # N4 (New_Plan 10.4): ENSF2 recipe (cpu_ensf2_seed1.sh) + --ens-mask 0.3 (ensemble inputs zeroed on 30 % of training rows, plus a present bit). Each network is evaluated twice:
 # with the feed (models/modeF_ensmask*_eval.csv) and without it (--ens-absent -> *_noens_eval.csv). Both boxes, seeds 0 and 1. Verdict: new_plan_kit/b5_modeF_mask.py. Log: data/l3.log [N4].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

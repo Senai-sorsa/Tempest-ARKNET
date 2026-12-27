@@ -98,7 +98,13 @@ def main(argv=None):
                     "instead of the grid orography, so elev_site - elev_grid is the true station offset; default unchanged")
     ap.add_argument("--agl-frame", action="store_true", help="AUD-E2, opt-in: move balloon heights (above the IGRA station) to heights above "
                     "the grid orography before the departure, using the IGRA station elevation; default unchanged")
+    ap.add_argument("--wind-qc", action="store_true", help="wind_qc.py, opt-in: soundings whose 10 m wind (> 60 m/s) the levels at 50-200 m do not support "
+                    "lose u and v at 10-200 m; default unchanged")
+    ap.add_argument("--wind-gap-fill", default=None, help="wind_gap_fill.py, opt-in (iss.54): file of balloon_wind_gaps.py; u and v at 100-300 m that were only a "
+                    "straight line between two reported winds get the bend of ERA5; default unchanged")
     a = ap.parse_args(argv)
+    if a.wind_gap_fill and a.agl_frame:
+        raise SystemExit("--wind-gap-fill works in the balloon's own frame; not together with --agl-frame")
     if a.last_year > 2021:
         raise SystemExit("T59a fine-tune data stops at 2021 (2022-23 = generator DEV)")
     if os.path.exists(a.out):
@@ -138,6 +144,12 @@ def main(argv=None):
     cap = max_h_per_var(a.max_h_var, a.max_h)
     month = pr["time"].astype("datetime64[M]").astype(str)
     parts = []
+    if a.wind_qc:
+        import wind_qc
+        n_bad = 0
+    if a.wind_gap_fill:
+        import wind_gap_fill
+        gaps, n_fill = wind_gap_fill.load(a.wind_gap_fill, pr["point"], pr["time"]), 0
     for name in sorted(set(month[keep])):
         sel = np.flatnonzero(keep & (month == name))
         m = gs.month(name, a.store)
@@ -149,8 +161,16 @@ def main(argv=None):
         era = {k: v[day, inv] for k, v in prof.items()}
         mix = dict(era)
         obs = pr["obs"][sel]
+        if a.wind_qc:                                # 10-200 m, not only 10 m: those levels are interpolated from the faulty report, and blend() would carry 50 m down to 10 m
+            iu, iv, h_ = PROFILE.index("u"), PROFILE.index("v"), np.asarray(HEIGHTS, float)[:pr["obs"].shape[2]]
+            bad = wind_qc.flag(obs[:, iu], obs[:, iv], h_); obs = obs.copy(); n_bad += int(bad.sum())
+            for q in (iu, iv):
+                obs[np.ix_(bad, [q], h_ <= wind_qc.HI)] = np.nan
         for v in a.vars.split(","):
             o = obs[:, PROFILE.index(v)].astype(np.float64)
+            if a.wind_gap_fill and v in ("u", "v"):
+                o, k = wind_gap_fill.fill(o, era[v], *(gaps[q][sel] for q in ("lo", "hi", "gap")), HEIGHTS, gaps["heights"])
+                n_fill += k
             if z_st is not None:
                 o = to_grid_agl(o, z_st[p_all] - st_all["oro_m"][p_all])
             o[np.abs(o - era[v]) > MAX_DEP[v]] = np.nan
@@ -177,6 +197,10 @@ def main(argv=None):
                           row_group=kop[p_all]))
         if name.endswith("-12"):
             print(f"{name}: {sum(len(q['year']) for q in parts):,} rows", flush=True)
+    if a.wind_qc:
+        print(f"wind filter: {n_bad} soundings without their wind at 10-200 m", flush=True)
+    if a.wind_gap_fill:
+        print(f"wind gaps: {n_fill:,} u and v values at 100-300 m got the bend of ERA5", flush=True)
     out = {k: np.concatenate([q[k] for q in parts]) for k in parts[0]}
     if vort:
         from tempest.ingest.vortex import TABLES, lookup
@@ -208,7 +232,8 @@ def main(argv=None):
                  rh_target=np.array("dpd"), held_igra=np.array([], np.int32), group_kind=base["group_kind"],
                  correction=np.array(f"T59: ERA5 + balloon {a.vars} departure (height-interpolated, max_h {a.max_h}{', per var ' + a.max_h_var if a.max_h_var else ''}), IGRA soundings at training points"
                                      + (", elev_site = IGRA station elevation (H1b)" if site is not None else "")
-                                     + (", balloon heights moved to the grid-orography frame (AUD-E2)" if z_st is not None else "")))
+                                     + (", balloon heights moved to the grid-orography frame (AUD-E2)" if z_st is not None else "")
+                                     + (", wind gaps at 100-300 m filled with the bend of ERA5 (iss.54)" if a.wind_gap_fill else "")))
     print(f"wrote {a.out}: {ok.sum():,} rows, {len(names)} inputs", flush=True)
 
 

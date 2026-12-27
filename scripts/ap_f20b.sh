@@ -1,6 +1,6 @@
 #!/bin/bash
 # F-20 redo: the first p2fblend run trained on the ordinary dataset (the blended build wrote x.npz.part.npz and the rename missed it). The blended dataset is now in place; retrain and judge on balloons. Runs at the end of the GPU queue. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until [ -f data/ap_il97.log ] && grep -q "il97 done" data/ap_il97.log; do sleep 60; done

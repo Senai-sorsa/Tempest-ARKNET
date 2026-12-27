@@ -1,7 +1,7 @@
 #!/bin/bash
 # Autopilot IL-58: shear-space quantile map on p2f (fit on 2021-23, ERA5 targets), scored on ERA5 and balloons 2024-25, plus the physics shear table.
 # Waits for the shear training group. Log data/ap_il58.log, verdict in data/ap_shear_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 until grep -q "shear training group done" data/ap_shear.log 2>/dev/null; do sleep 60; done

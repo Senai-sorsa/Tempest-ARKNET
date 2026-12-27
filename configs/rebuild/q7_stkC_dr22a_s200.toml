@@ -1,0 +1,16 @@
+# V3 mr.37 q7_stkC_dr22a_s200 (2026-12-24, sprint plan 2.12.10): mr16_s200 with steps, lr, step_weight, depart_var_scale, ft_anchor_fade, depart_station_demean, depart_col_trim, layer_weight, layer_vars
+# Bank cleaned by true site (v3_site_banks.py, 2026-12-24): the demean key alone takes a latitude for a station.
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 200
+init = "models/rebuild/mr16_base.pt"
+depart_bank = "data/train/depart_bank_le2018_siteT.npz"
+steps = 6000
+lr = 0.0001
+step_weight = 1.0
+depart_var_scale = { T = 1.4 }
+ft_anchor_fade = { T = 3000.0 }
+depart_station_demean = ["T"]
+depart_col_trim = 0.99
+layer_weight = 0.15
+layer_vars = ["T"]

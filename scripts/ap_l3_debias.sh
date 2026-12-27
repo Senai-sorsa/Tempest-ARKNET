@@ -4,7 +4,7 @@
 # L3-34: per point x month x 4-hour-bin mean error of p2f + range map, fitted on 2021-23 (tempest.scoring.debias), subtracted.
 # L3-35: cell_keys assumed 29 longitudes (NM/TX); Denver is 9 x 9, so its c8 blocks were mixed strips. Rescored under a model
 # copy (l3_p2fden_fx) so the old L3-33 files stay. Waits for the L3-30 runner, then for an idle GPU and >= 9 GB free RAM.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DEN=data/train/denver_full_fill_dpd.npz B=models/generator_80_p2f

@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 E3c (2026-12-17, 0qo): seed twin + variants of the passing e3_lr8v03 line (lowrank_k 16, vario 0.5); one GPU train at a time; score vs e0_mini with e3_lr8v03.
 L=data/kit/v3/e0/chain_e3c.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=8 nice .venv/Scripts/python -W ignore"

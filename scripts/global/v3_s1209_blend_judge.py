@@ -120,11 +120,11 @@ def judge(r, H, c, y, Bk, cf, Wt, Pb_all, Pa_all, air, smoke, log):
     return res
 
 
-def main(pref, smoke=False):
+def main(pref, smoke=False, wpath=None):
     import earthgram_global as EG
     from tempest.output import member_snap as MS, inversion_stretch as IS, site_blend as SB
     js = pref + ".json"; assert not os.path.exists(js), f"{js} exists (never overwrite)"
-    H = np.asarray(EG.heights(), float); cf = IS.load(); Wt = SB.load()
+    H = np.asarray(EG.heights(), float); cf = IS.load(); wpath = wpath or SB.WEIGHTS; Wt = SB.load(wpath)
     c = pd.read_csv(R + "dev_cases.csv"); t = np.load(R + "dev_truth.npz"); assert list(t["case"]) == c.case.astype(str).tolist()
     y = {v: t[v] for v in "uvT"}; Bk = MS.load_bank(); lines = []
 
@@ -136,7 +136,7 @@ def main(pref, smoke=False):
     m = d[["case"]].merge(p, on="case", how="left"); assert m.case.tolist() == d.case.tolist()
     air = {v: m[v].to_numpy(float) for v in "uvT"}; air["speed"] = np.hypot(air["u"], air["v"]); air["site"] = m.asos.fillna("").to_numpy(str)
     Pa = SB.airport_past(air["site"], d.time_utc, LAST, M)
-    log(f"weights {SB.WEIGHTS}; past up to {LAST}; balloon and airport pasts {time.time() - t0:.0f} s")
+    log(f"weights {wpath}; past up to {LAST}; balloon and airport pasts {time.time() - t0:.0f} s")
     res = {r: judge(r, H, c, y, Bk, cf, Wt, Pb, Pa, air, smoke, log) for r in "abc"}
     v = dict(id="s1.209", verdict="PASS" if all(x["ok"] for x in res.values()) else "FAIL", smoke=smoke,
              seeds={r: {k: x[k] for k in ("R1", "R2", "R3", "R4", "R5", "R6", "coverage")} | {"speed10": x["crps"]["speed"][0], "T10": x["crps"]["T"][0]} for r, x in res.items()})
@@ -147,7 +147,10 @@ def main(pref, smoke=False):
 
 
 if __name__ == "__main__":
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    av = sys.argv[1:]; wp = None
+    if "--weights" in av:   # V3 s1.209 variants (12-23): another weights json, e.g. data/kit/v3/s1209/weights_v1.json
+        i = av.index("--weights"); wp = av[i + 1]; av = av[:i] + av[i + 2:]
+    a = [x for x in av if not x.startswith("--")]
     if len(a) != 1:
         raise SystemExit(__doc__)
-    main(a[0], "--smoke" in sys.argv)
+    main(a[0], "--smoke" in av, wp)

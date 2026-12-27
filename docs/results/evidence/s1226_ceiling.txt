@@ -1,0 +1,6 @@
+{'tropics': 15, 'polar': 15, 'middle': 15, 'desert': 15} 2400
+desert summer  n 300 table 633 | bias med +197 | best factor in sample 1.05 -> 633 | station's own other balloons 605 | factor fit<=2018 1.02: 2019-21 n 64 677 -> 670
+desert all     n 600 table 498 | bias med -13 | best factor in sample 1.00 -> 498 | station's own other balloons 602 | factor fit<=2018 1.00: 2019-21 n 110 595 -> 595
+tropics all    n 600 table 199 | bias med -93 | best factor in sample 0.99 -> 195 | station's own other balloons 203 | factor fit<=2018 1.00: 2019-21 n 155 213 -> 213
+middle all     n 600 table 370 | bias med -56 | best factor in sample 1.05 -> 365 | station's own other balloons 413 | factor fit<=2018 0.99: 2019-21 n 183 411 -> 421
+polar all      n 600 table 249 | bias med +89 | best factor in sample 0.74 -> 195 | station's own other balloons 267 | factor fit<=2018 0.59: 2019-21 n 155 177 -> 171

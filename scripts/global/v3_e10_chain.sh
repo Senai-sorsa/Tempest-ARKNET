@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 E10 (0pw): w side head re-fit on the V3 build (cond_phys = V2 design, cond = features only), CPU, then DEV eval with e0_mini members.
 L=data/kit/v3/e10/chain_e10.log
 P="CUDA_VISIBLE_DEVICES=-1 PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=4 nice .venv/Scripts/python -W ignore"

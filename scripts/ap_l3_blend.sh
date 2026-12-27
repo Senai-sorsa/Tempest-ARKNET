@@ -1,7 +1,7 @@
 #!/bin/bash
 # L14c / IL-161: blended-rank shuffle. The l21 stack (calibration + own shear map + shuffle c8) scored with --shuffle-w 0.5 and 0.75 (template ranks x w + the network's own order x (1 - w)), DAY seed 0, --mc,
 # compared with the plain shuffle (w = 1: models/l3_s21l21_s0): headline rules and the physics rows. Model copies carry the run names. Waits for no other loop-3 queue, no GPU/build job and >= 6 GB free RAM.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz B=models/l3_h_l21 CAL=models/l3_h_l21.calib2021.npz SM=models/l3_h_l21.shearmap2021_cell8.npz BASE=models/l3_s21l21_s0_cal2021_smap_shufc8

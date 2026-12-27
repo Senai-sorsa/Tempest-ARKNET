@@ -4,7 +4,7 @@
 # 1. train configs/generator_av41.toml on NM/TX (as scripts/ap_l3.sh run()); 2. range calibration 2021-23; 3. NM/TX score 2024-25; 4. shape diag;
 # 5. Denver: refit the climatology table on Denver rows <= 2020 (scripts/av21_table.py), fill-top zero-shot score with the NM/TX calibration (as ap_l3_fill.sh);
 # 6. verdict. Steps skip when their output exists. Waits for the AV39 runner (matched by its own command line only). One GPU job at a time. Log: data/l3.log [AV41].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NT=data/train/pilot80_dpd.npz DEN=data/train/denver_full_fill_dpd.npz CFG=configs/generator_av41.toml

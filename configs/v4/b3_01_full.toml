@@ -1,0 +1,14 @@
+# V4 B3-01 full: mr16 + all four kinds of observation tokens
+# Train on the balloon set named in the job row (tle2018) with --min-year 1991 --max-year 2018 and --seed 101, then 202 / 303 if seed 1 passes; scored raw on 2019-21 (rule S2).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 101
+init = "models/rebuild/mr16_base.pt"
+depart_bank = "data/train/depart_bank_le2018.npz"
+obs_tokens = "data/kit/v4/obs_tokens_full_le2018.npz"   # scripts/global/build_obs_token_store.py; training only, a raw sample has no tokens
+obs_modalities = ["igra2", "gnss_ro", "limb_akm", "synop"]
+obs_drop = 0.5
+obs_max_tok = 48
+dequant_igra = 0.05       # K, m/s
+no_splice = true          # no anchor, no taper; needs the dataset without the 1 km sonde-T cap
+decoupled_sobolev_lambda = 1.0
+sh_proj_weight_decay_in_adamw = 0.0

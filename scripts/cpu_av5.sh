@@ -1,7 +1,7 @@
 #!/bin/bash
 # AV5 (New_Plan 13): third training seed (2) of the N2 arms, both boxes: own model, world network, world + 300 fine-tune steps, own + 300 control.
 # Same recipe and order as scripts/cpu_n2_full.sh + scripts/cpu_n2_control.sh. Verdict: new_plan_kit/b16_av5_third_seed.py. Log: data/l3.log [AV5].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

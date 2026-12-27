@@ -8,7 +8,7 @@
 #   UR2 kept      ur2_ftnest<tag>_s<S> if they exist (--no-place)
 # One evaluation at a time (14-17 GB). Outputs: <stem>_tf2324_{eval.csv,rows.npz}. Verdict: new_plan_kit/b37_ur15_third_period.py.
 # Launch: nohup bash scripts/cpu_ur15_eval.sh &   Log: data/l3.log [UR15]; per run data/ur15_<name>.log. A rerun keeps finished files.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

@@ -3,7 +3,7 @@
 # full s25 arm (train, maps, scores, shape, Denver) seeds 0 and 100 by scripts/s25_arm.sh. Rule: new_plan_kit/s25_judges.py av19s25 (written before the run).
 # Waits for step 2's runner to finish (no interleaving), GPU < 85 C before each seed. Finished steps are kept by s25_arm.sh.
 # Launch: nohup bash scripts/gpu_av19s25.sh > /dev/null 2>&1 &   Log: data/l3.log [AV19S25]
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [AV19S25] $*" >> data/l3.log; }
 gpu_c() { nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader 2>/dev/null | head -1 | tr -d '\r '; }

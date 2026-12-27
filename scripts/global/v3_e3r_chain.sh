@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 E3 restart (2026-12-16): e3_lr8v03 train was cut at 18:49 (no traceback); retrain it after the E5 chain frees the GPU, bench, score all E3 arms (new log tags).
 L=data/kit/v3/e0/chain_e3.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=8 nice .venv/Scripts/python -W ignore"

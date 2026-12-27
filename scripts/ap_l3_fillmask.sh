@@ -7,7 +7,7 @@
 # read the bands below the fill (0-12 km) and the coverage, not only the mean.
 # Starts when no loop-3 queue, GPU or build job runs and >= 6 GB RAM is free (was 9; lowered 13:25 Nov 7: available sits at 6-7 GB with 23 GB commit free, and Denver jobs ran at 6.5 GB before). Every step skips when its output exists.
 # Log: data/l3.log [L3-43]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/denver_full_fill_idx_dpd.npz VLOG=data/l3_verdicts.txt

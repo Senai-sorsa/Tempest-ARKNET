@@ -2,7 +2,7 @@
 # L12-adjacent validity item L17 / IL-76: calibration and early-stopping windows no longer overlap. p2f trained on <= 2018 with early stopping on 2019-2020 (configs/generator_il76.toml, --max-year 2020), calibrated on 2021-23 as before, scored day and night on the 21-level truth with --extras and compared with models/l3_h_l21. NOTE the base model sees less training data (<= 2018 instead of <= 2023): judge coverage and PIT, not skill alone.
 # calibrated the same way, scored on the DAY and NIGHT 21-level truth with --extras, and compared with the existing l3_h_l21 headlines (models/l3_h_l21_l21day_cal2021_headline.csv and ..._l21night_...).
 # Waits for no other loop-3 queue, no GPU/build job and >= 6 GB free RAM; every step skips when its output exists and is retried once. Log: data/l3.log [IL76]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 A21=data/train/pilot80_l21_all24_dpd.npz DA=data/train/pilot80_l21_day_dpd.npz NI=data/train/pilot80_l21_night_dpd.npz

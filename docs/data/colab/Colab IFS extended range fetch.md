@@ -281,7 +281,7 @@ Expected shapes: forecast files `(time, 41 leads, 8 levels, lat, lon)`, reforeca
 
 1. Wait for `ALL DONE` in every part, and for cell 4 to print `OK` with all files present.
 2. In Google Drive (web), right-click `tempest_wb2_ifs_extended` and choose **Download** (from each account if you used more than one). Include any `store_gaps_part*.txt`.
-3. Unzip into a **new** folder `C:\Users\Senai\Tempest-ARKNET\data\raw\wb2_ifs_extended\`, keeping the `pilot\fc`, `pilot\rf`, `denver\fc`, `denver\rf` subfolders.
+3. Unzip into a **new** folder `data\raw\wb2_ifs_extended\`, keeping the `pilot\fc`, `pilot\rf`, `denver\fc`, `denver\rf` subfolders.
 4. Tell Claude it is there.
 
 ## What the code side then needs (not part of the download)

@@ -66,7 +66,7 @@ ps -ef | grep run_bag_queue                              # still running?
 
 - All of these use the DP6 GEFS testbed (`scripts/global/dp6_gefs.py`): train 2016-17, val 2018, judge 2019, CPU only.
 - Baseline: `results/MF_global/dp6_G.pt`.
-- Judge: `judge_ab.py "" <tag>`. It sits in a session scratchpad, `C:/Users/Senai/AppData/Local/Temp/claude/s/414480365268/scratchpad/`; if that folder is gone, see the note at the end of this section.
+- Judge: `judge_ab.py "" <tag>`. It sits in a session scratchpad, `<HOME>/AppData/Local/Temp/claude/s/414480365268/scratchpad/`; if that folder is gone, see the note at the end of this section.
 - Judge logs: `data/kit/rebuild/judge_G<tag>.log`. The last line is the house-rule summary.
 - `q_rules.py house|ms1|c2|b4 ...` applies each pre-set rule and prints a `PASS/FAIL ...` line. The queue copies that line into the log.
 - **House rule:** at 8-10 d, >= 8/16 cells better with CI < 0; no lead x cell > 0.5 % worse with CI > 0; RH 12-18 km at 0-2 d <= +0.3 %.

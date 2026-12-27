@@ -1,0 +1,48 @@
+# V4 Stack B: stack_core + B3-01 (all four kinds); b1 = 1.0, b4 = 0.05, b5_abl_data = 0.08 (B5-01), b6 = 0.85, cfg = 1.0
+# Train on the balloon set named in the job row (tle2018) with --min-year 1991 --max-year 2018 and --seed 101, then 202 / 303 if seed 1 passes; scored raw on 2019-21 (rule S2).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 101
+init = "models/rebuild/v4_b2_01_base.pt"
+depart_bank = "data/train/depart_bank_le2018.npz"
+arch = "cno_unet_1d_haart"
+members = 1            # the sampler makes the spread; four nets of this size would not fit next to each other in 10 GiB
+batch = 1024
+val_rows = 8192        # a check costs 39 network calls per row and member
+noise_t_dims = 0       # the Student-t sits in the Haar bands of the noise
+film_sa07 = true       # the seven drivers act only here (they are hidden from the net)
+init_widen_lr = 1.0
+ft_anchor_zmin = 0.0   # no anchor: a denoiser trained on targets spliced from two sources would learn no link across the seam
+b101_weight = 1.0
+w_alpha0 = 1.0
+w_tf = 0.25
+w_gvs = 0.5
+w_csig = 0.25
+gvs_k = 16
+ashl = true
+ashl_clamp = 7.5
+chart_loss_weight = 0.05
+data_weight = 0.85
+ri_shear = true
+simformer_dropout = 0.1
+simformer_ramp = 1000
+obs_tokens = "data/kit/v4/obs_tokens_full_le2018.npz"   # scripts/global/build_obs_token_store.py; training only, a raw sample has no tokens
+obs_modalities = ["igra2", "gnss_ro", "limb_akm", "synop"]
+obs_drop = 0.5
+obs_max_tok = 48
+dequant_igra = 0.05       # K, m/s
+no_splice = true          # no anchor, no taper; needs the dataset without the 1 km sonde-T cap
+decoupled_sobolev_lambda = 1.0
+sh_proj_weight_decay_in_adamw = 0.0
+
+[s25]
+base_ch = 128
+sampler = "heun"
+sampler_steps = 20     # 39 network calls
+sigma_max = 341.565
+rho = -10.0
+nu = 3.75
+max_mult = 20.0
+cfg = 1.0              # locked: any other value is refused
+score_weight = 0.1     # ensemble score on 64 rows in 3 steps: the only path that trains the drivers
+score_rows = 64
+score_steps = 3

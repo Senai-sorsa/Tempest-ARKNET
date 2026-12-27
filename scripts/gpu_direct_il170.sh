@@ -5,7 +5,7 @@
 # calibrated model, DAY on denver_full_dpd (seed 0, as the plain headlines) and, for the all-hours model, NIGHT on denver_full_fill_night_dpd.
 # First: retry the Denver all-hours training seed 100 (a24den_c4w_s1 hit a transient CUDA out-of-memory at 01:18) and its paired day verdict.
 # Waits for the all-hours NM/TX export ([EXPA] done; it holds the 4.7 GB template file). One GPU job (B27). Log: data/l3.log [IL170]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [IL170] $*" >> data/l3.log; }

@@ -115,11 +115,11 @@ For the six hardest cells above: the levers and post families whose pairs improv
 | cell | levers / post steps that improved it |
 |---|---|
 | crps v 5-12 km | post:bl50 (3), post:(unrelated names) (1), `lr_warmup_frac` (1) |
-| crps v 1-5 km | `depart_bank` (2), `derived_weight` (2), `depart_scale` (2), `depart_var_scale` (2), `ft_anchor_fade` (2), `vario_fair` (1) |
-| tw spd>q90 12-18 km | `cross_corr_weight` (1), `cross_vars` (1), `cross_on_data` (1), `ssr_weight` (1), post:twA100b100 (1), post:twA50b0 (1) |
-| crps u 5-12 km | post:(unrelated names) (8), `ft_anchor_fade` (3), post:bl50 (2), `init_widen_lr` (1), `init_widen` (1), `rh_censor` (1) |
-| tw T<q10 1-5 km | `init_widen_lr` (4), `init_widen` (4), post:frf4a (2), `cross_corr_weight` (1), `cross_vars` (1), `cross_on_data` (1) |
-| tw T<q10 12-18 km | post:(unrelated names) (6), `depart_var_scale` (3), `step_weight` (2), `depart_var_zmin` (1), `depart_scale_zmin` (1), `linear_features` (1) |
+| crps v 1-5 km | `derived_weight` (2), `depart_bank` (2), `depart_scale` (2), `depart_var_scale` (2), `ft_anchor_fade` (2), `vario_fair` (1) |
+| tw spd>q90 12-18 km | `cross_on_data` (1), `ssr_weight` (1), `cross_vars` (1), `cross_corr_weight` (1), post:twA100b100 (1), post:twA50b0 (1) |
+| crps u 5-12 km | post:(unrelated names) (8), `ft_anchor_fade` (3), post:bl50 (2), `init_widen` (1), `init_widen_lr` (1), `rh_censor` (1) |
+| tw T<q10 1-5 km | `init_widen` (4), `init_widen_lr` (4), post:frf4a (2), `cross_on_data` (1), `ssr_weight` (1), `cross_vars` (1) |
+| tw T<q10 12-18 km | post:(unrelated names) (6), `depart_var_scale` (3), `step_weight` (2), `depart_scale_zmin` (1), `linear_features` (1), `depart_var_zmin` (1) |
 
 ## 4. Trade-offs: cell pairs that move in opposite directions
 
@@ -161,8 +161,8 @@ Correlation of the relative change over one-lever pairs (at least 30 shared). A 
 | `ssr_weight` | 10 | 0 | 1 | 0 | 9 | tw spd>q90 1-5 km (6), vario u (6), vario v (6) |
 | `cross_vars` | 9 | 0 | 0 | 0 | 9 | vario u (6), vario v (6), tw spd>q90 1-5 km (5) |
 | `depart_scale_smooth` | 9 | 4 | 2 | 3 | 0 | vario u (3), tw T<q10 5-12 km (3), crps u 12-18 km (1) |
-| `init_widen_lr` | 8 | 0 | 0 | 0 | 8 | crps u 0-1 km (7), crps u 1-5 km (6), bwind u low (5) |
 | `init_widen` | 8 | 0 | 0 | 0 | 8 | crps u 0-1 km (7), crps u 1-5 km (6), bwind u low (5) |
+| `init_widen_lr` | 8 | 0 | 0 | 0 | 8 | crps u 0-1 km (7), crps u 1-5 km (6), bwind u low (5) |
 | `depart_bank` | 6 | 0 | 0 | 0 | 6 | jetmax_5_16 (6), minT_5_18 (6), vario T (6) |
 | `depart_scale` | 6 | 0 | 0 | 0 | 6 | jetmax_5_16 (6), minT_5_18 (6), vario T (6) |
 | `lowrank_k` | 6 | 3 | 0 | 1 | 2 | vario v (4), vario u (3), tw T<q10 5-12 km (2) |
@@ -187,9 +187,9 @@ From 124 V3 configs (`configs/rebuild/gxs_*.toml`). Being in the recipe is not t
 
 `balance_groups`, `crps_alpha`, `depart_scale_anom`, `depart_scale_zmax`, `depart_stab_zmin`, `ft_anchor_pair`, `ft_anchor_vars`, `ignore_inputs`, `noise_t_dims`, `noise_t_head`, `val_block_frac`, `weight_decay`
 
-**In code, never set in a V3 config** (104): the `train.py` default has always been used. Some are V2-era switches.
+**In code, never set in a V3 config** (139): the `train.py` default has always been used. Some are V2-era switches.
 
-`amp` = true, `anom_blend` = 1.0, `anom_clim` = false, `anom_mean_only` = false, `anom_skip` = [], `arch` = "mlp", `bwind_weight` = 0.0, `context_film_sep` = false, `context_inputs` = [], `conv_attn` = 0, `conv_k` = 5, `conv_layers` = 3, `cross_low_weight` = 0.0, `cross_vario_weight` = 0.0, `ddm_p` = 0.0, `deep_sup_weight` = 0.0, `depart_by_shear` = false, `depart_col_trim` = 0.0, `depart_cond` = "", `depart_demean` = false, `depart_demean_zmin` = {}, `depart_flow_scale` = 0.0, `depart_lowmode_gain` = {}, `depart_scale_smooth_ramp` = [], `depart_skip_array` = null, `depart_stab_on_only` = false, `depart_station_demean` = [], `depart_var_zmax` = {}, `distill_data_weight` = 0.0, `distill_m` = 8, `distill_teacher` = null, `es_beta` = 1.0, `fill_mask` = false, `ft_anchor_frac` = 1.0, `ft_anchor_gain_draws` = 8, `geo_sh` = 0, `geo_siren` = 0, `geo_siren_w0` = 1.0, `holdout_fold` = null, `interactions` = false, `inv_tail_scale` = 10.0, `inv_tail_top` = 500.0, `jump_k` = 0, `jump_top` = 3000.0, `lat_band_weight` = null, `layer_vars` = ["T"], `layer_weight` = 0.0, `lowrank_inv_ts` = false, `lowrank_k` = 0, `lowrank_l` = 12, `mean_fair` = false, `mean_mse_weight` = 0.0, `mean_slope_band` = false, `mean_slope_clim` = false, `mean_slope_weight` = 0.0, `model_kw_extra` = null, `nest_widths` = null, `noise_t_clip` = 8.0, `obs_cond` = false, `obs_cond_p` = [0.25, 0.25, 0.25, 0.25], `obs_op` = false, `obs_op_sigma0` = 300.0, `obs_op_vars` = ["u", "v", "RH"], `obs_op_zmin` = 0.0, `obs_sigma_nominal_p` = 0.0, `obs_sigma_per_var` = false, `obs_sigma_range` = null, `pair_batch` = 1024, `pair_tau0` = 57.0, `pair_tau_lr` = 0.01, `pair_weight` = 0.0, `product_pairs` = null, `rh_loss_weight` = 0.0, `s25` = null, `shear_vec_es_weight` = 0.0, `sig_stride` = 1, `sig_weight` = 0.0, `spd_tail_q` = 0.9, `spd_tail_top_m` = 5000.0, `spd_tail_weight` = 0.0, `store_dtype` = "float16", `superadiabatic_on` = "member", `superadiabatic_weight` = 0.0, `superadiabatic_zmin` = 2000.0, `terrain_head_cumulative` = false, `terrain_head_flow` = false, `terrain_head_flow_state` = true, `terrain_head_inputs` = [], `terrain_head_only` = false, `terrain_head_true_site` = false, `train_rows` = 0, `trop_z_tau` = 1.0, `trop_z_weight` = 0.0, `twes_q` = 0.9, `twes_tau` = 0.1, `twes_top_m` = 18000.0, `twes_weight` = 0.0, `vario_eps` = 1e-08, `vario_fair` = false, `vario_floor_km` = 0.0, `vario_p` = 0.5, `vario_phys` = false, `vario_var_weight` = null, `vario_weight` = 0.0
+`amp` = true, `anom_blend` = 1.0, `anom_clim` = false, `anom_mean_only` = false, `anom_skip` = [], `arch` = "mlp", `ashl` = false, `ashl_clamp` = 15.0, `at_sm_crps_gw` = 0.0, `b101_csig_rows` = 1024, `b101_weight` = 0.0, `bwind_weight` = 0.0, `chart_dequant` = 0.05, `chart_loss_weight` = 0.0, `context_film_sep` = false, `context_inputs` = [], `conv_attn` = 0, `conv_k` = 5, `conv_layers` = 3, `cross_low_weight` = 0.0, `cross_vario_weight` = 0.0, `data_weight` = 1.0, `ddm_p` = 0.0, `deep_sup_weight` = 0.0, `depart_by_shear` = false, `depart_col_trim` = 0.0, `depart_cond` = "", `depart_demean` = false, `depart_demean_zmin` = {}, `depart_flow_scale` = 0.0, `depart_lowmode_gain` = {}, `depart_pick` = 0, `depart_pick_count` = "", `depart_scale_smooth_ramp` = [], `depart_skip_array` = null, `depart_stab_on_only` = false, `depart_station_demean` = [], `depart_var_zmax` = {}, `distill_data_weight` = 0.0, `distill_m` = 8, `distill_teacher` = null, `ema_lag_steps` = 0, `es_beta` = 1.0, `fill_mask` = false, `film_sa07` = false, `ft_anchor_frac` = 1.0, `ft_anchor_gain_draws` = 8, `geo_sh` = 0, `geo_siren` = 0, `geo_siren_w0` = 1.0, `ground_swap_array` = null, `gvs_k` = 16, `holdout_fold` = null, `interactions` = false, `inv_tail_scale` = 10.0, `inv_tail_top` = 500.0, `joint_es_weight` = 0.0, `joint_slice_weight` = 0.0, `joint_vs_weight` = 0.0, `jump_k` = 0, `jump_top` = 3000.0, `lat_band_weight` = null, `layer_cross_turn` = false, `layer_cross_weight` = 0.0, `layer_vars` = ["T"], `layer_weight` = 0.0, `lowrank_inv_ts` = false, `lowrank_k` = 0, `lowrank_l` = 12, `mean_fair` = false, `mean_mse_weight` = 0.0, `mean_slope_band` = false, `mean_slope_clim` = false, `mean_slope_weight` = 0.0, `model_kw_extra` = null, `nest_widths` = null, `noise_t_clip` = 8.0, `nshear` = false, `nshear_cap` = 9.0, `nshear_floor` = 0.2, `nshear_zmin` = 1000.0, `obs_cond` = false, `obs_cond_p` = [0.25, 0.25, 0.25, 0.25], `obs_op` = false, `obs_op_sigma0` = 300.0, `obs_op_vars` = ["u", "v", "RH"], `obs_op_zmin` = 0.0, `obs_sigma_nominal_p` = 0.0, `obs_sigma_per_var` = false, `obs_sigma_range` = null, `op_mask` = false, `pair_batch` = 1024, `pair_tau0` = 57.0, `pair_tau_lr` = 0.01, `pair_weight` = 0.0, `product_pairs` = null, `rh_loss_weight` = 0.0, `ri_shear` = false, `s25` = null, `shear_vec_es_weight` = 0.0, `sig_stride` = 1, `sig_weight` = 0.0, `simformer_dropout` = 0.0, `simformer_ramp` = 0, `site_effect` = 0, `site_effect_lr` = 0.01, `site_effect_sd` = 0.3, `spd_tail_q` = 0.9, `spd_tail_top_m` = 5000.0, `spd_tail_weight` = 0.0, `ss_link_weight` = 0.0, `store_dtype` = "float16", `superadiabatic_on` = "member", `superadiabatic_weight` = 0.0, `superadiabatic_zmin` = 2000.0, `terrain_head_cumulative` = false, `terrain_head_flow` = false, `terrain_head_flow_state` = true, `terrain_head_inputs` = [], `terrain_head_only` = false, `terrain_head_true_site` = false, `train_rows` = 0, `trop_z_tau` = 1.0, `trop_z_weight` = 0.0, `twes_q` = 0.9, `twes_tau` = 0.1, `twes_top_m` = 18000.0, `twes_weight` = 0.0, `vario_eps` = 1e-08, `vario_fair` = false, `vario_floor_km` = 0.0, `vario_p` = 0.5, `vario_phys` = false, `vario_var_weight` = null, `vario_weight` = 0.0, `w_alpha0` = 1.0, `w_csig` = 0.25, `w_gvs` = 0.5, `w_tf` = 0.25
 
 ## 7. Post steps by family
 
@@ -305,7 +305,7 @@ Pairs counted for an idea: one-lever pairs whose changed keys include one of its
 | `local-t-scale` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
 | `report-density` | open | 0 | 0 | 0 | 0 | 0 |  |
 | `depart-clean-t` | open | 6 | 1 | 1 | 4 | 0 | has pairs |
-| `paired-anchor` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `paired-anchor` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
 | `known-station-shrink` | open | 0 | 0 | 0 | 0 | 0 |  |
 | `stable-target-500m` | open | 5 | 0 | 3 | 2 | 0 | has pairs |
 | `base16-aloft` | open | 0 | 0 | 0 | 0 | 0 |  |
@@ -325,8 +325,205 @@ Pairs counted for an idea: one-lever pairs whose changed keys include one of its
 | `predictable-components` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
 | `balance-post-repair` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
 | `modef-station-offset` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `corridor-pattern-likeness` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `landing-density-descent` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.201` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.217-blend` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.206` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.214` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.207` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.208` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `s1.209` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.213` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `s1.209v1` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.212` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `s1.209v2` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.215` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.216` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `sl.04` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.199v2-screen` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sl.07` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `s1.199v2` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sl.02` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sl.01` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `sl.05` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sl.06` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sl.03` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sl.04v2` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sl.06v2` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sl.05v2` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `s1.200` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `fair-tail-thresholds` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `seed-mean-verdict` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `shadow-scorecard` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `shared-descent-test` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `low-level-tower-judge` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `gps-drift-judge` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sensor-error-cumulants` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rocketry-top-served` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `fine-ground-rows` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `openrocket-gust-column` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `gust-export-wiring` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `wind-law-below-50m` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `pad-height-wind` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `splice-t-then-pressure` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `bl-depth-cap` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `metar-station-table` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `crash-guards` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `joint-repair-switch` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `pole-vector-winds` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `tide-on-wind` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `f1a-v-weight` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `seasonal-harmonics-upper` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `humidity-above-18` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sector-roughness` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `keyed-random-numbers` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `prefix-stable-members` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `latent-memory-noise` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `spherical-latent-field` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `multi-day-launch-window` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `subgrid-wind-turning` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `trajectory-4d-wrapper` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `retire-departure-bank` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `native-level-mask` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `resolution-token` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `censored-launch-operator` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `collinear-fill-mask` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `signed-area-score` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `moving-knot-head` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `observable-scoring` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `scale-normalised-energy` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `vt-cross-variogram` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `joint-wind-shuffle` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `ri-polar-shear` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `factor-order-t-wind-rh` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `frame-averaged-context` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `noise-before-nonlinearity` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `smooth-matern-noise` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `dct-vertical-operator` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `phase-amplitude-warp` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescaled-kernel-scores` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `tail-calibration-penalty` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `patch-kernel-score` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `pinned-knot-projection` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `proximal-target-bridge` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `one-step-distillation` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `hourly-surface-training` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `height-resolved-teachers` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `night-regime-gate` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `double-well-night` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `straight-through-gate` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `split-daycycle-eof` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `blend-daily-mean-only` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `ekman-spinor-map` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `three-parameter-wind-law` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `column-solver-1d` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `site-random-effect` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sheltered-site-draw` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `place-identity-adversary` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `hour-weights` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `split-energy-score` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `flight-weighted-loss` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `tower-super-resolution` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `distance-aware-spread` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `place-embedding-inputs` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `analogue-residual-bridge` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `green-function-coupling` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `faded-bank-ends` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `qbo-gate-rescue` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `gated-strat-v2` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `radio-occultation-anchor` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `averaging-kernel-errors` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `linked-gravity-waves` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `density-78-90` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `kernel-conditioning` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `sparse-vertical-precision` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `vertical-kalman-fusion` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `pad-sensor-update` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `plain-monte-carlo-tail` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `flight-wind-kernel` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `worst-case-profile` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rail-aim-optimiser` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `launch-hazard-flags` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `launch-decision-tools` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `operator-training-step` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `one-site-offset-owner` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `hourly-ground-then-night` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `one-conditional-column` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `stateless-memory` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `fixed-subgrid-scale` | in-code | 0 | 0 | 0 | 0 | 0 |  |
+| `free-kill-test-first` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `one-launch-update` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `flight-kernel-judge` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-sl03-cover` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-s1194-v5` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-s1191-snap` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-ri-pairing` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-carry-corridor` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-s1204-mask` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-dr22a-gx23` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-rocket-tide` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-upper-near-misses` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-hi12-uv` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `rescue-e3-v10` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-low-weight` | open | 1 | 0 | 0 | 1 | 0 | has pairs |
+| `rescue-wind-vec` | open | 1 | 0 | 0 | 1 | 0 | has pairs |
+| `rescue-kb16` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `rescue-sideline-lines` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `month-slide-fallback` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `layer-cross-turning` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `lower-month-slide` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `true-int8-three-seed` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-site-conformal` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-conformal-impact` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-site-spread-inflation` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-particle-reweighting` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-driver-tilt` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-seam-variance` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-mbm-affine` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-night-after-sampling` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-s1209-site-blend` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `hide-old-model-reorder` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `baseline-through-2018` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `climatology-refit-pack` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `settings-doses` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `modern-true-site-departure-bank` | open | 10 | 1 | 1 | 2 | 6 | has pairs |
+| `tropical-qbo-branch-one-net` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `joint-wind-top-chain` | parked | 0 | 0 | 0 | 0 | 0 |  |
+| `depart-log-stability` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `same-balloon-t-rh` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `layer-cross-score` | adopted | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `low-ri-index` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `ft-no-date-key` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `member-lapse-shift` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `base-smooth-departure-factor` | closed | 37 | 14 | 2 | 9 | 12 |  |
+| `drivers-drawn-ladder` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `ashl-chart` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `layer-cross-t-rh` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `dyadic-per-member-rqmc` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `driver-law-blocked-cov` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `joint-profile-loss` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `film-ri-shear` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `cno-haar-student-t` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `v4-stack-core` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `v4-abl-head` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `ft-no-splice` | open | 17 | 2 | 0 | 4 | 11 | has pairs |
+| `ten-metre-base-weight` | open | 1 | 0 | 0 | 1 | 0 | has pairs |
+| `balloon-gap-era5-shape` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `balloon-gap-report-fill` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `gap-fill-100-300m` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `depart-by-flow-direction` | closed | 0 | 0 | 0 | 0 | 0 | no pairs |
+| `depart-ground-shift-by-direction` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `depart-pick-own-stability` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `depart-every-row` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `layer-white-slices` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `mr48-advected-sphere` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `depart-temp-tie-6-12km` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `corridor-chi-by-distance` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `tprime-theta-layers` | open | 0 | 0 | 0 | 0 | 0 |  |
+| `ft-wind-draw-at-need` | open | 0 | 0 | 0 | 0 | 0 |  |
 
-Status counts: adopted 6, closed 44, in-code 4, open 43, out-of-scope 5, parked 6. Open ideas aimed at the hard cells in §3b come first.
+Status counts: adopted 7, closed 65, in-code 15, open 193, out-of-scope 5, parked 20. Open ideas aimed at the hard cells in §3b come first.
 
 ### 8b. Ideas by mechanism family
 
@@ -334,21 +531,37 @@ A family with many closed ideas and nothing adopted is mined out; one with open 
 
 | family | adopted | in-code | open | parked | closed | out-of-scope |
 |---|---|---|---|---|---|---|
-| post | 2 | 0 | 11 | 0 | 9 | 0 |
-| training | 2 | 1 | 11 | 1 | 19 | 0 |
-| arch | 0 | 1 | 4 | 1 | 3 | 0 |
-| noise | 1 | 2 | 4 | 0 | 3 | 0 |
-| data | 0 | 0 | 3 | 1 | 4 | 0 |
+| training | 3 | 1 | 43 | 1 | 24 | 0 |
+| arch | 0 | 1 | 24 | 1 | 6 | 0 |
+| post | 2 | 0 | 21 | 1 | 9 | 0 |
+| calibration | 0 | 0 | 19 | 10 | 3 | 0 |
+| data | 0 | 0 | 18 | 1 | 7 | 0 |
+| noise | 1 | 5 | 14 | 2 | 4 | 0 |
+| other | 0 | 1 | 14 | 0 | 1 | 5 |
+| scoring | 0 | 1 | 12 | 0 | 0 | 0 |
+| recipe | 0 | 2 | 5 | 0 | 2 | 0 |
+| loss | 0 | 0 | 4 | 0 | 0 | 0 |
+| analysis | 0 | 0 | 3 | 0 | 2 | 0 |
 | feature | 0 | 0 | 3 | 1 | 0 | 0 |
-| scoring | 0 | 0 | 3 | 0 | 0 | 0 |
-| analysis | 0 | 0 | 2 | 0 | 1 | 0 |
-| calibration | 0 | 0 | 2 | 0 | 2 | 0 |
-| ensemble | 1 | 0 | 0 | 2 | 3 | 0 |
-| other | 0 | 0 | 0 | 0 | 0 | 5 |
+|  | 0 | 0 | 2 | 0 | 0 | 0 |
+| sampler | 0 | 0 | 2 | 0 | 2 | 0 |
+| selection | 0 | 0 | 2 | 0 | 0 | 0 |
+| method | 0 | 0 | 1 | 0 | 0 | 0 |
+| model-target | 0 | 0 | 1 | 0 | 0 | 0 |
+| observation-update | 0 | 0 | 1 | 0 | 0 | 0 |
+| output | 0 | 0 | 1 | 0 | 0 | 0 |
+| sampling | 0 | 0 | 1 | 0 | 0 | 0 |
+| stack | 0 | 0 | 1 | 0 | 0 | 0 |
+| tool | 0 | 1 | 1 | 0 | 0 | 0 |
+| architecture | 0 | 0 | 0 | 0 | 1 | 0 |
+| blend | 0 | 1 | 0 | 1 | 0 | 0 |
+| ensemble | 1 | 1 | 0 | 2 | 3 | 0 |
+| realism | 0 | 1 | 0 | 0 | 0 | 0 |
+| representation | 0 | 0 | 0 | 0 | 1 | 0 |
 
 ### 8c. Why ideas stopped, and the variant still owed
 
-`reason` tags of closed / parked ideas (`confounded` = the test did not isolate the idea, so it is not a clean negative): no_gain 21, noise_level 4, confounded 3, regression 3, deferred 3, unclear 2, stack_fail 2, blocked 2, no_shared_basin 1, not_capacity_limited 1, already_calibrated 1, spread_collapse 1, tail_regression 1, untested 1, overlap 1, signal real but too small; even same-day flow gives about 0.1 % 1, only the known T 0-1 and T 15.5-18 km signal 1, no gain over the control; teach it in the loss instead 1.
+`reason` tags of closed / parked ideas (`confounded` = the test did not isolate the idea, so it is not a clean negative): FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast 37, no_gain 21, FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light 20, FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy 20, FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light 19, HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light 9, FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-base 7, noise_level 4, FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-heavy 4, confounded 3, regression 3, deferred 3, FIXES a model weakness; Track B; GRACE_SCALE; GPU-base 3, unclear 2, stack_fail 2, blocked 2, FIXES the training target 2, no_shared_basin 1, not_capacity_limited 1, already_calibrated 1, spread_collapse 1, tail_regression 1, untested 1, overlap 1, tradeoff 1, signal real but too small; even same-day flow gives about 0.1 % 1, only the known T 0-1 and T 15.5-18 km signal 1, no gain over the control; teach it in the loss instead 1, near miss on landing and the u-v link 1, physics fix, opt-in 1, all rules met on two seeds 1, rulebook §2 blend rule: the s1.217 table hides the weakness; the fix is in the blend tables or the model 1, PASS: steep-layer sum 11.7 -> 2.7 on seeds a b c (2022-23), no score line worse by > .1 % 1, PASS: shear 1 km 12-18 km -13 % [-17, -8], nothing below 10 km moves; served option next 1, FAIL R5: near-ground link error .16 -> .12-.13 (need halved), single rise up to +.11 > .05; R1-R4 PASS 1, fault absent in 2022-23 1, one interaction rule (s1.207 R1 Ri) broken on one seed; the blend hides the 0-1 km model weakness 1, A4 tropical u cell and u balance seed 15; near-miss FAIL closes (QUEUE_AGENT_NOTES §5) 1, v0 broke the Ri cell via the 1000 m blend; dropping 1000 m and halving 750 m keeps all gains 1, tail percentiles worse on all three sources; near-miss FAIL closes (§5) 1, rule: v1 kept if both pass 1, near-ground weights from 2019-21 too weak on 2022-23 1, 2023 gain CI crosses 0; FAIL closes (§5) 1, spells right, per-cell year spread not close enough 1, u-v link still above 1.1 for every law 1, no share moves T 0-1 km or shear by more than 1 %; p100 hurts T 1, u-v link unchanged by a shared law; separate u and v draws loosen the pairing 1, global patterns do not carry the per-zone correlation 1, Round 2: 0 of 3 pass, signs do not agree; T worse on every moved axis 1, one length per band misses the third belt group in 2022-23 1, outcome order and gate order foretell new years equally 1, spread too narrow on new years 1, two decay times help but still short of .9 1, margin at noise size on reused arms 1, direction lifts the weak belt but not the total 1, rule (b): 3 quantities worse with range above 0 1, PASS on 2019-21; opt-in, default is a recipe decision 1, At the climatology ceiling; the rest is day-to-day change 1, already in the net 1, FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-fast 1, Fitted at one site, worse at the two others 1, 0x60: change of wind 5-12 km at 100-300 km 15-20 % too large in every form tried; cause unknown 1, FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light; closed: no trained shear head by the rule set before the run; reopens if a way lowers turning error without more low-Ri layers 1, HIDES: only widens the spread, and the wind tail gets worse; reopen only with a structural cause for the narrow 12-18 km wind spread 1, FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-base 1, FIXES a missing tie in the loss, no new input 1, Too small to matter for one launch 1, HIDES a model weakness: BACKUP ONLY; Track A; GRACE_SCALE; CPU-heavy 1, FIXES the choosing set; Track B; reference of every screen 1, FIXES the fit-year rule and the bundle size; Track A; CPU 1, Most settings had 1 or 2 doses; Track B; GPU 1, FIXES the training target; LOCAL_RECIPE 1, Superseded by s1.174: gain from 2019 alone, cover 84 % 1, 0x5d FAIL: 64-70 km steps -4.7 / -3.8 % (asked -5) in every arm; covariance slightly not positive; too smooth at 73 km 1, FIXES a model weakness; training only, no change to the shipped files 1, rule missed: low Ri is bought with shear 1, KILL_SLOP: FiLM adds nothing the net lacks; the balloon link between shear and stability is one-sided and the gate misses its line 1, KILL_POSTHOC_OR_BLOAT: cannot ship inside 250 ms; salvage: correlated heavy-tailed input noise 1, No gain over the linear dr.14 shift alone (+.0033, asked .02) 1.
 
 | idea | status | reason | next variant |
 |---|---|---|---|
@@ -362,17 +575,213 @@ A family with many closed ideas and nothing adopted is mined out; one with open 
 | `ensemble-features` | parked | untested | Port the opt-in V2 code to the V3 recipe, 1-seed screen. |
 | `observe-gc-localize` | closed | regression | A localisation length per band, with a new pass rule (V3_CLOSED_IDEAS reopen rule). |
 | `bl-clim-blend` | closed | no_gain | Only with a new climatology source. |
+| `matheron-splice-obs-t` | open |  | read q7_dr20_s200, tlinks and tmatrix, compare with q7_pair (dr.24); no arm on the mr.33 winner |
+| `splice-gain-uv` | open |  | q7_dr20_s100, _s200 on mr.16 (table refitted, years through 2018), queued 2026-12-24 |
+| `layer-mean-loss` | open |  | plain fine-tune mr33_ft_s100 queued (rule in s1.145) |
 | `wind-base-mix` | parked | deferred | u only, on fresh seeds of both bases |
 | `tail-prior-threshold` | open |  | Look again at ideas closed only on tail cells. |
-| `depart-cond` | open |  | Base first. |
+| `depart-cond` | open |  | stack_base (wind part above 11 km); near the ground: depart-ground-shift-by-direction |
 | `local-t-scale` | closed | no_gain | Trained version only. |
+| `depart-clean-t` | open |  | true-site bank in q7_stkC_dr22a (mr.37); 2010+ tropical bank waits for claude3's repaired blueprint |
+| `paired-anchor` | closed | tradeoff | reopen: noise shared in T alone, if s1.145 arm I or J falls at the gate |
 | `base16-aloft` | open |  | one model: 8k start with the 16k base as splice anchor |
+| `hemisphere-sign` | parked | blocked | Reopen only if, on the mean of both seeds of `mr33_lx10_lw3`, the north reaches half of the balloons' turning at 0-1 / 1-3 km and the south stays under a quarter; then judged at left-out stations only. |
 | `observe-profile` | open |  | climate-mode calls without a forecast; kill test against a 3-5 day old Mode F run |
 | `lagged-flow-patterns` | open |  | 80 patterns on u and v only, full gate; or as net inputs |
 | `t-low-station-blend` | open |  | limit the lapse near the ground too |
 | `wind-temp-tie-loss` | open |  | one short fine-tune, then the base |
 | `lagged-local-values` | open |  | with dr.33 under a new preset rule |
 | `modef-station-offset` | open |  | check an existing Mode F DEV bench |
+| `corridor-pattern-likeness` | open | near miss on landing and the u-v link | shared u-v rank order in the fresh part; kernel shrink for long-wave patterns at 100-300 km; both |
+| `landing-density-descent` | in-code | physics fix, opt-in | default flip at the recipe decision (own commit) |
+| `s1.201` | in-code | all rules met on two seeds | none; default flip at the recipe decision |
+| `s1.217-blend` | open | rulebook §2 blend rule: the s1.217 table hides the weakness; the fix is in the blend tables or the model | blend with hour-binned climatology quantiles below 1 km, judged with the s1.217 judge (served/raw arms) |
+| `s1.206` | in-code | PASS: steep-layer sum 11.7 -> 2.7 on seeds a b c (2022-23), no score line worse by > .1 % | Stays opt-in (step `lim` of v3_post_stack_snap.py, off bit for bit); default = recipe decision. Blend rule (§2): post-model step on recipe members, no blend involved; raw arm n/a. |
+| `s1.214` | in-code | PASS: shear 1 km 12-18 km -13 % [-17, -8], nothing below 10 km moves; served option next | Same leave-station-out rule on 30 or more stations below 23 deg in 2019-21 |
+| `s1.207` | open | FAIL R5: near-ground link error .16 -> .12-.13 (need halved), single rise up to +.11 > .05; R1-R4 PASS | Miss on R5 is > 1/4 of the limit, so per §4 one round of 2-4 variants on the weak point only (ground term), chosen on a 2019-21 screen with weights refitted on <= 2018 (2022-23 is used up): (peer r48 advice; x2 / x3 dropped as they would overshoot, per-belt <= 2018 weights need new recipe members first) (v1) targets shrunk toward the all-belt mean by their SE, (v2) one weight set for all belts; screen on 2019-21 by the error of each left-out station group on its own, never pooled. Not built yet; the FAIL stands, rule unchanged. Blend rule (§2): post-model pairing, no blend; raw arm n/a. |
+| `s1.208` | closed | fault absent in 2022-23 | none unless the shortfall returns |
+| `s1.209` | open | one interaction rule (s1.207 R1 Ri) broken on one seed; the blend hides the 0-1 km model weakness | v1 750 m x .5 / 1000 m 0; v2 T x .5 at 150-1000 m (queued laneE_t28v1/v2); model-side site/hour near-ground target |
+| `s1.209v1` | in-code | v0 broke the Ri cell via the 1000 m blend; dropping 1000 m and halving 750 m keeps all gains | opt-in option with weights_v1; model-side 0-1 km fix as the real target (blend rule) |
+| `s1.215` | open | near-ground weights from 2019-21 too weak on 2022-23 | form B, near-ground weight refit per left-out station group |
+| `sl.04` | open | spells right, per-cell year spread not close enough | two decay times; one slow draw per season; belts apart |
+| `s1.199v2-screen` | open | u-v link still above 1.1 for every law | if t30 fails on (c): one round with u-v coupling kept from the tool, else close |
+| `s1.199v2` | open | u-v link unchanged by a shared law; separate u and v draws loosen the pairing | v3: one shared rank order for u and v per anchor and pattern |
+| `sl.02` | open | global patterns do not carry the per-zone correlation | patterns per belt; patterns from T layers; k 5-20 |
+| `sl.01` | closed | Round 2: 0 of 3 pass, signs do not agree; T worse on every moved axis | Reopen only if a mix of the two axes beats a mix of two fixed-height nets by 1 % or more |
+| `sl.05` | open | one length per band misses the third belt group in 2022-23 | direction of the pair; length by season |
+| `sl.06` | open | outcome order and gate order foretell new years equally | leave out one outcome; limit outcome only |
+| `sl.03` | open | spread too narrow on new years | spread widened by one factor fit on 2019-21; per band; CRPS + cover loss |
+| `sl.04v2` | open | two decay times help but still short of .9 | vmix per season; three decay times |
+| `sl.06v2` | open | margin at noise size on reused arms | fresh check on t40/t41 arms |
+| `sl.05v2` | open | direction lifts the weak belt but not the total | length by season |
+| `s1.200` | open | rule (b): 3 quantities worse with range above 0 | A below 5 km shrunk to dr.31's factor; fresh-part size scaled to hold .9 |
+| `fair-tail-thresholds` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | leave-one-out thresholds as the cross-check |
+| `seed-mean-verdict` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | needs the user's ruling, D-01 |
+| `shadow-scorecard` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | add a line for every new iss |
+| `shared-descent-test` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-heavy | add ascent |
+| `low-level-tower-judge` | in-code | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | in use as the judge of every near-ground change |
+| `gps-drift-judge` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-heavy | GRUAN files stay untouched |
+| `sensor-error-cumulants` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | skip deconvolution if it fails |
+| `rocketry-top-served` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | run s1.221 |
+| `fine-ground-rows` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | list readers that assume even steps |
+| `openrocket-gust-column` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | uses gust-export-wiring |
+| `gust-export-wiring` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | none |
+| `wind-law-below-50m` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | none now; reopen when the net's 10 and 50 m wind is right (mr.44, B5-01) or with a canopy switch |
+| `pad-height-wind` | in-code | PASS on 2019-21; opt-in, default is a recipe decision | more sites 500 m or more off the grid height |
+| `splice-t-then-pressure` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | combined judge mr.24; watch mean density error 70-80 km |
+| `bl-depth-cap` | closed | At the climatology ceiling; the rest is day-to-day change | Reopen with a day-specific depth (bl_heat_j_m2) |
+| `metar-station-table` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | merge into one-launch-update |
+| `crash-guards` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | none |
+| `joint-repair-switch` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-heavy | none |
+| `pole-vector-winds` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | none |
+| `tide-on-wind` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | none |
+| `f1a-v-weight` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | only with s1.182 v5 |
+| `seasonal-harmonics-upper` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | two harmonics |
+| `humidity-above-18` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | latitude-dependent ppmv |
+| `sector-roughness` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | physical roughness term for places inside a canopy, in B5-01 / mr.45, judged on the masts; no trained input (forest around a cleared station changes its wind by only -.05 [-.23, +.13]) |
+| `keyed-random-numbers` | in-code | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | none |
+| `prefix-stable-members` | in-code | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | none |
+| `latent-memory-noise` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | see stateless-memory |
+| `spherical-latent-field` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | degree 12 |
+| `multi-day-launch-window` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | only after mr.48 |
+| `subgrid-wind-turning` | closed | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | none now; a rule on the changed band only, written before another unseen month |
+| `trajectory-4d-wrapper` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | none |
+| `retire-departure-bank` | open | FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-base | never without mr.31 |
+| `native-level-mask` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | raw gap flags or tolerance .11 for u, v |
+| `resolution-token` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | none |
+| `censored-launch-operator` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | none |
+| `collinear-fill-mask` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | u, v tolerance .11 m/s before `q7_c1mask` |
+| `signed-area-score` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | only if mr.34 advances |
+| `moving-knot-head` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | must start at zero |
+| `observable-scoring` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | after mr.30 |
+| `scale-normalised-energy` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | none |
+| `vt-cross-variogram` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | stop after one dose pair |
+| `joint-wind-shuffle` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | bank without the scored station |
+| `ri-polar-shear` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | latitude gate needs D-02 |
+| `factor-order-t-wind-rh` | open | FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-base | none |
+| `frame-averaged-context` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | check for a direction leak |
+| `noise-before-nonlinearity` | closed | already in the net | only if member spread shows fewer directions than balloon departures |
+| `smooth-matern-noise` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | two length scales |
+| `dct-vertical-operator` | open | FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-base | after mr.30 |
+| `phase-amplitude-warp` | open | FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-base | 8 knots |
+| `rescaled-kernel-scores` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | one of the two |
+| `tail-calibration-penalty` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | needs mr.01 first |
+| `patch-kernel-score` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | none |
+| `pinned-knot-projection` | open | FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-fast | s1.206 comes first |
+| `proximal-target-bridge` | open | FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-base | simple half-way target |
+| `one-step-distillation` | open | FIXES a model weakness; Track B; GRACE_SCALE; GPU-base | Grace only |
+| `hourly-surface-training` | open | FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-base | one variant for the swing, chosen when `mr44_swap_v2` is scored; then two more seeds of the winning form |
+| `height-resolved-teachers` | open | FIXES a model weakness; Track B; GRACE_SCALE; GPU-base | D-15 |
+| `night-regime-gate` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | after mr.44 |
+| `double-well-night` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | none |
+| `straight-through-gate` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | none |
+| `split-daycycle-eof` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | after the s1.217 verdict |
+| `blend-daily-mean-only` | in-code | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | fit the anomaly factor through 2018 |
+| `ekman-spinor-map` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | only if mr.43 falls short |
+| `three-parameter-wind-law` | closed | Fitted at one site, worse at the two others | reopen with a fit on masts of several climates |
+| `column-solver-1d` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | offline teacher only |
+| `site-random-effect` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | rank 8 |
+| `sheltered-site-draw` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | merge into site-random-effect |
+| `place-identity-adversary` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | none |
+| `hour-weights` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | square-root weights |
+| `split-energy-score` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | two weights |
+| `flight-weighted-loss` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | only if the kernel shows a gap |
+| `tower-super-resolution` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | none |
+| `distance-aware-spread` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | only after mr.31 |
+| `place-embedding-inputs` | open | FIXES a model weakness; Track B; GRACE_SCALE; GPU-base | sites left out by region |
+| `analogue-residual-bridge` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | scored station out of the bank |
+| `green-function-coupling` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | waits: it cannot repair a link that is wrong below 18 km (0x46) |
+| `faded-bank-ends` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | metres only |
+| `qbo-gate-rescue` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | gate width |
+| `gated-strat-v2` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | 4 regimes |
+| `radio-occultation-anchor` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | D-12 |
+| `averaging-kernel-errors` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | none |
+| `linked-gravity-waves` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | 30-60 km only |
+| `density-78-90` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | s1.160 holds the kill rule |
+| `kernel-conditioning` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | merge into one-launch-update |
+| `sparse-vertical-precision` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | none |
+| `vertical-kalman-fusion` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | only without localisation |
+| `pad-sensor-update` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | none |
+| `plain-monte-carlo-tail` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-heavy | none |
+| `flight-wind-kernel` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | three rocket classes |
+| `worst-case-profile` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | none |
+| `rail-aim-optimiser` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | after Phase 1 |
+| `launch-hazard-flags` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | icing only |
+| `launch-decision-tools` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | after Phase 1 |
+| `operator-training-step` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | mask only, bank only, both |
+| `one-site-offset-owner` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | ships only with C1 |
+| `hourly-ground-then-night` | open | FIXES a model weakness; Track B; LOCAL_RECIPE; GPU-base | CP-BT-7 before the column solver |
+| `one-conditional-column` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | recipe without likeness, after the 0-18 km T link is repaired |
+| `stateless-memory` | parked | 0x60: change of wind 5-12 km at 100-300 km 15-20 % too large in every form tried; cause unknown | A mechanism for the 100-300 km gap, or a product that needs two places at different hours |
+| `fixed-subgrid-scale` | in-code | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | check again on the net chosen for the one-call tool |
+| `free-kill-test-first` | closed | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light; closed: no trained shear head by the rule set before the run; reopens if a way lowers turning error without more low-Ri layers | none, low Ri goes on in rescue-ri-pairing |
+| `one-launch-update` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | linear update as fallback |
+| `flight-kernel-judge` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | none |
+| `rescue-sl03-cover` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | factor from the pattern sizes of s1.200 |
+| `rescue-s1194-v5` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | widths closed; 1.5 opt-in (0x5a) |
+| `rescue-s1191-snap` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | D-03; bank without the scored station |
+| `rescue-ri-pairing` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | mr36_new_check queued: frozen table, 120 new stations 2019-21, limits 2.90 / 1.73 / 2.44 per belt and 2 pooled, one look |
+| `rescue-carry-corridor` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | a miss closes the s1.200 carry branch |
+| `rescue-s1204-mask` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | merged into operator-training-step |
+| `rescue-dr22a-gx23` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | layer weight .3 |
+| `rescue-rocket-tide` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | none |
+| `rescue-upper-near-misses` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | two doses each, then close |
+| `rescue-hi12-uv` | closed | HIDES: only widens the spread, and the wind tail gets worse; reopen only with a structural cause for the narrow 12-18 km wind spread | none |
+| `rescue-e3-v10` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | weight .7 |
+| `rescue-low-weight` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | 1.5 |
+| `rescue-wind-vec` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-fast | .1 |
+| `rescue-kb16` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; GPU-base | learning rate scaled |
+| `rescue-sideline-lines` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-heavy | feed the winner into stateless-memory |
+| `month-slide-fallback` | open | FIXES a model weakness; Track A; LOCAL_RECIPE; CPU-light | wind judge 27-90 km, then default; T table line stays off until December-February is understood |
+| `layer-cross-turning` | open | FIXES a missing tie in the loss, no new input | mr33_lx10_lw3, then the second seed |
+| `lower-month-slide` | parked | Too small to matter for one launch | build if a multi-day flight product needs it |
+| `true-int8-three-seed` | open | FIXES a model weakness; Tier 0; LOCAL_RECIPE; CPU-light | student net if the gates fail |
+| `hide-site-conformal` | parked | HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light | backup only |
+| `hide-conformal-impact` | parked | HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light | backup only |
+| `hide-site-spread-inflation` | parked | HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light | backup only |
+| `hide-particle-reweighting` | parked | HIDES a model weakness: BACKUP ONLY; Track A; GRACE_SCALE; CPU-heavy | do not build |
+| `hide-driver-tilt` | parked | HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light | backup only |
+| `hide-seam-variance` | parked | HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light | only if C4 fails |
+| `hide-mbm-affine` | parked | HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light | backup only |
+| `hide-night-after-sampling` | parked | HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light | only if mr.45 fails |
+| `hide-s1209-site-blend` | parked | HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light | retire when mr.31 passes |
+| `hide-old-model-reorder` | parked | HIDES a model weakness: BACKUP ONLY; Track A; LOCAL_RECIPE; CPU-light | retire when the recipe ships |
+| `baseline-through-2018` | open | FIXES the choosing set; Track B; reference of every screen | the same without 15 stations (mr.32) |
+| `climatology-refit-pack` | open | FIXES the fit-year rule and the bundle size; Track A; CPU | Integration Gate for the 1991-2021 file; the 1991-2018 file is used by the ftK bench |
+| `settings-doses` | closed | Most settings had 1 or 2 doses; Track B; GPU | none; reopen if a loss that sees the lost directions exists and the noise size then becomes the limit |
+| `modern-true-site-departure-bank` | open | FIXES the training target; LOCAL_RECIPE | iss.51 at the base net, then arm J again |
+| `tropical-qbo-branch-one-net` | closed | Superseded by s1.174: gain from 2019 alone, cover 84 % | Reopen if it beats s1.174 by 3 % over left-out QBO cycles with cover 85 % or more |
+| `joint-wind-top-chain` | parked | 0x5d FAIL: 64-70 km steps -4.7 / -3.8 % (asked -5) in every arm; covariance slightly not positive; too smooth at 73 km | Only with unused rockets or a measured noise model per sensor |
+| `depart-log-stability` | open | FIXES a model weakness; training only, no change to the shipped files | shifted ratio, shift chosen through 2018, after task_007 part 2 names the right balloon benchmark |
+| `same-balloon-t-rh` | open |  | bsd1000_base; for raw or grid T take RH columns from the _uvrh file |
+| `layer-cross-score` | adopted |  | kept in the base net; in the fine-tune again once iss.51 is cured |
+| `low-ri-index` | open |  | ss_link_weight .05 on arm B, rule in dr.40 |
+| `ft-no-date-key` | open |  | kept in arm J (mr33_ftJ_lx6_s200) |
+| `member-lapse-shift` | open |  | same read on the stacked recipe at its gate |
+| `base-smooth-departure-factor` | closed | rule missed: low Ri is bought with shear | only with a target that keeps balloon shear while the thin layers get more stable |
+| `drivers-drawn-ladder` | open |  | Where do the vortex values of 2019-21 lie among the past years, and does the net answer with the full size (iss.53) |
+| `ashl-chart` | open |  | own-T reference and chart, same seed; pass N2 < 0 down >= 33 % at 6-11 km and >= 25 % at 3-6 km; under 15 % at 6-11 km closes |
+| `layer-cross-t-rh` | open |  | code after stack_base; note that the wind-T cross loss pushes 3-6 km the wrong way by .116 |
+| `dyadic-per-member-rqmc` | open |  | CPU test in a script of its own on mr16_base, no edit of sample.py before it passes |
+| `driver-law-blocked-cov` | open |  | Design by claude3 (task_021): left-out blocks for ONI, QBO 30 and QBO 50 hPa, in-sample spread kept for WWV; 36-month blocks, refit on origins more than horizon + 6 months away, fall back below 60 rows. Rule: error / spread of both QBO indices falls by at least .10 at 6, 12 and 24 months, no index CRPS more than 1 % worse, energy score not more than .5 % worse, default bit for bit the same. The same fault is in `tempest_weather/sources/indices.py`. |
+| `joint-profile-loss` | open |  | flight term alone on ftK, seed 1, only if ftK passes; pass bending ratio >= .93 with lower bending CRPS |
+| `v4-stack-core` | open |  | one part at a time (chart, then flight), each keeping half its own gain |
+| `v4-abl-head` | open |  | waits for mr.18, the data cuts and the user's Pass 2 low-level brief; then blueprint and Crucible |
+| `ft-no-splice` | open |  | ftK and ftKm seed 1 |
+| `ten-metre-base-weight` | open |  | two more seeds on the winning mr.44 form |
+| `balloon-gap-era5-shape` | closed |  | none; see `gap-fill-100-300m` |
+| `balloon-gap-report-fill` | closed | FIXES the training target | `gap-fill-100-300m` |
+| `gap-fill-100-300m` | open | FIXES the training target | 0xa6: arm `gapf_ftI_s100` queued against arm I seed 100; if it misses: mask arm that counts only mandatory levels below 400 m. |
+| `depart-by-flow-direction` | closed | No gain over the linear dr.14 shift alone (+.0033, asked .02) | closed; goes on as depart-ground-shift-by-direction |
+| `depart-ground-shift-by-direction` | open |  | target build with the four changes, clean judge 1991-94 |
+| `depart-pick-own-stability` | open |  | dr25_pick8 as written |
+| `depart-every-row` | open |  | Reopens inside the next rebuild of the departure bank (ground shift by direction, row dr.25 / iss.47): there donor gaps get drawn detail like the gap fill of iss.54 or the donor is left out, with a judge on years not used here and its rule written first |
+| `layer-white-slices` | open |  | after lx10 or stack_base is scored |
+| `mr48-advected-sphere` | open |  | fit code by Main, one look at 2019-21 |
+| `depart-temp-tie-6-12km` | open |  | CPU count of the blueprint on the real bank |
+| `corridor-chi-by-distance` | open |  | only when a multi-site campaign over 1,000 km is a served use: rho_chi = exp(-(d/1400)^2) x the time fade of the codes |
+| `tprime-theta-layers` | open |  | second form after task_044: spread between flights and the 0-2 km band; new rule before the unseen judge half is opened |
+| `ft-wind-draw-at-need` | open |  | `ft_wd4_s100` queued, rule in row s1.145; seed 200 only after a PASS |
 
 ### 8d. Closed list (`docs/plans/V3_CLOSED_IDEAS.md`, repo-evidence table) against the ideas list
 
@@ -432,37 +841,37 @@ If a hard cell never improves in any week, every lever tried so far misses its c
 
 ## 12. Every written experiment (`data/kit/plan_rows.jsonl`, from MASTER §7, the sprint plan and ALL_EXPERIMENTS)
 
-1306 rows, built by `scripts/plan_rows.py`. This covers the V2 era and rows with no paired score in the ledger. Verdicts are the first upper-case verdict word in the result column; "other" rows are notes, code steps or prose results.
+1414 rows, built by `scripts/plan_rows.py`. This covers the V2 era and rows with no paired score in the ledger. Verdicts are the first upper-case verdict word in the result column; "other" rows are notes, code steps or prose results.
 
 | source | PASS | CONFIRMED | KEPT | BORDERLINE | TIE | MIXED | FAIL | MISS | KILL | FINDING | open | other |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | ALL_EXPERIMENTS.md | 0 | 0 | 95 | 0 | 0 | 30 | 51 | 20 | 19 | 29 | 2 | 6 |
 | MASTER_PLAN.md | 256 | 11 | 0 | 1 | 40 | 0 | 247 | 0 | 0 | 0 | 25 | 159 |
-| V3_SPRINT_PLAN.md | 77 | 0 | 0 | 0 | 15 | 0 | 61 | 0 | 0 | 0 | 68 | 94 |
+| V3_SPRINT_PLAN.md | 106 | 0 | 0 | 0 | 15 | 0 | 88 | 0 | 0 | 0 | 125 | 89 |
 
 **Levers named in plan rows** (`train.py` keys in the row's what / rule text; at least 2 rows):
 
 | key | rows | PASS | TIE | FAIL | rows |
 |---|---|---|---|---|---|
 | `cross_corr_weight` | 8 | 0 | 2 | 2 | 0t9, 0jy, 0jo, 0jj, 0jf, 0jc, 0jb, s1.79 |
-| `depart_stab_n2` | 6 | 1 | 2 | 1 | 0sk, 0sl, 0t8, 0wn, s1.78, dr.25 |
+| `depart_stab_n2` | 6 | 1 | 2 | 2 | 0sk, 0sl, 0t8, 0wn, s1.78, dr.25 |
 | `init_widen` | 6 | 3 | 0 | 1 | 0iq, 0h4, 0gw, 0ey, s1.19, dr.30 |
 | `depart_scale_smooth` | 5 | 3 | 0 | 2 | 0sg, 0tr, s1.42, s1.89b, s1.92b |
-| `step_weight` | 4 | 4 | 0 | 0 | 0t6, 0tg, s1.75, s1.81 |
+| `step_weight` | 5 | 4 | 0 | 0 | 0t6, 0tg, s1.75, s1.81, mr.84 |
 | `ssr_weight` | 4 | 0 | 2 | 1 | 0ta, 0jr, 0jn, s1.79 |
 | `cross_vars` | 4 | 1 | 0 | 1 | 0ju, 0js, 0jl, 0jg |
 | `ft_anchor_fade` | 3 | 1 | 0 | 1 | 0kb, s1.82, s1.82b |
 | `ema_decay` | 3 | 0 | 1 | 2 | 0t4, s1.73, s1.90a |
+| `es_weight` | 3 | 0 | 2 | 0 | 0t7, s1.76, mr.84 |
 | `depart_prob` | 3 | 0 | 1 | 2 | 0tb, s1.80, s1.84 |
 | `depart_zone_scale` | 3 | 3 | 0 | 0 | 0ts, s1.89b2, s1.92b |
+| `spec_weight` | 3 | 0 | 2 | 0 | 0tx, s1.84, mr.84 |
 | `rh_censor` | 3 | 3 | 0 | 0 | 0u2, s1.90i, s1.92b |
 | `cross_tie_weight` | 3 | 0 | 0 | 3 | 0wy, 0x2, s1.144 |
 | `cross_low_weight` | 2 | 0 | 0 | 1 | 0k7, 0k8 |
 | `vario_var_weight` | 2 | 0 | 0 | 1 | 0q6, 0qn |
-| `es_weight` | 2 | 0 | 2 | 0 | 0t7, s1.76 |
 | `step_strides` | 2 | 0 | 0 | 2 | 0tq, s1.89a |
 | `m_final` | 2 | 2 | 0 | 0 | 0tv, s1.90b2 |
-| `spec_weight` | 2 | 0 | 2 | 0 | 0tx, s1.84 |
 | `derived_weight` | 2 | 0 | 2 | 0 | 0ty, s1.84 |
 | `shear_tail_weight` | 2 | 0 | 1 | 0 | 0tz, s1.84 |
 | `lr_mult` | 2 | 0 | 2 | 0 | 0u1, s1.90g |
@@ -473,17 +882,20 @@ If a hard cell never improves in any week, every lever tried so far misses its c
 | `deep_sup_weight` | 2 | 1 | 0 | 1 | 0j5, 0iz |
 | `mean_slope_band` | 2 | 0 | 0 | 1 | 0hi, 0hg |
 | `init_widen_lr` | 2 | 1 | 0 | 0 | 0gw, 0ey |
-| `ft_anchor_gain` | 2 | 0 | 0 | 0 | dr.05, dr.20 |
+| `low_weight` | 2 | 0 | 0 | 1 | s1.90c, mr.39 |
+| `wind_vec_weight` | 2 | 0 | 0 | 1 | s1.90c, mr.40 |
+| `layer_weight` | 2 | 0 | 0 | 0 | mr.37, dr.23 |
+| `ft_anchor_gain` | 2 | 0 | 0 | 1 | dr.05, dr.20 |
 
-**Why things failed** (209 FAIL / TIE / MIXED / MISS / KILL rows with a reason tag; keyword tags, read the row before citing):
+**Why things failed** (212 FAIL / TIE / MIXED / MISS / KILL rows with a reason tag; keyword tags, read the row before citing):
 
 | reason | rows | examples |
 |---|---|---|
-| no_gain | 154 | 0k8, 0kc, 0kg, 0ko, 0ml, 0on, 0qb, 0qd, 0r2, 0sc, 0sn, 0so, 0t7, 0t8, 0t9, 0ta,  |
+| no_gain | 156 | 0k8, 0kc, 0kg, 0ko, 0ml, 0on, 0qb, 0qd, 0r2, 0sc, 0sn, 0so, 0t7, 0t8, 0t9, 0ta,  |
 | cell_worse | 44 | 0k8, 0kc, 0kg, 0ko, 0nq, 0nv, 0o2, 0o4, 0ow, 0r2, 0sg, 0sh, 0ug, 0x1, 0oz, 0jr,  |
-| tradeoff | 18 | 0vd, 0vw, 0w2, 0wf, 0lx, 0jl, 0je, 0j4, 0j1, 0io, 0ht, 0dy, 0ch, 0cd, 0bv, s1.95 |
+| tradeoff | 19 | 0vd, 0vw, 0w2, 0wf, 0lx, 0jl, 0je, 0j4, 0j1, 0io, 0ht, 0dy, 0ch, 0cd, 0bv, s1.95 |
 | noise | 17 | 0kg, 0qh, 0tb, 0tp, 0vx, 0w5, 0k2, 0jk, 0hh, 0h9, 0bx, s1.43, s1.80, s1.90d, F-2 |
-| unstable | 9 | 0mf, 0p1, 0h6, 0gq, 0dy, 0bn, 0bj, s1.102a, P-12 |
+| unstable | 10 | 0mf, 0p1, 0h6, 0gq, 0dy, 0bn, 0bj, s1.102a, s1.200, P-12 |
 | overfit | 7 | 0te, 0ul, 0vb, 0aq, s1.71c, s1.102a, s1.95b |
 | bug | 4 | 0iy, 0cs, F-20, L3-26 / L3-30 |
 | memory | 1 | 0cf |
@@ -492,26 +904,43 @@ If a hard cell never improves in any week, every lever tried so far misses its c
 
 | family | rows | PASS | TIE | FAIL | other |
 |---|---|---|---|---|---|
-| training | 62 | 13 | 15 | 21 | 13 |
-| post | 28 | 8 | 2 | 8 | 10 |
-| ensemble | 11 | 4 | 0 | 5 | 2 |
-| data | 8 | 3 | 0 | 4 | 1 |
-| noise | 6 | 1 | 4 | 0 | 1 |
-| arch | 6 | 0 | 2 | 4 | 0 |
+| training | 110 | 24 | 15 | 35 | 36 |
+| post | 51 | 16 | 2 | 16 | 17 |
+| calibration | 40 | 3 | 1 | 11 | 25 |
+| noise | 30 | 7 | 4 | 14 | 5 |
+| data | 29 | 15 | 0 | 8 | 6 |
+| arch | 27 | 5 | 2 | 9 | 11 |
+| other | 20 | 10 | 0 | 1 | 9 |
+| scoring | 14 | 5 | 0 | 1 | 8 |
+| ensemble | 12 | 5 | 0 | 5 | 2 |
+| recipe | 11 | 5 | 0 | 5 | 1 |
+| sampler | 7 | 1 | 0 | 6 | 0 |
+| analysis | 4 | 0 | 0 | 1 | 3 |
 | feature | 4 | 0 | 0 | 0 | 4 |
-| calibration | 3 | 0 | 0 | 1 | 2 |
-| scoring | 2 | 0 | 0 | 0 | 2 |
-| analysis | 1 | 0 | 0 | 0 | 1 |
+| loss | 3 | 2 | 0 | 1 | 0 |
+| tool | 2 | 2 | 0 | 0 | 0 |
+| output | 2 | 1 | 0 | 1 | 0 |
+| blend | 2 | 2 | 0 | 0 | 0 |
+| selection | 2 | 2 | 0 | 0 | 0 |
+| sampling | 1 | 0 | 1 | 0 | 0 |
+| observation-update | 1 | 0 | 0 | 1 | 0 |
+| realism | 1 | 1 | 0 | 0 | 0 |
+| model-target | 1 | 0 | 0 | 1 | 0 |
+| representation | 1 | 0 | 0 | 1 | 0 |
+|  | 1 | 1 | 0 | 0 | 0 |
+| architecture | 1 | 1 | 0 | 0 | 0 |
 
 ## 13. Chat cross-check (`data/kit/chat_results.jsonl`, from `scripts/chat_results.py`)
 
-135 lines in past session transcripts name one plan id with one verdict: other 13, same 122. `missing` means the result was never written to a plan; `other` means the plan row's first verdict differs. Most `other` rows hold several comparisons or a later re-read, so check them by hand before calling a doc wrong.
+154 lines in past session transcripts name one plan id with one verdict: missing 1, other 14, same 139. `missing` means the result was never written to a plan; `other` means the plan row's first verdict differs. Most `other` rows hold several comparisons or a later re-read, so check them by hand before calling a doc wrong.
 
 12 other / missing lines on ids checked by hand (`REVIEWED` in `scripts/ledger_report.py`) are left out below.
 
 | id | chat said | plan row says | date |
 |---|---|---|---|
 | s1.142 | TIE | other:FAIL | 2026-12-23 |
+| s1.209 | FAIL | other:PASS,other | 2026-12-24 |
+| 023 | FAIL | missing | 2026-12-25 |
 
 ## 14. Fragile verdicts (every decisive cell near 0 or inside the seed band)
 
@@ -611,7 +1040,7 @@ Gated pairs, seed swaps left out. Decisive cells are the gate's better cells for
 
 ## 15. Plan now: open, todo, running and parked rows (sprint plan and MASTER §7)
 
-97 rows. Targets come from the ideas the row is linked to. Read the plan row itself before acting on one.
+157 rows. Targets come from the ideas the row is linked to. Read the plan row itself before acting on one.
 
 | id | source | status | what | targets |
 |---|---|---|---|---|
@@ -650,8 +1079,7 @@ Gated pairs, seed swaps left out. Decisive cells are the gate's better cells for
 | s1.130 | V3_SPRINT_PLAN | open | U20 smoke test of the shipped api to 80 km at the two pilot sites (Spaceport America, Midland): no NaN, pressu |  |
 | s1.131 | V3_SPRINT_PLAN | open | assert-based self-check for scripts/global/v3_u2_strat_e2e.py (case matching, DEV year filter, member shapes) |  |
 | s1.139 | V3_SPRINT_PLAN | todo, after s1.137 | Known-station options: dr.21 (wind toward the station's own past), then dr.34 (T 0-1 km, before the lapse cap) |  |
-| s1.146 | V3_SPRINT_PLAN | todo | dr.24: `gxs_dr24_s100`, `_s200`, the alternative to dr.20; same note on `init` |  |
-| s1.147 | V3_SPRINT_PLAN | todo, last of the arms | dr.14: first measure the tropical spread at 18 km with the departure factors on (CPU). Only if it is still too |  |
+| s1.147 | V3_SPRINT_PLAN | todo, last of the arms | dr.14: first measure the tropical spread at 18 km with the departure factors on (CPU). Only if it is still too | iss.13, iss.33 |
 | s1.148 | V3_SPRINT_PLAN | todo, after s1.140-s1.147 | **Final candidate:** all passed training rows together, on a base and tables whose `clim_*` columns and `ztrop |  |
 | s1.149 | V3_SPRINT_PLAN | todo, after s1.148 | Lane A again on the nets of s1.148: keep only the post steps that still help |  |
 | s1.151 | V3_SPRINT_PLAN | todo; the freeze itself is the user's | **Prepare, do not freeze, the s1.86 diff:** (1) recipe of s1.149, or GX25b if the queue is not finished: 3 see |  |
@@ -660,7 +1088,7 @@ Gated pairs, seed swaps left out. Decisive cells are the gate's better cells for
 | s1.154 | V3_SPRINT_PLAN | todo, CPU | **Cheap first steps that can end an idea:** step 0 of sl.01, sl.02, sl.06, sl.09, sl.15, and of sl.11 once fc. |  |
 | s1.155 | V3_SPRINT_PLAN | todo, GPU, after s1.151 | **Training, climatology mode,** one at a time: sl.03, sl.04 (try the slow noise process without training first |  |
 | s1.156 | V3_SPRINT_PLAN | todo, GPU, after s1.155 | **Training, forecast mode,** one at a time: sl.09 if step 0 passed, sl.12 after fc.01, sl.11 and sl.15 if step |  |
-| s1.160 | V3_SPRINT_PLAN | todo, CPU | **78-90 km:** spread and mean table for T and density from SABER 2016-21 where the chain now has MSIS and no s |  |
+| s1.160 | V3_SPRINT_PLAN | todo, CPU | **78-90 km:** spread and mean table for T and density from SABER 2016-21 where the chain now has MSIS and no s | iss.38 |
 | s1.161 | V3_SPRINT_PLAN | todo, CPU; refit with s1.117 | **Noise of the 19-34 km layer, one contest:** three matrices of s1.138 / eight matrices (4 latitude bands x lo |  |
 | s1.162 | V3_SPRINT_PLAN | todo, CPU, after fc.01 | **IFS 50 hPa as input above 18 km** (forecast mode; up to 26 km outside the tropics and 22 km inside, then fad |  |
 | s1.163 | V3_SPRINT_PLAN | todo, CPU | **Recent misses of other stations** as an opt-in live mode, u and T 19-34 km, 1 and 10 days before launch |  |
@@ -674,7 +1102,69 @@ Gated pairs, seed swaps left out. Decisive cells are the gate's better cells for
 | s1.178 | V3_SPRINT_PLAN | todo, GPU small, after s1.177 | **Retrain F1a on truth without the instrument pattern:** subtract from MERRA-2 T above 44 km a height curve pe |  |
 | s1.190 | V3_SPRINT_PLAN | open: needs the user's yes on the judge; | **Height curve of T above 34 km: a fourth instrument sides with SABER and lidar, so the curve can be judged wi |  |
 | s1.203 | V3_SPRINT_PLAN | open: 19-34 km part is a proposal; `STRA | **A regional share in the noise above 18 km (amends s1.184, which failed when served).** Diagnosis (`p1_why_s1 |  |
-| s1.204 | V3_SPRINT_PLAN | open: for the GPU queue after s1.178 | **Straight-line winds in the training balloons, lowest 300 m.** Many records hold no reported wind between the |  |
+| s1.204 | V3_SPRINT_PLAN | open: for the GPU queue after s1.178 | **Straight-line winds in the training balloons, lowest 300 m.** Many records hold no reported wind between the | iss.14, iss.21 |
+| s1.228 | V3_SPRINT_PLAN | open; s1.184 stays off until the user or | **Members above 18 km nearly the same across launch hours (peer F9 point 3).** At 22 km after 10 days the u/v/ |  |
+| s1.229 | V3_SPRINT_PLAN | open | **certify.FrozenMap load exceeded (peer F10).** The sampler's 1.0 % load is exceeded in .8-3.1 % of frozen-map | iss.40 |
+| s1.230 | V3_SPRINT_PLAN | open; cause found (peer r45, r46): the m | **Limits at 20-30 km (peer S10, look only).** Redone as peer r40 (r36 read balloon heights as above sea level; |  |
+| s1.231 | V3_SPRINT_PLAN | open; caution for GX25b / s1.106 | **SimSchaake roughness gain with the scored station left out (peer D7, look only).** The SimSchaake-high gain  |  |
+| mr.03 | V3_SPRINT_PLAN | todo | **Flight kernel as a judge (FR-B1, C9).** K(z), the effect of wind at height z on landing, for three rocket cl | iss.02, iss.40 |
+| mr.09 | V3_SPRINT_PLAN | todo | **P8: METAR correction for all stations,** simple station-matched form | iss.41 |
+| mr.10 | V3_SPRINT_PLAN | todo | **U14: winds near the poles through Earth-centred vectors** | iss.41 |
+| mr.18 | V3_SPRINT_PLAN | todo  **Built 2026-12-25** (user: the lo | **Low-level judge at 2 / 10 / 30 / 100 / 200 m (GM-G6),** stations and towers, judging only | iss.21, iss.42 |
+| mr.19 | V3_SPRINT_PLAN | todo, low | **FR-B8: GPS drift and Strateole-2 as path truth** (1.5 GB by the source) | iss.22, iss.43 |
+| mr.20 | V3_SPRINT_PLAN | todo, low | **Sensor-error independence test** | iss.38 |
+| mr.23 | V3_SPRINT_PLAN | todo | **Conflict guard.** The setting refuses pairs that exclude each other or count spread twice | iss.32, iss.42 |
+| mr.25 | V3_SPRINT_PLAN | todo, feeds mr.70 | **Unified baseline:** mr.16 with mr.21, the survivors of mr.22, mr.24 and the Tier 0 fixes | iss.32 |
+| mr.30 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | **Section 1, C1 (A): measurement-operator training.** M15 + I-01 + C-6 + faded-top bank + s1.204 mask. Doses:  | iss.04, iss.12, iss.14, iss.15, iss.16, iss.21, iss.28 |
+| mr.31 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | **Section 1, C2 (A): one owner of site offsets.** I-03 + M10 + C-3v2 + the exposure finding of s1.216 and the  | iss.06, iss.42 |
+| mr.32 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | **Section 1, C1 and C2 together,** as four arms (none, C1, C2, both). This is the arm that can advance; C1 alo | iss.04, iss.06, iss.12, iss.14, iss.16, iss.28, iss.34, iss.42 |
+| mr.35 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | **Section 2 (A): BT-4v2 with the e3_v10 variogram weight and dr.37 as a helper.** Arms: v10, v10 + tie, all th | iss.07, iss.12, iss.17, iss.18, iss.20 |
+| mr.37 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | **Section 2 (A): dr.22a on GX23 with dr.23 `layer_weight` .15, 3 seeds** | iss.07, iss.42 |
+| mr.39 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | Section 2 (A): `low_weight` 2.5 alone | iss.06 |
+| mr.40 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | Section 2 (A): `wind_vec_weight` .2 alone | iss.17 |
+| mr.41 | V3_SPRINT_PLAN | todo | Section 2, other scores and shear forms, one at a time after mr.35: observable scoring, `cn_es`, v-T variogram | iss.03, iss.07, iss.12, iss.13, iss.17, iss.20 |
+| mr.42 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | Section 2 (A): batch 16k with fair thresholds | iss.04 |
+| mr.44 | V3_SPRINT_PLAN | todo, waits for D-11 Note (claude3, proa | **Section 3 (B): I-05 hourly surface training,** reports through 2018 for the screen | SH-4, iss.16, iss.21, iss.29 |
+| mr.46 | V3_SPRINT_PLAN | todo | **Section 3 (A): C-7 split daily-cycle patterns,** 0-300 m | iss.16, iss.21, iss.29 |
+| mr.47 | V3_SPRINT_PLAN | todo  **D-14 (user, 2026-12-25):** globa | Section 3, others: split energy score, sector roughness (D-14), hour weights, C-1v2, column solver as an offli | iss.14, iss.16, iss.17, iss.21, iss.29, iss.40, iss.42 |
+| mr.50 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | **Section 4 (A): C8 one launch-day update.** sl.03 v2 with its cover fixed, s1.200 for cover, CAND-2 as the ga | iss.19, iss.31, iss.36 |
+| mr.51 | V3_SPRINT_PLAN | todo | Section 4 (A): GM-BP7 pad sensor, drone or pibal through the same update | iss.36, iss.41 |
+| mr.52 | V3_SPRINT_PLAN | todo  **0x8c:** Linked u and v subgrid t | Section 4 (A): linked u and v subgrid turning, vertical wind from stability | iss.40 |
+| mr.53 | V3_SPRINT_PLAN | todo, low | Section 4, user features after the core: launch windows, 4-D flight path, worst case, rail aim, icing flag, sc | iss.22, iss.31, iss.40 |
+| mr.55 | V3_SPRINT_PLAN | todo. claude3's blueprint `tropical-qbo- | Section 5 (A): CP-BT-4a QBO rescue with a latitude gate | iss.43 |
+| mr.56 | V3_SPRINT_PLAN | todo | Section 5 (A): CP-BT-4b gated 18-34 km net, trained through 2018 for the screen | iss.18, iss.27, iss.43 |
+| mr.57 | V3_SPRINT_PLAN | todo | Section 5 (A): U3 day-of-year harmonics against `MONTH_SLIDE` | iss.37 |
+| mr.58 | V3_SPRINT_PLAN | todo | Section 5 (A): U9 linked gravity waves | iss.38 |
+| mr.59 | V3_SPRINT_PLAN | todo | Section 5 (A): U11 tide on u and v, 77 km included | iss.38 |
+| mr.60 | V3_SPRINT_PLAN | todo | Section 5 (A): S5 humidity above 18 km, 4-6 ppmv | iss.38 |
+| mr.61 | V3_SPRINT_PLAN | todo | Section 5 (A): s1.158(b) tide judged on hourly truth | iss.38 |
+| mr.62 | V3_SPRINT_PLAN | todo | Section 5 (A): s1.181 and s1.186, two smaller doses each | iss.38 |
+| mr.63 | V3_SPRINT_PLAN | todo | Section 5 (A): density and T at 78-90 km (with s1.160) and a spread source above 85 km | iss.38 |
+| mr.64 | V3_SPRINT_PLAN | todo, waits for D-12  **D-12 (user, 2026 | Section 5 (A): radio-occultation anchor 12-38 km with an averaging-kernel error model | iss.38 |
+| mr.66 | V3_SPRINT_PLAN | todo | Section 6 (B): M13 / I-08 one warp for all variables | iss.07 |
+| mr.67 | V3_SPRINT_PLAN | todo | Section 6 (A): BT-2 moving knots, starts at zero | iss.18 |
+| mr.68 | V3_SPRINT_PLAN | todo | Section 6 (A): I-09a height-smooth noise | iss.18 |
+| mr.69 | V3_SPRINT_PLAN | todo, low | Section 6, others: cosine operator, pinned knots, proximal bridge (only candidate for iss.09) | iss.09, iss.12, iss.18 |
+| mr.70 | V3_SPRINT_PLAN | todo  **10 m wind filter (user, 2026-12- | Gate 0: unified baseline (mr.25) against `lr4nf4k_msw3` and the served bundle |  |
+| mr.71 | V3_SPRINT_PLAN | todo | Gate 1: Section 1 (operator training and site offsets) |  |
+| mr.72 | V3_SPRINT_PLAN | todo | Gate 2: Sections 2 and 6 as far as advanced (scores, coupling, heads) |  |
+| mr.73 | V3_SPRINT_PLAN | todo | Gate 3: Section 3 (ground and night) |  |
+| mr.74 | V3_SPRINT_PLAN | todo | Gate 4: Section 5 (18-80 km) with the one-call column |  |
+| mr.75 | V3_SPRINT_PLAN | todo | Gate 5: Section 4 (memory, subgrid, launch day) |  |
+| mr.76 | V3_SPRINT_PLAN | todo | **End of Phase 1:** scoreboard review |  |
+| mr.77 | V3_SPRINT_PLAN | parked | Site-clustered conformal multipliers, conformal impact zones, spread inflation from site residuals, driver til | iss.08, iss.13, iss.15, iss.16, iss.21, iss.36, iss.40, iss.42 |
+| mr.78 | V3_SPRINT_PLAN | todo, after mr.76 | **Grace staging (`GRACE_SCALE`), prepared, not run:** larger batch and data, more bases (iss.10), height-resol | iss.13, iss.21, iss.29, iss.42 |
+| mr.80 | V3_SPRINT_PLAN | todo, after mr.76 | **Phase 2: slice hunt on 2019-21.** Latitude x season x height x hour x tails x flight outcomes x unseen pads, |  |
+| mr.81 | V3_SPRINT_PLAN | todo | **Phase 2: from flaw to fix.** Each flaw becomes an iss row, then search (ledger, closed list, handoff rows),  |  |
+| mr.82 | V3_SPRINT_PLAN | todo | **Phase 2: stop rule** |  |
+| mr.83 | V3_SPRINT_PLAN | todo | **Phase 3: take each part out once,** then pairs that share an issue, on 2019-21 |  |
+| mr.84 | V3_SPRINT_PLAN | todo; queued 2026-12-24, rule text in §2 | **Phase 3: settings.** Levers with 1 or 2 doses so far: `step_weight`, batch, m, `es_weight`, `noise_dim`, `sp | iss.34 |
+| mr.85 | V3_SPRINT_PLAN | todo | **Phase 3: shortcut audit.** Raw model beside served output; blend weights followed over time (blend rule) |  |
+| mr.86 | V3_SPRINT_PLAN | todo | **Phase 3: lock** the stack, settings, file hashes and seeds (this is s1.148 / s1.149 with the new recipe) |  |
+| mr.87 | V3_SPRINT_PLAN | todo | **Phase 4: one confirmation on 2022-23,** 3 seeds, tables through 2021 |  |
+| mr.88 | V3_SPRINT_PLAN | todo | **Phase 4: all 11 checks of `V3_SHIPPING_GATE.md`** on the locked bundle, clean environment |  |
+| mr.89 | V3_SPRINT_PLAN | todo | **Phase 4: manifest and report.** Files, sizes, hashes, commit, data years; results on 2022-23; Earth-GRAM as  |  |
+| mr.90 | V3_SPRINT_PLAN | todo | **Phase 4: stop** at the release line |  |
 | g.01 | V3_SPRINT_PLAN | todo | Upload the frozen payload (years up to 2023) to `$SCRATCH/tempest` |  |
 | g.02 | V3_SPRINT_PLAN | todo | Login-node venv build and `--help` dry-run |  |
 | g.03 | V3_SPRINT_PLAN | todo | Smoke job (10k rows, 50 steps) on A100; compare with s1.63 |  |
@@ -688,14 +1178,13 @@ Gated pairs, seed swaps left out. Decisive cells are the gate's better cells for
 | s2.13 | V3_SPRINT_PLAN | todo | Human gate: write the frozen V3 bundle manifest and stop. **No 2026 H2 test** until the user says so in a mess |  |
 | dr.07 | V3_SPRINT_PLAN | parked, low value | Kill test: RH loss weight 0 in the fine-tune | crps T 5-12 km |
 | dr.10 | V3_SPRINT_PLAN | parked: fails its own rule on b5; aloft  | Wind base mix: u and v means averaged over `gxs_lr4nf4k` and `gxs_lr4nf4kb16` (s100-s300), T unchanged; apply  | crps u 5-12 km, crps v 1-5 km, crps v 5-12 km |
-| dr.14 | V3_SPRINT_PLAN | todo, last; code ready, not applied | Conditional departure (`depart_cond`, bugs_data_features.md idea 1), on the base only; off for tropical T at 1 | crps u 12-18 km, crps v 12-18 km |
+| dr.14 | V3_SPRINT_PLAN | todo, last; code ready, not applied task | Conditional departure (`depart_cond`, bugs_data_features.md idea 1), on the base only; off for tropical T at 1 | crps u 12-18 km, crps v 12-18 km |
 | dr.17 | V3_SPRINT_PLAN | parked | Report-density input (station-year straight share, zero start, set to dense at inference; cross_domain.md idea | vario u, v |
-| dr.20 | V3_SPRINT_PLAN | todo; code ready, not applied | One splice spec, key `ft_anchor_gain` (table file) in place of `ft_anchor_taper`: u, v use the base's own gain | crps T 12-18 km, crps u 12-18 km, crps v 12-18 km, p18/p1 |
+| dr.20 | V3_SPRINT_PLAN | todo; code ready, not applied Both seeds | One splice spec, key `ft_anchor_gain` (table file) in place of `ft_anchor_taper`: u, v use the base's own gain | crps T 12-18 km, crps u 12-18 km, crps v 12-18 km, p18/p1 |
 | dr.21 | V3_SPRINT_PLAN | todo (not for the unseen-place product) | Known-station option: u, v mean shrink toward the station's own balloons of 1991-2020 (RV1 V3, passed as MASTE | crps v 1-5 km, crps v 5-12 km |
 | dr.22 | V3_SPRINT_PLAN | todo, before Grace; code ready, not appl | Base stage **and the fine-tune** (it adds the same departure again below the splice): clean the T departure. N | crps T 12-18 km, p18/p1 |
 | dr.23 | V3_SPRINT_PLAN | todo, before Grace; run as a 2x2 with dr | Base stage: layer score on T, `layer_weight` = 0.3 (`layer_vars` = T): fair CRPS on 1-5, 5-10, 12.5-17 km and  | p18/p1 |
 | dr.24 | V3_SPRINT_PLAN | todo, after dr.20; code ready, not appli | Paired anchor (`ft_anchor_pair`): no splice: from 11 km up each member is pulled to the frozen base member mad | p18/p1 |
-| dr.25 | V3_SPRINT_PLAN | todo, first of all training rows (no cod | Stable training target from 500 m, config only: `depart_stab_n2` = 2e-5, `depart_stab_zmin` = 500 (s1.44 / s1. | realism |
 | dr.27 | V3_SPRINT_PLAN | parked: needs the user's ruling on lat / | Hemisphere sign input tanh(lat / 10), one fine-tune, then a new base if needed: southern members turn the nort | ushear_0_1, vshear_0_1 |
 | dr.29 | V3_SPRINT_PLAN | todo, small expected gain, after dr.22-d | Stop the net learning weather by date: in a random share of training batches replace the daily indices (AO/AAO | crps v 1-5 km, crps v 5-12 km |
 | dr.30 | V3_SPRINT_PLAN | parked: user ruling on lat / lon (same q | Local index response as inputs: per place, the sum of index x regression coefficient for u and v (ERA5 <= 2020 | crps v 1-5 km, crps v 5-12 km |
@@ -703,7 +1192,7 @@ Gated pairs, seed swaps left out. Decisive cells are the gate's better cells for
 | dr.33 | V3_SPRINT_PLAN | parked. If allowed, first arm: 80 patter | Lagged flow patterns as a mean shift: 20 patterns of the 5-day mean global z500, u850, u200 (days t-9 to t-5), | crps T 12-18 km, crps u 5-18 km |
 | dr.34 | V3_SPRINT_PLAN | todo, no training; steep layers below 30 | Known-station option: T 0-1 km quantile blend, the station's own 1991-2020 balloons, member order kept, **befo | crps T 0-1 km |
 | dr.37 | V3_SPRINT_PLAN | todo, patch written and tested on CPU, n | Teach the tie between wind and temperature: add poleward v-T, u-T and u-v layer pairs to `cross_corr` (today o | realism |
-| dr.38 | V3_SPRINT_PLAN | parked with dr.33: same user ruling | Lagged local values: mean shift from the place's own ERA5 values of days t-9 to t-5, own slopes per place, add | T, all, u |
+| dr.38 | V3_SPRINT_PLAN | parked with dr.33: same user ruling  **D | Lagged local values: mean shift from the place's own ERA5 values of days t-9 to t-5, own slopes per place, add | T, all, u |
 | fc.01 | V3_SPRINT_PLAN | todo, first | **Several places at once:** `sample()` for a list of places, noise tied by distance and lead, c exp(-(d/a)^p), |  |
 | fc.02 | V3_SPRINT_PLAN | todo | **Rougher members, as in balloons.** Two candidates for u, v, T: (A) correlation table per lead group and zone |  |
 | fc.03 | V3_SPRINT_PLAN | todo, after fc.02 | **Calibrate the shear output** (shift and stretch per lead group and zone, fitted on 2021 balloons), on top of |  |
@@ -855,26 +1344,63 @@ Each issue with the ideas whose `issues` field names it: status, ledger pairs (P
 
 | issue | status | cell / symptom | linked ideas (status) | pairs P/T/F | plan rows | unlinked | plan now |
 |---|---|---|---|---|---|---|---|
-| iss.01 | open | crps v 5-12 km | `few-sounding-adapt` (open), `base-per-seed` (closed), `wind-base-mix` (parked), `known-station-shrink` (open), `index-year-swap` (open), `local-index-response` (open), `observe-profile` (open), `headroom-pair-test` (open) | 0/0/0 | FAIL 1, open 2, other 4 | - | dr.21 (known stations only, about -0.4 to -0.5 %); dr.29 (tr |
-| iss.02 | open | crps v 1-5 km | `few-sounding-adapt` (open), `aircraft-profiles` (open), `base-per-seed` (closed), `wind-base-mix` (parked), `known-station-shrink` (open), `index-year-swap` (open), `local-index-response` (open), `observe-profile` (open), `headroom-pair-test` (open) | 0/0/0 | FAIL 1, open 2, other 4 | mean-swap, observe-gc-localize | dr.21 (known stations only); dr.29, dr.30 as in iss.01; dr.0 |
-| iss.03 | open | tw spd>q90 12-18 km | `studt-dims` (in-code), `studt-clip` (in-code), `base-blend-high` (open), `splice-gain-uv` (open), `base16-aloft` (open) | 0/0/2 | PASS 2, open 1, other 2 | studt-noise, twes, wind-vec, eof-t-copula, noise-paired-search, height-spread, l | dr.20 (splice gain), dr.01 + dr.26 (mean skill aloft); tail  |
-| iss.04 | open | crps u 5-12 km | `base-per-seed` (closed), `wind-base-mix` (parked), `lagged-flow-patterns` (open) | 0/0/0 | other 3 | - | dr.26 gives -0.2 to -0.3 % (ramp starts at 9 km); the stack  |
-| iss.05 | open | crps T 5-12 km | `base-per-seed` (closed), `rh-loss-zero` (parked) | 0/0/0 | other 2 | ilr-theta | no post step left; base-stage arms dr.22, dr.23 only as a si |
-| iss.06 | open | bwind v low | none | 0/0/0 | - | - | worked under iss.02 |
-| iss.07 | open | p18/p1 (not a gate cell) | `tokens-arch` (in-code), `lowrank-uvT-noise` (open), `eof-t-copula` (open), `multi-support-score` (open), `station-re-sink` (open), `t-seesaw-reorder` (open), `uv-band-reorder` (closed), `matheron-splice-obs-t` (open), `layer-mean-loss` (open), `depart-clean-t` (open), `paired-anchor` (open) | 2/2/8 | PASS 1, open 4, other 3 | - | dr.22 (tropics: target wrong), dr.23 (25-55 deg: base under- |
-| iss.08 | open | error/spread u, v, T 12-18 km | `eda-spread-target` (open), `matheron-splice-obs-t` (open), `splice-gain-uv` (open), `depart-cond` (open), `paired-anchor` (open) | 0/0/4 | open 3, other 2 | - | dr.20; dr.24 as the alternative |
-| iss.09 | open | crps T 12-18 km | `bernstein-qhead` (open), `extremum-warp` (open), `base-blend-high` (open), `base16-aloft` (open) | 0/0/0 | PASS 2, other 1 | lr4-full-anchor, multi-support-score, s2s-indices, matheron-splice-obs-t, height | dr.01 + dr.26: T 12-18 km -1.15 to -1.34 % with all post ste |
+| iss.01 | resolved | crps v 5-12 km | `few-sounding-adapt` (open), `base-per-seed` (closed), `wind-base-mix` (parked), `known-station-shrink` (open), `index-year-swap` (open), `local-index-response` (open), `observe-profile` (open), `headroom-pair-test` (open) | 0/0/0 | FAIL 1, open 2, other 4 | sl.02 | dr.21 (known stations only, about -0.4 to -0.5 %); dr.29 (tr |
+| iss.02 | resolved | crps v 1-5 km | `few-sounding-adapt` (open), `aircraft-profiles` (open), `base-per-seed` (closed), `wind-base-mix` (parked), `known-station-shrink` (open), `index-year-swap` (open), `local-index-response` (open), `observe-profile` (open), `headroom-pair-test` (open), `flight-wind-kernel` (open) | 0/0/0 | FAIL 1, open 3, other 4 | mean-swap, observe-gc-localize, sl.02 | dr.21 (known stations only); dr.29, dr.30 as in iss.01; dr.0 |
+| iss.03 | open | tw spd>q90 12-18 km | `studt-dims` (in-code), `studt-clip` (in-code), `base-blend-high` (open), `splice-gain-uv` (open), `base16-aloft` (open), `tail-calibration-penalty` (open), `rescue-hi12-uv` (closed) | 0/0/2 | FAIL 2, PASS 3, open 1, other 2 | studt-noise, twes, wind-vec, eof-t-copula, noise-paired-search, height-spread, l | dr.20 (splice gain), dr.01 + dr.26 (mean skill aloft); tail  |
+| iss.04 | resolved | crps u 5-12 km | `base-per-seed` (closed), `wind-base-mix` (parked), `lagged-flow-patterns` (open), `retire-departure-bank` (open), `operator-training-step` (open), `rescue-kb16` (open) | 0/0/0 | FAIL 1, PASS 1, open 3, other 3 | sl.02 | dr.26 gives -0.2 to -0.3 % (ramp starts at 9 km); the stack  |
+| iss.05 | resolved | crps T 5-12 km | `base-per-seed` (closed), `rh-loss-zero` (parked) | 0/0/0 | other 2 | ilr-theta, sl.02 | no post step left; base-stage arms dr.22, dr.23 only as a si |
+| iss.06 | open | bwind v low | `site-random-effect` (open), `place-identity-adversary` (open), `one-site-offset-owner` (open), `rescue-low-weight` (open) | 0/0/1 | PASS 2, open 2 | - | worked under iss.02 |
+| iss.07 | resolved | p18/p1 (not a gate cell) | `tokens-arch` (in-code), `lowrank-uvT-noise` (open), `eof-t-copula` (open), `multi-support-score` (open), `station-re-sink` (open), `t-seesaw-reorder` (open), `uv-band-reorder` (closed), `matheron-splice-obs-t` (open), `layer-mean-loss` (open), `depart-clean-t` (open), `paired-anchor` (closed), `shadow-scorecard` (open), `retire-departure-bank` (open), `signed-area-score` (open), `observable-scoring` (open), `phase-amplitude-warp` (open), `rescaled-kernel-scores` (open), `rescue-dr22a-gx23` (open), `modern-true-site-departure-bank` (open), `layer-cross-score` (adopted) | 3/3/10 | FAIL 2, PASS 4, open 7, other 3 | - | dr.22 (tropics: target wrong), dr.23 (25-55 deg: base under- |
+| iss.08 | open | error/spread u, v, T 12-18 km | `eda-spread-target` (open), `matheron-splice-obs-t` (open), `splice-gain-uv` (open), `depart-cond` (open), `paired-anchor` (closed), `hide-seam-variance` (parked) | 0/0/4 | FAIL 2, PASS 2, open 1, other 3 | - | s1.145 arm I (T link met on both seeds), then the gate mr.70 |
+| iss.09 | open | crps T 12-18 km | `bernstein-qhead` (open), `extremum-warp` (open), `base-blend-high` (open), `base16-aloft` (open), `proximal-target-bridge` (open) | 0/0/0 | PASS 2, open 1, other 1 | lr4-full-anchor, multi-support-score, s2s-indices, matheron-splice-obs-t, height | dr.01 + dr.26: T 12-18 km -1.15 to -1.34 % with all post ste |
 | iss.10 | open | all | `base-per-seed` (closed), `wind-base-mix` (parked) | 0/0/0 | other 2 | tail-prior-threshold, headroom-pair-test, flow-spread-shape, predictable-compone | dr.06 closed (no mean gain); a second base is used aloft by  |
 | iss.11 | open | none | none | 0/0/0 | - | - | user decision (s1.86) |
-| iss.12 | open | none (not a gate cell) | `ilr-theta` (open), `convective-adjust-last` (open) | 0/0/0 | TIE 1, other 2 | - | dr.11 |
-| iss.13 | open | all tw cells | `studt-dims` (in-code), `studt-clip` (in-code), `twes` (in-code), `eof-t-copula` (open), `tail-prior-threshold` (open) | 0/0/0 | other 1 | headroom-pair-test, flow-spread-shape, predictable-components | dr.12 |
-| iss.14 | open | vario u, v | `report-density` (open) | 0/0/0 | other 1 | simschaake-high, tokens-arch, lowrank-uvT-noise, ballistic-wind-score, uv-band-r | dr.17 |
-| iss.15 | open | crps u v T 19-34 km | none | 0/0/0 | - | - | s1.117; joins s1.113, s1.116, s1.122 pass (upper_air.md); dr |
-| iss.16 | open | realism; T difference 500-1000 m (not a gate cell) | `regime-bl-operator` (open), `ri-mixing-layer` (open), `ilr-theta` (open), `diurnal-bl-fusion` (open), `convective-adjust-last` (open), `stable-target-500m` (open) | 0/3/2 | TIE 1, open 1, other 2 | given-lower-part-score, wind-temp-tie-loss, balance-post-repair | dr.11 (cap, no training), dr.25 (cause) |
-| iss.17 | open | realism; vector turning 0-3 km (not a gate cell) | `hemisphere-sign` (parked) | 0/0/0 | other 1 | convective-adjust-last, stable-target-500m, given-lower-part-score, wind-temp-ti | dr.27 (needs a user ruling) |
-| iss.18 | open | 2 km steps of u, v, T at 24-34 km (no gate cell sees it) | `strat-state-noise` (open) | 0/0/0 | PASS 1 | - | dr.28 (no training) |
-| iss.19 | open | T 1-5 against 12-18 km given the lower part (no gate cell sees it) | `partial-profile-update` (open), `given-lower-part-score` (open) | 0/0/0 | open 1, other 1 | lagged-local-values, modef-station-offset | dr.35 measures it; dr.20, dr.22, dr.23 should repair it |
-| iss.20 | open | v 0-1 x T 0-1 km, u 5-12 x T 1-5 km, 25-90 deg (no gate cell sees it) | `wind-temp-tie-loss` (open), `balance-post-repair` (closed) | 0/0/2 | open 1 | - | dr.37 |
+| iss.12 | open | none (not a gate cell) | `ilr-theta` (open), `convective-adjust-last` (open), `shadow-scorecard` (open), `retire-departure-bank` (open), `joint-wind-shuffle` (open), `ri-polar-shear` (open), `pinned-knot-projection` (open), `operator-training-step` (open), `free-kill-test-first` (closed), `rescue-ri-pairing` (open), `depart-log-stability` (open), `same-balloon-t-rh` (open), `low-ri-index` (open), `base-smooth-departure-factor` (closed), `depart-pick-own-stability` (open) | 14/2/9 | FAIL 6, PASS 3, TIE 1, open 5, other 2 | - | `depart-pick-own-stability` base arm, factors 1.5 / 1.6, rul |
+| iss.13 | open | all tw cells | `studt-dims` (in-code), `studt-clip` (in-code), `twes` (in-code), `eof-t-copula` (open), `tail-prior-threshold` (open), `fair-tail-thresholds` (open), `noise-before-nonlinearity` (closed), `tail-calibration-penalty` (open), `one-step-distillation` (open), `rescue-hi12-uv` (closed), `hide-driver-tilt` (parked), `hide-mbm-affine` (parked) | 0/0/0 | FAIL 1, PASS 1, open 3, other 3 | headroom-pair-test, flow-spread-shape, predictable-components | dr.12 |
+| iss.14 | open | vario u, v | `report-density` (open), `native-level-mask` (open), `resolution-token` (open), `censored-launch-operator` (open), `collinear-fill-mask` (open), `tower-super-resolution` (open), `operator-training-step` (open), `rescue-s1204-mask` (open) | 0/0/0 | FAIL 1, PASS 1, open 3, other 1 | simschaake-high, tokens-arch, lowrank-uvT-noise, ballistic-wind-score, uv-band-r | dr.17 0xa7: no row filter; one read on ftK at 15.5-18 km (u  |
+| iss.15 | open | crps u v T 19-34 km | `analogue-residual-bridge` (open), `green-function-coupling` (open), `faded-bank-ends` (open), `one-conditional-column` (open), `rescue-sideline-lines` (open), `hide-seam-variance` (parked) | 0/0/0 | FAIL 6, PASS 1, open 1, other 2 | sl.02 | s1.117; joins s1.113, s1.116, s1.122 pass (upper_air.md); dr |
+| iss.16 | open | realism; T difference 500-1000 m (not a gate cell) | `regime-bl-operator` (open), `ri-mixing-layer` (open), `ilr-theta` (open), `diurnal-bl-fusion` (open), `convective-adjust-last` (open), `stable-target-500m` (open), `shadow-scorecard` (open), `retire-departure-bank` (open), `ri-polar-shear` (open), `night-regime-gate` (open), `double-well-night` (open), `straight-through-gate` (open), `column-solver-1d` (open), `faded-bank-ends` (open), `operator-training-step` (open), `hourly-ground-then-night` (open), `rescue-s1191-snap` (open), `hide-night-after-sampling` (parked), `depart-pick-own-stability` (open) | 0/3/2 | FAIL 6, PASS 4, TIE 1, open 4, other 3 | given-lower-part-score, wind-temp-tie-loss, balance-post-repair, depart-log-stab | `depart-pick-own-stability` base arm, factors 1.5 / 1.6, rul |
+| iss.17 | open | realism; vector turning 0-3 km (not a gate cell) | `hemisphere-sign` (parked), `shadow-scorecard` (open), `ri-polar-shear` (open), `frame-averaged-context` (open), `ekman-spinor-map` (open), `three-parameter-wind-law` (closed), `free-kill-test-first` (closed), `rescue-wind-vec` (open), `layer-cross-turning` (open), `layer-white-slices` (open) | 0/0/1 | FAIL 2, PASS 2, open 5 | convective-adjust-last, stable-target-500m, given-lower-part-score, wind-temp-ti | mr.33 turning pairs (mr33_lx10_lw3), no hemisphere input; dr |
+| iss.18 | open | 2 km steps of u, v, T at 24-34 km (no gate cell sees it) | `strat-state-noise` (open), `shadow-scorecard` (open), `moving-knot-head` (open), `smooth-matern-noise` (open), `dct-vertical-operator` (open), `analogue-residual-bridge` (open), `gated-strat-v2` (open), `rescue-s1191-snap` (open), `rescue-e3-v10` (open) | 0/0/0 | FAIL 1, PASS 3, open 5 | - | dr.28 (no training) s1.161, served against three matrices. |
+| iss.19 | open | T 1-5 against 12-18 km given the lower part (no gate cell sees it) | `partial-profile-update` (open), `given-lower-part-score` (open), `shadow-scorecard` (open), `latent-memory-noise` (open), `analogue-residual-bridge` (open), `green-function-coupling` (open), `sparse-vertical-precision` (open), `one-conditional-column` (open), `modern-true-site-departure-bank` (open), `layer-white-slices` (open) | 1/1/2 | FAIL 2, PASS 2, open 2, other 2 | lagged-local-values, modef-station-offset | dr.35 measures it; dr.20, dr.22, dr.23 should repair it |
+| iss.20 | open | v 0-1 x T 0-1 km, u 5-12 x T 1-5 km, 25-90 deg (no gate cell sees it) | `wind-temp-tie-loss` (open), `balance-post-repair` (closed), `shadow-scorecard` (open), `signed-area-score` (open), `observable-scoring` (open), `scale-normalised-energy` (open), `vt-cross-variogram` (open), `factor-order-t-wind-rh` (open), `patch-kernel-score` (open), `free-kill-test-first` (closed), `rescue-ri-pairing` (open), `rescue-e3-v10` (open), `low-ri-index` (open), `layer-white-slices` (open) | 0/0/2 | FAIL 4, PASS 3, open 3 | - | dr.37 |
+| iss.21 | open | wind, T, RH, p at 2, 10, 30 m (no gate cell sees it) | `shadow-scorecard` (open), `low-level-tower-judge` (in-code), `fine-ground-rows` (open), `wind-law-below-50m` (open), `collinear-fill-mask` (open), `hourly-surface-training` (open), `height-resolved-teachers` (open), `night-regime-gate` (open), `double-well-night` (open), `ekman-spinor-map` (open), `three-parameter-wind-law` (closed), `column-solver-1d` (open), `split-energy-score` (open), `tower-super-resolution` (open), `hourly-ground-then-night` (open), `rescue-s1204-mask` (open), `hide-night-after-sampling` (parked), `v4-abl-head` (open), `depart-by-flow-direction` (closed), `depart-ground-shift-by-direction` (open) | 0/0/0 | FAIL 4, PASS 3, open 5, other 1 | corridor-pattern-likeness | s1.205, s1.208, s1.209, s1.210 Repaired swap arms. 0xa5: `mr |
+| iss.22 | open | likeness of levels 3 km apart, joins 18-76 km (no gate cell sees it) | `shadow-scorecard` (open), `shared-descent-test` (open), `gps-drift-judge` (open), `splice-t-then-pressure` (open), `trajectory-4d-wrapper` (open), `analogue-residual-bridge` (open), `green-function-coupling` (open), `one-conditional-column` (open) | 0/0/0 | FAIL 1, PASS 3, open 2, other 1 | - | s1.211 |
+| iss.23 | resolved | shipping size | `true-int8-three-seed` (open) | 0/0/0 | PASS 3 | - | mr.13 (true INT8), mr.14 (smaller climatology table), mr.15  |
+| iss.24 | open | all cells that use clim columns | `climatology-refit-pack` (open) | 0/0/0 | PASS 1 | headroom-pair-test, flow-spread-shape, predictable-components | mr.14: refit on 1991-2021 and compact to 19-21 MB; s1.148 |
+| iss.25 | open | training safety | none | 0/0/0 | - | lagged-local-values, modef-station-offset | mr.05: raise an error |
+| iss.26 | open | roughness and coherence, 5-18 km | none | 0/0/0 | - | - | s1.231 and mr.22 before any default flip |
+| iss.27 | open | all cells 19-34 km | `shadow-scorecard` (open), `gated-strat-v2` (open) | 0/0/0 | PASS 1, open 1 | headroom-pair-test, flow-spread-shape, predictable-components | mr.02 prints a leakage flag; judge 19-34 km on 2023 alone be |
+| iss.28 | open | T and wind 10-18 km, joins | `retire-departure-bank` (open), `censored-launch-operator` (open), `faded-bank-ends` (open), `operator-training-step` (open) | 0/0/0 | FAIL 1, PASS 1, open 2 | lagged-local-values, modef-station-offset | mr.30 |
+| iss.29 | open | 10 m wind, 0-1 km | `hourly-surface-training` (open), `height-resolved-teachers` (open), `split-daycycle-eof` (open), `blend-daily-mean-only` (in-code), `hour-weights` (open), `hourly-ground-then-night` (open), `v4-abl-head` (open), `ten-metre-base-weight` (open) | 0/0/1 | FAIL 2, PASS 2, open 3 | - | mr.07 (blend the daily mean only); s1.217; mr.44. The ERA5 t |
+| iss.30 | open | p and density 18-90 km | `splice-t-then-pressure` (open), `green-function-coupling` (open), `one-conditional-column` (open) | 0/0/0 | FAIL 1, PASS 1, other 1 | - | mr.06, then mr.24 |
+| iss.31 | open | campaign odds, multi-site and multi-day use | `crash-guards` (open), `keyed-random-numbers` (in-code), `prefix-stable-members` (in-code), `latent-memory-noise` (open), `spherical-latent-field` (open), `multi-day-launch-window` (open), `stateless-memory` (parked), `rescue-carry-corridor` (open), `rescue-sideline-lines` (open), `mr48-advected-sphere` (open), `corridor-chi-by-distance` (open) | 0/0/0 | FAIL 6, PASS 3, open 4 | - | mr.11, then mr.48 Fit code, one look at 2019-21. 0xad: WAIT  |
+| iss.32 | open | 0-80 km recipe | `joint-repair-switch` (open), `hide-old-model-reorder` (parked) | 0/0/0 | PASS 4, open 2 | - | mr.21 to mr.25 0xac: flag and recipe parts done. |
+| iss.33 | open | every verdict | `fair-tail-thresholds` (open), `seed-mean-verdict` (open) | 0/0/0 | PASS 2, open 1 | - | screens may not close an idea; 3-seed judges; veto rule is d |
+| iss.34 | open | every verdict | `baseline-through-2018` (open), `settings-doses` (closed) | 0/0/0 | PASS 1, open 2 | - | mr.16 (baseline through 2018), look log in the plan section  |
+| iss.35 | open | shipping latency | `true-int8-three-seed` (open) | 0/0/0 | PASS 3 | - | mr.15 |
+| iss.36 | open | launch-day mode 0-18 km | `kernel-conditioning` (open), `sparse-vertical-precision` (open), `vertical-kalman-fusion` (open), `pad-sensor-update` (open), `one-launch-update` (open), `rescue-sl03-cover` (open), `rescue-carry-corridor` (open), `hide-particle-reweighting` (parked) | 0/0/0 | FAIL 3, PASS 1, open 2, other 1 | - | mr.50: one update, one owner |
+| iss.37 | open | 19-90 km, runs across a month end | `seasonal-harmonics-upper` (open), `month-slide-fallback` (open), `lower-month-slide` (parked) | 0/0/0 | FAIL 2, open 1 | - | D-04; mr.57 0xac: extend MONTH_SLIDE as in row s1.188, rule  |
+| iss.38 | open | 34-90 km T, density, wind | `sensor-error-cumulants` (open), `tide-on-wind` (open), `f1a-v-weight` (open), `humidity-above-18` (open), `radio-occultation-anchor` (open), `averaging-kernel-errors` (open), `linked-gravity-waves` (open), `density-78-90` (open), `rescue-s1194-v5` (open), `rescue-rocket-tide` (open), `rescue-upper-near-misses` (open) | 0/0/0 | FAIL 4, PASS 1, TIE 1, open 9 | - | mr.63 with s1.160; no strong candidate for a spread source a |
+| iss.39 | open | edge of the regional domain | none | 0/0/0 | - | - | write the rule in s1.218 first 0xa7: low-priority candidate  |
+| iss.40 | open | gusts, launch hazards | `shared-descent-test` (open), `openrocket-gust-column` (open), `gust-export-wiring` (open), `subgrid-wind-turning` (closed), `flight-weighted-loss` (open), `plain-monte-carlo-tail` (open), `flight-wind-kernel` (open), `worst-case-profile` (open), `rail-aim-optimiser` (open), `launch-hazard-flags` (open), `launch-decision-tools` (open), `flight-kernel-judge` (open), `hide-conformal-impact` (parked) | 0/0/0 | FAIL 1, PASS 3, open 4, other 1 | - | mr.12, mr.52, mr.18; until then no claim is made 0xa7: truth |
+| iss.41 | open | serving | `rocketry-top-served` (open), `pad-height-wind` (in-code), `bl-depth-cap` (closed), `metar-station-table` (open), `crash-guards` (open), `pole-vector-winds` (open), `pad-sensor-update` (open) | 0/0/0 | FAIL 1, PASS 2, open 4 | - | mr.08, mr.09, mr.17, s1.221, s1.226 |
+| iss.42 | open | 0-1 km wind and T at unseen sites | `low-level-tower-judge` (in-code), `sector-roughness` (open), `site-random-effect` (open), `sheltered-site-draw` (open), `split-energy-score` (open), `distance-aware-spread` (open), `place-embedding-inputs` (open), `one-site-offset-owner` (open), `rescue-dr22a-gx23` (open), `hide-site-conformal` (parked), `hide-site-spread-inflation` (parked), `hide-s1209-site-blend` (parked) | 0/0/0 | FAIL 1, PASS 3, open 6, other 1 | - | mr.31, trained together with mr.30 |
+| iss.43 | open | 18-34 km u, v, T | `gps-drift-judge` (open), `qbo-gate-rescue` (open), `gated-strat-v2` (open), `tropical-qbo-branch-one-net` (closed) | 0/0/0 | PASS 1, open 2 | - | mr.55, mr.56; choose on balloons through 2021 s1.174. |
+| iss.44 | in-progress | 100 m peaks, M = 1 parity | `fixed-subgrid-scale` (in-code) | 0/0/0 | PASS 1 | - | mr.49. Crucible by Main, then opt-in code. Check on served n |
+| iss.45 | open | T below 12 km at steep stations; u, v to be checked | none | 0/0/0 | - | lagged-local-values, modef-station-offset | frame_departure.py for every own-T target; keep u, v in stat |
+| iss.46 | open | MLM00048811, 21.36 N, longitude .01 in the file, really about 103 E | none | 0/0/0 | - | - | drop it at the next fine-tune build; mr.36 new-station numbe |
+| iss.47 | open | 10 m wind speed with T(1 km) - T(10 m), night | `depart-by-flow-direction` (closed), `depart-ground-shift-by-direction` (open) | 0/0/0 | FAIL 1 | - | `depart-ground-shift-by-direction`, Crucible in task_034; th |
+| iss.48 | open | T step 10 to 50 m, stations below the model ground | `member-lapse-shift` (open) | 0/0/0 | - | lagged-local-values, modef-station-offset | member-lapse shift from the PC2 branch, opt-in; waits for D- |
+| iss.49 | open | T 6-12 km, share of balloon values outside the members' 5-95 % range | `depart-temp-tie-6-12km` (open) | 0/0/0 | PASS 1 | lagged-local-values, modef-station-offset | no width arm: the net adds 2 to 4 %, the rest is the honest  |
+| iss.50 | open | T 0-18 km poleward of 60 deg; p18 error over spread | `depart-temp-tie-6-12km` (open) | 0/0/0 | PASS 1 | lagged-local-values, modef-station-offset | met by arm I on both seeds. Left: 12-18 km in later years. N |
+| iss.51 | open | wind speed above the station's q90, 12-18 km (threshold-weighted CRPS) | none | 0/0/0 | - | corridor-pattern-likeness | tropical part: `rtf12` inside `stack_base`; polar part close |
+| iss.52 | open | launch dates after the index table ends (up to 60 months ahead); QBO, mainly u 12-18 km in the tropics | `driver-law-blocked-cov` (open) | 0/0/0 | - | - | Design by claude3 (task_021): left-out blocks for ONI, QBO 3 |
+| iss.53 | resolved | launch dates planned ahead; T 12-18 km poleward of 60 deg, Dec-Mar north, Aug-Nov south | `drivers-drawn-ladder` (open) | 0/0/0 | - | - | Closed 2026-12-25: claude3 proactive_034, own counts: the dr |
+| iss.54 | open | wind 10-300 m, every net fine-tuned on balloon rows; also the balloon score's own 50-200 m wind | `balloon-gap-era5-shape` (closed), `balloon-gap-report-fill` (closed), `gap-fill-100-300m` (open) | 0/0/0 | PASS 2 | corridor-pattern-likeness | `balloon-gap-era5-shape` (row s1.145); fill tolerance for u, |
+| iss.55 | in-progress | 100 m layers 0-10 km, low Ri, turbulence and stability seen by a flight | `tprime-theta-layers` (open) | 0/0/0 | PASS 1 | - | task_038 (claude3): a T' law with sharp stable sheets and mi |
+| iss.56 | open | u, v level steps 0-18 km, worst 10-18 km (sd of log roughness 1.3-1.6 times balloons) | `depart-every-row` (open), `ft-wind-draw-at-need` (open) | 0/0/0 | PASS 2 | lagged-local-values | claude3 task_039: what makes the last excess at 10-18 km; th |
+| iss.57 | open | RH 10-12 km, stations in Russia and Kazakhstan; every claim on upper RH | none | 0/0/0 | - | - | 0xad: Rule A: a claim on RH above 9 km counts only if it hol |
 
-Ideas by source: downloads 23, repo 85.
+Ideas by source: claude3 16, downloads 124, repo 165.
 

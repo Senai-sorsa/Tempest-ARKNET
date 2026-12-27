@@ -1,6 +1,6 @@
 #!/bin/bash
 # IL-92: seed noise of the headline. Two retrains of p2f with other seeds (same data, same config), verdicts against p2f. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until grep -qF "[p2fb] phase2 p2fb done" data/phase2.log; do sleep 30; done

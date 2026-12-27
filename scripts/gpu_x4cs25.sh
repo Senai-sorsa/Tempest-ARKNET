@@ -2,7 +2,7 @@
 # New_Plan 28.10 step 2: X4 variant c (configs/s25/x4c.toml: RH, v, rh2m plain, climatology offset x0.25), only if x4bs25 is KILL, on the base stack (AV19 KILL), full s25 arm,
 # seeds 0 and 100, Denver with the anomaly table refit on Denver rows <= 2020 (ANOM_DEN=1). Rule: s25_judges.py x4cs25 (written before the run).
 # Launch: nohup bash scripts/gpu_x4cs25.sh > /dev/null 2>&1 &   Log: data/l3.log [X4CS25]
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [X4CS25] $*" >> data/l3.log; }
 gpu_c() { nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader 2>/dev/null | head -1 | tr -d '\r '; }

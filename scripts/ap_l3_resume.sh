@@ -1,6 +1,6 @@
 #!/bin/bash
 # Resume loop 3 after a runner restart: wait for an orphaned training run, keep its output if it finished, then start the runner.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 ntrain() { powershell -NoProfile -c "@(Get-CimInstance Win32_Process -Filter \"name='python.exe'\" | ? { \$_.CommandLine -match 'generator.train' }).Count" | tr -d '\r'; }
 while [ "$(ntrain)" != "0" ]; do sleep 60; done
 for f in models/l3_*.pt.part; do

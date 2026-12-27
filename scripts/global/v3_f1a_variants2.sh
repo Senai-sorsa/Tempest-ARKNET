@@ -1,7 +1,7 @@
 #!/bin/bash
 # F1a variants round 2 (after v3_f1a_variants.sh): seed repeat of smoke1 (noise floor) + hidden dropout 0.1 / 0.2.
 # Same 1991-98 -> 1999-2002 split, CPU, nice, 6 threads, one at a time, new tags only.
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 L=data/kit/v3/f1a/chain_variants.log
 until grep -q "variants all done" $L; do sleep 60; done
 run() { t=$1; shift; test -e data/kit/v3/f1a/$t.json && return; echo "$t start $(date +%H:%M)" >> $L

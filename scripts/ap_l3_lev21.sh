@@ -10,7 +10,7 @@
 # (to_heights rebuilds it in ~40 / 15 min). Starts when no other loop-3 queue or GPU/build job runs, >= 70 GB disk and
 # >= 6 GB RAM are free. Every step skips when its output exists. Log: data/l3.log [L3-44]; verdicts: data/l3_verdicts.txt.
 # Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 RAW=data/raw/era5_em80 CDS=data/raw/era5_cds

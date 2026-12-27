@@ -1,0 +1,22 @@
+{
+ "available": true,
+ "used_pct": 62.0,
+ "resets_at": 1798876800.0,
+ "limit_type": "seven_day",
+ "updated_at": 1798352041,
+ "source": "statusline",
+ "windows": {
+  "seven_day": {
+   "used_pct": 62.0,
+   "resets_at": 1798876800.0,
+   "source": "statusline",
+   "seen": 1798352041.1056988
+  },
+  "five_hour": {
+   "used_pct": 12.0,
+   "resets_at": 1798369200.0,
+   "source": "statusline",
+   "seen": 1798352041.1056988
+  }
+ }
+}

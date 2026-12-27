@@ -1,0 +1,19 @@
+cases 970 stations 44 | mean climatology share of the blend, per band
+   {'RH|0-1 km': 0.5, 'RH|1-5 km': 0.4, 'RH|12-18 km': 0.2, 'RH|5-12 km': 0.2, 'T|0-1 km': 0.6, 'T|1-5 km': 0.5, 'T|12-18 km': 0.1, 'T|5-12 km': 0.1, 'rh2m|surface': 0.5, 'sp|surface': 0.4, 't2m|surface': 0.5, 'u|0-1 km': 0.7, 'u|1-5 km': 0.7, 'u|12-18 km': 0.5, 'u|5-12 km': 0.7, 'v|0-1 km': 0.8, 'v|1-5 km': 0.8, 'v|12-18 km': 0.8, 'v|5-12 km': 0.8}
+balloons: strongest / typical change over 500 m, 1-18 km: 9.68 / 4.33 m/s, cases 846
+served  strongest / typical 4.10 / 2.26 | balloons above the 95 % shear limit 80.0 [75.8, 84.3]
+        T, balloon minus mean, at km [2, 5, 9, 12, 14, 16, 17, 18] [ 0.53  0.14 -0.28 -0.33 -0.44 -0.84 -1.35 -1.62]
+        coldest 1-18 km above the 95 % limit 17.6 [14.3, 21.0]
+raw     strongest / typical 4.02 / 2.27 | balloons above the 95 % shear limit 81.7 [77.3, 86.0]
+        T, balloon minus mean, at km [2, 5, 9, 12, 14, 16, 17, 18] [ 0.42  0.09 -0.3  -0.38 -0.5  -0.9  -1.4  -1.68]
+        coldest 1-18 km above the 95 % limit 17.6 [14.3, 20.8]
+raw0    strongest / typical 3.75 / 2.13 | balloons above the 95 % shear limit 89.2 [85.6, 92.5]
+        T, balloon minus mean, at km [2, 5, 9, 12, 14, 16, 17, 18] [ 0.44  0.18 -0.06 -0.17 -0.07 -0.2  -0.73 -0.92]
+        coldest 1-18 km above the 95 % limit 20.1 [16.6, 23.5]
+score (CRPS) against served, %, minus is better
+  raw   u {'0-1 km': '+0.5 [-0.5, +1.6]', '1-6 km': '-0.4 [-1.1, +0.2]', '6-12 km': '+0.2 [-0.9, +1.0]', '12-18 km': '-0.7 [-1.6, +0.0]'}
+  raw   v {'0-1 km': '-0.5 [-1.3, +0.3]', '1-6 km': '+0.3 [-0.1, +0.7]', '6-12 km': '+0.0 [-0.4, +0.4]', '12-18 km': '+0.1 [-0.4, +0.5]'}
+  raw   T {'0-1 km': '-1.3 [-4.7, +1.5]', '1-6 km': '-0.2 [-1.0, +0.6]', '6-12 km': '+0.1 [-0.1, +0.4]', '12-18 km': '+0.4 [+0.2, +0.6]'}
+  raw0  u {'0-1 km': '+0.7 [-0.2, +1.9]', '1-6 km': '-0.2 [-1.0, +0.6]', '6-12 km': '+0.5 [-0.5, +1.4]', '12-18 km': '+0.1 [-0.9, +0.9]'}
+  raw0  v {'0-1 km': '-0.2 [-0.9, +0.6]', '1-6 km': '+0.7 [+0.2, +1.1]', '6-12 km': '+0.2 [-0.3, +0.7]', '12-18 km': '+0.4 [-0.1, +0.9]'}
+  raw0  T {'0-1 km': '-0.8 [-4.3, +1.9]', '1-6 km': '+0.1 [-0.6, +0.9]', '6-12 km': '+0.4 [-0.0, +0.8]', '12-18 km': '-1.2 [-2.5, -0.0]'}

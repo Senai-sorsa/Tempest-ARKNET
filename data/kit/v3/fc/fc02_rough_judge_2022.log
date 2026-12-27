@@ -1,0 +1,22 @@
+202201 425.1 s, 30336 sample() calls so far, peak 0.41 GB
+202202 283.1 s, 51024 sample() calls so far, peak 0.44 GB
+202203 425.9 s, 81120 sample() calls so far, peak 0.51 GB
+202204 275.7 s, 101760 sample() calls so far, peak 0.56 GB
+202205 418.0 s, 133056 sample() calls so far, peak 0.63 GB
+202206 246.5 s, 153552 sample() calls so far, peak 0.67 GB
+202207 424.2 s, 189648 sample() calls so far, peak 0.75 GB
+202208 273.5 s, 213600 sample() calls so far, peak 0.81 GB
+202209 397.0 s, 249984 sample() calls so far, peak 0.89 GB
+Traceback (most recent call last):
+  File "<REPO>\scripts\global\v3_fc02_rough_judge.py", line 342, in <module>
+    main()
+    ~~~~^^
+  File "<REPO>\scripts\global\v3_fc02_rough_judge.py", line 334, in main
+    res = fit_step(a, gf) if a.step == "fit" else judge_step(a, gf)
+                                                  ~~~~~~~~~~^^^^^^^
+  File "<REPO>\scripts\global\v3_fc02_rough_judge.py", line 252, in judge_step
+    X, Y = np.stack([q[s] for s in nm]), np.array([y[s] for s in nm])
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "<REPO>\.venv\Lib\site-packages\numpy\_core\shape_base.py", line 454, in stack
+    raise ValueError('need at least one array to stack')
+ValueError: need at least one array to stack

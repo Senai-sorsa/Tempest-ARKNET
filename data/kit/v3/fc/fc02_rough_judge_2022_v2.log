@@ -1,0 +1,179 @@
+202201 334.4 s, 30336 sample() calls so far, peak 0.41 GB
+202202 232.5 s, 51024 sample() calls so far, peak 0.44 GB
+202203 334.0 s, 81120 sample() calls so far, peak 0.51 GB
+202204 228.9 s, 101760 sample() calls so far, peak 0.56 GB
+202205 364.9 s, 133056 sample() calls so far, peak 0.63 GB
+202206 238.0 s, 153552 sample() calls so far, peak 0.67 GB
+202207 412.9 s, 189648 sample() calls so far, peak 0.75 GB
+202208 283.3 s, 213600 sample() calls so far, peak 0.80 GB
+202209 405.1 s, 249984 sample() calls so far, peak 0.84 GB
+202210 261.3 s, 273744 sample() calls so far, peak 0.84 GB
+202211 382.6 s, 309360 sample() calls so far, peak 0.84 GB
+202212 267.0 s, 333312 sample() calls so far, peak 0.84 GB
+shear 0-12           served            n  33000 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.354 below 5 % 0.078
+shear 0-12           A                 n  33000 | vs served -14.23 % [-15.29, -13.33] | above 95 % limit 0.191 below 5 % 0.171
+shear 0-12           B                 n  33000 | vs served -16.11 % [-16.96, -15.39] | above 95 % limit 0.186 below 5 % 0.170
+shear 0-12           mirror            n  33000 | vs served  -0.21 % [-0.25, -0.19] | above 95 % limit 0.351 below 5 % 0.078
+shear 0-12           A+mirror          n  33000 | vs served -13.85 % [-14.84, -12.91] | above 95 % limit 0.190 below 5 % 0.172
+shear 0-12           B+mirror          n  33000 | vs served -16.09 % [-16.92, -15.38] | above 95 % limit 0.184 below 5 % 0.170
+shear 0-12           A+mirror+patches  n  33000 | vs served -17.73 % [-18.55, -16.89] | above 95 % limit 0.076 below 5 % 0.060
+shear 0-12           B+mirror+patches  n  33000 | vs served -20.28 % [-20.93, -19.63] | above 95 % limit 0.067 below 5 % 0.058
+shear 0-18           served            n  31985 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.508 below 5 % 0.055
+shear 0-18           A                 n  31985 | vs served -35.48 % [-36.58, -34.25] | above 95 % limit 0.206 below 5 % 0.156
+shear 0-18           B                 n  31985 | vs served -27.84 % [-29.09, -26.61] | above 95 % limit 0.283 below 5 % 0.144
+shear 0-18           mirror            n  31985 | vs served  -2.67 % [-3.09, -2.28] | above 95 % limit 0.488 below 5 % 0.060
+shear 0-18           A+mirror          n  31985 | vs served -35.18 % [-36.29, -33.97] | above 95 % limit 0.207 below 5 % 0.158
+shear 0-18           B+mirror          n  31985 | vs served -28.37 % [-29.83, -27.06] | above 95 % limit 0.270 below 5 % 0.151
+shear 0-18           A+mirror+patches  n  31985 | vs served -37.60 % [-38.58, -36.53] | above 95 % limit 0.078 below 5 % 0.057
+shear 0-18           B+mirror+patches  n  31985 | vs served -33.18 % [-34.41, -31.96] | above 95 % limit 0.114 below 5 % 0.055
+strongest wind 0-12  served            n  33855 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.098 below 5 % 0.066
+strongest wind 0-12  A                 n  33855 | vs served  -0.69 % [-0.92, -0.49] | above 95 % limit 0.090 below 5 % 0.079
+strongest wind 0-12  B                 n  33855 | vs served  -0.42 % [-0.67, -0.2] | above 95 % limit 0.089 below 5 % 0.086
+strongest wind 0-12  mirror            n  33855 | vs served  -0.00 % [-0.03, 0.02] | above 95 % limit 0.098 below 5 % 0.067
+strongest wind 0-12  A+mirror          n  33855 | vs served  -0.68 % [-0.91, -0.48] | above 95 % limit 0.090 below 5 % 0.079
+strongest wind 0-12  B+mirror          n  33855 | vs served  -0.40 % [-0.65, -0.18] | above 95 % limit 0.089 below 5 % 0.087
+strongest wind 0-12  A+mirror+patches  n  33855 | vs served  -0.57 % [-0.78, -0.36] | above 95 % limit 0.070 below 5 % 0.072
+strongest wind 0-12  B+mirror+patches  n  33855 | vs served  -0.57 % [-0.75, -0.4] | above 95 % limit 0.069 below 5 % 0.078
+strongest wind 0-18  served            n  32645 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.129 below 5 % 0.051
+strongest wind 0-18  A                 n  32645 | vs served  -4.04 % [-4.6, -3.38] | above 95 % limit 0.108 below 5 % 0.074
+strongest wind 0-18  B                 n  32645 | vs served  -2.70 % [-3.07, -2.32] | above 95 % limit 0.113 below 5 % 0.076
+strongest wind 0-18  mirror            n  32645 | vs served  -0.27 % [-0.33, -0.2] | above 95 % limit 0.128 below 5 % 0.053
+strongest wind 0-18  A+mirror          n  32645 | vs served  -4.03 % [-4.58, -3.41] | above 95 % limit 0.108 below 5 % 0.074
+strongest wind 0-18  B+mirror          n  32645 | vs served  -2.70 % [-3.12, -2.3] | above 95 % limit 0.113 below 5 % 0.079
+strongest wind 0-18  A+mirror+patches  n  32645 | vs served  -3.76 % [-4.22, -3.3] | above 95 % limit 0.078 below 5 % 0.064
+strongest wind 0-18  B+mirror+patches  n  32645 | vs served  -2.62 % [-2.87, -2.37] | above 95 % limit 0.083 below 5 % 0.067
+mean u 0-12          served            n  33315 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.064 below 5 % 0.066
+mean u 0-12          A                 n  33315 | vs served  -0.29 % [-0.35, -0.22] | above 95 % limit 0.066 below 5 % 0.071
+mean u 0-12          B                 n  33315 | vs served  -0.05 % [-0.09, -0.02] | above 95 % limit 0.071 below 5 % 0.074
+mean u 0-12          mirror            n  33315 | vs served  -0.00 % [-0.01, 0.0] | above 95 % limit 0.064 below 5 % 0.066
+mean u 0-12          A+mirror          n  33315 | vs served  -0.29 % [-0.35, -0.23] | above 95 % limit 0.065 below 5 % 0.071
+mean u 0-12          B+mirror          n  33315 | vs served  -0.05 % [-0.09, -0.01] | above 95 % limit 0.071 below 5 % 0.074
+mean u 0-12          A+mirror+patches  n  33315 | vs served  +0.07 % [-0.05, 0.18] | above 95 % limit 0.070 below 5 % 0.076
+mean u 0-12          B+mirror+patches  n  33315 | vs served  +0.39 % [0.24, 0.53] | above 95 % limit 0.075 below 5 % 0.079
+mean v 0-12          served            n  33310 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.061 below 5 % 0.063
+mean v 0-12          A                 n  33310 | vs served  -0.48 % [-0.54, -0.41] | above 95 % limit 0.064 below 5 % 0.065
+mean v 0-12          B                 n  33310 | vs served  -0.15 % [-0.19, -0.11] | above 95 % limit 0.067 below 5 % 0.069
+mean v 0-12          mirror            n  33310 | vs served  +0.01 % [-0.01, 0.02] | above 95 % limit 0.061 below 5 % 0.062
+mean v 0-12          A+mirror          n  33310 | vs served  -0.47 % [-0.54, -0.41] | above 95 % limit 0.064 below 5 % 0.065
+mean v 0-12          B+mirror          n  33310 | vs served  -0.14 % [-0.19, -0.1] | above 95 % limit 0.067 below 5 % 0.069
+mean v 0-12          A+mirror+patches  n  33310 | vs served  -0.21 % [-0.31, -0.11] | above 95 % limit 0.069 below 5 % 0.071
+mean v 0-12          B+mirror+patches  n  33310 | vs served  +0.20 % [0.05, 0.33] | above 95 % limit 0.073 below 5 % 0.074
+mean T 0-12          served            n  32790 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.028 below 5 % 0.096
+mean T 0-12          A                 n  32790 | vs served  -0.02 % [-0.07, 0.04] | above 95 % limit 0.029 below 5 % 0.101
+mean T 0-12          B                 n  32790 | vs served  +0.03 % [-0.0, 0.07] | above 95 % limit 0.030 below 5 % 0.104
+mean T 0-12          mirror            n  32790 | vs served  -0.01 % [-0.03, 0.02] | above 95 % limit 0.028 below 5 % 0.096
+mean T 0-12          A+mirror          n  32790 | vs served  -0.04 % [-0.08, 0.02] | above 95 % limit 0.028 below 5 % 0.101
+mean T 0-12          B+mirror          n  32790 | vs served  +0.03 % [-0.01, 0.07] | above 95 % limit 0.030 below 5 % 0.103
+mean T 0-12          A+mirror+patches  n  32790 | vs served  -0.03 % [-0.07, 0.03] | above 95 % limit 0.028 below 5 % 0.101
+mean T 0-12          B+mirror+patches  n  32790 | vs served  +0.03 % [-0.02, 0.08] | above 95 % limit 0.030 below 5 % 0.104
+mean u 0-2           served            n  34575 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.053 below 5 % 0.054
+mean u 0-2           A                 n  34575 | vs served  -0.13 % [-0.2, -0.06] | above 95 % limit 0.063 below 5 % 0.064
+mean u 0-2           B                 n  34575 | vs served  -0.17 % [-0.22, -0.12] | above 95 % limit 0.062 below 5 % 0.063
+mean u 0-2           mirror            n  34575 | vs served  -0.00 % [-0.01, 0.01] | above 95 % limit 0.053 below 5 % 0.054
+mean u 0-2           A+mirror          n  34575 | vs served  -0.13 % [-0.2, -0.08] | above 95 % limit 0.062 below 5 % 0.064
+mean u 0-2           B+mirror          n  34575 | vs served  -0.17 % [-0.22, -0.12] | above 95 % limit 0.062 below 5 % 0.063
+mean u 0-2           A+mirror+patches  n  34575 | vs served  +0.04 % [-0.11, 0.19] | above 95 % limit 0.068 below 5 % 0.070
+mean u 0-2           B+mirror+patches  n  34575 | vs served  -0.01 % [-0.16, 0.14] | above 95 % limit 0.067 below 5 % 0.069
+mean v 0-2           served            n  34575 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.058 below 5 % 0.056
+mean v 0-2           A                 n  34575 | vs served  -0.09 % [-0.16, -0.02] | above 95 % limit 0.068 below 5 % 0.067
+mean v 0-2           B                 n  34575 | vs served  -0.12 % [-0.17, -0.07] | above 95 % limit 0.067 below 5 % 0.066
+mean v 0-2           mirror            n  34575 | vs served  +0.00 % [-0.02, 0.03] | above 95 % limit 0.058 below 5 % 0.056
+mean v 0-2           A+mirror          n  34575 | vs served  -0.10 % [-0.16, -0.03] | above 95 % limit 0.068 below 5 % 0.067
+mean v 0-2           B+mirror          n  34575 | vs served  -0.11 % [-0.16, -0.06] | above 95 % limit 0.067 below 5 % 0.067
+mean v 0-2           A+mirror+patches  n  34575 | vs served  +0.17 % [-0.02, 0.35] | above 95 % limit 0.074 below 5 % 0.072
+mean v 0-2           B+mirror+patches  n  34575 | vs served  +0.14 % [-0.03, 0.3] | above 95 % limit 0.072 below 5 % 0.072
+mean T 0-2           served            n  34435 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.042 below 5 % 0.061
+mean T 0-2           A                 n  34435 | vs served  -0.18 % [-0.22, -0.15] | above 95 % limit 0.045 below 5 % 0.067
+mean T 0-2           B                 n  34435 | vs served  -0.35 % [-0.43, -0.29] | above 95 % limit 0.049 below 5 % 0.075
+mean T 0-2           mirror            n  34435 | vs served  -0.01 % [-0.04, 0.02] | above 95 % limit 0.042 below 5 % 0.062
+mean T 0-2           A+mirror          n  34435 | vs served  -0.19 % [-0.22, -0.15] | above 95 % limit 0.045 below 5 % 0.067
+mean T 0-2           B+mirror          n  34435 | vs served  -0.36 % [-0.44, -0.28] | above 95 % limit 0.049 below 5 % 0.075
+mean T 0-2           A+mirror+patches  n  34435 | vs served  -0.16 % [-0.2, -0.12] | above 95 % limit 0.045 below 5 % 0.066
+mean T 0-2           B+mirror+patches  n  34435 | vs served  -0.33 % [-0.41, -0.26] | above 95 % limit 0.049 below 5 % 0.076
+mean u 2-6           served            n  32395 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.061 below 5 % 0.061
+mean u 2-6           A                 n  32395 | vs served  -0.05 % [-0.09, -0.01] | above 95 % limit 0.068 below 5 % 0.069
+mean u 2-6           B                 n  32395 | vs served  -0.02 % [-0.06, 0.02] | above 95 % limit 0.069 below 5 % 0.069
+mean u 2-6           mirror            n  32395 | vs served  -0.00 % [-0.01, 0.0] | above 95 % limit 0.061 below 5 % 0.061
+mean u 2-6           A+mirror          n  32395 | vs served  -0.06 % [-0.1, -0.01] | above 95 % limit 0.068 below 5 % 0.069
+mean u 2-6           B+mirror          n  32395 | vs served  -0.02 % [-0.07, 0.02] | above 95 % limit 0.069 below 5 % 0.069
+mean u 2-6           A+mirror+patches  n  32395 | vs served  +0.32 % [0.2, 0.44] | above 95 % limit 0.071 below 5 % 0.073
+mean u 2-6           B+mirror+patches  n  32395 | vs served  +0.40 % [0.25, 0.54] | above 95 % limit 0.074 below 5 % 0.074
+mean v 2-6           served            n  32395 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.056 below 5 % 0.058
+mean v 2-6           A                 n  32395 | vs served  -0.18 % [-0.24, -0.12] | above 95 % limit 0.063 below 5 % 0.064
+mean v 2-6           B                 n  32395 | vs served  -0.15 % [-0.21, -0.1] | above 95 % limit 0.064 below 5 % 0.066
+mean v 2-6           mirror            n  32395 | vs served  +0.00 % [-0.01, 0.02] | above 95 % limit 0.056 below 5 % 0.058
+mean v 2-6           A+mirror          n  32395 | vs served  -0.18 % [-0.23, -0.12] | above 95 % limit 0.064 below 5 % 0.064
+mean v 2-6           B+mirror          n  32395 | vs served  -0.15 % [-0.21, -0.09] | above 95 % limit 0.064 below 5 % 0.066
+mean v 2-6           A+mirror+patches  n  32395 | vs served  +0.06 % [-0.11, 0.22] | above 95 % limit 0.068 below 5 % 0.069
+mean v 2-6           B+mirror+patches  n  32395 | vs served  +0.14 % [-0.06, 0.31] | above 95 % limit 0.069 below 5 % 0.070
+mean T 2-6           served            n  31325 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.034 below 5 % 0.086
+mean T 2-6           A                 n  31325 | vs served  -0.14 % [-0.23, -0.05] | above 95 % limit 0.032 below 5 % 0.103
+mean T 2-6           B                 n  31325 | vs served  -0.04 % [-0.11, 0.02] | above 95 % limit 0.038 below 5 % 0.107
+mean T 2-6           mirror            n  31325 | vs served  +0.01 % [-0.01, 0.02] | above 95 % limit 0.035 below 5 % 0.086
+mean T 2-6           A+mirror          n  31325 | vs served  -0.14 % [-0.23, -0.05] | above 95 % limit 0.033 below 5 % 0.102
+mean T 2-6           B+mirror          n  31325 | vs served  -0.03 % [-0.1, 0.03] | above 95 % limit 0.038 below 5 % 0.107
+mean T 2-6           A+mirror+patches  n  31325 | vs served  -0.14 % [-0.22, -0.06] | above 95 % limit 0.033 below 5 % 0.103
+mean T 2-6           B+mirror+patches  n  31325 | vs served  -0.03 % [-0.12, 0.04] | above 95 % limit 0.038 below 5 % 0.106
+mean u 6-12          served            n  34015 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.063 below 5 % 0.067
+mean u 6-12          A                 n  34015 | vs served  -0.11 % [-0.14, -0.08] | above 95 % limit 0.065 below 5 % 0.071
+mean u 6-12          B                 n  34015 | vs served  -0.02 % [-0.05, 0.01] | above 95 % limit 0.068 below 5 % 0.072
+mean u 6-12          mirror            n  34015 | vs served  -0.00 % [-0.01, 0.0] | above 95 % limit 0.063 below 5 % 0.067
+mean u 6-12          A+mirror          n  34015 | vs served  -0.11 % [-0.14, -0.08] | above 95 % limit 0.065 below 5 % 0.071
+mean u 6-12          B+mirror          n  34015 | vs served  -0.02 % [-0.05, 0.01] | above 95 % limit 0.068 below 5 % 0.073
+mean u 6-12          A+mirror+patches  n  34015 | vs served  +0.26 % [0.12, 0.38] | above 95 % limit 0.070 below 5 % 0.075
+mean u 6-12          B+mirror+patches  n  34015 | vs served  +0.43 % [0.28, 0.58] | above 95 % limit 0.073 below 5 % 0.078
+mean v 6-12          served            n  34015 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.061 below 5 % 0.064
+mean v 6-12          A                 n  34015 | vs served  -0.23 % [-0.29, -0.17] | above 95 % limit 0.064 below 5 % 0.067
+mean v 6-12          B                 n  34015 | vs served  -0.08 % [-0.1, -0.05] | above 95 % limit 0.066 below 5 % 0.069
+mean v 6-12          mirror            n  34015 | vs served  +0.00 % [-0.01, 0.01] | above 95 % limit 0.061 below 5 % 0.064
+mean v 6-12          A+mirror          n  34015 | vs served  -0.23 % [-0.29, -0.17] | above 95 % limit 0.064 below 5 % 0.067
+mean v 6-12          B+mirror          n  34015 | vs served  -0.07 % [-0.1, -0.05] | above 95 % limit 0.066 below 5 % 0.069
+mean v 6-12          A+mirror+patches  n  34015 | vs served  +0.00 % [-0.09, 0.09] | above 95 % limit 0.069 below 5 % 0.072
+mean v 6-12          B+mirror+patches  n  34015 | vs served  +0.23 % [0.11, 0.35] | above 95 % limit 0.071 below 5 % 0.075
+mean T 6-12          served            n  33915 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.018 below 5 % 0.067
+mean T 6-12          A                 n  33915 | vs served  -0.23 % [-0.48, 0.02] | above 95 % limit 0.025 below 5 % 0.086
+mean T 6-12          B                 n  33915 | vs served  -0.04 % [-0.07, -0.01] | above 95 % limit 0.019 below 5 % 0.071
+mean T 6-12          mirror            n  33915 | vs served  +0.00 % [-0.0, 0.01] | above 95 % limit 0.018 below 5 % 0.067
+mean T 6-12          A+mirror          n  33915 | vs served  -0.22 % [-0.47, 0.02] | above 95 % limit 0.025 below 5 % 0.086
+mean T 6-12          B+mirror          n  33915 | vs served  -0.03 % [-0.06, -0.01] | above 95 % limit 0.019 below 5 % 0.071
+mean T 6-12          A+mirror+patches  n  33915 | vs served  -0.22 % [-0.47, 0.0] | above 95 % limit 0.025 below 5 % 0.086
+mean T 6-12          B+mirror+patches  n  33915 | vs served  -0.04 % [-0.06, -0.01] | above 95 % limit 0.019 below 5 % 0.071
+mean u 12-18         served            n  30140 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.036 below 5 % 0.045
+mean u 12-18         A                 n  30140 | vs served  -0.67 % [-0.94, -0.42] | above 95 % limit 0.054 below 5 % 0.069
+mean u 12-18         B                 n  30140 | vs served  -0.71 % [-0.96, -0.5] | above 95 % limit 0.051 below 5 % 0.061
+mean u 12-18         mirror            n  30140 | vs served  -0.09 % [-0.12, -0.06] | above 95 % limit 0.037 below 5 % 0.046
+mean u 12-18         A+mirror          n  30140 | vs served  -0.69 % [-0.96, -0.43] | above 95 % limit 0.054 below 5 % 0.069
+mean u 12-18         B+mirror          n  30140 | vs served  -0.72 % [-0.99, -0.48] | above 95 % limit 0.053 below 5 % 0.062
+mean u 12-18         A+mirror+patches  n  30140 | vs served  -0.55 % [-1.0, -0.15] | above 95 % limit 0.058 below 5 % 0.073
+mean u 12-18         B+mirror+patches  n  30140 | vs served  -0.63 % [-1.05, -0.25] | above 95 % limit 0.054 below 5 % 0.067
+mean v 12-18         served            n  30140 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.038 below 5 % 0.043
+mean v 12-18         A                 n  30140 | vs served  -0.76 % [-0.96, -0.57] | above 95 % limit 0.057 below 5 % 0.064
+mean v 12-18         B                 n  30140 | vs served  -0.74 % [-0.91, -0.55] | above 95 % limit 0.052 below 5 % 0.060
+mean v 12-18         mirror            n  30140 | vs served  -0.08 % [-0.1, -0.05] | above 95 % limit 0.039 below 5 % 0.045
+mean v 12-18         A+mirror          n  30140 | vs served  -0.76 % [-0.96, -0.57] | above 95 % limit 0.057 below 5 % 0.064
+mean v 12-18         B+mirror          n  30140 | vs served  -0.73 % [-0.94, -0.53] | above 95 % limit 0.054 below 5 % 0.061
+mean v 12-18         A+mirror+patches  n  30140 | vs served  -0.67 % [-0.97, -0.39] | above 95 % limit 0.061 below 5 % 0.067
+mean v 12-18         B+mirror+patches  n  30140 | vs served  -0.70 % [-0.96, -0.39] | above 95 % limit 0.057 below 5 % 0.064
+mean T 12-18         served            n  26610 | vs served  +0.00 % [0.0, 0.0] | above 95 % limit 0.028 below 5 % 0.045
+mean T 12-18         A                 n  26610 | vs served  -1.07 % [-1.43, -0.68] | above 95 % limit 0.037 below 5 % 0.087
+mean T 12-18         B                 n  26610 | vs served  -1.08 % [-1.37, -0.8] | above 95 % limit 0.040 below 5 % 0.074
+mean T 12-18         mirror            n  26610 | vs served  +0.00 % [-0.01, 0.01] | above 95 % limit 0.028 below 5 % 0.045
+mean T 12-18         A+mirror          n  26610 | vs served  -1.07 % [-1.48, -0.69] | above 95 % limit 0.037 below 5 % 0.087
+mean T 12-18         B+mirror          n  26610 | vs served  -1.08 % [-1.39, -0.83] | above 95 % limit 0.040 below 5 % 0.074
+mean T 12-18         A+mirror+patches  n  26610 | vs served  -1.08 % [-1.48, -0.71] | above 95 % limit 0.037 below 5 % 0.087
+mean T 12-18         B+mirror+patches  n  26610 | vs served  -1.08 % [-1.38, -0.8] | above 95 % limit 0.040 below 5 % 0.074
+v-T tie d1-3 north {'balloon': 0.13, 'cases': 4904, 'served': -0.005, 'A': 0.097, 'B': -0.018, 'mirror': 0.077, 'A+mirror': 0.099, 'B+mirror': 0.025, 'A+mirror+patches': 0.099, 'B+mirror+patches': 0.025}
+v-T tie d1-3 south {'balloon': 0.042, 'cases': 479, 'served': 0.001, 'A': 0.123, 'B': 0.014, 'mirror': 0.073, 'A+mirror': 0.095, 'B+mirror': 0.05, 'A+mirror+patches': 0.097, 'B+mirror+patches': 0.053}
+v-T tie d4-6 north {'balloon': 0.259, 'cases': 14712, 'served': -0.006, 'A': 0.25, 'B': -0.011, 'mirror': 0.225, 'A+mirror': 0.251, 'B+mirror': 0.173, 'A+mirror+patches': 0.252, 'B+mirror+patches': 0.173}
+v-T tie d4-6 south {'balloon': 0.207, 'cases': 1437, 'served': 0.013, 'A': 0.278, 'B': 0.018, 'mirror': 0.229, 'A+mirror': 0.255, 'B+mirror': 0.182, 'A+mirror+patches': 0.256, 'B+mirror+patches': 0.183}
+v-T tie d7-10 north {'balloon': 0.338, 'cases': 9808, 'served': 0.003, 'A': 0.323, 'B': 0.0, 'mirror': 0.315, 'A+mirror': 0.327, 'B+mirror': 0.284, 'A+mirror+patches': 0.327, 'B+mirror+patches': 0.284}
+v-T tie d7-10 south {'balloon': 0.291, 'cases': 958, 'served': 0.002, 'A': 0.382, 'B': 0.005, 'mirror': 0.318, 'A+mirror': 0.33, 'B+mirror': 0.287, 'A+mirror+patches': 0.33, 'B+mirror+patches': 0.288}
+A {'fc02': {'crps_5pct': True, 'limit_10pct': False, 'harm_1pct': np.True_}, 'fc02_pass': False, 'fc06': {'tie_05': False, 'harm_half_pct': np.True_}, 'fc06_pass': False, 'worst': 'mean T 0-12', 'worst_pct': np.float64(-0.02), 'largest_tie_gap': 0.09100000000000003}
+B {'fc02': {'crps_5pct': True, 'limit_10pct': False, 'harm_1pct': np.True_}, 'fc02_pass': False, 'fc06': {'tie_05': False, 'harm_half_pct': np.True_}, 'fc06_pass': False, 'worst': 'mean T 0-12', 'worst_pct': np.float64(0.03), 'largest_tie_gap': 0.338}
+mirror {'fc02': {'crps_5pct': False, 'limit_10pct': False, 'harm_1pct': np.True_}, 'fc02_pass': False, 'fc06': {'tie_05': False, 'harm_half_pct': np.True_}, 'fc06_pass': False, 'worst': 'mean v 0-12', 'worst_pct': np.float64(0.01), 'largest_tie_gap': 0.053000000000000005}
+A+mirror {'fc02': {'crps_5pct': True, 'limit_10pct': False, 'harm_1pct': np.True_}, 'fc02_pass': False, 'fc06': {'tie_05': False, 'harm_half_pct': np.True_}, 'fc06_pass': False, 'worst': 'mean T 0-12', 'worst_pct': np.float64(-0.04), 'largest_tie_gap': 0.053}
+B+mirror {'fc02': {'crps_5pct': True, 'limit_10pct': False, 'harm_1pct': np.True_}, 'fc02_pass': False, 'fc06': {'tie_05': False, 'harm_half_pct': np.True_}, 'fc06_pass': False, 'worst': 'mean T 0-12', 'worst_pct': np.float64(0.03), 'largest_tie_gap': 0.10500000000000001}
+A+mirror+patches {'fc02': {'crps_5pct': True, 'limit_10pct': True, 'harm_1pct': np.True_}, 'fc02_pass': True, 'fc06': {'tie_05': False, 'harm_half_pct': np.True_}, 'fc06_pass': False, 'worst': 'mean u 2-6', 'worst_pct': np.float64(0.32), 'largest_tie_gap': 0.055}
+B+mirror+patches {'fc02': {'crps_5pct': True, 'limit_10pct': False, 'harm_1pct': np.True_}, 'fc02_pass': False, 'fc06': {'tie_05': False, 'harm_half_pct': np.True_}, 'fc06_pass': False, 'worst': 'mean u 6-12', 'worst_pct': np.float64(0.43), 'largest_tie_gap': 0.10500000000000001}
+RH members equal bit for bit in all arms: True
+wrote data/kit/v3/fc/fc02_rough_judge_2022_v2.json | peak 0.9 GB

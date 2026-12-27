@@ -1,7 +1,7 @@
 #!/bin/bash
 # E12: mixed-era balloon map (RH from 2022-23, T/u/v from 1991-2020); retrain B0, score 2024-25 balloons. Log: data/e12.log
 # Compare data/e12_sonde.log with data/rescore_sonde_b0.log (ERA5 scores are not comparable: the targets change). Log: data/e12.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 1
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 P=data/pilot/profiles80.zarr; S=models/station_map_mix.npz; D=data/train/pilot80_smix.npz
 M=models/generator_80_b0smix.pt; C=models/generator_80_b0smix.calib2021.npz

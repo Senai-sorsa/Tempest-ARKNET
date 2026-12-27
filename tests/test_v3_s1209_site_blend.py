@@ -73,6 +73,17 @@ def test_airport_past_window_and_years(tmp_path):
 
 def test_step_listed_in_runtime_only():
     src = open(os.path.join(ROOT, "scripts", "global", "v3_post_stack_snap.py"), encoding="utf8").read()
-    assert 'elif s == "site":' in src and "SB.apply(" in src
+    assert 'elif s in ("site", "site1"):' in src and "SB.apply(" in src and "SB.WEIGHTS_V1 if s == \"site1\" else SB.WEIGHTS" in src
     ps = open(os.path.join(ROOT, "scripts", "global", "v3_post_stack.py"), encoding="utf8").read()
     assert '"site"' not in ps
+
+
+def test_v1_weights_kept_variant():
+    """s1.209 v1 (0x20): u v T at 750 m half of the fitted weights, 1000 m 0, all else (and speed) equal."""
+    a, b = os.path.join(ROOT, SB.WEIGHTS), os.path.join(ROOT, SB.WEIGHTS_V1)
+    if not (os.path.exists(a) and os.path.exists(b)):
+        return
+    W, W1 = SB.load(a), SB.load(b)
+    for v in "uvT":
+        assert np.array_equal(W1[v][:7], W[v][:7]) and abs(W1[v][7] - W[v][7] / 2) < 1e-9 and W1[v][8] == 0, v
+    assert np.array_equal(W1["speed"], W["speed"])

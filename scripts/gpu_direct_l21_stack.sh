@@ -3,7 +3,7 @@
 # scored DAY seeds 0 / 1 / 2 and NIGHT, paired with the confirmed lapse-map stack (models/l3_lapse*, l21 + its lapse map; IL-162). Chained behind gpu_direct_c4w_replicate.sh by its log
 # (waits for its SECOND "[C4WREP] done", the first came from the run that failed on a config typo), no queue pattern (B27). Waits for >= 6 GB free RAM before each GPU step.
 # Log: data/l3.log [L21S]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 A21=data/train/pilot80_l21_all24_dpd.npz DA=data/train/pilot80_l21_day_dpd.npz NI=data/train/pilot80_l21_night_dpd.npz

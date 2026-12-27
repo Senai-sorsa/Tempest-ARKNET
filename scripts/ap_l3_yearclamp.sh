@@ -1,7 +1,7 @@
 #!/bin/bash
 # L14e: year clamp test. The l21 stack (calibration + own shear map + shuffle c8) scored on DAY seeds 0 and 1 with the year feature of the 2024-25 rows held at 2023 (--year-clamp 2023) with and without a pooled warming shift
 # (+0.034 K per year for t2m and T up to 10 km, from the ERA5 backtest), against the plain stack of the same seed (models/l3_s21l21_s0 / s1). Verdict: headline rules and the t2m / T rows. Log [YCLAMP].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz B=models/l3_h_l21 CAL=models/l3_h_l21.calib2021.npz SM=models/l3_h_l21.shearmap2021_cell8.npz

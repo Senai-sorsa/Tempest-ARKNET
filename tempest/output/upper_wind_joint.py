@@ -8,6 +8,8 @@ factors squared. weights(): straight-line change with |lat| between belt centres
 Third form (joint_wind_v3.py, bundle joint_wind_v3.npz): hi 36..77 km, C (9, 92, 92); served() then draws from 36 km up with
 no fade and holds the 77 km departure above. The layout is read from the bundle's hi heights (TOPS).
 """
+import os
+
 import numpy as np
 
 LATC = np.array([15., 37.5, 62.5])
@@ -46,7 +48,23 @@ def load_dict(b, path="<dict>"):
     return b
 
 
-def weights(lat, doy):
+KERNEL_WIDTH = float(os.environ.get("UPPER_WIND_KERNEL_X", 1))   # mr.54, opt-in: cell weights this many times as wide (>= 1); 1 = unchanged
+
+
+def weights(lat, doy, width=None):
+    """(N,9) weights of the cells, rows sum to 1. width (mr.54, None = KERNEL_WIDTH): > 1 averages the weights over a window
+    that adds (width - 1) x one belt spacing (22.5 deg) and (width - 1) x one season spacing (3 months) of smoothing."""
+    k = KERNEL_WIDTH if width is None else float(width)
+    if not (np.isfinite(k) and k >= 1):
+        raise ValueError(f"kernel width must be finite and >= 1, got {k}")
+    if k == 1:
+        return _weights(lat, doy)
+    d = np.linspace(-1, 1, 9) * (k - 1) / 2                             # offsets in spacings
+    la, dy = np.asarray(lat, float), np.asarray(doy, float)
+    return np.mean([_weights(la + 22.5 * a, dy + 3 * 30.44 * b) for a in d for b in d], axis=0)
+
+
+def _weights(lat, doy):
     """(N,9) weights of the cells, rows sum to 1."""
     a = np.clip(np.abs(lat), LATC[0], LATC[-1]); wb = np.stack([np.interp(a, LATC, np.eye(3)[b]) for b in range(3)], 1)
     # v2 (joint_wind_v2.py, z1_equator.py): within 15 deg of the equator the season weights mix both halves' calendars, no jump at 0 deg

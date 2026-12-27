@@ -98,6 +98,15 @@ def draw(tab, origin, horizon, m, rng, ridge=3.0, qbo_phase=False):
     return f["mean_y"] + f["scale"] * rng.multivariate_normal(mean_s, f["cov"], size=m)
 
 
+def draw_z(tab, origin, horizon, z, ridge=3.0, qbo_phase=False):
+    """As draw(), from given standard normals z (m, 4). The Cholesky factor changes smoothly with the horizon, so the same z at two horizons gives
+    matching members. draw() with a repeated seed does not: multivariate_normal uses the SVD, whose vectors change sign and order between horizons."""
+    tab = calendar(tab)
+    f = fit(tab, origin, horizon, ridge, qbo_phase)
+    x = (_design(tab, np.array([f["pos"]]), f["qbo_sd"], qbo_phase) - f["mean_x"]) / f["sd_x"]
+    return f["mean_y"] + f["scale"] * ((x @ f["beta"])[0] + np.asarray(z, float) @ np.linalg.cholesky(f["cov"]).T)
+
+
 def draw_lag(tab, origin, horizon, lag, oni, rng, ridge=3.0):
     """AU-16: ONI `lag` months before the target month, jointly with `oni` (the target month's draws from draw(..., horizon, ...) at the same origin).
     If that month is already observed at the origin it is the observed value; otherwise a draw at horizon - lag whose standardised error has the

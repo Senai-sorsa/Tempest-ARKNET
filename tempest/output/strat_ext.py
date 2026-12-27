@@ -87,15 +87,18 @@ class StratExt:
         k = o.shape[1] // 2
         return o[:, :k] * self.rs + self.rm, np.exp(o[:, k:]) * self.rs
 
-    def sample(self, lat, lon, when_utc, elev_m, top, qbo, seed=0, e=None):
-        """e (s1.184 opt-in): standard normal vectors (n, 3 * len(EXT_M)) used in place of the seed's draw (corridor noise)."""
+    def sample(self, lat, lon, when_utc, elev_m, top, qbo, seed=0, e=None, z=None):
+        """e (s1.184 opt-in): standard normal vectors (n, 3 * len(EXT_M)) used in place of the seed's draw (corridor noise).
+        z (s1.211 opt-in): vectors already coupled over heights and variables (strat_columns), used as they are."""
         if not self.manifest.get("qbo", True):              # bundle trained without the QBO (validation ablation)
             qbo = np.zeros((len(top["T"]), 2))
         X = features(lat, lon, when_utc, elev_m, top, qbo)
         mu, sd = self.predict(X)
         e = np.random.default_rng(seed).standard_normal(mu.shape) if e is None else np.asarray(e, np.float64).reshape(mu.shape)
         ne = len(EXT_M)
-        if self.links is not None:
+        if z is not None:
+            z = np.asarray(z, np.float64).reshape(mu.shape)
+        elif self.links is not None:
             z = np.empty_like(mu)
             for i in range(0, len(mu), 4096):
                 j = slice(i, i + 4096)

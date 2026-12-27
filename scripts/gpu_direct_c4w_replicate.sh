@@ -4,7 +4,7 @@
 # effect is likely. Steps: (1) C4w scored on DAY seeds 1, 2 and NIGHT against the l21 stack (score-seed noise); (2) base p2f (generator_p2f_s1.toml) and C4w (generator_c4w_s1.toml) both
 # retrained with training seed 100 on the same data, each with its own spread calibration and shear map, scored DAY seed 0 and paired (training-seed noise). Same recipe and rows as
 # ap_l3_l21stack2.sh / ap_g_c4w.sh. Waits for >= 6 GB free RAM before each GPU step; steps skip when their output exists. Log: data/l3.log [C4WREP]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 A21=data/train/pilot80_l21_all24_dpd.npz DA=data/train/pilot80_l21_day_dpd.npz NI=data/train/pilot80_l21_night_dpd.npz

@@ -1,0 +1,49 @@
+all 1-3 km Ri<.25          per 1000: balloons 21.3 | base 59.1 -> 55.3, change -3.7 [-6.1, -1.2]
+all 1-3 km lapse>9.8       per 1000: balloons 5.6 | base 39.3 -> 28.8, change -10.5 [-13.2, -7.9]
+all 3-6 km Ri<.25          per 1000: balloons 7.8 | base 33.7 -> 23.8, change -9.9 [-11.4, -8.4]
+all 3-6 km lapse>9.8       per 1000: balloons 2.6 | base 16.9 -> 5.5, change -11.4 [-13.4, -9.6]
+all 6-12 km Ri<.25         per 1000: balloons 8.5 | base 59.2 -> 49.2, change -10.0 [-11.4, -8.8]
+all 6-12 km lapse>9.8      per 1000: balloons 1.7 | base 34.2 -> 17.2, change -17.0 [-19.1, -15.1]
+<30 1-3 km Ri<.25          per 1000: balloons 32.2 | base 57.7 -> 53.9, change -3.9 [-7.8, +1.4]
+<30 1-3 km lapse>9.8       per 1000: balloons 10.1 | base 38.3 -> 28.7, change -9.6 [-14.0, -6.0]
+<30 3-6 km Ri<.25          per 1000: balloons 8.7 | base 31.4 -> 21.9, change -9.5 [-12.0, -7.1]
+<30 3-6 km lapse>9.8       per 1000: balloons 2.8 | base 14.6 -> 3.5, change -11.2 [-14.5, -8.2]
+<30 6-12 km Ri<.25         per 1000: balloons 9.2 | base 64.1 -> 52.5, change -11.6 [-13.6, -9.6]
+<30 6-12 km lapse>9.8      per 1000: balloons 1.1 | base 31.1 -> 12.2, change -18.9 [-21.1, -16.2]
+30-60 1-3 km Ri<.25        per 1000: balloons 15.4 | base 66.3 -> 59.0, change -7.3 [-11.0, -3.4]
+30-60 1-3 km lapse>9.8     per 1000: balloons 3.3 | base 43.3 -> 28.3, change -15.0 [-19.5, -10.4]
+30-60 3-6 km Ri<.25        per 1000: balloons 8.8 | base 41.7 -> 29.0, change -12.7 [-15.1, -10.0]
+30-60 3-6 km lapse>9.8     per 1000: balloons 2.8 | base 21.4 -> 6.7, change -14.7 [-17.8, -12.0]
+30-60 6-12 km Ri<.25       per 1000: balloons 10.3 | base 79.1 -> 67.0, change -12.1 [-14.2, -10.3]
+30-60 6-12 km lapse>9.8    per 1000: balloons 1.7 | base 48.6 -> 27.3, change -21.3 [-24.8, -17.6]
+>60 1-3 km Ri<.25          per 1000: balloons 15.1 | base 53.6 -> 53.5, change -0.1 [-3.2, +3.3]
+>60 1-3 km lapse>9.8       per 1000: balloons 2.8 | base 36.6 -> 29.5, change -7.1 [-11.4, -2.7]
+>60 3-6 km Ri<.25          per 1000: balloons 6.0 | base 28.5 -> 20.8, change -7.7 [-9.5, -5.8]
+>60 3-6 km lapse>9.8       per 1000: balloons 2.3 | base 15.2 -> 6.7, change -8.5 [-11.2, -5.9]
+>60 6-12 km Ri<.25         per 1000: balloons 6.1 | base 34.9 -> 28.5, change -6.4 [-7.5, -5.2]
+>60 6-12 km lapse>9.8      per 1000: balloons 2.3 | base 24.0 -> 13.1, change -10.9 [-13.0, -8.7]
+outside u 0-1 km           base 0.144 -> arm 0.141
+outside v 0-1 km           base 0.134 -> arm 0.126
+outside T 0-1 km           base 0.121 -> arm 0.122
+shear u 1-3 km             base 0.938 -> arm 0.946
+shear v 1-3 km             base 0.933 -> arm 0.935
+outside u 1-3 km           base 0.121 -> arm 0.125
+outside v 1-3 km           base 0.140 -> arm 0.140
+outside T 1-3 km           base 0.137 -> arm 0.129
+shear u 3-6 km             base 1.031 -> arm 1.035
+shear v 3-6 km             base 1.045 -> arm 1.035
+outside u 3-6 km           base 0.120 -> arm 0.120
+outside v 3-6 km           base 0.123 -> arm 0.118
+outside T 3-6 km           base 0.154 -> arm 0.149
+shear u 6-12 km            base 1.015 -> arm 1.009
+shear v 6-12 km            base 1.029 -> arm 1.027
+outside u 6-12 km          base 0.129 -> arm 0.140
+outside v 6-12 km          base 0.124 -> arm 0.123
+outside T 6-12 km          base 0.150 -> arm 0.147
+guards missed: []
+report only, 10 m speed with T(1 km) - T(10 m), night (589 cases): balloon -0.15 [-0.23, -0.08], base +0.02 [-0.01, +0.05], arm -0.02 [-0.05, +0.01]
+report only, 10 m speed with T(1 km) - T(10 m), day (949 cases): balloon -0.16 [-0.22, -0.09], base +0.02 [-0.00, +0.03], arm -0.04 [-0.07, -0.01]
+swapped shear 1-3 km: Ri<.25 balloon +105 % [+79, +152], base -1 % [-3, +0], arm +8 % [+6, +9]
+swapped shear 3-6 km: Ri<.25 balloon +129 % [+79, +204], base -9 % [-11, -7], arm +2 % [-1, +6]
+swapped shear 6-12 km: Ri<.25 balloon +207 % [+158, +270], base +1 % [+0, +3], arm +8 % [+5, +11]
+PASS {'3-6 km': True, 'guards': True}

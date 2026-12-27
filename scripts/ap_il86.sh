@@ -1,6 +1,6 @@
 #!/bin/bash
 # IL-86 (capped loop 1/6): fit the generator PIT recalibration on 2021-23 (unknown drivers), score on ERA5 2024-25 and the shape diagnostics, vs p2f. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 M=models/generator_80_p2f.pt; C=models/generator_80_p2f.calib2021.npz; D=data/train/pilot80_dpd.npz; B=models/generator_80_p2f

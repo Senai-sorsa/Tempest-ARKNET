@@ -6,7 +6,7 @@
 # Denver stays on all24 (no boundary-layer fill there; L3-44 zero-shot -0.1752 -> -0.2190 on the 13-level Denver truth).
 # One GPU job at a time, waits for no other loop-3 queue, no GPU/build job and >= 9 GB free RAM. Every step skips when its
 # output exists. Log: data/l3.log [L3-45]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz NI=data/train/pilot80_l21_night_dpd.npz A21=data/train/pilot80_l21_all24_dpd.npz

@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # template: copy, set a= (arm), the config, and the exp_/h10_ log names; run with nohup bash <file> &
 L=data/kit/rebuild/chain_H.log; a=t59s_balloon_rhbank; D=data/train/rebuild_balloon_ft_uv.npz
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 .venv/Scripts/python -W ignore"

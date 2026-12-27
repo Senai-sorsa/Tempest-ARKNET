@@ -2,7 +2,7 @@
 
 The one rulebook for any agent on Tempest-ARKNET. Read it at the start of every session, before any action.
 
-It merges three sources: this file's 2026-12-11 version, the 2026-12-17 handover `C:\Users\Senai\Downloads\Handover - Autonomous Agent Rules.md`, and the user's own instructions in about 640 chat messages from 2026-11-15 to 2026-12-21. Those chats were read for this merge, from both Claude accounts. The Downloads file stays as it is, as a source; where it and this file differ, this file is newer.
+It merges three sources: this file's 2026-12-11 version, the 2026-12-17 handover `Handover - Autonomous Agent Rules.md` (the user's own copy, outside the repo), and the user's own instructions in about 640 chat messages from 2026-11-15 to 2026-12-21. Those chats were read for this merge, from both Claude accounts. That handover file stays as it is, as a source; where it and this file differ, this file is newer.
 
 ## 0. How this file works
 
@@ -54,7 +54,7 @@ These rules are the user's research method. They matter most when the agent work
 **Variant ladders, not one-shot verdicts**
 - "Only stop a idea once it shows to be a 100% dead end (nothing has worked over and over - possibly for up to 5 to 10 runs of variations ...). Typically try to look into why something failed, make a better variation of it ... Even if it fails its gate, consider it, and consider moving forward with it depending on its impacts. Work autonomously like this (put this in your rules)." (2026-12-05)
 - "Even if it fails or misses, I want to continue on this path of idea and fine tune it until it shows to work completely." (2026-11-20)
-- After a FAIL or MISS, find the cause: wrong metric, unfair gate, too-short training, a missing input, or a bug. Then queue the next variant. Close an idea only after 5-10 failed variants, or when a test proves the ceiling is below any useful gain. Then move it to `V3_CLOSED_IDEAS.md` with the evidence.
+- After a FAIL or MISS, find the cause: wrong metric, unfair gate, too-short training, a missing input, or a bug. Then queue the next variant. **Closing (user, 2026-12-24):** a screen below .25 of its target closes fast, unless a distinct structural mechanism explains the miss. From .25 on, run 5-10 variants. After three variants in a row without movement, run a ceiling check before any other variant; close if the ceiling is below any useful gain. Then move it to `V3_CLOSED_IDEAS.md` with the evidence.
 - Judge impact, not only the gate. "Are there any FAILS that honestly only failed due to odd rules and should be added anyways?" (2026-11-20). "Does losing by this much even matter?" (2026-11-20).
 
 **Learn from patterns in the logs**
@@ -70,6 +70,14 @@ These rules are the user's research method. They matter most when the agent work
 3. Check `docs/ideas/ideas.jsonl` and `V3_CLOSED_IDEAS.md` before proposing: an idea already closed needs a stated reason why this variant differs.
 4. Add the idea to `ideas.jsonl` as `open` (with mechanism, targets, levers, and the `issues` it targets from `docs/ideas/issues.jsonl`) before its first run; an outside idea list goes in through `python scripts/ideas_intake.py` (docs/ideas/README.md), and tag the runs with it (§6.5), so its pairs link back without parsing notes.
 5. Write each plan-row result starting with one capital PASS, FAIL or TIE, one comparison per row; the parsers read only that.
+
+**Blend: keep it served, judge through it and around it** (permanent, 2026-12-23)
+- "Keep the blend on in the served model, but stop judging ideas only through it: Score both ways. For each experiment that changes the model, report the score with the blend on and the raw model score with it off. A change that improves the raw score but not the blended one points to the blend weights or the climatology tables as the limit, not the model. Track the blend weights. If the climatology share is high in some bands, that marks where the model needs work, and it's a better target than adding more blending. Before each new blend or fade, ask whether it fixes a model weakness or just hides one. If it hides one, try fixing the model first, with the blend as the fallback." (2026-12-23)
+- **Screens: the raw model decides.** "Do NOT score with the raw model turned off. For all screening runs, make the **raw model (climatology blend OFF, post-hoc shortcuts OFF)** the **primary scoring and selection signal** so we see the true unmasked effect of each structural idea. Compute and log the **blended score + fitted `blend_w`** alongside it as a secondary diagnostic only (so we can track whether better raw models reduce `blend_w` toward 0)." (2026-12-24; was: both numbers side by side, neither named first)
+- In practice for screens (rule S, `scripts/global/v3_screen_score.py`): targets, vetoes and the verdict read raw cells only. The blended cells and the fitted `blend_w` per variable and height band stand in the JSON under `blended`, and `queue_digest.md` prints them after the raw lines. A blended number never passes, fails or ranks an arm. The served model keeps its blend. The full served stack (blend plus post-steps) stands beside it under `served`, also as a diagnostic only. A new shadow-card fault is an advisory flag on 1 or 2 seeds and a veto only with 3 seeds (user 2026-12-24).
+- In practice: every other judge of a model change writes both numbers (blend on = served; blend off = raw model, e.g. the `blend_w` / raw path of `GlobalAtmosphere`) into its JSON and the plan row result. Raw better but blended not = a blend-weight or climatology-table limit; record it as such, not as a model FAIL.
+- Report the blend weights per band (`info["blend_w"]`) for the cells a judge scores; a band with a high climatology share is a model-work target in `ideas.jsonl`.
+- Every new blend, fade, offset table or post-model correction gets one line in its plan row before the build: "fixes a model weakness" or "hides one", with the reason. If it hides one, the model-side fix is tried first (or queued first) and the correction stays the fallback (same spirit as "Model-side first" below).
 
 **What counts as a good change**
 - **Model-side first.** "Try to leave 'cheating' or somewhat shortcut options as backups (like simply applying a constant to make things wider, without it being part of the AI) - as these systems are not only NOT innovative, but could show bad results when expanded." (2026-12-01). Widening, recalibration and mixtures are backups.
@@ -111,13 +119,13 @@ Downloads only when needed. Anything that needs more than 2 GB of new data goes 
 1. **Write the pass rule before the run**, in the config or script header and in the plan row: numbers, cells, CI and seed rule.
 2. **Gap first.** Before a physics row, measure the model-vs-truth gap on DEV and the seed spread for its target. Build only if the gap is clearly larger than the spread.
 3. **Screen before the judge.** Screen variants with 1 seed; run the 2-seed judge only for a variant that moves the target by at least half the pass rule.
-4. **Seeds.** At least 2 (3 where earlier gates used 3). An arm passes only if it holds on the seed mean, and no seed has a cell more than 0.5 pt worse with CI > 0. For a close call (a decisive cell near 0 or near the 0.5 pt line), score with `E_RNG_PER_ARM=1` so the CI does not depend on arm order (review N14; LEDGER_REPORT §14 lists fragile verdicts).
+4. **Seeds.** 3 for a judge (rule J), 1 for a screen (rule S); a rule already written for two seeds keeps its own text. An arm passes if it holds on the 3-seed mean; the veto is a cell more than 0.5 pt worse with CI > 0 in at least 2 of the 3 seeds, the same cell (user, 2026-12-25, D-01; was: no single seed with such a cell). Tail thresholds q10 / q90 are frozen from the fit years, scoring uses m = 1000 where feasible, and an arm stops after seed 1 if its target moved the wrong way (rules S2 / J2, `scripts/global/v3_s2_score.py`). For a close call (a decisive cell near 0 or near the 0.5 pt line), score with `E_RNG_PER_ARM=1` so the CI does not depend on arm order (review N14; LEDGER_REPORT §14 lists fragile verdicts).
 5. **Run with a new log tag.** `train.py`, `rebuild_bench.py` and `v3_e_score.py` write a run record (git commit, argv, input hashes, config, seed, status, time) to the log, to `<out>.run.jsonl` and to `data/kit/runs.jsonl` (`tempest/runinfo.py`; `TEMPEST_RUNINFO=0` turns it off). Tag the idea under test: `idea <id>` in a queue script that sources `scripts/queue/lib.sh`, or `TEMPEST_IDEA=<id>` in the environment (ids from `docs/ideas/ideas.jsonl`). Every `results.jsonl` row carries the git commit; `v3_e_score` adds one `GATE` row per arm.
 6. **Log the result** in the MASTER_PLAN §7 row (next free id), the plan row, `docs/results/REBUILD_LOCAL_EXPERIMENTS.md` (same id), and the commit message. Keep a one-line note in `To-do-Concise.md`.
 7. **After a FAIL,** run the next variant (§2), or close the idea as a known limit with the reason.
 8. **Log anything odd** that bears on a comparison: "some of the earthgram files seem corrupted ... log all things like this, as they are relevant to the comparison" (2026-12-13). Keep logs: "dont move logs - we need useful records, only move larger useless files" (2026-11-17).
 9. **Full pytest after code changes.** It takes about 4 minutes; never run it while a scoring job runs.
-10. **Queue every run detached, so it outlives the session.** "Make sure to set up tests and expirments, so that this queue can continue for hours even after the usage limit is reached" (2026-12-23). Default: smoke, test file, then `bash scripts/queue/enqueue.sh NAME AFTER TAG OUT 'COMMAND'` chained after the last step; wakeups start with `bash scripts/queue/status.sh`. How: `ExpirmentationGuide.md` (repo root).
+10. **Queue every run detached, so it outlives the session.** "Make sure to set up tests and expirments, so that this queue can continue for hours even after the usage limit is reached" (2026-12-23). Default since 2026-12-24: smoke, test file, then `python scripts/queue/dispatch.py add ...`; wakeups start with `dispatch.py status` and `queue_digest.md`. How: `docs/plans/QUEUE_AGENT_NOTES.md` §1. `scripts/queue/enqueue.sh`, `keep.sh` and `status.sh` are retired legacy scripts: never run them beside `dispatch.py` (`ExpirmentationGuide.md`).
 
 ## 7. Files, git, commands
 
@@ -144,6 +152,10 @@ Downloads only when needed. Anything that needs more than 2 GB of new data goes 
 
 ## 10. Change log of this file
 
+- 2026-12-24 (Step 11, user): §6.10 calls the old queue scripts retired legacy (before: fallback). A personal folder path was taken out of the introduction. No rule changed otherwise.
+- 2026-12-24: §2 blend rule, new lines "Screens: the raw model decides" (user, 2026-12-24): raw score is the primary selection signal in every screen; blended score and fitted `blend_w` are a secondary diagnostic. Replaces "both numbers, neither first" for screens; the served model keeps its blend.
+- 2026-12-23: §2 "Blend: keep it served, judge through it and around it" added (user's permanent rule: score blend on and raw off, track blend weights, ask fix-vs-hide before every new blend or fade).
+- 2026-12-24 (Step 9, user): §2 closing rule split at .25 of the target, with a ceiling check after three variants without movement (before: 5-10 variants for every idea). §6.10: the default queue is `dispatch.py`; the old scripts are the fallback.
 - 2026-12-23: §6.10 added (detached chained queue for every run, `scripts/queue/enqueue.sh` and `status.sh`, how-to in `ExpirmentationGuide.md`; CLAUDE.md and REPO_MAP point to it). From the user's instruction quoted there.
 - 2026-12-21 merge (contradictions resolved; the newer instruction wins):
   - Commits: "need an explicit OK" (2026-12-11 version) → commit by name every tick (2026-12-17).
@@ -156,4 +168,6 @@ Downloads only when needed. Anything that needs more than 2 GB of new data goes 
   - Added from the chats: research method (§2), pause and scope rules (§1), Grace rules (§8), log-keeping rules (§6.8), external-data rule (§3), and run records (§6.5).
 - 2026-12-21 (0wl): §2 "How to find the next idea with the tools" added (refresh command, report sections to read, ideas list first, idea tags, one-verdict result rows); §6.5 names the idea tag.
 - 2026-12-21 (rt.06): §2 step 4 adds the idea's `issues` (docs/ideas/issues.jsonl) and the intake script for outside idea lists. Not a stricter rule: a pointer to the new fields.
+- 2026-12-25 (user, D-01): §6 point 4, seeds rule: 3-seed mean with a 2-of-3 veto in the same cell, in place of the veto by any single seed. Relaxed by the user, not by an agent.- 2026-12-25 (user): new judges on dev run with `E_WIND_QC=1`: one objective filter for the 10 m wind in every split (`scripts/global/wind_qc.py`, log `data/kit/v3/wind_qc_dropped.csv`), no row removed by hand.
+
 - 2026-12-11: first version (user instructions as given, locks, machine limits, decision rights, protocol).

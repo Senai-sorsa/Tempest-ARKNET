@@ -2,7 +2,7 @@
 # IL-195 (CPU): which part of the IFS-ensemble features carries the mode F gain? NM/TX rows data/modeF_ens, seed 1, same recipe as scripts/cpu_ensf2_seed1.sh.
 # Runs --ens-cols spread (12 features) and --ens-cols mean (12 features); compare with models/modeF_ensbase_s1_eval.csv (none) and models/modeF_ens_s1_eval.csv (all 24).
 # Compare mean CRPS by lead, method 'network + PIT recal + range map + Schaake shuffle'. Log: data/l3.log [ENSABL].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

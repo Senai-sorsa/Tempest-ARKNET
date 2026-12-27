@@ -2,7 +2,7 @@
 # AV29 (New_Plan 13, variation of AV28): score the 12 AV28 networks (models/modeF_n2ft500{,_den}_s{0,1,2}.pt, modeF_n2own500...) on 2021 too
 # (--test-year 2021: range map on 2022; no training) to pool with their 2022 rows. Outputs models/*_t2021_* (new files only).
 # One evaluation at a time (20-24 GB RAM peak). Launch after SIGMA stage 2: nohup bash scripts/cpu_av29.sh &  Log: data/l3.log [AV29]. Verdict: new_plan_kit/b19_av29_pooled.py.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

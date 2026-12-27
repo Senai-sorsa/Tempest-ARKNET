@@ -1,7 +1,7 @@
 #!/bin/bash
 # Lean loop-3 queue (user 2026-11-06: only the important runs + the Gemini fixes and ideas; the rest is sidelined, see docs/logs/LOOP3.md).
 # Replaces ap_l3.sh's default queue, ap_l3_data.sh (D1-D7) and ap_l3_more.sh. One GPU job at a time.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [L3 lean] $*" >> data/l3.log; }

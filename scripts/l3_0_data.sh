@@ -1,7 +1,7 @@
 #!/bin/bash
 # Loop 3 row L3-0a: Denver 1991-2025 data (ERA5 columns, heights, IGRA, station map, dataset). Every stage skips
 # if its output exists, so a relaunch resumes. Log: data/l3.log. New files only; the 2016-2023 Denver files stay.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export TEMPEST_REGION=configs/region_denver.toml CUDA_VISIBLE_DEVICES=-1
 R=data/raw/era5_em_denver_full; I=data/raw/igra_denver_full; P=data/pilot/profiles_denver_full.zarr

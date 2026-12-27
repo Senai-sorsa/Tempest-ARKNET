@@ -3,7 +3,7 @@
 # Per variant: train configs/generator_l3_V.toml on NM/TX -> range calibration 2021-23 -> score 2024-25 -> verdict vs p2f
 # (tolerance = p2f seeds s1/s2) -> shape verdict -> zero-shot Denver score with the NM/TX calibration (once the Denver
 # dataset exists). Every step skips when its output exists, so a relaunch resumes. One GPU job at a time.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NT0=data/train/pilot80_dpd.npz; DEN0=data/train/denver_full_dpd.npz

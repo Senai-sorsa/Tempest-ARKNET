@@ -1,0 +1,14 @@
+# V3 mr.33 ft_wd4_s100 (2026-12-25, sprint plan row s1.145, idea ft-wind-draw-at-need, 0xaf): mr33_ftI_noix_lr1_s100 with the random-day
+# wind departure of u and v at .4 from the ground to 16 km (arm I: 1 below 1 km, .7 above 3 km); T unchanged.
+# Why: that draw brings the whole surplus of wind roughness at 1-11 km (step variance 1.27 / 1.17 of balloons; its start net 1.01 / .94).
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+ft_anchor_vars = ["u", "v"]
+layer_weight = 0.3
+ignore_inputs = ["lat", "lon", "ixnao", "ixpna", "ixrmm1", "ixrmm2"]
+lr = 1e-4
+depart_var_scale = { u = 0.4, v = 0.4, T = 1.7 }
+depart_scale_zmin = { T = [4000.0, 1000.0, 1000.0], u = [0.0, 0.0, 0.0], v = [0.0, 0.0, 0.0] }

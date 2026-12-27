@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 E2 heads bench (V3_FINAL_PLAN §4): after the E0 chain, train e2_k1 / e2_k1z64 / e2_k1w384 (one at a time on the GPU), bench raw, score vs e0_mini.
 L=data/kit/v3/e0/chain_e2.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=8 nice .venv/Scripts/python -W ignore"

@@ -108,14 +108,30 @@ def enc(x, scale):
     return np.where(ok, np.round(x * scale), MISSING).astype(np.int16)
 
 
-def convert(path, out_dir, first_year, last_year, grid=EXT_HEIGHTS, lat_aware=False):
+def release_minute(rel):
+    """IGRA2 RELTIME field (HHMM, 9999 or 99 minutes = missing) -> minute of the day, -1 when the time or its minutes are missing."""
+    h, m = divmod(int(rel), 100)
+    return h * 60 + m if h <= 23 and m <= 59 else -1
+
+
+def release_time(nominal, minute):
+    """True release time (datetime64[m]) from the nominal hour and release_minute: the day that puts it nearest the nominal hour (a 23:15 release
+    of a 00 UTC sounding is the evening before). Where the minute is missing: the nominal hour."""
+    t = np.asarray(nominal).astype("datetime64[m]")
+    k = np.asarray(minute).astype(int)
+    d = k - (t - t.astype("datetime64[D]")).astype(int)
+    d = np.mod(d + 720, 1440) - 720
+    return t + np.where(k >= 0, d, 0).astype("timedelta64[m]")
+
+
+def convert(path, out_dir, first_year, last_year, grid=EXT_HEIGHTS, lat_aware=False, keep_release=False):
     sid = os.path.basename(path).split("-")[0]
     dst = os.path.join(out_dir, f"{sid}.npz")
     if os.path.exists(dst):
         return sid, -1
     with zipfile.ZipFile(path) as zf, zf.open(zf.namelist()[0]) as f:
         text = io.TextIOWrapper(f, "ascii", errors="replace").read()
-    times, lat, lon, elev, prof, pp, sfc = [], [], [], [], [], [], []
+    times, lat, lon, elev, prof, pp, sfc, rmin = [], [], [], [], [], [], [], []
     for hd, a in parse(text):
         year, hour, rel = int(hd[13:17]), int(hd[24:26]), int(hd[27:31])
         if not first_year <= year <= last_year or len(a) < 3:
@@ -129,6 +145,7 @@ def convert(path, out_dir, first_year, last_year, grid=EXT_HEIGHTS, lat_aware=Fa
         if r is None:
             continue
         times.append(f"{hd[13:17]}-{hd[18:20]}-{hd[21:23]}T{hour:02d}")
+        rmin.append(release_minute(rel))
         lat.append(int(hd[55:62]) / 1e4)
         lon.append(int(hd[63:71]) / 1e4)
         elev.append(geometric_height(r[3] * G0, la))
@@ -141,7 +158,8 @@ def convert(path, out_dir, first_year, last_year, grid=EXT_HEIGHTS, lat_aware=Fa
     np.savez_compressed(tmp, time=np.array(times, "datetime64[h]"), lat=np.float32(lat), lon=np.float32(lon),
                         elev=np.float32(elev), heights=grid, u=q[:, 0], v=q[:, 1], T=q[:, 2], RH=q[:, 3],
                         lnp=enc(np.array(pp, np.float32).reshape(-1, len(grid)), 2000), sfc=np.array(sfc, np.float32).reshape(-1, 3),
-                        **({"height_frame": np.array("wgs84")} if lat_aware else {}))
+                        **({"height_frame": np.array("wgs84")} if lat_aware else {}),
+                        **({"release_minute": np.array(rmin, np.int16)} if keep_release else {}))
     os.replace(tmp, dst)
     return sid, len(times)
 
@@ -159,9 +177,9 @@ def load(path):
 
 
 def _job(args):
-    path, out, fy, ly, delete, lat_aware = args
+    path, out, fy, ly, delete, lat_aware, keep = args
     try:
-        sid, n = convert(path, out, fy, ly, lat_aware=lat_aware)
+        sid, n = convert(path, out, fy, ly, lat_aware=lat_aware, keep_release=keep)
     except Exception as e:  # one bad file must not stop the rest; it is reported and its raw zip kept
         return os.path.basename(path), f"FAILED {e!r}"
     if delete and n >= 0:
@@ -179,6 +197,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--delete-raw", action="store_true", help="remove each raw zip once its npz is written")
     ap.add_argument("--lat-aware", action="store_true", help="C8, opt-in: WGS84 latitude-aware heights (writes height_frame=wgs84)")
+    ap.add_argument("--release-minute", action="store_true", help="B3-01, opt-in: also write release_minute (minute of the day, -1 missing); the nominal hour stays in time")
     a = ap.parse_args()
     assert a.last_year <= 2025, "2026 is never used"
     os.makedirs(a.out, exist_ok=True)
@@ -192,7 +211,7 @@ def main():
     files = [f for f in files if os.path.basename(f).split("-")[0] not in held]
     print(f"{len(files)} station files -> {a.out} ({len(EXT_HEIGHTS)} heights)", flush=True)
     with Pool(a.workers) as pool:
-        for i, (sid, msg) in enumerate(pool.imap_unordered(_job, [(f, a.out, a.first_year, a.last_year, a.delete_raw, a.lat_aware)
+        for i, (sid, msg) in enumerate(pool.imap_unordered(_job, [(f, a.out, a.first_year, a.last_year, a.delete_raw, a.lat_aware, a.release_minute)
                                                                   for f in files]), 1):
             print(f"{i}/{len(files)} {sid}: {msg}", flush=True)
     print("igra_to_heights done", flush=True)

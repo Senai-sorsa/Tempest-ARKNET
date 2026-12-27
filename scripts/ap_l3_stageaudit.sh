@@ -2,7 +2,7 @@
 # L14b / IL-160: which stage of the calibration stack adds the physics excess (surface jump, shear tail, superadiabatic)? One model (l3_h_l21), DAY seed 0, 2024-25, --mc after each stage:
 #   A raw network   B + range calibration   C + shear map   E + calibration + shuffle (no shear map)   D = full stack (existing models/l3_s21l21_s0 mc.csv)
 # Copies of the model carry stage names so nothing collides. Waits for no other loop-3 queue, no GPU/build job and >= 6 GB free RAM; skips finished stages. Log: data/l3.log [AUDIT]; verdicts: data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz B=models/l3_h_l21 CAL=models/l3_h_l21.calib2021.npz SM=models/l3_h_l21.shearmap2021_cell8.npz

@@ -6,7 +6,7 @@
 # Model files are COPIES with new names so no earlier result file is overwritten; calibration and trust files are reused (they carry the model's content hash, the copies are identical).
 # Waits for no other loop-3 queue, no GPU or build job and >= 6 GB free RAM. Every step skips when its output exists and is retried once. Log: data/l3.log [FIX]; verdicts: data/l3_verdicts.txt.
 # Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 VLOG=data/l3_verdicts.txt

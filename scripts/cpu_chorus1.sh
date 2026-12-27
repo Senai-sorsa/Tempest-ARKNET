@@ -4,7 +4,7 @@
 # (data/chorus_<box>_mix from scripts/chorus_stage1_rows.py). The networks are copied (models/chorus_{new,mix}<tag><sfx>.pt), so no shipped file is rewritten.
 # One evaluation at a time (14-17 GB RAM peak). Launch: nohup bash scripts/cpu_chorus1.sh &  Log: data/l3.log [CHORUS1]; per run data/chorus1_<name>.log.
 # Verdict: new_plan_kit/b9_chorus_stage1.py.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

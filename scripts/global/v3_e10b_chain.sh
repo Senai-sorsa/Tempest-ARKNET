@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 E10 retry (0pw): the cond_phys head OOM'd in its one-pass to_physical (fixed: chunked); after the first chain, train it and eval both heads.
 L=data/kit/v3/e10/chain_e10.log
 P="CUDA_VISIBLE_DEVICES=-1 PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=4 nice .venv/Scripts/python -W ignore"

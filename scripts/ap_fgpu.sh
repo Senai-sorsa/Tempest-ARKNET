@@ -1,7 +1,7 @@
 #!/bin/bash
 # BLOCK 0 GPU retrains one after the other, each judged on headline (ERA5 + balloons) AND shape with the p2f seed spread as tolerance:
 # F-15 p2fm8 (m = 8 for the last 1500 steps), F-19 p2frh (RH-in-loss), F-14 p2fint (driver interactions). Waits for F-29. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until grep -q "f29 done" data/ap_f29.log 2>/dev/null; do sleep 60; done

@@ -5,7 +5,7 @@ import strat_ext as SE
 from tempest.output.strat_ext import EXT_M, VARS, StratExt
 import common as PS
 H = PS.H; IC = [int(np.flatnonzero(H == h)[0]) for h in (16000, 17000, 18000)]; ZU = np.r_[16000., 17000, 18000, EXT_M]
-CACHE = r"C:\Users\Senai\AppData\Local\Temp\claude\s\635688087704\scratchpad"
+CACHE = r"<HOME>\AppData\Local\Temp\claude\s\635688087704\scratchpad"
 B = "data/kit/rebuild/"; EXT = StratExt("models/global/strat_v2_fit2021"); TAB = SE.qbo_table()
 BENCH = {"dev": "lr4nf4k_msw3%s_lqm70s50_sshigh_uv.npz", "b5": "b5_lr4nf4k_msw3%s.npz"}
 def rows(nm):

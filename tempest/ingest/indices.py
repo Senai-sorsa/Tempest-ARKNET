@@ -37,10 +37,18 @@ def read_wwv(path):
     return pd.Series(out)
 
 
-def load(root="data/raw/indices"):
+ONI_FORMS = ("centred", "causal")
+
+
+def load(root="data/raw/indices", oni="centred"):
+    """oni="causal" (user ruling D-30, opt-in): the ONI of month t is the last season complete before t (oni_complete); the
+    default "centred" files a season under its middle month, so month t holds data of t+1."""
+    if oni not in ONI_FORMS:
+        raise ValueError(f"oni must be one of {ONI_FORMS}, got {oni!r}")
     j = lambda n: os.path.join(root, n)
-    return pd.DataFrame(dict(oni=read_oni(j("oni.txt")), qbo30=read_qbo(j("qbo_u30.txt")),
-                             qbo50=read_qbo(j("qbo_u50.txt")), wwv=read_wwv(j("wwv.txt")))).sort_index()
+    t = pd.DataFrame(dict(oni=read_oni(j("oni.txt")), qbo30=read_qbo(j("qbo_u30.txt")),
+                          qbo50=read_qbo(j("qbo_u50.txt")), wwv=read_wwv(j("wwv.txt")))).sort_index()
+    return t if oni == "centred" else oni_complete(t)
 
 
 def at(table, times):
@@ -87,8 +95,22 @@ def gmst_at(sm, times):
     return np.where(i < 0, np.float32(np.nan), out)  # audit AUD-062: months before the table were given its first value
 
 
+def oni_complete(table):
+    """Opt-in (PC2 brief 3.2): copy of `table` whose ONI at month t is the last season complete before t starts, i.e. the one
+    centred on t-2 (months t-3 .. t-1). read_oni files a season under its centre month, so the plain column at t holds data of
+    month t+1. The centred column is kept as `oni_centred`: oni_lag reads that one, so its lag is never added on top."""
+    if "oni_centred" in table:
+        raise ValueError("oni_complete: this table is causal already")
+    out = table.copy()
+    out["oni_centred"] = table["oni"]
+    out["oni"] = table["oni"].reindex(table.index - pd.DateOffset(months=2)).to_numpy()   # by date, so a missing month stays missing
+    return out
+
+
 def oni_lag(table, times, months=3):
-    """ONI of `months` months before each timestamp's month (float32)."""
+    """ONI of `months` months before each timestamp's month (float32), from the centred column (also of an oni_complete table)."""
+    if "oni_centred" in table:
+        table = table.assign(oni=table["oni_centred"])
     return at(table, pd.DatetimeIndex(times) - pd.DateOffset(months=months))[:, 0]
 
 

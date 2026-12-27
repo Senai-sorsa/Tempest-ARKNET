@@ -2,7 +2,7 @@
 # AV28 (New_Plan 13): N2 world-start fine-tune with 500 steps instead of 300, against the own model + 500 steps (the matching control),
 # seeds 0 / 1 / 2, both boxes. Reuses the AV5 / N2 world networks (models/modeF_n2w_s{S}.pt) and own models. Verdict: new_plan_kit/b17_av28_ft500.py.
 # Log: data/l3.log [AV28]; per-run logs data/av28_<name>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export PYTHONPATH=.
 PY=.venv/Scripts/python

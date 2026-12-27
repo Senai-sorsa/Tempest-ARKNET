@@ -3,7 +3,7 @@
 # Denver balloons (IGRA 72469, 2024-25) at 00Z (about 17 h solar) and 12Z (about 05 h solar): installed day model l3_blocal_c4w vs all-hours a24den_c4w, each with its own range map and
 # shear map (the balloon scorer has no shuffle / lapse map: same for both). Region via TEMPEST_REGION=configs/region_denver.toml. Waits for the post-P6W test run.
 # Log: data/l3.log [IL179]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export TEMPEST_REGION=configs/region_denver.toml
 PY=.venv/Scripts/python

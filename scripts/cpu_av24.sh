@@ -5,7 +5,7 @@
 # Compared with the stage 1 newest-run scores (models/chorus_new*_rows.npz, same rows). New files only: models/av24_mix<tag><sfx>.*.
 # One evaluation at a time (14-17 GB RAM peak). Launch: nohup bash scripts/cpu_av24.sh &  Log: data/l3.log [AV24]; per run data/av24_<name>.log.
 # Verdict: new_plan_kit/b12_av24.py.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

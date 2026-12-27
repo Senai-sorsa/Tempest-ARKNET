@@ -3,7 +3,7 @@
 # shift on a bounded, skewed variable). Same table with the 45 humidity columns zeroed (models/l3_p2fden.debias2021_nrh.npz),
 # alone and in the full stack; plus the full stack with the full table (skipped in L3-35, table did not exist yet).
 # Runs after the data-needs queue (scripts/ap_l3_data.sh), back to back.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DEN=data/train/denver_full_fill_dpd.npz B=models/generator_80_p2f

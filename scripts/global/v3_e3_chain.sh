@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 E3 variogram / smooth-noise bench (V3_FINAL_PLAN §4): after the E2 chain, train e3_v01 / e3_v03 / e3_v10 / e3_lr8v03 (one at a time on the GPU), bench raw, score vs e0_mini.
 L=data/kit/v3/e0/chain_e3.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=8 nice .venv/Scripts/python -W ignore"

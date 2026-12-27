@@ -5,7 +5,7 @@
 # shortcut: the N1 range map comes from 2008-23 held-out rows, the base's from 2021-23; that is N1's own recipe (b5 verdict), kept as is.
 # Training waits for GPU < 85 C before each seed; n1_crossfit.py waits for 10 GB free RAM before each fold. Finished folds / steps are kept.
 # Launch: nohup bash scripts/gpu_n1c4w.sh > /dev/null 2>&1 &   Log: data/l3.log [N1C4W]; training logs data/n1c4w_train_s<S>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=4 PYTHONPATH=.
 PY=.venv/Scripts/python

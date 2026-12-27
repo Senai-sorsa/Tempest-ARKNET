@@ -102,6 +102,7 @@ BL_SEA_NEUTRAL = True    # 0r6 PASS (default): over sea (land-sea mask < 0.5) th
 BL_SCALAR_SPEED = True   # V3 s1.18 (B3) PASS both seeds (d -0.059 / -0.043 log err vs ERA5 blh) -> default: the BL scheme takes the
                          # ensemble-mean wind speed, not |mean wind vector| (which shrinks when members disagree); False = old behaviour
 BL_H_MAX_M = 1500.0      # 0r7 PASS: 2000 -> 1500; 0r6 PASS (default): cap on the estimated BL depth (m; zi= is not capped); None = old behaviour
+BL_UNCAPPED = False      # B5-01, opt-in: True drops the BL_H_MAX_M cap (the 5000 m limit of the parcel depth stays); h_max= still wins
 BL_H_MIN_M = 50.0        # floor on the BL depth (m); 0r7 PASS: 10 -> 50
 BL_CLIM_TABLE = None     # 0r8 opt-in: path of a scripts/global/build_d22_clim.py table -> BL depth = ERA5 FIT median blh
                          # (nearest store point, month, UTC hour) instead of the scheme (0r7: clim log err 0.18 vs 0.37)
@@ -221,7 +222,7 @@ def boundary_layer(u10, elev_deg, lat, z_agl, theta, z0=0.1, zi=None, sea=False,
     c_neutral / c_stable / h_max / h_min default to the module values C_NEUTRAL, C_STABLE, BL_H_MAX_M, BL_H_MIN_M."""
     c_neutral = C_NEUTRAL if c_neutral is None else c_neutral
     c_stable = C_STABLE if c_stable is None else c_stable
-    h_max = BL_H_MAX_M if h_max is None else h_max
+    h_max = (None if BL_UNCAPPED else BL_H_MAX_M) if h_max is None else h_max
     h_min = BL_H_MIN_M if h_min is None else h_min
     nri = -2 if elev_deg <= 0 else (4 if elev_deg > 60 else 3 if elev_deg > 35 else 2 if elev_deg > 15 else 1)
     kt = int(round(max(float(u10), 0.0) / 0.514444))

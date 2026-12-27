@@ -1,6 +1,6 @@
 #!/bin/bash
 # BLOCK 0 F-7b: p2fb = block validation (10 % of 14-day blocks from every year <= 2020), all years <= 2020 train, 2021-23 only calibrate. Runs after the IL-91 rerun. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until [ "$(grep -c 'il91 done' data/ap_stack2.log 2>/dev/null)" -ge 2 ]; do sleep 60; done

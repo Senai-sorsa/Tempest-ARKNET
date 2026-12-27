@@ -7,9 +7,10 @@ rows instead of a rebuild:
     target[:, cols] -= mean over the (station, month) group of (BAL - ERA)[:, cols]
 
 Groups with fewer than --min-n rows use the all-rows mean of their column instead. Only rows <= 2021 exist in these files, so the mean
-uses no DEV year. Never overwrites.
+uses no DEV year. --max-year Y (opt-in, dr.40): the means come from the rows of years <= Y only and are taken out of all rows, so a screen
+on later years sees a target that never used them. Never overwrites.
 
-    python scripts/global/debias_departure.py ERA.npz BAL.npz OUT.npz [--var T] [--min-n 30]
+    python scripts/global/debias_departure.py ERA.npz BAL.npz OUT.npz [--var T] [--min-n 30] [--max-year 2018]
 """
 import argparse
 import os
@@ -17,9 +18,17 @@ import os
 import numpy as np
 
 
-def group_debias(dep, key, min_n):
-    """dep (n, k) departures, key (n,) int group ids -> dep minus its group mean (columns of groups smaller than min_n use the global mean)."""
+def group_debias(dep, key, min_n, fit=None):
+    """dep (n, k) departures, key (n,) int group ids -> dep minus its group mean (columns of groups smaller than min_n use the global mean).
+    fit (n,) bool, optional: the means (and the group sizes) come from these rows only."""
     _, g = np.unique(key, return_inverse=True)
+    if fit is not None:
+        n = np.bincount(g[fit], minlength=g.max() + 1)
+        s = np.zeros((len(n), dep.shape[1]))
+        np.add.at(s, g[fit], dep[fit])
+        mean = s / np.maximum(n, 1)[:, None]
+        mean[n < min_n] = dep[fit].mean(0)
+        return dep - mean[g]
     n = np.bincount(g)
     s = np.zeros((len(n), dep.shape[1]))
     np.add.at(s, g, dep)
@@ -45,6 +54,7 @@ def main(argv=None):
     ap.add_argument("--var", default="T")
     ap.add_argument("--min-n", type=int, default=30)
     ap.add_argument("--allow", default="RH", help="variables whose columns may also differ (RH: the dpd target follows the balloon T); they are kept as in BAL")
+    ap.add_argument("--max-year", type=int, help="fit the means on rows of years <= this only (default: all rows)")
     a = ap.parse_args(argv)
     _check()
     if os.path.exists(a.out):
@@ -66,13 +76,18 @@ def main(argv=None):
     month = b["row_time"].astype("datetime64[M]").astype(int) % 12
     key = b["row_point"].astype(np.int64) * 12 + month
     dep = (tb[:, cols] - te[:, cols]).astype(np.float64)
-    tb[:, cols] = (te[:, cols] + group_debias(dep, key, a.min_n)).astype(tb.dtype)
+    fit = None if a.max_year is None else b["year"] <= a.max_year
+    if fit is not None and not fit.any():
+        raise SystemExit(f"no rows of years <= {a.max_year}")
+    tb[:, cols] = (te[:, cols] + group_debias(dep, key, a.min_n, fit)).astype(tb.dtype)
+    if fit is not None:
+        print(f"means fitted on {int(fit.sum()):,} rows of years <= {a.max_year}", flush=True)
     prof0 = np.cumsum(dep, 1).mean(0); prof1 = np.cumsum(tb[:, cols] - te[:, cols], 1).mean(0)
     print(f"{len(tb):,} rows, {len(np.unique(key)):,} station-months; mean {a.var} departure profile before "
           + " ".join(f"{x:+.2f}" for x in prof0[:8]) + " | after " + " ".join(f"{x:+.2f}" for x in prof1[:8]), flush=True)
     out = {k: b[k] for k in b.files}
     out["target"] = tb
-    out["correction"] = np.array(str(b["correction"]) + f"; {a.var} departures minus their per-station, per-month mean (RA78g, min_n {a.min_n})")
+    out["correction"] = np.array(str(b["correction"]) + f"; {a.var} departures minus their per-station, per-month mean (RA78g, min_n {a.min_n}" + ("" if a.max_year is None else f", means fitted on years <= {a.max_year}") + ")")
     with open(a.out, "wb") as fh:
         np.savez(fh, **out)
     print(f"wrote {a.out}", flush=True)

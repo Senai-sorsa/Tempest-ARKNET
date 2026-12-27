@@ -1,6 +1,6 @@
 #!/bin/bash
 # Loop 2 H1b: balloon baseline re-run with the same command as the seasonal run (apples to apples), then the comparison. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export PYTHONPATH=. CUDA_VISIBLE_DEVICES=-1
 B=models/generator_80_p2f

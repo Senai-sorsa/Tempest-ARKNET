@@ -1,0 +1,9 @@
+# V3 pc2_c3_t3_ashl_plus_nshear_s100 (2026-12-25, PC2 brief 4): c2 + dequantised chart CRPS + N-scaled shear (stop_gradient(N), floor); runs only if c2 ties
+# Train on rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ple16_ix_tle2018.npz with --min-year 1991 --max-year 2018; scored raw on 2019-21 against mr16_s100 (rule S2).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr16_base.pt"
+depart_bank = "data/train/depart_bank_le2018.npz"
+ashl = true
+chart_loss_weight = 0.25   # provisional
+nshear = true

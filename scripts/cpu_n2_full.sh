@@ -3,7 +3,7 @@
 # 2022 test rows; arms: world as it is, world + 300 fine-tune steps on the box rows, the box's own model (as shipped, same seed). Seeds 0 and 1.
 # ENSF2 HRES-only recipe throughout. One job at a time (Mode F evaluation peaks at 14-17 GB). Verdict: new_plan_kit/b5_modeF_world.py.
 # Log: data/l3.log [N2F]; per-run logs data/n2f_<name>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

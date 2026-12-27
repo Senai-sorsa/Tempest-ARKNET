@@ -1,0 +1,14 @@
+# V4 ftKm seed 100 (2026-12-25, D-25, 0x9c, idea ft-no-splice): v4_ftK_s100 on the same rows, but u and v above the sounding's own top
+# (32 % of rows end below 18 km) carry no gradient. scripts/global/wind_top_overlay.py writes that fill_top_idx.
+# T is not masked: above about 3 km the T target of this file is ERA5 at every height, so no T gain is expected.
+# Train on ..._ix_tle2018_uvtop.npz with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S), seed 1 only.
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+ft_anchor_zmin = 0.0
+ft_anchor_taper = 0.0
+fill_mask = true
+layer_weight = 0.3
+ignore_inputs = ["lat", "lon", "ixnao", "ixpna", "ixrmm1", "ixrmm2"]
+lr = 1e-4

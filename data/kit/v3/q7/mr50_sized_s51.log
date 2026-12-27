@@ -1,0 +1,9 @@
+  703 stations to 2018, 740 in [2019, 2021], 82 s
+  6 h balloon only: 1000 pairs, u -5.8 %, v -6.8 %, T -8.5 %, largest wind change 0-5 km -1.8 %; cover 0.879 -> 0.879 (reference 0.878), gated 0.01, 649 s
+  6 h lowest 3 km, served: 1000 pairs, u -5.4 %, v -6.6 %, T -9.4 %, largest wind change 0-5 km -5.5 %; cover 0.877 -> 0.877 (reference 0.899), gated 0.05, 657 s
+  12 h balloon only: 1000 pairs, u -3.0 %, v -2.8 %, T -8.8 %, largest wind change 0-5 km -3.5 %; cover 0.887 -> 0.887 (reference 0.866), gated 0.01, 2330 s
+  12 h lowest 3 km, served: 1000 pairs, u -4.3 %, v -5.1 %, T -11.4 %, largest wind change 0-5 km -6.2 %; cover 0.885 -> 0.885 (reference 0.888), gated 0.03, 2352 s
+  24 h balloon only: 1000 pairs, u -2.0 %, v -0.6 %, T -4.9 %, largest wind change 0-5 km -3.3 %; cover 0.887 -> 0.887 (reference 0.862), gated 0.01, 4679 s
+  24 h lowest 3 km, served: 1000 pairs, u -3.4 %, v -5.4 %, T -10.0 %, largest wind change 0-5 km -9.4 %; cover 0.888 -> 0.888 (reference 0.876), gated 0.03, 4704 s
+VERDICT FAIL: ['6 h balloon only: cover 0.879', '6 h lowest 3 km, served: cover 0.877', '24 h balloon only: v -0.6 % [-1.7, +0.6]']
+-> data/kit/v3/q7/mr50_sized_s51.json (4704 s)

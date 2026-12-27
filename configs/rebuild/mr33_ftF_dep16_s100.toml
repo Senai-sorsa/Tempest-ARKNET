@@ -1,0 +1,14 @@
+# V3 mr.33 mr33_ftF_dep16_s100 (2026-12-25, sprint plan row s1.145): mr33_ftE_lw3_s100 with the T departures sized as in its start net.
+# Why: the fine-tune stops the extra T departure spread at 10 km (SB2, made for a T spliced above 11 km); the start net has x1.4 up to 16 km.
+# With T out of the splice nothing gives that spread back: arm C is under-spread at 12-18 km in every belt.
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+ft_anchor_vars = ["u", "v"]
+layer_weight = 0.3
+depart_var_scale = { T = 1.4 }
+depart_scale_zmax = { T = 16000.0 }
+depart_scale_zmin = { T = [4000.0, 0.0, 0.0] }
+depart_scale_smooth = { T = 1.0 }   # 1 m = no smoothing (tables merge, so the base's 500 m cannot be left out)

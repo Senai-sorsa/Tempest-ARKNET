@@ -2,7 +2,7 @@
 # Autopilot shear track, training variants (AUTOPILOT.md IL-54..IL-57): p2g = shear-tail weight 2, p2h = weight 4, p2i = step weight 1.0, p2j = tail quantile 0.8.
 # Each runs the full phase2_variant.sh stages (train, calibrate, score ERA5, score balloons, physics) one after the other, then compares with p2f.
 # Waits for the earlier chains. Log data/ap_shear.log, verdicts data/ap_shear_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until grep -q "il28 done\|FAILED il28" data/ap_next2.log 2>/dev/null; do sleep 60; done

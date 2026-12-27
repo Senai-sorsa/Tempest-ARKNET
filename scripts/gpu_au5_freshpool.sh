@@ -8,7 +8,7 @@
 # (6.81 M rows over 35 years -> 389 k for 2 years), so the rows and the draws match; training years 1991-2023 are the
 # shipped file's own rows (scripts/au5_splice.py). Pass rule: cov99, cov90 and CRPS within 0.003 in every band -> close.
 # Log: data/l3.log [AU5]. Every step skips when its output exists. Needs ~12 GB free RAM for a splice, ~25 GB disk.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 export PYTHONPATH=.

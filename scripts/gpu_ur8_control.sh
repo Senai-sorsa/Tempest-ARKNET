@@ -4,7 +4,7 @@
 # Seeds 0 and 100 (as N1). Then the ERA5 and balloon scores on 2024-25 with the same flags as N1. New files: models/generator_80_n1sf{,_s1}.*
 # GPU training waits inside for 10 GB free; scoring holds 11-14 GB and the GPU: it waits for no other scoring job.
 # Verdict: new_plan_kit/b31_ur8_control.py. Launch: nohup bash scripts/gpu_ur8_control.sh &   Log: data/l3.log [UR8]; per step data/ur8_*.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=4 PYTHONPATH=.
 PY=.venv/Scripts/python

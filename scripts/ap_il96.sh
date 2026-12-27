@@ -1,6 +1,6 @@
 #!/bin/bash
 # IL-96: refit the full shear map behind 2 degree block shuffle templates, then check shape. CPU only (the GPU belongs to the retrain chain). Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 M=models/generator_80_p2f.pt; C=models/generator_80_p2f.calib2021.npz; D=data/train/pilot80_dpd.npz; B=models/generator_80_p2f

@@ -1,0 +1,14 @@
+874 complete cases, 44 stations, 719 with a partner year
+1 wind change      0.848 [0.825, 0.870] W      floor 1.018  guard MISSED: mean [[1.13, 1.042, 1.028, 1.024], [1.132, 1.041, 1.028, 1.022], [1.13, 1.042, 1.028, 1.022]]
+    dV 250 m 0.686 [0.622, 0.741] floor 1.050; dV 500 m 0.863 [0.846, 0.879] floor 1.009; dV 1000 m 0.917 [0.901, 0.932] floor 1.005; dV 2000 m 0.927 [0.904, 0.948] floor 1.006
+2 turbulent layers 0.444 [0.387, 0.499] W      floor 2.141  guard MISSED: share [[5.258], [5.24], [5.243]]
+3 peak loads       0.938 [0.913, 0.964] W      floor 1.056  guard met: p95 [[1.047, 1.077, 0.96], [1.046, 1.074, 0.965], [1.047, 1.071, 0.964]]
+    q-alpha 0.951 [0.909, 0.986] floor 0.991; wind pressure 0.967 [0.945, 0.990] floor 0.962; shear 3-12 0.897 [0.822, 0.970] floor 1.217
+4 density          0.957 [0.945, 0.972] better floor 0.992  guard met: mean [[1.0, 1.0, 0.999, 0.998], [1.0, 1.0, 0.999, 0.998], [1.0, 1.0, 0.999, 0.998]]
+    rho 3 km 0.952 [0.925, 0.980] floor 1.000; rho 6 km 0.981 [0.960, 1.004] floor 1.021; rho 12 km 0.953 [0.929, 0.980] floor 0.974; rho 18 km 0.944 [0.914, 0.971] floor 0.973
+5 landing 10 km    0.976 [0.963, 0.990] better floor 0.985  guard met: 90 % cover [[0.891], [0.892], [0.884]]
+    land 10 km 0.976 [0.963, 0.990] floor 0.985; land 3 km 0.967 [0.935, 0.992] floor 1.019; land 17.5 km 0.947 [0.933, 0.961] floor 0.974
+6 rare extremes    0.964 [0.947, 0.982] better floor 1.104  guard met: outside rate [[0.985, 1.132, 1.25], [1.003, 1.085, 1.25], [0.982, 1.119, 1.255]]
+    spd>q90 0.946 [0.920, 0.973] floor 1.113; T>q90 0.991 [0.962, 1.021] floor 1.091; T<q10 0.956 [0.923, 0.994] floor 1.107
+7 pad wind         0.619 [0.539, 0.712] W      floor 1.073  guard MISSED: calm+inv share [[0.257], [0.262], [0.255]]
+against gram26m: wins 4 of 7, losses 0, undecided 0, guards missed: wind change, turbulent layers, pad wind

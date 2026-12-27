@@ -3,7 +3,7 @@
 # zero-shot -0.0016, temperature worse). Retrain BOTH with training seed 100 (configs/generator_p2f_s1.toml, generator_c4w_s1.toml) on data/train/pilot80_dpd.npz, 1991-2023, build each
 # stack (spread calibration 2021-23, shear map, shuffle c8, lapse map), score NM/TX DAY seed 0 (pilot80_dpd) and Denver zero-shot (trust fitted on Denver 2021-23, day), and pair them.
 # One runner (B27). Waits for >= 8 GB free RAM before each GPU step. Log: data/l3.log [T100X]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/pilot80_dpd.npz DEN=data/train/denver_full_fill_dpd.npz

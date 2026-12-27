@@ -1,6 +1,6 @@
 #!/bin/bash
 # Loop 2 H6: monthly median shift for T (shrunk by half), fitted 2021-23, on top of H1b (c4); ERA5 headline 2024-25 vs c4 alone. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export PYTHONPATH=.
 B=models/generator_80_p2f; D=data/train/pilot80_dpd.npz

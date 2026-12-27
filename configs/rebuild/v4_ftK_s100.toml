@@ -1,0 +1,14 @@
+# V4 ftK seed 100 (2026-12-25, D-25, Crucible 0x87, idea ft-no-splice): mr33_ftI_noix_lr1_s100 without the splice at 11 km.
+# Every height learns from the balloon rows. fill_mask is almost inert here: fill_top_idx says 18 km for 99.8 % of rows, so above
+# the balloon's top the targets are ERA5 values (build_balloon_ft.blend), and they do carry gradient. See 0x90 and task_032.
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S), seed 1 first.
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+ft_anchor_zmin = 0.0
+ft_anchor_taper = 0.0
+fill_mask = true
+layer_weight = 0.3
+ignore_inputs = ["lat", "lon", "ixnao", "ixpna", "ixrmm1", "ixrmm2"]
+lr = 1e-4

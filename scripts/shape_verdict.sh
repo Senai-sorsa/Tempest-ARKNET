@@ -1,7 +1,7 @@
 #!/bin/bash
 # Shape half of the verdict: scripts/shape_verdict.sh VAR  -> diagnose generator_80_VAR (calib2021, known drivers, 2024-25), compare with p2f using the p2f seed spread as the tolerance.
 # Output: models/generator_80_VAR_shape_diag.csv and a verdict block appended to data/ap_s_verdicts.txt. Needs the seed diags of p2f (ap_il93.sh builds them).
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 V=$1; PY=.venv/Scripts/python; D=data/train/pilot80_dpd.npz
 M=models/generator_80_$V.pt; C=models/generator_80_$V.calib2021.npz; OUT=models/generator_80_${V}_shape_diag
 [ -f $OUT.csv ] || PYTHONPATH=. $PY -W ignore scripts/diagnose.py $M $C $D --out $OUT > data/shape_$V.log 2>&1

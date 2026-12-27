@@ -133,8 +133,9 @@ def fit(base, steps, tag, ptag, w=512, depth=4, nocond=False, center=False):
     if nocond:
         c = torch.zeros_like(c)
     va = torch.as_tensor(p["year"] == 2021, device=dev)
+    tr = torch.nonzero(~va).flatten(); vi = torch.nonzero(va).flatten()
     if center:
-        x1 = x1 - x1[~va].mean(0) + x0[~va].mean(0); tr = torch.nonzero(~va).flatten(); vi = torch.nonzero(va).flatten()
+        x1 = x1 - x1[~va].mean(0) + x0[~va].mean(0)
     torch.manual_seed(0); net = Net(w=w, depth=depth).to(dev)
     opt = torch.optim.AdamW(net.parameters(), 1e-3, weight_decay=1e-4); sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
     best, bs = 1e9, None

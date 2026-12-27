@@ -4,7 +4,7 @@
 # CURRENT l21 stack recipe (own shear map: NM/TX all hours, shuffle, full, template cell 8; score --mc --shuffle --template-cell 8) and pair it with
 # the l21 stack: DAY score seeds 0/1/2, NIGHT seed 0. No training. Verdicts: data/l3_verdicts.txt; log: data/l3.log [C4BS].
 # Waits for no other queue, no GPU/build job and >= 6 GB free RAM; every step skips when its output exists, retried once. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 A21=data/train/pilot80_l21_all24_dpd.npz DA=data/train/pilot80_l21_day_dpd.npz NI=data/train/pilot80_l21_night_dpd.npz

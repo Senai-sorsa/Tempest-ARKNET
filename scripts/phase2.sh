@@ -1,7 +1,7 @@
 #!/bin/bash
 # Phase 2: build the p2 dataset, train once with all flags on, then the 0.3 test block. Every stage skips if its output
 # exists, so a relaunch resumes. Log: data/phase2.log. Never edit while running. Variant: VAR=name uses configs/generator_${VAR}.toml
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 V=${VAR:-p2}
 P=data/pilot/profiles80.zarr; S=models/station_map_mix.npz; D=data/train/pilot80_p2.npz

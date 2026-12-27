@@ -3,7 +3,7 @@
 # lapse map) scored on data/train/pilot80_dpd.npz, DAY 2024-25, seed 0, --mc (the physics rows now include the co-extreme row, model vs the ERA5 truth rows), with
 # (a) --template-cell 8 (shipped 2-degree block templates), (b) --template-cell 0 (per-point templates), (c) no shuffle (floor). One runner (B27); waits for >= 8 GB free RAM.
 # Log: data/l3.log [G3B]; results: the coextreme and headline rows are summarised into data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/pilot80_dpd.npz M=models/generator_80_c4w

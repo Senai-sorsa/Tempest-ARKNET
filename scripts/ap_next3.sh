@@ -1,7 +1,7 @@
 #!/bin/bash
 # Autopilot: IL-66 long-window median shift (2011-2023, no 2024-25 data), then the fixed shape diagnostics rerun (IL-44b). Waits for the shear chain and IL-58.
 # Log data/ap_next3.log, verdict in data/ap_s_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 until grep -q "il58 done\|FAILED il58" data/ap_il58.log 2>/dev/null; do sleep 60; done

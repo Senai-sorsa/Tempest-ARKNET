@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 s1.50 (V3_SPRINT_PLAN s1.50): after the E9 chain, train e13_h (0.5x steps) and e13_x2 (2x steps) on the e0_mini data, bench raw, score vs e0_mini.
 L=data/kit/v3/e0/chain_e13.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=8 nice .venv/Scripts/python -W ignore"

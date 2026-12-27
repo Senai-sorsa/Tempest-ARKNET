@@ -2,7 +2,7 @@
 # New_Plan 13 AV30: SIGMA stage 3 NEST (scripts/gpu_sigma3.sh) plus Student-t noise (--noise-t-dims 8 --noise-t-nu 4). One change against NEST.
 # Phase 1: GPU fits (--fit-only, >= 12 GB free). Phase 2: evaluations one at a time (20-24 GB peak, >= 15 GB free). Verdict: new_plan_kit/b21_av30_nest_t.py.
 # Launch: nohup bash scripts/gpu_av30.sh &  Log: data/l3.log [AV30]; per-run logs data/av30_<name>{,_eval}.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

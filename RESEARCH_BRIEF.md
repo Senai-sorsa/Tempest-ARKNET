@@ -1,3 +1,9 @@
+> **Superseded (2026-12-27).** This brief is a snapshot of 2026-12-23 and is no longer the entry point.
+> Start with `SNAPSHOT_MANIFEST.md`: source commit, contents, disk and data sizes.
+> Then read `docs/plans/V3_HANDOVER_2026-12-24.md`: current state and next steps.
+> The newest records are at the end of section 7 in `docs/plans/MASTER_PLAN.md`; the live plan is `docs/plans/V3_SPRINT_PLAN.md`.
+> Where this brief and those files disagree, those files are right.
+
 # Research brief: where Tempest-ARKNET stands (2026-12-23)
 
 This file gives a researcher the present state: what the tool is, what we want, what is measured, what is open, and the limits any proposal has to respect. The earlier brief (2026-12-03, with updates to 2026-12-17) is kept in [docs/results/RESEARCH_BRIEF_HISTORY_2026-12-17.md](docs/results/RESEARCH_BRIEF_HISTORY_2026-12-17.md). Where they disagree, this file wins.

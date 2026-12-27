@@ -5,7 +5,7 @@
 #   all     models/modeF_n5_all{,_den}_s$S   network fit on all leads + 10 % climate-anchor rows (--fit-beyond)
 # ENSF2 HRES-only recipe, seeds 0 and 1, one job at a time (evaluation peaks at 14-17 GB). Verdict: new_plan_kit/b5_modeF_alllead.py.
 # Log: data/l3.log [N5F]; per-run logs data/n5f_<name>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

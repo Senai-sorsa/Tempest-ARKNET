@@ -2,7 +2,7 @@
 # LOOP3 L3-30: studt with its Student-t noise clipped at |t| <= 3 instead of 8 (model noise_t["clip"]), no retraining:
 # a copy of l3_studt.pt with the clip set, recalibrated on 2021-23 and scored with --mc at NM/TX and on the fill-top Denver set.
 # Waits for the L3-29 runner, then for an idle GPU and >= 9 GB free RAM before each step.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NT=data/train/pilot80_dpd.npz DEN=data/train/denver_full_fill_dpd.npz M=models/l3_studtc3.pt

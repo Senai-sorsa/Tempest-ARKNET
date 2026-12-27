@@ -4,7 +4,7 @@
 # Compared with the small own-box model on the same test rows: models/modeF_n2_base{,_den}{,_s1} (N2). Verdict: new_plan_kit/b5_modeF_big.py.
 # World seed 1 fit runs at once (GPU, --fit-only, ~3 min, no evaluation); the fine-tunes evaluate (14-17 GB RAM), so they wait for [N2B] done.
 # Launch: powershell Start-Process bash.exe scripts/gpu_n6_full.sh (detached). Log: data/l3.log [N6F]; per-run data/n6f_<name>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=4 PYTHONPATH=.
 PY=.venv/Scripts/python

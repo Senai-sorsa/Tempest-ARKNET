@@ -3,7 +3,7 @@
 # (configs/generator_c4w_p6.toml, low_top_m 150; l3_c4w has 300). Same data and recipe as models/l3_c4w (the installed NM/TX all-hours model): pilot80_l21_all24_dpd, 1991-2023, own
 # spread calibration, own shear map and lapse map (shuffle c8), scored as a stack paired with the l3_c4w stack: DAY 21-level seeds 0 / 1 (a24_all21_s0 / _s1 exist) and NIGHT (a24_allnight).
 # Waits for the running full test suite and the Denver install ([DENPOST] audit done or FAILED). One GPU job (B27). Log: data/l3.log [P6W]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [P6W] $*" >> data/l3.log; }

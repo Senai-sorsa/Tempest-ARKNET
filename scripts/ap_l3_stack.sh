@@ -2,7 +2,7 @@
 # LOOP3 L3-33: stack + G1-a verdict. NM/TX: p2f + range map + shuffle (2-degree templates) + shear map, as the tool ships it (IL-95).
 # Denver fill-top: p2f + range map + Denver-fitted trust blend (L3-29), then the shuffle (score.py now applies trust first),
 # a) without and b) with the NM/TX shear map. All with --mc. Waits for the L3-30 runner, then for an idle GPU and >= 9 GB free RAM.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NT=data/train/pilot80_dpd.npz DEN=data/train/denver_full_fill_dpd.npz B=models/generator_80_p2f

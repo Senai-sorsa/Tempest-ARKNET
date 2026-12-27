@@ -1,0 +1,13 @@
+# V3 s1.145 ft_wd4z3_s100 (2026-12-26, idea ft-wind-draw-at-need, claude3 task_051): ft_wd4_s100 with the wind draw left at its old size below 300 m, .4 from 2.3 km up.
+# Why: .4 everywhere mends the step variance at 1-11 km but takes 6.5 % off the 100-500 m shear and .15 m/s off the mast winds.
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+ft_anchor_vars = ["u", "v"]
+layer_weight = 0.3
+ignore_inputs = ["lat", "lon", "ixnao", "ixpna", "ixrmm1", "ixrmm2"]
+lr = 1e-4
+depart_var_scale = { u = 0.4, v = 0.4, T = 1.7 }
+depart_scale_zmin = { T = [4000.0, 1000.0, 1000.0], u = [300.0, 300.0, 300.0], v = [300.0, 300.0, 300.0] }

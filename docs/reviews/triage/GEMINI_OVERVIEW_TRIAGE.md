@@ -59,7 +59,7 @@ For a rocket, **wind matters most**, and wind is exactly where the system is wea
 
 Ordered by value to the end use (Monte Carlo landing dispersion). Each item names its existing ID where there is one and an acceptance test in the repo's own pass-rule language (`compare_headline.py` + `shape_verdict.sh`, seed-spread threshold).
 
-### A1. Decide the altitude ceiling (P0, needs Senai)
+### A1. Decide the altitude ceiling (P0, needs the user)
 - **Question:** what apogee do the target vehicles reach? If it is above 18 km, the tool currently hands the simulator nothing up there.
 - **Options:**
   - (a) Stay at 18 km, document it loudly, and make the API **raise** (or return a flagged standard-atmosphere extension) when asked above it.
@@ -97,7 +97,7 @@ Today the box gate refuses out-of-box requests, which is safe. Once the global m
 ### A7. Measure runtime (P2)
 Time `atmosphere_set(n=1024)` with the numpy engine (cold and warm, pilot site, each mode) and `sample_sobol_batch` with Dryden on. Put the numbers in `tempest_weather/README.md`. If a Monte Carlo of 1,000 runs is CPU-bound on Dryden at `dz_fine_m=2.0`, offer a coarser default.
 
-### A8. Things only Senai can unblock (from ASK_LATER, they gate A-items)
+### A8. Things only the user can unblock (from ASK_LATER, they gate A-items)
 - Push the local commits (ASK_LATER 2), so GitHub reviewers stop reading a stale tree.
 - Logger as a scheduled task (ASK_LATER 1): days that aren't logged are gone for good, and that blocks forecast-mode calibration.
 - Vehicle limits for go/no-go P(scrub) (ASK_LATER 3).
@@ -130,7 +130,7 @@ An outside reader got the basics wrong, so state them where nobody can miss them
 
 ---
 
-## 6. Open questions for Senai
+## 6. Open questions for the user
 
 1. Target apogee range? (decides A1)
 2. Is day-of-launch use with a morning balloon a real plan? If yes, which instrument and data format (IGRA-like, Windsond, iMet)? (shapes A2's input)

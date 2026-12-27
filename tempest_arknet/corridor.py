@@ -57,6 +57,7 @@ CORRIDOR_PATTERN = None
 # ground. False = grid ground everywhere (bit-for-bit).
 CORRIDOR_PAD_ELEVATION = False
 ANCHOR_KM = 200.0        # V3-20c: VP penalty vs the own column 0.7 % / 1.5 % / 8.8 % at gaps 187 / 331 / 502 km (u v T); 3 % rule -> 200 cap
+AT_MAX_KM = 200.0        # mr.17: Corridor.at refuses a point farther than this from every track point (the anchor gap up to which columns stay valid)
 
 
 def gc_km(la1, lo1, la2, lo2):
@@ -428,7 +429,16 @@ class Corridor:
 
     def at(self, lat, lon, alt_m, launch: int = 0):
         """(7, n) temp, p, rho, rh, sos, u, v at one point, projected onto the track at the nearest track point (the
-        anchors carry the passage times)."""
-        k = int(np.argmin(gc_km(lat, lon, self.lat, self.lon)))
+        anchors carry the passage times). ValueError for values that are not finite, |lat| > 90, an altitude outside the
+        corridor grid (it gave silent NaN) or a point more than AT_MAX_KM from every track point (mr.17)."""
+        lat, lon, alt_m = float(lat), float(lon), float(alt_m)
+        if not np.isfinite([lat, lon, alt_m]).all() or abs(lat) > 90:
+            raise ValueError("lat, lon, alt_m must be finite, |lat| <= 90")
+        if not (self.Z[0] - 1e-6 <= alt_m <= self.Z[-1] + 1e-6):
+            raise ValueError(f"altitude {alt_m:.0f} m is outside the corridor grid {self.Z[0]:.0f}-{self.Z[-1]:.0f} m (set top_m for a higher grid)")
+        d = gc_km(lat, lon, self.lat, self.lon)
+        k = int(np.argmin(d))
+        if d[k] > AT_MAX_KM:
+            raise ValueError(f"({lat}, {lon}) is {d[k]:.0f} km from the nearest track point, over the {AT_MAX_KM:.0f} km limit: build a corridor through it")
         out, _ = self._point(self.s[k], float(alt_m), self._launch(launch))
         return out

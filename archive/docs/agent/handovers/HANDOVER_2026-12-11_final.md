@@ -39,7 +39,7 @@ Tempest-ARKNET is an AI atmosphere generator, 0-18 km, with a Mode F forecast he
 | Doc fixes 033-154 | located (table in Plan D §D3); **not edited** | Plan D |
 | Handover files | this file + 5 plan files | `docs/agent/handovers/`, `docs/plans/HANDOVER_*` |
 
-**Backups of the pre-patch modules** are in the scratchpad (`C:\Users\Senai\AppData\Local\Temp\claude\s\414480365268\scratchpad\`):
+**Backups of the pre-patch modules** are in the scratchpad (`~\AppData\Local\Temp\claude\s\414480365268\scratchpad\`):
 - `index_forecast_before.py`, `coherence_before.py`, `api_before.py`;
 - patch scripts `patch_mix.py`, `patch_idx.py`, `patch_coh.py`;
 - check scripts `scan_mix.py`, `idx_ident.py`.
@@ -104,7 +104,7 @@ The scratchpad can be wiped. `git diff` on those files is the durable record.
 **Shutdown 20:08 (2026-12-11): the laptop powered off; every background job died.** Snapshot: `data/kit/rebuild/backup/1211_2008_shutdown/`.
 First check the queue log tail: if `_fd2`, I12b4 or later spool items have verdict lines, they finished before power-off and need no rerun (at 20:13 the laptop was still running them). Cut off mid-run (no verdict; rerun with a NEW tag suffix, never reuse the old tag/log):
 - spool FD `_fd2` (`--fc-derived --epochs 25`, house) -> rerun as `_fd2r`.
-- I12b4 (`python -u data/kit/info/i12b4_mix_t_crps.py C:/Users/Senai/AppData/Local/Temp/claude/s/414480365268/scratchpad`, CPU, rule in header) -> new log `i12b4r_mix_t_crps.log`. The scratchpad folder may be gone after reboot: then copy `dp10q_poolvb.py` back or close I12b as not runnable.
+- I12b4 (`python -u data/kit/info/i12b4_mix_t_crps.py ~/AppData/Local/Temp/claude/s/414480365268/scratchpad`, CPU, rule in header) -> new log `i12b4r_mix_t_crps.log`. The scratchpad folder may be gone after reboot: then copy `dp10q_poolvb.py` back or close I12b as not runnable.
 - BUFR wind-only extract (`gx21_raw_extract2.log`): killed by power loss; per rules do NOT restart blindly; record it and ask the user (Questionstoasklater).
 Still queued in the spool when it died (`spool/queue.txt` minus `spool/done.txt`): FD `_fd2`, C2 `_c2d` (last C2 step, else close C2 as known limit), B4 `_b4d` (init dp6_G lr 1e-4), then ladder `_b4e`, `_fd3`, `_fd4`.
 To resume: check machine state, then launch a NEW spool: `nohup bash data/kit/rebuild/run_bag_spool.sh >/dev/null 2>&1 &` after writing the unfinished lines above (with `r` tags) into `spool/queue.txt`; it logs to `queue_bag_2026-12-11.log` and follows `spool/ladders.txt`. Next free log id 0mx. User OK still needed: MS1 retrain recipe (0mr), default flips, commits, freeze.

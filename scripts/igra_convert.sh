@@ -3,7 +3,7 @@
 # launch hours, 1991-2025) as soon as scripts/fetch_chain.sh has finished its IGRA step, then deletes each raw zip after
 # its npz is written (re-downloadable). CPU only, 4 workers at the 12-thread low-priority cap; never touches 2026.
 # Log: data/igra_convert.log (+ a line in data/fetch_chain.log). Resumes: stations with an npz are skipped.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 log() { echo "$(date '+%F %T') $1" >> data/fetch_chain.log; }
 until grep -qE "igra done|igra finished" data/fetch_chain.log; do sleep 600; done

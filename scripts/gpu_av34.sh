@@ -3,7 +3,7 @@
 # 1. trust fit (IL-10 settings + two skips) on a model copy models/av34_l3_c4w.pt (same weights, so the trust file's hash check passes for the copies);
 # 2. DAY scores seeds 0/1/2 with the shipped stack flags (as gpu_au1_fair.sh, minus --fair-baseline) plus --trust; 3. balloon (sonde) run seed 0 plus --trust;
 # 4. verdict. Steps skip when their output exists. One scorer at a time; waits for >= 6 GB free RAM. Log: data/l3.log [AV34].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz C=models/l3_c4w PR=data/pilot/profiles80.zarr

@@ -1,0 +1,26 @@
+# V4 B2-01 stage 1: the CNO-U-Net denoiser on the pretraining set (the i5e_base role; the mlp base cannot start another architecture)
+# Train on rebuild_g4v3_1M_vfad_tf_ee_tfd25_tle2018.npz with --min-year 1991 --max-year 2018 -> models/rebuild/v4_b2_01_base.pt
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_le2018.npz"
+seed = 0
+lr = 4e-4
+arch = "cno_unet_1d_haart"
+members = 1            # the sampler makes the spread; four nets of this size would not fit next to each other in 10 GiB
+batch = 1024
+val_rows = 8192        # a check costs 39 network calls per row and member
+noise_t_dims = 0       # the Student-t sits in the Haar bands of the noise
+film_sa07 = true       # the seven drivers act only here (they are hidden from the net)
+ema_warmup = true      # a net from scratch: HYG-04
+
+[s25]
+base_ch = 128
+sampler = "heun"
+sampler_steps = 20     # 39 network calls
+sigma_max = 341.565
+rho = -10.0
+nu = 3.75
+max_mult = 20.0
+cfg = 1.0              # locked: any other value is refused
+score_weight = 0.1     # ensemble score on 64 rows in 3 steps: the only path that trains the drivers
+score_rows = 64
+score_steps = 3

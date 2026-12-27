@@ -7,7 +7,7 @@ Graph: inputs cond (N, F) raw features, eps (N, noise_dim) standard normal noise
 Student-t noise models (ones of width 1 otherwise; gates.json has nu and dims), N a multiple of the member count K;
 output (N, D) raw targets, row i from member i % K (as tempest.generator.sample.Sampler). The surface-pressure offset
 (standard_pressure of the elevation column, ckpt sp_offset) and the physical conversion stay outside the graph.
-INT8: weights only (onnxruntime quantize_dynamic), the last matrix product before the output kept FP32.
+INT8: weights only (onnxruntime quantize_dynamic), the last matrix products before the output kept FP32 (--keep, fp32_products).
 Gates (results in <out>/gates.json): INT8 vs FP32 on held-out rows with the same noise: CRPS within 0.3 % (mean over columns of the relative change), 99.9th
 percentile step shear within 1 %; 100 samples of one condition in < 250 ms on 4 threads; bundle (INT8 graph) < 75 MB.
 Needs onnx and onnxruntime (uv pip install onnx onnxruntime; FP16 also onnxconverter-common), imported lazily.
@@ -67,8 +67,10 @@ def export(ckpt, out_dir, n_cond):
     return w, f32
 
 
-def _last_products(path):
-    """Names of the MatMul / Gemm nodes with no other MatMul / Gemm between them and the graph output."""
+def _last_products(path, legacy=False):
+    """Names of the MatMul / Gemm nodes that no other MatMul / Gemm follows on any path to the graph output (mr.13, 2026-12-24).
+    legacy=True: the rule before, one product-free path was enough. A residual block's second product and the input product reach
+    the output through the skip Adds, so they all counted as last and stayed FP32 (32 of 76 products, 2/3 of the weight bytes)."""
     import onnx
     g = onnx.load(path).graph
     users = {}
@@ -79,24 +81,37 @@ def _last_products(path):
     for n in g.node:
         if n.op_type not in ("MatMul", "Gemm"):
             continue
-        todo, seen, hit = list(n.output), set(), False
-        while todo and not hit:
+        todo, seen, hit, follows = list(n.output), set(), False, False
+        while todo and not (hit if legacy else follows):
             t = todo.pop()
             if t in outs:
                 hit = True
             for u in users.get(t, []):
-                if u.op_type not in ("MatMul", "Gemm") and u.name not in seen:
-                    seen.add(u.name)
+                if u.op_type in ("MatMul", "Gemm"):
+                    follows = True
+                elif u.output[0] not in seen:
+                    seen.add(u.output[0])
                     todo += list(u.output)
-        if hit:
+        if hit and (legacy or not follows):
             keep.append(n.name)
     return keep
 
 
-def quantise(f32, out_dir):
+KEEP = {"last": "", "head": "/head", "none": None, "legacy": ""}      # which last products stay FP32: name filter, None = none of them
+
+
+def fp32_products(path, keep="last"):
+    """Products left in FP32: last = every last product; head = only the output layer, not the noise-tail and slope heads (what a 3-seed
+    bundle under 75 MB needs); none = all INT8; legacy = the rule before 2026-12-24 (the served bundle_v3)."""
+    if keep not in KEEP:
+        raise ValueError(f"keep {keep!r}: one of {sorted(KEEP)}")
+    return [] if KEEP[keep] is None else [n for n in _last_products(path, legacy=keep == "legacy") if KEEP[keep] in n]
+
+
+def quantise(f32, out_dir, keep="last"):
     from onnxruntime.quantization import QuantType, quantize_dynamic
     i8 = os.path.join(out_dir, "generator_int8.onnx")
-    quantize_dynamic(f32, i8, weight_type=QuantType.QInt8, nodes_to_exclude=_last_products(f32))
+    quantize_dynamic(f32, i8, weight_type=QuantType.QInt8, nodes_to_exclude=fp32_products(f32, keep))
     paths = {"fp32": f32, "int8": i8}
     try:
         import onnx
@@ -211,6 +226,7 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--int8-static", action="store_true", help="s2.03, opt-in: also write generator_int8_static.onnx (quantise_static; calibration rows = "
                     "gate-year rows not used by the gates) and log its gate numbers as int8s_*; the gates still judge the dynamic graph")
+    ap.add_argument("--keep", choices=sorted(KEEP), default="last", help="which last products stay FP32 (fp32_products); legacy = exports before 2026-12-24")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     from tempest.generator.train import load_npz
@@ -224,7 +240,7 @@ def main():
     idx = np.sort(np.random.default_rng(0).choice(idx, min(a.rows, len(idx)), replace=False))
     ck = torch.load(a.model, map_location="cpu", weights_only=True)
     w, f32 = export(ck, a.out, d["cond"].shape[1])
-    paths = quantise(f32, a.out)
+    paths = quantise(f32, a.out, a.keep)
     if a.int8_static:
         rest = np.setdiff1d(np.flatnonzero((yr >= a.first_year) & (yr <= a.last_year)), idx)
         cal = np.random.default_rng(1).choice(rest if len(rest) else idx, min(512, len(rest) or len(idx)), replace=False)
@@ -234,7 +250,7 @@ def main():
                 "chi": (rng.chisquare(w.nu, (len(c), w.chi_dims)) if w.nu else np.ones((len(c), 1))).astype(np.float32)}
         paths["int8s"] = quantise_static(f32, a.out, feed)
     res = gates(paths, w, d["cond"][idx], d["target"][idx], a.m, threads=a.threads)
-    res |= dict(model=os.path.basename(a.model), rows=len(idx), members=w.K, noise_dim=w.noise_dim, nu=w.nu, chi_dims=w.chi_dims, sp_offset=None if w.sp_offset is None else list(map(int, w.sp_offset)),
+    res |= dict(model=os.path.basename(a.model), rows=len(idx), int8_keep=a.keep, members=w.K, noise_dim=w.noise_dim, nu=w.nu, chi_dims=w.chi_dims, sp_offset=None if w.sp_offset is None else list(map(int, w.sp_offset)),
                 cond_names=[str(x) for x in d["cond_names"]] if "cond_names" in d else None)
     with open(os.path.join(a.out, "gates.json"), "w") as fh:
         json.dump(res, fh, indent=1)

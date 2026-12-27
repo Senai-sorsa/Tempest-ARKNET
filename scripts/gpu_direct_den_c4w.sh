@@ -2,7 +2,7 @@
 # L21 Denver part (2026-11-09): the Denver box is served zero-shot by the NM/TX model + a trust layer fitted on Denver 2021-23 (+ NM/TX shear map + shuffle c8): reference
 # models/l3_p2fden_fx_cal2021_trust_smap_shufc8_headline.csv (generator_80_p2f; ap_l3_debias.sh). Same recipe with the C4w shipped-model retrain (models/generator_80_c4w, its own
 # calibration and shear map, trust fitted on Denver 2021-23 the same way), scored on the same Denver day rows. One runner (B27). Log: data/l3.log [DENC4W]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DEN=data/train/denver_full_fill_dpd.npz M=models/generator_80_c4w P=models/l3_c4wden

@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 E7 stability-input bench (V3_FINAL_PLAN §4 C8): after the E5 chain and the stab_clim fit, build the st overlay, train e7_st, bench raw, score vs e0_mini on 0-1 km shear.
 L=data/kit/v3/e0/chain_e7.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=8 nice .venv/Scripts/python -W ignore"

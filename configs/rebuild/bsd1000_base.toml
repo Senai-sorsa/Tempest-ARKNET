@@ -1,0 +1,8 @@
+# V3 bsd1000_base (2026-12-25, sprint plan row dr.40, idea base-smooth-departure-factor, claude3 024): mr16_base whose extra departure spread lies on long vertical waves only.
+# Why: ERA5 alone has no low Ri at 3-6 km, the target has 30 / 53 / 40 per 1000 (balloons 5 / 7 / 8); about half of the excess is the factor 1.3 / 1.4 on sharp vertical detail.
+# a + (f - 1) * smooth(a), Gaussian over 1000 m; the factors are raised so that the total spread stays. Seed 0 as mr16_base.
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_le2018.npz"
+depart_scale_smooth = { u = 1000.0, v = 1000.0, T = 1000.0 }
+depart_var_scale = { u = 1.5, v = 1.5, T = 1.6 }

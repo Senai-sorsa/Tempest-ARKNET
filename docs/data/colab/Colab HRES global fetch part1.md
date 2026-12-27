@@ -27,7 +27,7 @@
 
 ## Step by step
 
-1. In Google Drive, make the folder `MyDrive/tempest_wb2_global` and upload `C:\Users\Senai\Tempest-ARKNET\data\raw\era5_global\points.npz` into it (0.6 MB).
+1. In Google Drive, make the folder `MyDrive/tempest_wb2_global` and upload `data\raw\era5_global\points.npz` into it (0.6 MB).
 2. Go to https://colab.research.google.com, then **New notebook**. **Runtime → Change runtime type → CPU**.
 3. Paste each cell below into its own code cell, in order.
 4. Run cells 1-2, then cell 3 with `TEST_ONE_MONTH = True` (one month, a few minutes), then cell 4. It must print `OK`.
@@ -173,7 +173,7 @@ Each file `<yyyymm>.npz` holds: `u v t q z` as (case, level 13, point), `u10 v10
 
 1. Wait for `ALL DONE` and `OK`.
 2. In Google Drive (web), right-click `tempest_wb2_global` → **Download** (it may come as several zips).
-3. Unzip into the **new** folder `C:\Users\Senai\Tempest-ARKNET\data\raw\wb2_hres_global\` (about 7 GB).
+3. Unzip into the **new** folder `data\raw\wb2_hres_global\` (about 7 GB).
 4. Tell Claude it is there.
 
 ## What the code side then needs (not part of the download)

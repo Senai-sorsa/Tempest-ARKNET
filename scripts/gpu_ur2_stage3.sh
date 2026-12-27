@@ -9,7 +9,7 @@
 #   5. Control (information): own NEST + 500 steps (--init own NEST) -> models/ur2_own500nest<tag>_s<S>, scored on 2022 and 2021.
 # One Mode F evaluation at a time (waits for 15 GB free and no other il6_modeF job); fits wait for 12 GB. Verdict: new_plan_kit/b26_ur2_stack.py --stage 3.
 # Launch: nohup bash scripts/gpu_ur2_stage3.sh &   Log: data/l3.log [UR2S3]; per run data/ur2s3_<name>.log. A rerun keeps finished files.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

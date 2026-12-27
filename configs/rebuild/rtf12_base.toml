@@ -1,0 +1,9 @@
+# V3 rtf12_base (2026-12-25, sprint plan row dr.14, idea depart-cond, claude3 task_018 and proactive_026, iss.51): mr16_base with a new u, v departure above 12 km.
+# (1) tied to the row's own ERA5 (regression from 11 km (0) to 13 km (full), T never); (2) the factor 1.3 acts only on vertical detail finer than +-1500 m (inside the bank file, 10-12 km up).
+# Why: in the tropics at 15-18 km the target goes .165 m/s too far above the balloons' q90. With these files +.063, and the wind step between levels stays (rtw12_base lost 7 to 11 points of it).
+# Files: fit_depart_cond.py --bank data/train/depart_bank_le2018.npz --year-max 2018 --wind-from 11000 13000 --fine-gain 1.3 10000 12000 1500. Seed 0 as mr16_base.
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_le2018_rw12f.npz"
+depart_cond = "data/train/depart_cond_w12f_le2018.npz"
+depart_scale_zmax = { u = 10000.0, v = 10000.0, T = 16000.0 }

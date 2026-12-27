@@ -8,7 +8,10 @@ In polar night (no sunset) the original sol_night counts hours since solar noon,
 as they are; rebuild_bench picks the formula from the column name). Overlay file (base_npz + the wider cond), as add_eesc_feature.py. Never overwrites.
 Train with init_widen = true to fine-tune from a checkpoint without these columns (their weights start at 0).
 
-    python scripts/global/add_solar_feature.py SRC.npz DST.npz [--night-v2]
+--solar-clock (B5-01) writes the five columns of tempest.geo.solar instead (fraction of the daylight, cos SZA, its change, polar-night and
+midnight-sun flags).
+
+    python scripts/global/add_solar_feature.py SRC.npz DST.npz [--night-v2 | --solar-clock]
 """
 import os
 import sys
@@ -44,7 +47,14 @@ def from_cond(cond, names, night_v2=False):
     return values(*(np.asarray(cond)[:, k] for k in i), night_v2=night_v2)
 
 
-def main(src, dst, night_v2=False):
+def clock_from_cond(cond, names):
+    """B5-01: the five solar-clock columns from a raw cond array."""
+    from tempest.geo.solar import solar_clock
+    i = [list(names).index(k) for k in ("lat", "doy_sin", "doy_cos", "hour_sin", "hour_cos")]
+    return solar_clock(*(np.asarray(cond)[:, k].astype(float) for k in i)).astype(np.float32)
+
+
+def main(src, dst, night_v2=False, clock=False):
     from tempest.generator.train import _load_one
     if os.path.exists(dst):
         raise SystemExit(f"{dst} exists: never overwritten")
@@ -53,12 +63,15 @@ def main(src, dst, night_v2=False):
     if "cond" not in z:
         z.update({k: v for k, v in _load_one(base).items() if k in ("cond", "cond_names")})
     names = [str(x) for x in z["cond_names"]]
-    new = NAMES_V2 if night_v2 else NAMES
-    assert not set(NAMES + NAMES_V2) & set(names), "solar columns already present"
+    from tempest.geo.solar import NAMES as CLOCK
+    new = list(CLOCK) if clock else NAMES_V2 if night_v2 else NAMES
+    assert not set(CLOCK if clock else NAMES + NAMES_V2) & set(names), "solar columns already present"
     cond = np.asarray(z["cond"])
-    v = np.concatenate([from_cond(cond[i:i + 1_000_000], names, night_v2) for i in range(0, len(cond), 1_000_000)])
+    f = (lambda c: clock_from_cond(c, names)) if clock else (lambda c: from_cond(c, names, night_v2))
+    v = np.concatenate([f(cond[i:i + 1_000_000]) for i in range(0, len(cond), 1_000_000)])
     np.savez(dst, base_npz=np.array(base), cond=np.concatenate([cond, v], 1).astype(cond.dtype), cond_names=np.array(names + new))
-    print(f"wrote {dst}: {len(v)} rows + {new}; cosz {v[:, 0].min():.2f}..{v[:, 0].max():.2f}, night share {np.mean(v[:, 2] > 0):.1%}")
+    print(f"wrote {dst}: {len(v)} rows + {new}; " + (f"tau {v[:, 0].min():.2f}..{v[:, 0].max():.2f}" if clock else
+          f"cosz {v[:, 0].min():.2f}..{v[:, 0].max():.2f}, night share {np.mean(v[:, 2] > 0):.1%}"))
 
 
 def _selftest():
@@ -87,5 +100,5 @@ def _selftest():
 
 if __name__ == "__main__":
     _selftest()
-    pos = [x for x in sys.argv[1:] if x != "--night-v2"]
-    main(*pos[:2], night_v2="--night-v2" in sys.argv) if len(pos) >= 2 else print("selftest ok")
+    pos = [x for x in sys.argv[1:] if x not in ("--night-v2", "--solar-clock")]
+    main(*pos[:2], night_v2="--night-v2" in sys.argv, clock="--solar-clock" in sys.argv) if len(pos) >= 2 else print("selftest ok")

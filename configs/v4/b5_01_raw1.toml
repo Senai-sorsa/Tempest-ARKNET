@@ -1,0 +1,14 @@
+# V4 B5-01: mr16 + local head (harmonics to degree 24, solar clock, ground, boundary-layer gate), split-clean climatology inputs
+# Train on the balloon set named in the job row (tle2018) with --min-year 1991 --max-year 2018 and --seed 101, then 202 / 303 if seed 1 passes; scored raw on 2019-21 (rule S2).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 101
+init = "models/rebuild/mr16_base.pt"
+depart_bank = "data/train/depart_bank_le2018.npz"
+loc_head_l = 24
+roughness = "cgls_lc100"   # no download: "era5_fsr" is on disk
+satclip = "none"          # "l10" needs a precomputed grid of the encoder
+raw_mode = "raw1"
+b5_abl_data = 0.08
+decoupled_sobolev_lambda = 1.0
+sobolev_s = 1.5
+sh_proj_weight_decay_in_adamw = 0.0

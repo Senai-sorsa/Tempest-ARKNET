@@ -3,7 +3,7 @@
 # What is scored: the final climate-generator system (p2f + range map + the kept shape stack) on ERA5-type targets of 2026 H1 (85,734 dataset rows), on the 2026 IGRA balloons (data/raw/igra_2026),
 # the E12 baseline (b0smix, its own dataset) and the Gaussian (Earth-GRAM-style) baseline with the same code (they are columns of the same score files), and the shape diagnostics.
 # Mode F is NOT scored here: the archived HRES forecasts end 2023-01 (its test year is 2022). Nothing is tuned on these rows: no flag below was chosen with 2026 data.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 [ "$CONFIRM_FINAL" = "yes" ] || { echo "set CONFIRM_FINAL=yes to run the one-time final test"; exit 2; }
 [ -f data/FINAL_TEST_DONE ] && { echo "the final test was already run: $(cat data/FINAL_TEST_DONE)"; exit 3; }
 source scripts/cap_cpu.sh

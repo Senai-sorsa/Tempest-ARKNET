@@ -2,7 +2,7 @@
 # L3-34 retry: the first fit (ap_l3_debias.sh) used m = 8 against an m = 199 calibration and failed. debias.py now takes m
 # from the calibration. Starts within 2 s of "[L3-34] done" (L3-35 finished) so it is on the GPU before the data-needs
 # runner's first busy check (that runner waits on any 'scoring' process); fit + both scores run back to back, no gap.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DEN=data/train/denver_full_fill_dpd.npz B=models/generator_80_p2f

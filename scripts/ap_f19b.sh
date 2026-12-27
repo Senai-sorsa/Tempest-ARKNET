@@ -1,6 +1,6 @@
 #!/bin/bash
 # F-19 redo: the first p2frh run produced NaN from the first evaluation (unguarded saturation-vapour-pressure ratio); fixed with clamps. Runs after the whole queue. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until [ -f data/ap_f29b.log ] && grep -q "f29b done" data/ap_f29b.log; do sleep 60; done

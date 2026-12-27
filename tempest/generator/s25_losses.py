@@ -260,6 +260,10 @@ def make_terms(cfg, tref, norm, device, ps=None, data_ref=None):
             fs, fy = signature2(path(s)), signature2(path(y))
             return w * energy_score_beta(fs, fy, 1.0) / math.sqrt(fs.shape[-1])
         out.append(sig)
+    if cfg.get("b101_weight"):                          # V4 B1-01; score() multiplies the sum by data_weight, which must not touch this term
+        from tempest.generator.b101_loss import make_b101
+        b101, dw = make_b101(cfg, tref, norm, device), float(cfg.get("data_weight", 1.0))
+        out.append(b101 if dw == 1.0 else lambda samples, t, s, y: b101(samples, t, s, y) / dw)
     if not out:
         return None
     return lambda samples, t, s, y: sum(f(samples, t, s, y) for f in out)

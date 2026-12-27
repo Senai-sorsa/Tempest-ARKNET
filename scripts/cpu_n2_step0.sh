@@ -2,7 +2,7 @@
 # N2 step 0 box checks (New_Plan 10.4): ENSF2 HRES-only recipe, seed 0, per box: base (as shipped), --levels13 (input only at the world store's
 # 13 pressure levels), --no-place (lat / lon 0). Same-run base because seed noise is about 1 %. Out: models/modeF_n2_{base,l13,nop}{,_den}_eval.csv.
 # Verdict: new_plan_kit/b5_n2_step0.py. Log: data/l3.log [N2S0].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

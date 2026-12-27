@@ -3,7 +3,7 @@
 # shift per condition, normal quantile). Never tried at inference (F-15 antithetic noise was at training, discarded). No retrain.
 # NM/TX headline (seed 0) vs models/g9_p2f_nmtx_cal2021_headline.csv; seed-to-seed spread of random vs qmc from model copies
 # _s1/_s2 (the stem has no seed); Denver kept stack (L3-35 c8) with --qmc. Runs after L3-36 (scripts/ap_l3_nrh.sh), back to back.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 B=models/generator_80_p2f C=$B.calib2021.npz SM=$B.shearmap2021_cell8.npz

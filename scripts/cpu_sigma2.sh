@@ -3,7 +3,7 @@
 # tempest/forecast/sigma.py). Same recipe, rows and test rows as N5 (scripts/cpu_n5_full.sh), --sigma in place of --fit-beyond, so the N5 binned
 # models modeF_n5_bin{,_den}_s{0,1} are the reference as they stand. Seeds 0 and 1, both boxes, one job at a time (evaluation peaks at 14-17 GB).
 # Verdict: new_plan_kit/b18_sigma_stage2.py. Log: data/l3.log [SIG2]; per-run logs data/sig2_<name>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

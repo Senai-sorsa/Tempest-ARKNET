@@ -7,7 +7,7 @@
 #   NIGHT all24 stack vs the p2f stack extrapolating into the night
 # Starts when no other loop-3 queue or GPU/build job runs. Every step skips when its output exists, so a relaunch resumes.
 # Log: data/l3.log [L3-40]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 RAW=data/raw/era5_em_denver_full PN=data/pilot/profiles_denver_full_night.zarr

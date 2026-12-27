@@ -2,7 +2,7 @@
 # After the lean loop-3 queue: rescore the Denver zero-shot of each candidate on the fill-top Denver set
 # (L3-25 showed the old set left out the 23 % mountain rows and flattered every Denver number).
 # Baseline is p2f on the same set (models/l3_braw_fill_cal2021_headline.csv). One GPU job at a time.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/denver_full_fill_dpd.npz B=models/l3_braw_fill_cal2021_headline.csv

@@ -1,6 +1,6 @@
 #!/bin/bash
 # F-29 redo: p2f32 ran out of GPU memory (8M rows in float32). Train p2fs16 and p2fs32 on the same random 3M-row subset (float16 vs float32 storage) and compare. Waits for the F-11 part 2 run. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 until [ -f data/ap_f11b.log2 ]; do sleep 60; done

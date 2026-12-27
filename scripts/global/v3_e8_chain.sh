@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 s1.33 I8b bench (V3_SPRINT_PLAN s1.33): after the i8b bank, build the overlay, train e8_i8b (seed 0) and e8_i8b_s1 (seed 1), bench raw, score vs e0_mini.
 L=data/kit/v3/e0/chain_e8.log
 P="PYTHONPATH=. PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=8 nice .venv/Scripts/python -W ignore"

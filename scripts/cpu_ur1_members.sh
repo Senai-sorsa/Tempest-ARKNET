@@ -5,7 +5,7 @@
 # cpu_sigma2.sh, gpu_sigma3.sh), without --retrain. 24 evaluations, one at a time (each peaks at 14-17 GB RAM; NEST evaluates on the GPU).
 # The _mem rows files are also the reference rows of UR2 (b26_ur2_stack.py). Verdict: new_plan_kit/b25_ur1_tailcal.py.
 # Launch: nohup bash scripts/cpu_ur1_members.sh &   Log: data/l3.log [UR1]; per run data/ur1_<name>.log. A rerun keeps finished files.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

@@ -1,7 +1,7 @@
 #!/bin/bash
 # ENSF2 third training seed (CPU, user 2026-11-11 "rerun the strong candidates"): same recipe and rows as cpu_ensf2_seed1.sh / cpu_ensf2_denver_s1.sh, --seed 2.
 # Compare models/modeF_ensbase{,_den}_s2_eval.csv with models/modeF_ens{,_den}_s2_eval.csv (mean CRPS by lead). Log: data/l3.log [ENSF2S2].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

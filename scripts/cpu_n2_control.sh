@@ -2,7 +2,7 @@
 # N2 control (user 2026-11-11 17:30 "Run N2"): the box's own model + 300 more steps on its own rows (same recipe and seed as the N2 fine-tune arm),
 # so the world-then-box gain can be told apart from the extra training. Waits for the N5 runner (one Mode F job at a time, evaluation 14-17 GB).
 # Out: models/modeF_n2own300{,_den}_s{0,1}; verdict: new_plan_kit/b5_modeF_world.py (adds the control when present). Log: data/l3.log [N2C].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

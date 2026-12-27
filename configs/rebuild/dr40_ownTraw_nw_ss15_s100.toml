@@ -1,0 +1,4 @@
+# V3 dr.40 dr40_ownTraw_nw_ss15_s100 (2026-12-25): the ss05 arm at three times the pairing weight (dose: ss05 met the low-Ri line, missed the pairing line)
+base = "configs/rebuild/dr40_ownTraw_s100.toml"
+depart_prob = 0.0
+ss_link_weight = 0.15

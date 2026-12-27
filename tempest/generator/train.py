@@ -23,6 +23,7 @@ import json
 import math
 import ntpath
 import os
+import re
 import signal
 import struct
 import threading
@@ -34,7 +35,7 @@ import numpy as np
 import torch
 
 from tempest.generator.model import ANOM_COLS, Generator, afcrps, anom_basis, energy_score, fit_anom_table, make_generator, set_pair_mask
-from tempest.generator.s25_losses import energy_distance, energy_score_beta
+from tempest.generator.s25_losses import cross_corr_loss, energy_distance, energy_score_beta
 from tempest.generator.sample import standard_pressure
 from tempest.profiles.thermo import CP
 from tempest.profiles.to_heights import HEIGHTS, PROFILE
@@ -55,7 +56,7 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 interactions=False,         # F-14: slope network sees the driver columns too (driver x driver effects); mlp arch only
                 antithetic=False,   # FIN-4 (blueprint, opt-in): training noise in +/- pairs [e1, -e1, e2, -e2] and the loss spread terms over cross-seed pairs only
                 m_final=0, final_steps=0,   # F-15: draw m_final samples per row (instead of m) for the last final_steps steps: less noisy pairwise-spread gradients where the shape is finished
-                low_weight=1.0,             # C4b: weight of the per-value CRPS at heights <= low_top_m (1.0 = off; 3.0 = three times as much as above)
+                low_weight=1.0,             # C4b: weight of the per-value CRPS at heights <= low_top_m (1.0 = off). It adds (w-1) x the MEAN over those columns, so their real boost is 1 + (w-1) x all columns / low columns: 1.2 at 10 m = x10, not x1.2
                 wind_vec_weight=0.0,        # C4b: weight of an extra energy score on the (u, v) vector plus CRPS of the wind speed, both at heights <= low_top_m (0 = off)
                 low_top_m=300.0,
                 rh_loss_weight=0.0,         # F-19: extra CRPS on relative humidity in per cent (rebuilt from T and the dpd coordinate); only for dpd-target datasets
@@ -70,6 +71,7 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 ri_weight=0.0,              # BR5, opt-in: fair CRPS of asinh(Ri) per layer (Ri = N^2 / (S^2 + 1e-6 s^-2), a smooth signed log-Ri) in layers whose top is <= ri_top; 0 = off
                 ri_top=3000.0,              # BR5: top height (m) of the layers that term covers
                 ri_wind_only=False,         # BR5c, opt-in: the Ri term's gradient reaches only u / v (T detached), so it shapes shear without shifting near-surface T (BR5 / BR5b ran +0.5..+0.7 K warm at 10 m)
+                ss_link_weight=0.0,         # dr.40, opt-in: cross_corr loss on (shear, N2) of the same layer, 1-12 km, against the clean balloon target; a within-case correlation, so shrinking either one earns nothing; 0 = off
                 ddm_p=0.0,                  # BR2, opt-in: share of training rows given a bridge state of the target, s ~ U(0, 1); the rest get s = 1 (state 0, as at inference); 0 = off
                 ignore_inputs=[],           # L3: input columns the network must not see (e.g. ["lat", "lon"]); they stay in the data for scoring
                 holdout_fold=None,          # N1 (New_Plan 10.4): 0..3 = validation rows are this fold's 4 held-out years (holdout_years) and the network after the last step is kept (fixed step count). None = as before
@@ -93,6 +95,7 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 terrain_head_only=False,    # I5o, opt-in: the terrain head's inputs are hidden from the trunk (seen as 0), so they shape only low levels
                 noise_t_dims=0, noise_t_nu=4.0,   # Gemini idea 1: this many noise numbers are Student-t (model noise_t)
                 noise_t_head=0, noise_t_clip=8.0,                   # Gemini idea 1b: the first K t numbers also scale a zero-init output head (past the layer norms)
+                noise_local=False,          # V3 dr.43, opt-in: one free noise number per u and v step of the layers with a base at or above 1 km, sized by the inputs only (model noise_local); False = off (as before)
                 jump_k=0, jump_top=3000.0,
                 conv_c=0, conv_layers=3, conv_k=5, conv_attn=0,   # BR4: conv_attn heads > 0 = attention over the height tokens instead of convolutions
                 lowrank_k=0, lowrank_l=12, lowrank_inv_ts=False,  # REBUILD T3: K extra noise numbers each scaling a smooth (L cosine modes) vertical pattern; 0 = off
@@ -156,6 +159,10 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 depart_demean=False,        # T6c: subtract each zone x month cell's mean departure, so the bank adds spread only and never shifts the mean (bank T is +0.4 K in the troposphere, -1 K at the tropical tropopause)
                 depart_by_shear=False,      # T6b: key departures also by the ERA5 1-5 km bulk-shear tercile (bank shear15 vs the row's own target)
                 depart_skip_array=None,     # V3 s1.101b, opt-in: name of a bool dataset array; its True rows (e.g. is_balloon in a mixed base) never get a depart_bank departure (their targets are already balloon); None = off (as before)
+                ground_swap_array=None,     # V3 mr.44, opt-in: name of an int8 dataset array: heights whose ERA5 value must not teach the row's score (0 none, 1 u, v at 10 m, 2 u, v, T, RH from 100 m up);
+                                            # there every member takes the target's value in level space, see ground_swap_apply; None = off (as before)
+                airport_low_boost=0.0,      # V3 mr.44, opt-in: extra weight of the CRPS of u, v at 10 m on the airport rows only (ground_swap_array kind 2); 9 = x10 there; 0 = off (as before)
+                airport_hour_mean=0.0,      # V3 mr.44, opt-in: weight of the squared error of the mean 10 m speed per 3-hour solar bin, airport rows only (hour_mean_term); training loss only, never in val; 0 = off (as before)
                 row_weight_file=None,       # V3 s1.97d, opt-in: .npy of one draw weight per data-file row (OHEM); multiplies the balance / lat-band draw probability; None = off (as before)
                 cond_jitter_std=0.0,        # V3 s1.97e, opt-in: Gaussian noise of this sd (standardised units) added to every training batch's conditioning inputs (not validation); 0 = off (as before)
                 snapshot_steps=[],          # T15: also save the networks at these eval steps as <out stem>_step<N>.pt (for balloon-scored selection); [] = off
@@ -179,15 +186,70 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 depart_col_trim=0.0,        # dr.22, opt-in: with depart_station_demean, a quantile (e.g. 0.99): rows whose |column-mean anomaly| is above their zone's quantile take the zone x month mean profile of that variable; 0 = off
                 depart_lowmode_gain={},     # dr.22, opt-in: per variable [tropics, mid, polar] factor on the height mean of the departure's anomaly (after every scale factor; cell mean kept), e.g. {T = [0.5, 1.0, 1.0]}; {} = off
                 depart_stab_on_only=False,  # dr.25, opt-in: depart_stab_n2 changes only the rows that took a departure this step (the others keep their real layers); False = every row (as before)
+                depart_pick=0,              # dr.25, opt-in: K >= 2: of K departures drawn for a row keep the one whose sum with the row has as many low-Ri layers at 1-12 km as the donor's own balloon had; needs depart_pick_count; 0 = off
+                depart_pick_count="",       # file of scripts/global/depart_pick_count.py for this depart_bank
+                depart_swap=0,              # dr.42, opt-in: sweeps in which rows of one batch, cell and size class exchange donors when both sums get nearer to the donors' own low-Ri counts; needs depart_pick_count; 0 = off
+                depart_swap_classes=5,      # dr.42: classes of departure size inside a cell; an exchange stays inside a class, so the spread by place holds; 1 = plain exchange
+                depart_retie=0.0,           # dr.44, opt-in: power p (0 < p <= 1): wind steps of the added departure x (N2 of row + departure / N2 of the row)^p at 1-12 km, size per layer and sums over 1-3, 3-6, 6-9, 9-12 km kept; T untouched; 0 = off
                 depart_cond="",             # dr.14, opt-in: table of scripts/fit_depart_cond.py; rows that take a departure also get its regression on their own ERA5 profile. Needs the residual bank of the same fit as depart_bank; "" = off
+                tie_pair_weight=0.0,        # dr.44, opt-in: weight of the CRPS on the sum and the difference of the T step and the wind step size, each over its spread, per layer at 1-12 km; 0 = off
                 layer_weight=0.0,           # dr.23, opt-in: weight of the CRPS on layer means of the standardised profile (1-5, 5-10, 12.5-17 km, column) and on sums and differences of 5-10 / 1-5 with 12.5-17 km; 0 = off
                 layer_vars=["T"],           # dr.23: profile variables of layer_weight
+                layer_cross_weight=0.0,     # mr.33, opt-in: weight of the CRPS on sums and differences of layer means of two variables (LAYER_CROSS: v-T near the ground, v 1-5 km with T 0-1 km, u 5-12 km with T 1-5 km); 0 = off
+                layer_cross_turn=False,     # mr.33, opt-in: layer_cross_weight also scores the pairs of LAYER_CROSS_TURN (u 0-0.3 km with v 0.5-1.5 km and v with u). The score is the mean over all rows: 10 rows at weight 1.0 give the first 6 what .6 gives them alone
                 ft_anchor_gain="",          # dr.20, opt-in: table of scripts/fit_splice_gain.py; the spliced levels follow the row's data below the seam by regression (replaces ft_anchor_taper); "" = off
                 ft_anchor_gain_draws=8,     # dr.20: init-model draws per row for the base mean of ft_anchor_gain
                 ft_anchor_pair=0.0,         # dr.24, opt-in: weight of |member - same-noise init member| from the seam up; replaces the splice (no data score there). ft_anchor_taper, if set, fades the member's own offset at the seam out above it; 0 = off
                 init_widen_lr=1.0,          # GX19, opt-in: with init_widen, each optimizer step on the appended input columns' weights is multiplied by this (GX14: zero-init columns barely moved at a fine-tune lr); 1.0 = off (as before)
                 init_widen=False,           # GX14: with init, this dataset may append input columns after the init's cond_names; their weights start at 0 (the start model is unchanged) and their normalisation comes from this run. False = exact match required (as before)
-                ft_anchor_zmin=0.0)         # SB11: with init, profile heights >= this (m) are scored against a draw from the frozen init model instead of the data (the fine-tune stays local below it); 0 = off
+                op_mask=False,              # mr.30 (C1), opt-in: straight filled stretches of a row's own report (fill_flags) are scored through that report: members and target are both
+                                            # drawn as a line between the measured heights around the gap, so real layers a member puts there cost nothing. Heights above fill_top_idx leave the score
+                site_effect=0,              # mr.31 (C2), opt-in: K noise numbers (after the Student-t ones) carry a learned code per training station (row_point), unit variance over stations.
+                                            # The table lives outside the model, so it is not in the checkpoint: a served or left-out place draws these numbers from N(0, 1) like the others
+                site_effect_sd=0.3,         # mr.31: spread of a row's draw around its station's code (the share of variance the code does not fix is sd^2)
+                site_effect_lr=0.01,        # mr.31: learning rate of the codes (same schedule as the net)
+                ema_lag_steps=0,            # PC2, opt-in: K = take the share of the average as it stood K steps before the end out of the final EMA: (E_T - d^K E_{T-K}) / (1 - d^K).
+                                            # With d = .999 and a 4,000-step fine-tune the plain EMA still holds early, under-spread weights. Needs keep_last and a constant decay
+                ashl=False,                 # PC2 T3, opt-in: the T outputs pass an ASH-L chart (static energy at 9 anchors + asinh of its layer steps, closed exactly between anchors; ashl.py).
+                                            # Zero-init corrections: a warm start from a plain checkpoint gives the same samples
+                chart_loss_weight=0.0,      # PC2 T3: weight of the CRPS on asinh(layer static-energy step / 0.2 K); 0 = tie mode (chart on, losses unchanged). Needs ashl
+                chart_dequant=0.05,         # PC2 T3: half-width (K) of the uniform noise on the 0.1 K lattice of the observed T, in that CRPS only
+                nshear=False,               # PC2 T3, opt-in: wind steps above nshear_zmin times sqrt(1 + a (n - 1)), n = N^2 / its training mean (detached), a learned per layer from 0
+                nshear_zmin=1000.0,         # PC2 T3: lowest layer base (m) that is scaled
+                nshear_floor=0.2,           # PC2 T3: smallest share of the shear variance that does not depend on N^2 (0..1, exclusive)
+                nshear_cap=9.0,             # PC2 T3: largest n
+                stable_law=False,           # dr.25 closed-stable-output-law, opt-in: last layer bends T margins below neutral above 1 km, block thickness kept (ashl.stable_law)
+                joint_es_weight=0.0,        # PC2 T2, opt-in: energy score of (u, v, T) per level and of (du, dv, dT) per layer (ashl.JointLoss)
+                joint_slice_weight=0.0,     # PC2 T2: CRPS of fixed sums and differences (two variables, two neighbouring steps, two band means)
+                joint_vs_weight=0.0,        # PC2 T2: variogram score p = 0.5 across variables, member-count bias removed
+                b101_weight=0.0,            # V4 B1-01, opt-in: weight of the joint loss of b101_loss.py (added to the shipped loss); it needs m >= 2
+                w_alpha0=1.0, w_tf=0.25, w_gvs=0.5, w_csig=0.25,   # B1-01: shares of fES_1, fES_1 of the flight quantities, fair graph variogram, signature MMD
+                gvs_k=16,                   # B1-01: vertical lags of the graph (log-spaced, repeats dropped)
+                b101_csig_rows=1024,        # B1-01: batch rows that enter the signature MMD (memory)
+                data_weight=1.0,            # V4 stack: factor on every loss term except b101_weight and chart_loss_weight
+                ashl_clamp=15.0,            # V4 B4-01: bound of |s| in the ASH-L chart (7.5 = largest step 90.4 K); 15 = PC2 T3
+                film_sa07=False,            # V4 B6-01 / B2-01, opt-in: zero-init scale and shift of the output by the seven slow drivers
+                ri_shear=False,             # V4 B6-01, opt-in: wind steps times ((a N^2 + b) / (a N_ref^2 + b))^(alpha / 2), N^2 detached, alpha per layer from 0
+                simformer_dropout=0.0,      # V4 B6-01, opt-in: chance that a row loses one group of conditions (set to the training mean) in training
+                simformer_ramp=0,           # B6-01: steps over which that chance grows from 0
+                at_sm_crps_gw=0.0,          # V4 B4-01: weight of the AT-SM-CRPS; refused unless the targets cover 35-80.5 km (the balloon targets end at 18 km)
+                ft_anchor_zmin=0.0,         # SB11: with init, profile heights >= this (m) are scored against a draw from the frozen init model instead of the data (the fine-tune stays local below it); 0 = off
+                loc_head_l=0,               # V4 B5-01, opt-in: degree (24-40) of the zero-init local head (tempest/generator/loc_head.py); 0 = off
+                roughness="",               # B5-01: ln z0 input of that head: "" none, "era5_fsr" (on disk) or "cgls_lc100"
+                satclip="none",             # B5-01: "l10" = its precomputed SatCLIP-ViT16-L10 grid
+                raw_mode="",                # B5-01: "raw0" = every climatology input off (clim_*, ztrop_clim); "raw1" = they must come from a table no later than --max-year
+                decoupled_sobolev_lambda=0.0,   # B5-01: strength of the per-degree shrink of the harmonic weights, applied after each optimiser step, never in the loss
+                sobolev_s=1.5,              # B5-01: its exponent
+                sh_proj_weight_decay_in_adamw=0.0,   # B5-01: AdamW must not decay the harmonic weights as well; anything but 0 is refused
+                b5_abl_data=0.0,            # B5-01: weight of ln boundary-layer depth (head) against the bulk-Ri depth of the row's own profile
+                obs_tokens="",              # V4 B3-01, opt-in: observation token store (obs_tokens.write_store; one entry per dataset row). Training only: a raw sample has no tokens
+                obs_modalities=["igra2", "gnss_ro", "limb_akm", "synop"],
+                obs_drop=0.5,               # B3-01: chance that a row gets no token
+                obs_max_tok=48,             # B3-01: tokens per row at most
+                dequant_igra=0.0,           # B3-01: half width (K, m/s) of the uniform noise on the u, v, T levels of the sonde targets (the reports are rounded)
+                no_splice=False,            # B3-01: main() turned the anchor off (--no-splice)
+                lso=False,                  # B5-01: main() held out 10 % of the stations (--lso)
+                allow_missing_assets=False)   # smoke checks and tests only: go on without a file that is not on disk
            # NEST (SIGMA stage 3): 10 hidden widths, one per lead day (cond column lead_days); None = off (model nest)        # L26: conv_c channels > 0 adds the 1-D height-convolution refinement (model conv)        # Gemini idea 3: K learned tanh jumps below jump_top metres (model jump)
 N_PROF = len(HEIGHTS) * len(PROFILE)  # leading target columns that are profile differences (real data only)
 
@@ -472,6 +534,15 @@ def pair_anchor_loss(s, b, seam, n_h, var_idx, w=None):
     return r.abs().mean()
 
 
+def shear_n2(p, heights=HEIGHTS, z=(1000.0, 12000.0)):
+    """dr.40: physical profiles p (..., var, height) -> (..., 2 K): shear (1e-2 /s) then N2 (1e-4 /s2) of the K layers whose middle lies in z."""
+    h = torch.as_tensor(heights, dtype=p.dtype, device=p.device)
+    dz, k = h.diff(), ((h[1:] + h[:-1]) / 2 >= z[0]) & ((h[1:] + h[:-1]) / 2 < z[1])
+    T, du, dv = p[..., PROFILE.index("T"), :], *(p[..., PROFILE.index(c), :].diff(dim=-1) / dz for c in ("u", "v"))
+    n2 = 9.80665 / (0.5 * (T[..., 1:] + T[..., :-1])) * (T.diff(dim=-1) / dz + 9.80665 / CP)
+    return torch.cat([1e2 * (du * du + dv * dv + 1e-6).sqrt()[..., k], 1e4 * n2[..., k]], -1)   # 1e-6: finite gradient at zero shear
+
+
 def layer_matrix(heights=HEIGHTS):
     """dr.23: (8, n_h) rows acting on one variable's standardised levels: means of 1-5, 5-10, 12.5-17 km and of the whole column, then
     (5-10) + (12.5-17), (5-10) - (12.5-17), (1-5) + (12.5-17), (1-5) - (12.5-17). Both a sum and a difference per pair: their two
@@ -483,10 +554,64 @@ def layer_matrix(heights=HEIGHTS):
     return np.stack([lo, mid, top, col, mid + top, mid - top, lo + top, lo - top])
 
 
+def ground_swap_levels(kind):
+    """V3 mr.44: kind (B,) -> {variable: (B, n_h) bool, True where the row's level is the target's (kind 0 none, 1 u, v at 10 m, 2 all from 100 m up)}"""
+    z = torch.as_tensor(np.asarray(HEIGHTS), device=kind.device)
+    hit = {v: (kind[:, None] == 2) & (z >= 100) for v in PROFILE}
+    for v in ("u", "v"):
+        hit[v] = hit[v] | ((kind[:, None] == 1) & (z <= 10))
+    return hit
+
+
+def ground_swap_mixed(kind):
+    """(B, n_h - 1) bool: wind layers with one swapped and one own end. Their shear is |own - true|, a nonlinear mix that a narrow ensemble wins (0xa1)."""
+    h = ground_swap_levels(kind)["u"]
+    return h[:, 1:] != h[:, :-1]
+
+
+def ground_swap_apply(s, t, kind, tm, ts):
+    """V3 mr.44: members s (B, m, D) and target t (B, D), both standardised height steps -> members whose LEVELS at the row kind's swapped heights
+    are the target's (kind (B,): 0 none, 1 u, v at 10 m, 2 u, v, T, RH from 100 m up). Every loss term that sees only the result gives those
+    levels no error and no gradient; the other levels keep the member's own values. Variables without a swapped height come back bit for bit.
+    Only terms LINEAR in the profile stay fair to the own levels: a nonlinear one must leave out what mixes both kinds (ground_swap_mixed)."""
+    n = len(HEIGHTS)
+    hit = ground_swap_levels(kind)
+    out = s.clone()
+    for i, v in enumerate(PROFILE):
+        sl, h = slice(i * n, (i + 1) * n), hit[v][:, None]
+        ls = torch.cumsum(s[..., sl] * ts[sl] + tm[sl], -1)
+        lt = torch.cumsum(t[:, None, sl] * ts[sl] + tm[sl], -1).expand_as(ls)
+        lv = torch.where(h, lt, ls)
+        new = (torch.cat([lv[..., :1], torch.diff(lv, dim=-1)], -1) - tm[sl]) / ts[sl]
+        out[..., sl] = torch.where(h.any(-1, keepdim=True), new, s[..., sl])
+    return out
+
+
 def layer_score(s, y, A, sd, var_idx, n_h, alpha):
     """dr.23: CRPS (as the level CRPS: afcrps with crps_alpha) of the layer_matrix rows A (F, n_h), each / sd (V, F); s (B, m, D), y (B, D) standardised."""
     f = lambda x: torch.cat([(x[..., i * n_h:(i + 1) * n_h] @ A.T) / sd[k] for k, i in enumerate(var_idx)], -1)
     return afcrps(f(s), f(y), alpha)
+
+
+# mr.33, opt-in layer_cross_weight: layer pairs whose tie the net must learn
+LAYER_CROSS = (("v", 0, 1000, "T", 0, 1000), ("v", 1000, 5000, "T", 0, 1000), ("u", 5000, 12000, "T", 1000, 5000))
+LAYER_CROSS_TURN = (("u", 0, 300, "v", 500, 1500), ("v", 0, 300, "u", 500, 1500))   # opt-in layer_cross_turn: turning of the wind anomaly with height
+
+
+def layer_cross_matrix(z, heights=HEIGHTS, pairs=LAYER_CROSS):
+    """(2 len(pairs), n_prof) rows on standardised profiles: per pair a + b and a - b, each layer mean / its std in z (N, n_prof).
+    The variances of sum and difference together fix the covariance, so no latitude or sign is needed."""
+    h, n = np.asarray(heights, np.float64), len(heights)
+    rows = []
+    for va, a0, a1, vb, b0, b1 in pairs:
+        r = np.zeros((2, z.shape[1]))
+        for k, (v, lo, hi) in enumerate(((va, a0, a1), (vb, b0, b1))):
+            w = (h >= lo) & (h <= hi)
+            i = PROFILE.index(v) * n
+            r[k, i:i + n] = w / w.sum()
+            r[k] /= (z @ r[k]).std()
+        rows += [r[0] + r[1], r[0] - r[1]]
+    return np.stack(rows)
 
 
 def anchor_fade(t, out, tm, ts, nh, fades):
@@ -657,7 +782,102 @@ def depart_tables(path, variables, ts, lat, doy, n_target, var_scale=None, row_s
         vec -= np.stack([np.bincount(bkey, vec[:, j], nk) for j in range(n_target)], 1)[bkey] / cnt[bkey, None]
     o = np.argsort(bkey, kind="stable")
     start = np.concatenate([[0], np.cumsum(cnt)[:-1]])
-    return dict(key=rkey, start=start.astype(np.int64), cnt=cnt.astype(np.int64), bank=vec[o].astype(np.float16))
+    return dict(key=rkey, start=start.astype(np.int64), cnt=cnt.astype(np.int64), bank=vec[o].astype(np.float16), order=o)
+
+
+def load_pick_count(path, bank_path):
+    """dr.25: low-Ri layer counts of the donors' own balloons, in bank row order; refuses another bank, height grid or rows after 2021."""
+    with np.load(path) as f:
+        g = {k: np.asarray(f[k]) for k in f.files}
+    bad = [m for ok, m in ((str(g["bank_sha256"]) == file_sha256(bank_path), "counts of another depart_bank"),
+                           (np.array_equal(g["heights"], np.asarray(HEIGHTS)), "another height grid"), (int(g["year_max"]) <= 2021, "rows after 2021")) if not ok]
+    if bad:
+        raise ValueError(f"depart_pick_count {path}: {'; '.join(bad)}")
+    return g["nlow"].astype(np.float32)
+
+
+def low_ri_count(t, tm, ts, nh):
+    """dr.25: normalised targets (..., D) -> number of layers with mid-height 1-12 km that have N^2 < .25 shear^2 or N^2 <= 0 (dry), as v3_layerstab_read.layers."""
+    z = torch.as_tensor(np.asarray(HEIGHTS, np.float32), device=t.device)
+    u, v, T = ((t[..., i * nh:(i + 1) * nh] * ts[i * nh:(i + 1) * nh] + tm[i * nh:(i + 1) * nh]).cumsum(-1) for i in (PROFILE.index(k) for k in ("u", "v", "T")))
+    dz, mid = z[1:] - z[:-1], 0.5 * (z[1:] + z[:-1])
+    s2 = (u.diff(dim=-1) ** 2 + v.diff(dim=-1) ** 2) / dz ** 2
+    n2 = 9.80665 / (0.5 * (T[..., 1:] + T[..., :-1])) * (T.diff(dim=-1) / dz + 9.80665 / 1004.7)
+    return (((n2 < 0.25 * s2) | (n2 <= 0)) & (mid >= 1000) & (mid < 12000)).sum(-1)
+
+
+def depart_size_class(tab, ts, n):
+    """dr.42: depart_tables output -> class 0..n-1 of each bank row by the size of its departure in its own cell: squared level anomalies
+    (cell mean out) summed over 1-12 km, T over its cell mean plus wind over its cell mean; equal counts per class."""
+    h, nh, cnt = np.asarray(HEIGHTS), len(HEIGHTS), tab["cnt"]
+    ck, e = np.repeat(np.arange(len(cnt)), cnt), 0.0
+    mean = lambda x: (np.bincount(ck, x, len(cnt)) / np.maximum(cnt, 1))[ck]
+    for vs in (("T",), ("u", "v")):
+        q = 0.0
+        for sl in (slice(PROFILE.index(v) * nh, (PROFILE.index(v) + 1) * nh) for v in vs):
+            for y in (tab["bank"][:, sl].astype(np.float64) * ts[sl]).cumsum(1)[:, (h >= 1000) & (h <= 12000)].T:
+                q = q + (y - mean(y)) ** 2
+        e = e + q / np.maximum(mean(q), 1e-12)
+    o, rank = np.lexsort((e, ck)), np.empty(len(ck), np.int64)
+    rank[o] = np.arange(len(ck)) - tab["start"][ck[o]]
+    return rank * n // cnt[ck]
+
+
+def swap_donors(t, j, group, dep, sweeps, scale, tm, ts, g):
+    """dr.42: rows t with donors j -> the same donors in another order: per sweep, random pairs inside a group exchange donors when that
+    lowers the summed |low-Ri count of row + departure - the donor's own count|. Group: cell and size class."""
+    miss = lambda q: (low_ri_count(t + scale * dep["bank"][q].float(), tm, ts, len(HEIGHTS)) - dep["nlow"][q]).abs()
+    out = j.to(t.device).clone()
+    cost = miss(out)
+    for _ in range(sweeps):
+        o = torch.rand(len(j), device=group.device, generator=g).argsort()
+        o = o[group[o].argsort(stable=True)]
+        a, b = o[:len(o) // 2 * 2:2], o[1::2]
+        same = group[a] == group[b]
+        a, b = a[same].to(t.device), b[same].to(t.device)
+        q = out.clone()
+        q[a], q[b] = out[b], out[a]
+        cq = miss(q)
+        win = cq[a] + cq[b] < cost[a] + cost[b]
+        x = torch.cat((a[win], b[win]))
+        out[x], cost[x] = q[x], cq[x]
+    return out.to(j.device)
+
+
+RETIE_KM = ((1000.0, 3000.0), (3000.0, 6000.0), (6000.0, 9000.0), (9000.0, 12000.0))
+
+
+def retie(t, d, on, tm, ts, p):
+    """dr.44: normalised targets t and departures d (rows, D; scale already in d), on = rows that take one -> d with its wind steps x
+    (N2 of t + d over N2 of t, kept in .1-4)^p per layer at 1-12 km. Then each layer gets its rms over the `on` rows back and each block of RETIE_KM its wind change."""
+    nh, z, d = len(HEIGHTS), torch.as_tensor(np.asarray(HEIGHTS, np.float32), device=t.device), d.float()
+    dz, mid = z[1:] - z[:-1], 0.5 * (z[1:] + z[:-1])
+    cut = lambda v: slice(PROFILE.index(v) * nh, (PROFILE.index(v) + 1) * nh)
+
+    def n2(x):
+        T = (x[:, cut("T")] * ts[cut("T")] + tm[cut("T")]).cumsum(-1)
+        return 9.80665 / (0.5 * (T[:, 1:] + T[:, :-1])) * (T.diff(dim=-1) / dz + 9.80665 / 1004.7)
+    r = (n2(t + d) / n2(t).clamp_min(2e-5)).clamp(0.1, 4.0) ** p
+    out, w = d.clone(), on.to(d.dtype).unsqueeze(1)
+    for v in ("u", "v"):
+        sd = ts[cut(v)][1:]
+        s = d[:, cut(v)][:, 1:] * sd
+        q = s * r
+        q = q * ((s * s * w).sum(0) / (q * q * w).sum(0).clamp_min(1e-12)).sqrt()
+        new = s.clone()
+        for lo, hi in RETIE_KM:
+            k = (mid >= lo) & (mid < hi)
+            new[:, k] = q[:, k] + (s[:, k] - q[:, k]).sum(1, keepdim=True) * dz[k] / dz[k].sum()
+        out[:, cut(v)] = torch.cat([d[:, cut(v)][:, :1], new / sd], 1)
+    return out
+
+
+def tie_pair_steps(p, heights=HEIGHTS, z=(1000.0, 12000.0)):
+    """dr.44: physical profiles p (..., var, height) -> T step and wind step size (..., K) of the K layers whose middle lies in z."""
+    h = torch.as_tensor(heights, dtype=p.dtype, device=p.device)
+    k = ((h[1:] + h[:-1]) / 2 >= z[0]) & ((h[1:] + h[:-1]) / 2 < z[1])
+    T, u, v = (p[..., PROFILE.index(c), :].diff(dim=-1)[..., k] for c in ("T", "u", "v"))
+    return T, (u * u + v * v + 1e-6).sqrt()      # 1e-6: finite gradient at zero shear
 
 
 def stab_adjust(t, tm, ts, ti, nh, n2min, zmin, sweeps=5):
@@ -738,6 +958,10 @@ def _member_state(M):
             st[k] = M[k].state_dict()
     if M["logsig"] is not None:
         st["logsig"] = M["logsig"].detach().cpu().clone()
+    if M.get("site") is not None:
+        st["site"] = M["site"].detach().cpu().clone()
+    if M.get("ema_lag") is not None:
+        st["ema_lag"] = [p.detach().cpu().clone() for p in M["ema_lag"]]
     if "log_tau" in M:
         st["log_tau"], st["tau_opt"] = M["log_tau"].detach().cpu().clone(), M["tau_opt"].state_dict()
     return st
@@ -755,16 +979,185 @@ def _member_load(M, st):
     with torch.no_grad():
         if M["logsig"] is not None:
             M["logsig"].copy_(st["logsig"])
+        if M.get("site") is not None:
+            M["site"].copy_(st["site"])
+        if st.get("ema_lag") is not None:
+            M["ema_lag"] = [p.to(next(M["model"].parameters()).device) for p in st["ema_lag"]]
         if "log_tau" in M:
             M["log_tau"].copy_(st["log_tau"])
             M["tau_opt"].load_state_dict(st["tau_opt"])
 
 
+# mr.05: options that act on profile targets only; without a known profile layout (n_prof = 0) each of them would be skipped silently.
+PROFILE_ONLY = ("airport_hour_mean", "airport_low_boost", "bwind_weight", "conv_c", "derived_weight", "inv_tail_weight", "jump_k", "layer_cross_weight", "layer_weight", "low_weight", "lowrank_k", "noise_local", "patch_es_weight",
+                "rh_censor", "rh_loss_weight", "ri_weight", "shear_tail_weight", "spd_tail_weight", "spec_pow_weight", "spec_weight", "ss_link_weight", "step_strides",
+                "step_weight", "superadiabatic_weight", "tie_pair_weight", "trop_z_weight", "wind_vec_weight", "vario_weight", "cross_tie_weight", "cross_vario_weight",
+                "cross_corr_weight", "cross_low_weight", "ssr_weight", "shear_vec_es_weight", "twes_weight", "sig_weight", "op_mask",
+                "ashl", "chart_loss_weight", "nshear", "stable_law", "joint_es_weight", "joint_slice_weight", "joint_vs_weight",
+                "b101_weight", "film_sa07", "ri_shear", "at_sm_crps_gw", "loc_head_l", "obs_tokens", "dequant_igra")
+
+
+def solar_bin3(hour_sin, hour_cos):
+    """mr.44: raw hour_sin, hour_cos -> 3-hour solar bin 0..7"""
+    return np.floor(np.mod(np.arctan2(hour_sin, hour_cos), 2 * np.pi) * 4 / np.pi).astype(np.int64) % 8
+
+
+def hour_mean_term(uv, uv_t, hbin):
+    """mr.44 airport_hour_mean: members uv (B, m, 2) and truth uv_t (B, 2), m/s at 10 m; hbin (B,) 0..7, -1 = row not used -> squared error of the
+    mean speed per bin, in units of 3 m/s, averaged over the rows. Products of two different rows only, so day-to-day scatter does not enter it.
+    Speeds below 1.5 m/s count as 1.5 (airports report calm there)."""
+    k = hbin >= 0
+    spd = lambda x: (x.square().sum(-1) + 1e-6).sqrt().clamp_min(1.5)
+    d = (spd(uv[k]).mean(1) - spd(uv_t[k])) / 3.0
+    n, a, b = (d.new_zeros(8).index_add(0, hbin[k], x) for x in (torch.ones_like(d), d, d * d))
+    return ((a * a - b) / (n - 1).clamp_min(1)).sum() / n.sum().clamp_min(1)
+
+
+def dequantise_levels(t, half, ts, n_prof, n_h, rows=None):
+    """B3-01: uniform noise in (-half, half) on every u, v and T level (K, m/s) of normalised height-step targets; RH and the surface columns stay.
+    rows (B,) bool: the sonde rows, None = all."""
+    e = (2 * torch.rand(len(t), 3, n_h, device=t.device) - 1) * half
+    if rows is not None:
+        e = e * rows.view(-1, 1, 1)
+    d = torch.diff(e, dim=-1, prepend=torch.zeros_like(e[..., :1])).flatten(1) / ts[:3 * n_h]
+    return torch.cat([t[:, :3 * n_h] + d, t[:, 3 * n_h:]], 1)
+
+
+FILL_LOW_TOP, FILL_LOW_TOL, FILL_LOW_OFF = 300.0, 0.16, 0.3   # mr.30, from s1.204: m, m/s, m/s
+FILL_TOL = dict(u=0.02, v=0.02, T=0.05, RH=0.05)              # mr.30, C-6: distance from the line between the two neighbour heights
+
+
+def fill_flags(x, zmax=None):
+    """mr.30: x (B, 4, H) physical levels (PROFILE order) of the data as reported -> bool (B, 4, H), True = filled by a straight line, not measured.
+    (a) s1.204: u and v at 10-300 m all within FILL_LOW_TOL of a line -> u and v from 50 m up to the first height more than
+    FILL_LOW_OFF off the line through 10 and 200 m. T is left alone there: its straight rows are real mixed air.
+    (b) C-6: a height where u, v and T all lie on the line between their neighbours; RH joins when it does too.
+    The lowest and the highest height always count as measured. zmax: no flag at or above it (the anchor's heights)."""
+    z = torch.as_tensor(np.asarray(HEIGHTS), dtype=x.dtype, device=x.device)
+    out = torch.zeros(x.shape, dtype=torch.bool, device=x.device)
+    w = (z[1:-1] - z[:-2]) / (z[2:] - z[:-2])
+    near = (x[..., 1:-1] - (x[..., :-2] * (1 - w) + x[..., 2:] * w)).abs() < torch.tensor([FILL_TOL[v] for v in PROFILE], dtype=x.dtype, device=x.device)[:, None]
+    iu, iv, iT, iR = (PROFILE.index(v) for v in ("u", "v", "T", "RH"))
+    j = near[:, iu] & near[:, iv] & near[:, iT]
+    for i in (iu, iv, iT):
+        out[:, i, 1:-1] = j
+    out[:, iR, 1:-1] = j & near[:, iR]
+    uv, low = x[:, [iu, iv]], z <= FILL_LOW_TOP
+    zl = z[low] - z[low].mean()
+    d = uv[..., low] - uv[..., low].mean(-1, keepdim=True)
+    straight = ((d - (d * zl).sum(-1, keepdim=True) / (zl * zl).sum() * zl).abs() <= FILL_LOW_TOL).all(-1).all(-1)
+    k = int((z - 200.0).abs().argmin())
+    off = ((uv - (uv[..., :1] + (uv[..., k:k + 1] - uv[..., :1]) * (z - z[0]) / (z[k] - z[0]))).abs() > FILL_LOW_OFF).any(1)
+    run = straight[:, None] & (torch.cumsum(off.int(), -1) == 0)
+    run[:, 0] = run[:, -1] = False
+    out[:, iu] |= run
+    out[:, iv] |= run
+    return out if zmax is None else out & (z < zmax)
+
+
+def fill_operator(flags):
+    """mr.30: flags (B, 4, H) -> f(levels (B, ..., 4, H)) that puts every flagged height on the line between the nearest measured heights."""
+    H_ = flags.shape[-1]
+    z = torch.as_tensor(np.asarray(HEIGHTS), dtype=torch.float32, device=flags.device)
+    i = torch.arange(H_, device=flags.device).expand(flags.shape)
+    lo = torch.where(flags, torch.zeros_like(i), i).cummax(-1).values
+    hi = torch.where(flags, torch.full_like(i, H_ - 1), i).flip(-1).cummin(-1).values.flip(-1)
+    w = (z[i] - z[lo]) / (z[hi] - z[lo]).clamp_min(1.0)
+
+    def f(x):
+        sh = (len(x),) + (1,) * (x.dim() - 3) + flags.shape[1:]
+        a, b, w_, fl = (q.view(sh).expand(x.shape) for q in (lo, hi, w, flags))
+        xa = x.gather(-1, a)
+        return torch.where(fl, xa + w_ * (x.gather(-1, b) - xa), x)
+    return f
+
+
+def fill_apply(t, f, tm_, ts_):
+    """fill_operator f on normalised height differences t (B, n_out) or (B, m, n_out); the surface columns pass through."""
+    n = N_PROF
+    x = (t[..., :n] * ts_[:n] + tm_[:n]).unflatten(-1, (len(PROFILE), len(HEIGHTS))).cumsum(-1)
+    y = f(x)
+    dx = torch.diff(y - x, dim=-1, prepend=torch.zeros_like(x[..., :1]))   # only the change is added, so untouched heights keep their bits
+    return torch.cat([t[..., :n] + dx.flatten(-2) / ts_[:n], t[..., n:]], -1)
+
+
+def site_eps(table, k_, m, noise_dim, d0, sd):
+    """mr.31: noise (B, m, noise_dim) whose numbers d0 .. d0 + K carry the station codes table[k_], standardised over the stations, so that
+    code + spread has mean 0 and variance 1 over the stations: the same first two moments as the N(0, 1) draw that replaces it when serving."""
+    z = (table - table.mean(0)) / table.std(0, unbiased=False).clamp_min(1e-6)
+    e = torch.randn(len(k_), m, noise_dim, device=table.device)
+    K = table.shape[1]
+    return torch.cat([e[..., :d0], math.sqrt(1 - sd * sd) * z[k_][:, None] + sd * e[..., d0:d0 + K], e[..., d0 + K:]], -1)
+
+
+def check_profile_layout(cfg, tnames, n_cols, n_prof):
+    """mr.05: raise when the targets are profiles, or the config asks for a profile loss, but the profile layout is not recognised."""
+    if n_prof:
+        return
+    prof = [str(x) for x in tnames if re.fullmatch(r"(u|v|T|RH)_d?\d+", str(x))]
+    if prof:
+        raise ValueError(f"blueprint item 31: {len(prof)} profile targets ({prof[0]} .. {prof[-1]}) on a {len(tnames)}-column grid, but train.py assumes "
+                         f"{N_PROF + 3} (HEIGHTS); this would silently switch off every profile loss. Derive n_prof from the npz heights first (T2 / R1)")
+    on = [k for k in PROFILE_ONLY if k in cfg and cfg[k] != DEFAULTS[k]]
+    if on:
+        raise ValueError(f"profile options {on} are set, but the dataset names {len(tnames)} targets ({n_cols} columns) and they need the "
+                         f"{N_PROF + 3} named profile targets; they would be switched off silently (mr.05)")
+
+
+def pass2_model_kw(cfg, names, norm, cm, cs, n_prof, linear_cols, model_kw, log):
+    """V4 Pass 2: model_kw of the local head (B5-01) and the token encoder (B3-01). Sets the scale of lat / lon in cm, cs and norm when the start model
+    ignored them (the head reads them, the rest of the model sees 0). -> dict of the grids for LocHead.set_grids."""
+    grids, mask = {}, []
+    if cfg["loc_head_l"]:
+        from tempest.generator.loc_head import CLOCK, LATLON_SD, STATICS
+        from tempest.geo import statics as gs
+        if not 24 <= int(cfg["loc_head_l"]) <= 40:
+            raise ValueError("loc_head_l must be 24-40 (0 = off)")
+        lack = [k for k in CLOCK if k not in names]
+        if lack:
+            raise ValueError(f"loc_head_l needs the input columns {lack}")
+        for i in (names.index("lat"), names.index("lon")):
+            if cs[i] >= 1e29:
+                cm[i], cs[i] = 0.0, LATLON_SD
+                norm["cm"][i], norm["cs"][i] = 0.0, LATLON_SD
+                mask.append(i)
+        kw = dict(L=int(cfg["loc_head_l"]), cols={k: [names.index(k), float(norm["cm"][names.index(k)]), float(norm["cs"][names.index(k)])] for k in CLOCK},
+                  statics=[names.index(k) for k in STATICS if k in names], n_prof=n_prof, z=[float(h) for h in HEIGHTS], ts=norm["ts"][:n_prof].tolist(), mask=mask)
+        jobs = [("rough", lambda: gs.roughness_grid(cfg["roughness"]))] if cfg["roughness"] else []
+        if cfg["satclip"] == "l10":
+            jobs.append(("satclip", gs.satclip_grid))
+        elif cfg["satclip"] != "none":
+            raise ValueError(f"satclip {cfg['satclip']!r}: none or l10")
+        for k, get in jobs:
+            try:
+                g_, *at = get()
+            except gs.MissingAsset as e:
+                if not cfg["allow_missing_assets"]:
+                    raise
+                log(f"WARNING: {e}; the local head goes on without {k} (allow_missing_assets)")
+                continue
+            grids[k], kw[k] = g_, dict(shape=list(g_.shape), at=at)
+        model_kw["loc_head"] = kw
+        log(f"loc_head L {kw['L']}, ground inputs {[names[i] for i in kw['statics']]}, grids {sorted(grids)}, hidden from the rest {[names[i] for i in mask]}")
+    if cfg["obs_tokens"]:
+        from tempest.generator.film_sa07 import film_columns
+        from tempest.generator.loc_head import CLOCK
+        off = {i for i, k in enumerate(names) if k in CLOCK or cs[i] >= 1e29} | set(linear_cols) | set(mask)
+        if model_kw.get("film_sa07") or model_kw.get("ri_shear"):
+            off |= set(film_columns(names))
+        model_kw["obs_tok"] = dict(off=sorted(int(i) for i in off))
+    return grids
+
+
 def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=None, members=1, fill_top_idx=None, groups=None, obs_era5=None, val_only=None,
-          pairs=None, pair_dt=None, resume=None, ckpt_every=0, row_weight=None, depart_skip=None):
+          pairs=None, pair_dt=None, resume=None, ckpt_every=0, row_weight=None, depart_skip=None, row_point=None, ground_swap=None,
+          store_rows=None):
     """-> one checkpoint, or dict(members=[...]) when members > 1 (member k uses seed + k).
     groups (N,) int: row group ids for cfg balance_groups (dataset array row_group).
-    fill_top_idx (N, 4) int8: with cfg fill_mask, the highest real height per row and variable (dataset array of the same name).
+    row_point (N,) int: with cfg site_effect, the store point of each row = its station (dataset array of the same name).
+    store_rows (N,) int: with cfg obs_tokens, each row's entry in the token store (= its row in the dataset file); None = the same order.
+    ground_swap (N,) int8: mr.44, see ground_swap_apply (dataset array named by cfg ground_swap_array).
+    fill_top_idx (N, 4) int8: with cfg fill_mask or op_mask, the highest real height per row and variable (dataset array of the same name).
     obs_era5 (N,) bool: with cfg obs_op, the rows that are ERA5 (I7; dataset array of the same name).
     val_only (N,) bool, RA75e opt-in: rows of held-out stations, used only for validation (needs keep_last = false to select anything).
     resume (V3 s1.12, opt-in): "auto" (<out>.resume) or a path. Every ckpt_every steps, and on SIGUSR1, the full training
@@ -780,6 +1173,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
     cfg = {**DEFAULTS, **(cfg or {})}
     if cfg["antithetic"]:
         assert cfg["m"] >= 4 and cfg["m"] % 2 == 0 and not cfg["m_final"] and cfg["arch"] == "mlp", "antithetic needs an even m >= 4, no m_final, arch mlp"
+    if cfg["ema_lag_steps"] and not (0 < cfg["ema_lag_steps"] < cfg["steps"] and cfg["ema_decay"] and cfg["keep_last"] and not cfg["ema_warmup"]):
+        raise ValueError("ema_lag_steps needs 0 < ema_lag_steps < steps, ema_decay > 0, keep_last = true and no ema_warmup")
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     rng = np.random.default_rng(cfg["seed"])
     torch.set_float32_matmul_precision("high")
@@ -846,15 +1241,24 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         for key, now in (("cond_names", names), ("sp_offset", sp_offset), ("rh_target", (meta or {}).get("rh_target", "rh"))):
             if key in c0 and c0[key] is not None and list(np.atleast_1d(c0[key])) != list(np.atleast_1d(now if now is not None else [])):
                 log(f"WARNING: init checkpoint {key} differs from this dataset")
+    anc_norm = {k: v.clone() for k, v in norm.items()}   # the init's own normalisation: the frozen anchor is checked against it
+    if cfg["raw_mode"] not in ("", "raw0", "raw1"):
+        raise ValueError(f"raw_mode {cfg['raw_mode']!r}: raw0 or raw1")
+    if cfg["raw_mode"] == "raw0":                     # V4 B5-01: no climatology input; a huge scale makes the normalised column 0
+        if cfg["ft_anchor_zmin"] or cfg["distill_teacher"]:
+            raise ValueError("raw_mode raw0: the init model behind ft_anchor_zmin / distill_teacher was fitted with the climatology inputs, set those to 0 / off")
+        off_ = [i for i, k in enumerate(names) if k.startswith("clim_") or k == "ztrop_clim"]
+        cs = np.array(cs, dtype=np.float64)
+        cs[off_], norm["cs"] = 1e30, norm["cs"].clone()
+        norm["cs"][off_] = 1e30
+        log(f"raw0: {len(off_)} climatology inputs off")
     linear_cols = [names.index(k) for k in cfg["linear_features"] if k in names]
     if len(linear_cols) < len(cfg["linear_features"]):   # warning only: AUD-E1 lost vf50's straight-line term to a renamed column, unnoticed
         log(f"WARNING: linear_features not in this dataset, dropped: {[k for k in cfg['linear_features'] if k not in names]}")
     lin_names = [names[i] for i in linear_cols]
     pp = [[lin_names.index(a_), lin_names.index(b_)] for a_, b_ in (cfg["product_pairs"] or [])]
-    n_prof = N_PROF if len((meta or {}).get("target_names", [])) == N_PROF + 3 else 0
-    if not n_prof and any(str(x).split("_")[-1].startswith("d") and str(x).split("_")[-1][1:].isdigit() for x in (meta or {}).get("target_names", [])):
-        raise ValueError(f"blueprint item 31: profile targets on a {len(meta['target_names'])}-column grid, but train.py assumes {N_PROF + 3} "
-                         "(HEIGHTS); this would silently switch off every profile loss. Derive n_prof from the npz heights first (T2 / R1)")
+    n_prof = N_PROF if len(tnames) == N_PROF + 3 else 0
+    check_profile_layout(cfg, tnames, target.shape[1], n_prof)
     model_kw = {}                                     # L3 options; empty = the adopted network
     if cfg["geo_sh"]:
         assert not {"lat", "lon"} & set(cfg["ignore_inputs"]), "geo_sh drops lat/lon itself and needs their real scale; do not also ignore them"
@@ -886,6 +1290,11 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
 
     if cfg["noise_t_dims"]:
         model_kw["noise_t"] = dict(dims=int(cfg["noise_t_dims"]), nu=float(cfg["noise_t_nu"]), clip=float(cfg["noise_t_clip"]), **({"head": int(cfg["noise_t_head"])} if cfg["noise_t_head"] else {}))
+    if cfg["noise_local"]:                            # dr.43
+        if cfg["arch"] != "mlp":
+            raise ValueError("noise_local is built for arch mlp only")
+        model_kw["noise_local"] = dict(cols=[PROFILE.index(v_) * len(HEIGHTS) + i for v_ in ("u", "v") for i in range(1, len(HEIGHTS)) if HEIGHTS[i - 1] >= 1000])
+        log(f"noise_local: {len(model_kw['noise_local']['cols'])} free noise numbers on the u, v steps from 1 km up")
     if cfg["jump_k"] and n_prof:
         model_kw["jump"] = dict(K=int(cfg["jump_k"]), top=float(cfg["jump_top"]), height=[float(x) for x in HEIGHTS], n_var=len(PROFILE),
                                 inv_ts=(1.0 / np.asarray(norm["ts"][:N_PROF], float)).tolist())   # model adds raw-unit jumps in normalised-target space
@@ -897,6 +1306,85 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
     if cfg["lowrank_k"] and n_prof:
         model_kw["lowrank"] = dict(K=int(cfg["lowrank_k"]), L=int(cfg["lowrank_l"]), n_var=len(PROFILE), height=[float(x) for x in HEIGHTS],
                                    **({"inv_ts": (1.0 / np.asarray(norm["ts"][:N_PROF], float)).tolist()} if cfg["lowrank_inv_ts"] else {}))   # audit D1-001 opt-in: raw-unit cosine modes, as jump
+
+    if cfg["chart_loss_weight"] and not cfg["ashl"]:
+        raise ValueError("chart_loss_weight needs ashl")
+    if (cfg["ashl"] or cfg["nshear"] or cfg["stable_law"]) and n_prof:     # PC2 T3
+        if cfg["arch"] not in ("mlp", "cno_unet_1d_haart") or cfg["anom_clim"] or cfg["obs_cond"]:
+            raise ValueError("ashl / nshear / stable_law need arch mlp or cno_unet_1d_haart without anom_clim and obs_cond (both act after the chart)")
+        from tempest.generator import ashl
+        _nh = len(HEIGHTS)
+        _d = tref[:, PROFILE.index("T") * _nh:(PROFILE.index("T") + 1) * _nh]
+        _T = np.cumsum(_d, -1)
+        model_kw["chart"] = dict(cols=[PROFILE.index(v) * _nh for v in ("u", "v", "T")], tm=norm["tm"][:N_PROF].tolist(), ts=norm["ts"][:N_PROF].tolist(),
+                                 elev=[names.index("elev_site"), float(norm["cm"][names.index("elev_site")]), float(norm["cs"][names.index("elev_site")])]
+                                 if "elev_site" in names else None)
+        if cfg["stable_law"]:
+            model_kw["chart"]["stable"] = True
+        if cfg["ashl"]:
+            if not 0 < float(cfg["ashl_clamp"]) <= 15:
+                raise ValueError("ashl_clamp must lie in (0, 15]")
+            model_kw["chart"]["ashl"] = dict(sd=[float(x) for x in safe(_T[:, ashl.anchor_index()].std(0))],
+                                             **({"clamp": float(cfg["ashl_clamp"])} if cfg["ashl_clamp"] != 15.0 else {}))
+        if cfg["nshear"]:
+            if not 0 < float(cfg["nshear_floor"]) < 1:
+                raise ValueError("nshear_floor must lie in (0, 1)")
+            _n2 = np.maximum(ashl.n2(_T[:, :-1], _T[:, 1:], _d[:, 1:], np.diff(HEIGHTS)), 0).mean(0)
+            model_kw["chart"]["nshear"] = dict(ref=[max(float(x), 1e-6) for x in _n2], zmin=float(cfg["nshear_zmin"]), floor=float(cfg["nshear_floor"]),
+                                               cap=float(cfg["nshear_cap"]))
+
+    if cfg["at_sm_crps_gw"]:
+        raise ValueError(f"at_sm_crps_gw needs targets on uniform heights over 35-80.5 km; these end at {max(HEIGHTS) / 1000:g} km")
+    if (cfg["film_sa07"] or cfg["ri_shear"]) and n_prof:     # V4 B6-01
+        if cfg["arch"] not in ("mlp", "cno_unet_1d_haart") or cfg["anom_clim"] or cfg["obs_cond"] or (cfg["ri_shear"] and cfg["nshear"]):
+            raise ValueError("film_sa07 / ri_shear need arch mlp or cno_unet_1d_haart without anom_clim and obs_cond, and not nshear next to ri_shear")
+        from tempest.generator import ashl
+        from tempest.generator.film_sa07 import film_columns
+        _nh, _fk = len(HEIGHTS), dict(cols=film_columns(names))
+        if "lead_days" in names:
+            _i = names.index("lead_days")
+            _fk["lead"] = [_i, float(norm["cm"][_i]), float(norm["cs"][_i]), 24.0]
+        if cfg["film_sa07"]:
+            model_kw["film_sa07"] = _fk
+        if cfg["ri_shear"]:
+            _d = tref[:, PROFILE.index("T") * _nh:(PROFILE.index("T") + 1) * _nh]
+            _T = np.cumsum(_d, -1)
+            _n2 = np.maximum(ashl.n2(_T[:, :-1], _T[:, 1:], _d[:, 1:], np.diff(HEIGHTS)), 0).mean(0)
+            model_kw["ri_shear"] = dict(cols=[PROFILE.index(v) * _nh for v in ("u", "v", "T")], tm=norm["tm"][:N_PROF].tolist(), ts=norm["ts"][:N_PROF].tolist(),
+                                        z=[float(h) for h in HEIGHTS], ref=[max(float(x), 1e-6) for x in _n2], fcols=_fk["cols"])
+    p2_grids, obs_store = {}, None
+    if cfg["loc_head_l"] or cfg["obs_tokens"]:       # V4 Pass 2
+        bad_ = [k for k in ("anom_clim", "obs_cond", "geo_sh", "distill_teacher", "cond_jitter_std", "pair_weight", "context_inputs", "deep_sup_weight") if cfg[k]]
+        if cfg["arch"] not in ("mlp", "cno_unet_1d_haart") or bad_:
+            raise ValueError(f"loc_head_l / obs_tokens need arch mlp or cno_unet_1d_haart and none of {bad_}")
+        cm, cs = np.array(cm, dtype=np.float64), np.array(cs, dtype=np.float64)
+        norm = {k: v.clone() for k, v in norm.items()}
+        p2_grids = pass2_model_kw(cfg, names, norm, cm, cs, n_prof, linear_cols, model_kw, log)
+    if cfg["b5_abl_data"] and not cfg["loc_head_l"] or cfg["decoupled_sobolev_lambda"] and not (cfg["loc_head_l"] or cfg["obs_tokens"]):
+        raise ValueError("b5_abl_data needs loc_head_l; decoupled_sobolev_lambda needs loc_head_l or obs_tokens")
+    if cfg["no_splice"] and cfg["ft_anchor_zmin"]:
+        raise ValueError("no_splice: ft_anchor_zmin must be 0")
+    if cfg["sh_proj_weight_decay_in_adamw"]:
+        raise ValueError("sh_proj_weight_decay_in_adamw must be 0: the harmonic weights shrink through decoupled_sobolev_lambda alone")
+    if cfg["obs_tokens"]:
+        from tempest.generator import obs_tokens as otk
+        if cfg["ft_anchor_pair"]:
+            raise ValueError("obs_tokens does not work with ft_anchor_pair (the frozen model would see the tokens' effect)")
+        obs_rows = np.arange(len(cond)) if store_rows is None else np.asarray(store_rows)
+        if cfg["obs_tokens"] != "self" and os.path.exists(cfg["obs_tokens"]):
+            obs_store = otk.Store(cfg["obs_tokens"], tuple(cfg["obs_modalities"]), cfg["obs_max_tok"])
+            if len(obs_store) <= obs_rows.max():
+                raise ValueError(f"obs_tokens {cfg['obs_tokens']}: {len(obs_store)} rows, the dataset needs row {obs_rows.max()}")
+        elif not cfg["allow_missing_assets"]:
+            raise FileNotFoundError(f"obs_tokens {cfg['obs_tokens']}: no such store ('self' = the row's own targets, smoke checks only, needs allow_missing_assets)")
+        else:
+            log("WARNING: obs_tokens: no store on disk, tokens are cut from the row's own targets (allow_missing_assets: smoke check only)")
+    sim_drop = None
+    if cfg["simformer_dropout"]:
+        from tempest.generator.coupled_simformer_sda import SimformerDropoutScheduler
+        sim_drop = SimformerDropoutScheduler(names, float(cfg["simformer_dropout"]), int(cfg["simformer_ramp"]))
+    if cfg["b101_weight"] and not cfg["data_weight"] > 0 or cfg["data_weight"] <= 0:
+        raise ValueError("data_weight must be > 0")
 
     if cfg["obs_cond"]:
         assert n_prof, "obs_cond needs profile targets"
@@ -987,7 +1475,7 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         shear_scale = torch.tensor(safe(np.maximum(shear_ref - thr, 0).std(0)), dtype=torch.float32, device=device)
     s25_cross = None   # dr.24
     s25_terms, x_data = None, {}   # x_data: GX22c pre-splice target for the cross terms (set per training batch only)
-    if n_prof and any(cfg[k] for k in ("vario_weight", "cross_tie_weight", "cross_vario_weight", "cross_corr_weight", "cross_low_weight", "ssr_weight", "shear_vec_es_weight", "twes_weight", "sig_weight")):   # New_Plan 25 GF1 / GX2 / GX1
+    if n_prof and any(cfg[k] for k in ("vario_weight", "cross_tie_weight", "cross_vario_weight", "cross_corr_weight", "cross_low_weight", "ssr_weight", "shear_vec_es_weight", "twes_weight", "sig_weight", "b101_weight")):   # New_Plan 25 GF1 / GX2 / GX1
         from tempest.generator import s25_losses
         if cfg["ft_anchor_pair"]:   # dr.24: the score masks the members above the seam (no spread there: cross_corr_loss would give NaN gradients), so the cross terms get the unmasked members
             xk = ("cross_vario_weight", "cross_corr_weight", "cross_low_weight", "cross_tie_weight")
@@ -1086,6 +1574,35 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         ly_sd = torch.tensor(np.stack([safe((_z[:, i] @ ly_np.T).std(0)) for i in ly_v]), dtype=torch.float32, device=device)   # (V, 8)
         ly_A = torch.tensor(ly_np, dtype=torch.float32, device=device)
 
+    if cfg["layer_cross_turn"] and not cfg["layer_cross_weight"]:
+        raise ValueError("layer_cross_turn needs layer_cross_weight above 0")
+    if cfg["layer_cross_weight"] and n_prof:   # mr.33
+        if cfg["ft_anchor_pair"]:
+            raise ValueError("layer_cross_weight cannot be used with ft_anchor_pair (the members carry no data score above the seam)")
+        lc_A = torch.tensor(layer_cross_matrix((ph[:, :n_prof] - pm[:n_prof].cpu().numpy()) / ps[:n_prof].cpu().numpy(),
+                                               pairs=LAYER_CROSS + (LAYER_CROSS_TURN if cfg["layer_cross_turn"] else ())), dtype=torch.float32, device=device)
+    if cfg["tie_pair_weight"] and n_prof:   # dr.44
+        if cfg["ft_anchor_pair"]:
+            raise ValueError("tie_pair_weight cannot be used with ft_anchor_pair (the members carry no data score above the seam)")
+        tp_sd = [x.std(0).clamp_min(1e-6).to(device) for x in tie_pair_steps(torch.as_tensor(np.asarray(ph[:, :n_prof], np.float32)).view(len(ph), len(PROFILE), len(HEIGHTS)))]
+
+        def tie_pair_loss(s_std, y_std):   # phys_std values
+            def f(x):
+                a, b = (q / sd for q, sd in zip(tie_pair_steps((x[..., :n_prof] * ps[:n_prof] + pm[:n_prof]).reshape(*x.shape[:-1], len(PROFILE), len(HEIGHTS))), tp_sd))
+                return torch.cat([a + b, a - b], -1)
+            return afcrps(f(s_std), f(y_std), cfg["crps_alpha"])
+    joint_on = n_prof and (cfg["joint_es_weight"] or cfg["joint_slice_weight"] or cfg["joint_vs_weight"])
+    if joint_on:   # PC2 T2
+        from tempest.generator.ashl import JointLoss
+        if cfg["m"] < 2:
+            raise ValueError("joint_* losses need m >= 2")
+        _j = slice(0, 200_000)
+        _z = ((ph[_j, :n_prof] - pm[:n_prof].cpu().numpy()) / ps[:n_prof].cpu().numpy()).reshape(-1, len(PROFILE), len(HEIGHTS))
+        _d = ((tref[_j, :n_prof] - np.asarray(tm)[:n_prof]) / np.asarray(ts)[:n_prof]).reshape(-1, len(PROFILE), len(HEIGHTS))
+        joint = JointLoss([PROFILE.index(v) for v in ("u", "v", "T")], _z, _d, device)
+    if cfg["chart_loss_weight"] and n_prof:   # PC2 T3
+        chart_gz = torch.tensor(ashl.GAMMA_D * np.diff(ashl.geopotential_z(np.asarray(HEIGHTS, float))), dtype=torch.float32, device=device)
+
     del ph, tref
     tm_d, ts_d = norm["tm"].to(device), norm["ts"].to(device)
     phys_std = lambda x: (physical(x * ts_d + tm_d) - pm) / ps  # normalised diffs -> standardised profiles
@@ -1141,12 +1658,20 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             return torch.asinh(n2 / ((du * du + dv * dv) / (dz_m * dz_m) + 1e-6))[..., ri_low]
         return afcrps(f(samples), f(t), cfg["crps_alpha"])
 
-    def shear_tail_loss(samples, t):  # threshold-weighted CRPS of |vector shear| (m/s per km): only the excess over the threshold counts
+    def ss_link_loss(samples, t):  # dr.40
+        s, y = (shear_n2(physical(x * ts_d + tm_d)[..., :n_prof].reshape(*x.shape[:-1], n_v, n_h)) for x in (samples, t))
+        k = torch.arange(s.shape[-1] // 2, device=s.device)
+        return cross_corr_loss(s, y, k, k + len(k))
+
+    def shear_tail_loss(samples, t, mixed=None):  # threshold-weighted CRPS of |vector shear| (m/s per km): only the excess over the threshold counts; mixed: ground_swap_mixed
         def f(x):
             d = (x[..., :n_prof] * ts_d[:n_prof] + tm_d[:n_prof]).reshape(*x.shape[:-1], n_v, n_h)[..., 1:]
             sh = torch.hypot(d[..., PROFILE.index("u"), :], d[..., PROFILE.index("v"), :]) / dz_km
             return torch.relu(sh - shear_thr) / shear_scale
-        return afcrps(f(samples), f(t), cfg["crps_alpha"])
+        if mixed is None:
+            return afcrps(f(samples), f(t), cfg["crps_alpha"])
+        y = f(t)
+        return afcrps(torch.where(mixed[:, None], y[:, None], f(samples)), y, cfg["crps_alpha"])   # a mixed layer: no error, no gradient
 
     rh_w = cfg["rh_loss_weight"] if (n_prof and (meta or {}).get("rh_target") == "dpd") else 0.0
     iT_, iR_ = PROFILE.index("T") * len(HEIGHTS), PROFILE.index("RH") * len(HEIGHTS)
@@ -1178,7 +1703,9 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         sp = afcrps(torch.hypot(us, vs) / 3.0, torch.hypot(ut, vt) / 3.0, cfg["crps_alpha"])
         return es + sp
 
-    def score(samples, t, top=None, ra=None):
+    ap_cols = torch.tensor([iu_, iv_], dtype=torch.long, device=device)   # u, v at the lowest height (10 m)
+
+    def score(samples, t, top=None, ra=None, mixed=None, airport=None):
         raw = samples
         if top is not None:   # fill_mask: filled heights take the target's value, so every term below sees no error and no gradient there
             mk = (torch.arange(n_h, device=top.device) > top[..., None].long()).flatten(-2)
@@ -1192,6 +1719,10 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         loss = afcrps(s, y, cfg["crps_alpha"]) + cfg["es_weight"] * (energy_score(s, y) if cfg["es_beta"] == 1.0 else energy_score_beta(s, y, cfg["es_beta"])) / math.sqrt(y.shape[-1])
         if cfg["low_weight"] != 1.0 and n_prof:
             loss = loss + (cfg["low_weight"] - 1.0) * afcrps(s[..., low_cols], y[..., low_cols], cfg["crps_alpha"])
+        if airport is not None:   # mr.44 airport_low_boost: the other rows take the target's value, so they add no error and no gradient
+            yb = y[..., ap_cols]
+            sb = torch.where(airport[:, None, None], s[..., ap_cols], yb[:, None])
+            loss = loss + cfg["airport_low_boost"] * len(ap_cols) / y.shape[-1] * afcrps(sb, yb, cfg["crps_alpha"])
         if cfg["wind_vec_weight"] and n_prof:
             loss = loss + cfg["wind_vec_weight"] * low_wind_loss(samples, t, s, y)
         if cfg["step_weight"] and n_prof:  # CRPS on the height-to-height steps too: level CRPS alone leaves shear too smooth
@@ -1207,11 +1738,14 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         if cfg["superadiabatic_weight"] and n_prof:
             loss = loss + cfg["superadiabatic_weight"] * superadiabatic(samples)
         if cfg["shear_tail_weight"] and n_prof:
-            loss = loss + cfg["shear_tail_weight"] * shear_tail_loss(samples, t)
+            loss = loss + cfg["shear_tail_weight"] * shear_tail_loss(samples, t, mixed)
         if cfg["inv_tail_weight"] and n_prof:
             loss = loss + cfg["inv_tail_weight"] * inv_tail_loss(samples, t)
         if cfg["ri_weight"] and n_prof:
             loss = loss + cfg["ri_weight"] * ri_loss(samples, t)
+        if cfg["ss_link_weight"] and n_prof:
+            tc = x_data.get("t_clean")
+            loss = loss + cfg["ss_link_weight"] * ss_link_loss(samples, t if tc is None else tc)
         if cfg["derived_weight"] and n_prof:
             loss = loss + cfg["derived_weight"] * derived_loss(samples, t)
         if cfg["trop_z_weight"] and n_prof:
@@ -1226,6 +1760,14 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             loss = loss + cfg["spec_pow_weight"] * spec_pow_loss(s, y)
         if cfg["patch_es_weight"] and n_prof:
             loss = loss + cfg["patch_es_weight"] * patch_es_loss(s, y)
+        if joint_on:
+            f_ = lambda x: x[..., :n_prof].unflatten(-1, (n_v, n_h))
+            loss = loss + joint.terms(f_(s), f_(y), f_(samples), f_(t), lambda a, b: afcrps(a, b, cfg["crps_alpha"]), energy_score,
+                                      cfg["joint_es_weight"], cfg["joint_slice_weight"], cfg["joint_vs_weight"])
+        if cfg["chart_loss_weight"] and n_prof:
+            f_ = lambda x: x[..., iT_:iT_ + n_h] * ts_d[iT_:iT_ + n_h] + tm_d[iT_:iT_ + n_h]
+            loss = loss + cfg["chart_loss_weight"] / cfg["data_weight"] * ashl.chart_loss(f_(samples), f_(t), chart_gz, lambda a, b: afcrps(a, b, cfg["crps_alpha"]),
+                                                                     float(cfg["chart_dequant"]), None if top is None else ~mk[:, iT_ + 1:iT_ + n_h])
         if cfg["mean_mse_weight"]:
             loss = loss + cfg["mean_mse_weight"] * mean_mse(s, y, cfg["mean_fair"])
         if cfg["mean_slope_weight"]:
@@ -1244,7 +1786,13 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         if cfg["layer_weight"] and n_prof:   # dr.23 (y_layer: with an anchor, the data target before the splice)
             yl = x_data.get("y_layer")
             loss = loss + cfg["layer_weight"] * layer_score(s, y if yl is None else yl, ly_A, ly_sd, ly_v, n_h, cfg["crps_alpha"])
-        return loss
+        if cfg["layer_cross_weight"] and n_prof:   # mr.33 (same target as dr.23)
+            yl = x_data.get("y_layer")
+            loss = loss + cfg["layer_cross_weight"] * afcrps(s[..., :n_prof] @ lc_A.T, (y if yl is None else yl)[..., :n_prof] @ lc_A.T, cfg["crps_alpha"])
+        if cfg["tie_pair_weight"] and n_prof:   # dr.44 (same target as dr.23)
+            yl = x_data.get("y_layer")
+            loss = loss + cfg["tie_pair_weight"] * tie_pair_loss(s, y if yl is None else yl)
+        return loss if cfg["data_weight"] == 1.0 else loss * cfg["data_weight"]      # V4 stack: b101 and the chart loss were divided by it
 
     diag_groups = ([(v, slice(i * len(HEIGHTS), (i + 1) * len(HEIGHTS))) for i, v in enumerate(PROFILE)]
               + [("sfc", slice(n_prof, None))]) if n_prof else [("all", slice(None))]
@@ -1271,6 +1819,16 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         j = tr_idx[i:i + 1_000_000]
         Xc[i:i + len(j)] = torch.from_numpy(((cond[j] - cm) / cs).astype(np.float32)).to(store_dev)
         Xt[i:i + len(j)] = torch.from_numpy(((targets(j) - tm) / ts).astype(np.float32)).to(store_dev)
+    Xbl = None
+    if cfg["b5_abl_data"]:                            # V4 B5-01: bulk-Ri depth of each training profile as stored
+        from tempest.generator.loc_head import abl_depth_loss
+        from tempest.physics.abl import bulk_ri_depth
+        Xbl = np.empty(len(tr_idx), np.float32)
+        for i in range(0, len(tr_idx), 100_000):
+            p_ = np.asarray(targets(tr_idx[i:i + 100_000]), np.float64)[:, :n_prof].reshape(-1, len(PROFILE), len(HEIGHTS)).cumsum(-1)
+            Xbl[i:i + len(p_)] = bulk_ri_depth(HEIGHTS, *(p_[:, PROFILE.index(v)] for v in ("u", "v", "T")))
+        log(f"b5_abl_data {cfg['b5_abl_data']}: depth on {np.isfinite(Xbl).mean():.1%} of the rows, median {np.nanmedian(Xbl) if np.isfinite(Xbl).any() else np.nan:.0f} m")
+        Xbl = torch.from_numpy(Xbl).to(store_dev)
     vc = torch.from_numpy(((cond[va_idx] - cm) / cs).astype(np.float32)).to(device)
     vt = torch.from_numpy(((targets(va_idx) - tm) / ts).astype(np.float32)).to(device)
     Xf = vf = None
@@ -1280,6 +1838,24 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         Xf = torch.from_numpy(np.asarray(fill_top_idx[tr_idx], np.int8)).to(store_dev)
         vf = torch.from_numpy(np.asarray(fill_top_idx[va_idx], np.int8)).to(device)
         log(f"fill_mask: {float((Xf < n_h - 1).any(1).float().mean()):.1%} of training rows have filled heights")
+    Xm = None
+    if cfg["op_mask"]:                                # mr.30: training batches only; validation keeps the plain score, so it stays comparable
+        if fill_top_idx is None or not n_prof:
+            raise ValueError("op_mask needs a profile dataset with the array fill_top_idx")
+        if cfg["fill_mask"] or cfg["obs_op"] or cfg["ft_anchor_pair"] or cfg["distill_teacher"] or cfg["deep_sup_weight"]:
+            raise ValueError("op_mask does not combine with fill_mask, obs_op, ft_anchor_pair, distill_teacher or deep_sup_weight")
+        Xm = torch.from_numpy(np.asarray(fill_top_idx[tr_idx], np.int8)).to(store_dev)
+    Xp = None
+    if cfg["site_effect"]:                            # mr.31
+        if row_point is None:
+            raise ValueError("site_effect needs the dataset array row_point")
+        if cfg["antithetic"] or cfg["ft_anchor_pair"] or cfg["pair_weight"] or not 0 <= cfg["site_effect_sd"] < 1:
+            raise ValueError("site_effect does not combine with antithetic, ft_anchor_pair or pair_weight, and site_effect_sd must lie in [0, 1)")
+        sites_, sc_ = np.unique(np.asarray(row_point)[tr_idx], return_inverse=True)
+        if len(sites_) < 2:
+            raise ValueError("site_effect needs rows of at least two stations")
+        Xp = torch.from_numpy(sc_.reshape(-1).astype(np.int64)).to(store_dev)
+        log(f"site_effect: {cfg['site_effect']} noise numbers carry a code for each of {len(sites_):,} training stations (train only, not saved)")
     Xa = va = None
     if clim_std is not None:                          # RV1m-e: raw lat / lon / doy / hour columns per row for the loss's climatology
         Xa = torch.from_numpy(np.asarray(cond[tr_idx][:, ac_], np.float32)).to(store_dev)
@@ -1292,6 +1868,29 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         if not cfg["depart_bank"]:
             raise ValueError("depart_skip_array needs depart_bank")
         Xs = torch.from_numpy(np.asarray(depart_skip, bool)[tr_idx]).to(store_dev)
+    Xg = vg = None
+    if cfg["airport_low_boost"] and ground_swap is None:
+        raise ValueError("airport_low_boost needs ground_swap_array (it weights the rows of kind 2)")
+    Xhb = vhb = None
+    if cfg["airport_hour_mean"]:                      # V3 mr.44: 3-hour solar bin of the airport rows, -1 on every other row
+        if ground_swap is None or not {"hour_sin", "hour_cos"} <= set(names):
+            raise ValueError("airport_hour_mean needs ground_swap_array (it acts on the rows of kind 2) and the inputs hour_sin, hour_cos")
+        Xhb, vhb = (torch.from_numpy(np.where(np.asarray(ground_swap)[i_] == 2, solar_bin3(*(np.asarray(cond[i_, names.index(k_)]) for k_ in ("hour_sin", "hour_cos"))), -1)).to(d_)
+                    for i_, d_ in ((tr_idx, store_dev), (va_idx, device)))
+    if ground_swap is not None:                       # V3 mr.44
+        gs_ = np.asarray(ground_swap)
+        if len(gs_) != len(target) or not np.isin(gs_, (0, 1, 2)).all():
+            raise ValueError("ground_swap: one value 0, 1 or 2 per row")
+        if not n_prof or cfg["obs_op"] or cfg["pair_weight"] or cfg["fill_mask"] or cfg["distill_teacher"] or cfg["ft_anchor_zmin"]:
+            raise ValueError("ground_swap_array is built for the plain profile loss only (no obs_op, pair_weight, fill_mask, anchor, teacher or own-loss arch)")
+        bad = [k for k in ("ri_weight", "ss_link_weight", "tie_pair_weight", "inv_tail_weight", "spec_pow_weight", "trop_z_weight", "superadiabatic_weight", "chart_loss_weight",
+                           "cross_corr_weight", "cross_low_weight", "ssr_weight", "twes_weight", "sig_weight", "b101_weight", "vario_weight", "cross_vario_weight",
+                           "cross_tie_weight", "joint_vs_weight") if cfg[k]]
+        if bad:   # 0xa1: nonlinear in a pair of heights, and no mask for layers with one swapped end
+            raise ValueError(f"ground_swap_array: {', '.join(bad)} would mix swapped and own heights and reward a narrow ensemble")
+        Xg, vg = torch.from_numpy(gs_[tr_idx].astype(np.int64)).to(store_dev), torch.from_numpy(gs_[va_idx].astype(np.int64)).to(device)
+        gs_tm, gs_ts = (torch.as_tensor(x, dtype=torch.float32, device=device) for x in (tm, ts))
+        log("ground_swap: rows by kind (0 none, 1 no 10 m wind, 2 nothing from 100 m up) " + str(np.bincount(gs_[tr_idx], minlength=3).tolist()))
     Xo = None
     if cfg["obs_op"]:                                 # I7: per-row ERA5 flag and the columns the operator acts on
         if not n_prof:
@@ -1344,13 +1943,16 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             model.set_anom(*anom_tab)
         if s25_tables:
             model.set_tables(**s25_tables)
+        if cfg["loc_head_l"]:
+            model.loc_head.set_grids(**p2_grids)
+        with_chart = lambda st: {**{n: x for n, x in model.state_dict().items() if n.startswith(("chart.", "film_sa07.", "ri_shear.", "loc_head.", "obs_tok."))}, **st}   # PC2: a plain start checkpoint lacks only the zero chart weights
         if init_ck and (cfg["train_only"] or cfg["init_widen"]):
-            st_ = init_ck[k % len(init_ck)]["state"]
+            st_ = with_chart(init_ck[k % len(init_ck)]["state"])
             if cfg["init_widen"]:                    # V3 s1.19: widen first, so train_only + init_widen load (was: the elif skipped the widen)
                 at_ = len(model.keep_cols) - (cond.shape[1] - init_ck[0]["n_cond"])
                 # audit AUD-004: with interactions slope.0 takes the full cond, so the new kept columns sit at their full-cond index
                 at_s = model.keep_cols[at_] if cfg.get("interactions") and at_ < len(model.keep_cols) else None
-                st_ = widen_state(st_, model.state_dict(), at_, at_s)
+                st_ = model.widen_state(st_, init_ck[0]["n_cond"]) if hasattr(model, "widen_state") else widen_state(st_, model.state_dict(), at_, at_s)
             if cfg["train_only"]:                    # H1: new zero-init heads may be missing from the start weights, nothing else
                 miss, extra = model.load_state_dict(st_, strict=False)
                 bad = [n for n in miss if not n.startswith(tuple(cfg["train_only"]))]
@@ -1365,7 +1967,7 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                 if k == 0:
                     log(f"init_widen_lr x{cfg['init_widen_lr']:g} on {d_} columns of " + ", ".join(n_ for n_ in ("inp.weight", "slope.0.weight") if any(sd_.get(n_) is q for q, _ in widen_amp)))
         elif init_ck:
-            model.load_state_dict(init_ck[k % len(init_ck)]["state"])
+            model.load_state_dict(with_chart(init_ck[k % len(init_ck)]["state"]))
         if cfg["train_only"]:
             if not init_ck:
                 raise ValueError("train_only freezes the start weights, so it needs init")
@@ -1376,19 +1978,34 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         logsig = None
         if Xo is not None:                            # I7: one learned log width per smoothed variable, no weight decay
             logsig = torch.nn.Parameter(torch.full((len(op_vi),), math.log(cfg["obs_op_sigma0"]), device=device))
+        sh_w = [p_ for n_, p_ in model.named_parameters() if n_.startswith(("loc_head.", "obs_tok.")) and n_.endswith("sh_proj.weight") and p_.requires_grad]
+        sh_id = {id(p_) for p_ in sh_w}               # V4 B5-01: harmonic weights sit in their own group without weight decay
         if cfg["lr_mult"]:                            # BR16b: per-prefix lr factors, e.g. a zero-init head under a fine-tune lr
             grp = {}
             for n_, p_ in model.named_parameters():
-                if p_.requires_grad:
+                if p_.requires_grad and id(p_) not in sh_id:
                     f_ = next((float(v) for kk, v in cfg["lr_mult"].items() if n_.startswith(kk)), 1.0)
                     grp.setdefault(f_, []).append(p_)
             opt = torch.optim.AdamW([dict(params=v, lr=cfg["lr"] * f_) for f_, v in grp.items()], lr=cfg["lr"], weight_decay=cfg["weight_decay"], fused=gpu or None)
             if k == 0:
                 log(f"lr_mult {cfg['lr_mult']}: " + ", ".join(f"x{f_:g} {sum(q.numel() for q in v):,}" for f_, v in grp.items()))
         else:
-            opt = torch.optim.AdamW([p_ for p_ in model.parameters() if p_.requires_grad], lr=cfg["lr"], weight_decay=cfg["weight_decay"], fused=gpu or None)
+            opt = torch.optim.AdamW([p_ for p_ in model.parameters() if p_.requires_grad and id(p_) not in sh_id], lr=cfg["lr"], weight_decay=cfg["weight_decay"], fused=gpu or None)
+        if sh_w:
+            opt.add_param_group(dict(params=sh_w, weight_decay=0.0))
         if logsig is not None:
             opt.add_param_group(dict(params=[logsig], weight_decay=0.0))
+        if Xg is not None and getattr(model, "own_loss", False):
+            raise ValueError("ground_swap_array needs an arch trained by the plain score")
+        if Xm is not None and getattr(model, "own_loss", False):
+            raise ValueError(f"op_mask does not work with arch {cfg['arch']} (it has its own training loss)")
+        site = None
+        if Xp is not None:                            # mr.31: own generator, no weight decay
+            d0_ = int(model.noise_t["dims"]) if getattr(model, "noise_t", None) else 0
+            if getattr(model, "own_loss", False) or d0_ + int(cfg["site_effect"]) > model.noise_dim:
+                raise ValueError(f"site_effect {cfg['site_effect']} does not fit: noise_dim {getattr(model, 'noise_dim', None)}, {d0_} of them Student-t")
+            site = torch.nn.Parameter(torch.randn(len(sites_), int(cfg["site_effect"]), generator=torch.Generator().manual_seed(cfg["seed"] + k)).to(device))
+            opt.add_param_group(dict(params=[site], lr=cfg["site_effect_lr"], weight_decay=0.0))
         aux = None
         if cfg["deep_sup_weight"]:                   # GX17: heads join the optimizer before LambdaLR (it needs every group); hooks go on after the EMA copy
             nb_, w_, no_ = len(model.blocks), model.head[1].in_features, model.head[1].out_features
@@ -1401,6 +2018,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                         best_state=None, bad=0, history=[], done=False, snaps={}, logsig=logsig,
                         ema=copy.deepcopy(model).eval() if cfg["ema_decay"] else None))
         mem[-1]["aux"] = None
+        mem[-1]["sh_w"], mem[-1]["sh_g"] = sh_w, next((g_ for g_ in opt.param_groups if sh_w and g_["params"] and g_["params"][0] is sh_w[0]), None)
+        mem[-1]["site"] = site
         if aux is not None:                          # GX17: hooks after the EMA copy, so the EMA model carries none
             hs_ = {}
             for i_, blk_ in enumerate(model.blocks[:-1]):
@@ -1431,7 +2050,7 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             raise ValueError("ft_anchor_zmin needs init and profile targets")
         from tempest.generator import s25_models
         n_anc = int(init_ck[0]["n_cond"])   # GX14: with init_widen the anchor sees only the init's own columns (same normalisation)
-        anchor = s25_models.load_teacher(cfg["init"], {k: (v[:n_anc] if k in ("cm", "cs") else v) for k, v in norm.items()}, device)
+        anchor = s25_models.load_teacher(cfg["init"], {k: (v[:n_anc] if k in ("cm", "cs") else v) for k, v in anc_norm.items()}, device)
         anc_hi = int(np.searchsorted(np.asarray(HEIGHTS), cfg["ft_anchor_zmin"]))   # first anchored height index
         assert 0 < anc_hi < len(HEIGHTS), "ft_anchor_zmin must fall inside the profile heights"
         anc_tm, anc_ts = norm["tm"].to(device), norm["ts"].to(device)
@@ -1498,6 +2117,9 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         al = np.abs(np.asarray(cond[tr_idx, names.index("lat")], np.float64))
         log("lat_band_weight " + str(cfg["lat_band_weight"]) + ": draw share tropics / mid / polar " + " / ".join(f"{pw[m].sum():.3f}" for m in (al < 23.5, (al >= 23.5) & (al < 60), al >= 60)))
     dep = None
+    if cfg["depart_retie"] and (not 0 < cfg["depart_retie"] <= 1 or not cfg["depart_bank"] or not {"u", "v", "T"} <= set(cfg["depart_vars"])
+                                or any(cfg[k] for k in ("obs_op", "depart_flow_scale", "depart_cond", "depart_stab_n2"))):   # dr.44
+        raise ValueError("depart_retie: a power above 0 and at most 1, with depart_bank and u, v, T in depart_vars; not together with obs_op, depart_flow_scale, depart_cond or depart_stab_n2")
     if cfg["depart_bank"]:                           # T6a: targets become ERA5 + a sampled balloon departure (representativeness spread)
         if not n_prof:
             raise ValueError("depart_bank needs a profile dataset (u, v, T, RH at the 44 heights)")
@@ -1514,8 +2136,27 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                 raise ValueError("depart_cond: base stage only (the targets must be ERA5 profiles; no init), without depart_by_shear and obs_op")
             dcond = {k: torch.as_tensor(v, dtype=torch.float32, device=device) for k, v in load_depart_cond(cfg["depart_cond"], cfg["depart_bank"]).items() if k in ("mu", "sd", "P", "cmean", "W")}
             log(f"depart_cond: {cfg['depart_cond']}, {len(dcond['P'])} profile patterns")
+        pick = None
+        size = None
+        if cfg["depart_pick"] > 1 or cfg["depart_swap"] > 0:     # dr.25, dr.42
+            if cfg["depart_flow_scale"] or cfg["obs_op"] or cfg["depart_by_shear"]:
+                raise ValueError("depart_pick / depart_swap: not together with depart_flow_scale, obs_op or depart_by_shear")
+            if cfg["depart_swap"] and (cfg["depart_pick"] or cfg["depart_cond"] or cfg["depart_swap_classes"] < 1):
+                raise ValueError("depart_swap: needs depart_swap_classes >= 1, and not together with depart_pick or depart_cond")
+            pick = load_pick_count(cfg["depart_pick_count"], cfg["depart_bank"])[dep["order"]]
+            if cfg["depart_swap"]:
+                size = depart_size_class(dep, ts, cfg["depart_swap_classes"])
+                log(f"depart_swap: {cfg['depart_swap']} sweeps in {cfg['depart_swap_classes']} size classes by the donor's own low-Ri count (mean {pick.mean():.3f})")
+            else:
+                log(f"depart_pick: 1 of {cfg['depart_pick']} departures by the donor's own low-Ri count (mean {pick.mean():.3f})")
+        elif cfg["depart_pick"] or cfg["depart_pick_count"] or cfg["depart_swap"]:
+            raise ValueError(f"depart_pick must be 0 (off) or at least 2 and depart_swap 0 (off) or more, with depart_pick_count; got {cfg['depart_pick']}, {cfg['depart_swap']}, {cfg['depart_pick_count']!r}")
         dep = dict(key=torch.from_numpy(dep["key"]).to(store_dev), start=torch.from_numpy(dep["start"]).to(store_dev),
                    cnt=torch.from_numpy(dep["cnt"]).to(store_dev), bank=torch.from_numpy(dep["bank"]).to(device))
+        if pick is not None:
+            dep["nlow"] = torch.from_numpy(pick).to(device)
+        if size is not None:
+            dep["size"] = torch.from_numpy(size).to(store_dev)
         if cfg["depart_flow_scale"]:                 # T47: per-row wind-departure factor from the row's own ERA5 low-level speed
             nh = len(HEIGHTS)
             lo = np.asarray(HEIGHTS) <= 3000
@@ -1579,6 +2220,21 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             if cfg["cond_jitter_std"]:         # V3 s1.97e (no RNG draw at the default)
                 c = c + cfg["cond_jitter_std"] * torch.randn_like(c)
             t = Xt[idx].to(device).float()
+            x_data["t_clean"] = t if cfg["ss_link_weight"] else None   # dr.40: before the departure and the splice
+            if Xm is not None:                       # mr.30: gaps are found in the data as reported, before a departure is added
+                fop = fill_operator(fill_flags((t[:, :n_prof] * ts_d[:n_prof] + tm_d[:n_prof]).view(len(t), len(PROFILE), n_h).cumsum(-1),
+                                               cfg["ft_anchor_zmin"] if anchor is not None else None))
+            if cfg["dequant_igra"]:                  # V4 B3-01 (no RNG draw at the default)
+                t = dequantise_levels(t, cfg["dequant_igra"], ts_d, n_prof, n_h, None if Xo is None else ~Xo[idx].to(device))
+            if cfg["obs_tokens"]:                    # V4 B3-01: own numpy stream per step, so a resumed run repeats it
+                rng_ = np.random.default_rng([cfg["seed"] + k, step])
+                if obs_store is not None:
+                    tok_ = obs_store.batch(obs_rows[tr_idx[idx.cpu().numpy()]], rng_, cfg["obs_drop"], device)
+                else:
+                    ll_ = [c[:, names.index(v)] * norm["cs"][names.index(v)].item() + norm["cm"][names.index(v)].item() if cs[names.index(v)] < 1e29 else torch.zeros_like(c[:, 0]) for v in ("lat", "lon")]
+                    tok_ = otk.self_tokens((t[:, :n_prof] * ts_d[:n_prof] + tm_d[:n_prof]).view(len(t), len(PROFILE), n_h).cumsum(-1), torch.tensor(HEIGHTS, dtype=torch.float32),
+                                           *ll_, rng_, cfg["obs_max_tok"], cfg["obs_drop"])
+            c_anc = c if anchor is None or not cfg["loc_head_l"] else model.loc_head.hide(c)   # B5-01: the frozen model never saw lat / lon
             if dep is not None:
                 kk = dep["key"][idx]
                 cnt = dep["cnt"][kk]
@@ -1588,6 +2244,15 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                     on = on & (torch.rand(len(idx), device=store_dev, generator=M["g"]) < cfg["depart_prob"])
                 if Xs is not None:                   # V3 s1.101b (no RNG draw, so the stream is unchanged)
                     on = on & ~Xs[idx]
+                if cfg["depart_pick"] > 1:           # dr.25 (no RNG draw when off)
+                    r = torch.rand((2, len(idx), cfg["depart_pick"]), device=store_dev, generator=M["g"])
+                    jj = (dep["start"][kk][:, None] + torch.minimum((r[0] * cnt[:, None]).long(), (cnt[:, None] - 1).clamp_min(0))).clamp_max(len(dep["bank"]) - 1).to(device)
+                    t0_ = t if dcond is None else t + cfg["depart_scale"] * depart_cond_shift(t, kk.to(device), dcond, tm_d, ts_d, len(HEIGHTS))
+                    miss = (low_ri_count(t0_[:, None] + cfg["depart_scale"] * dep["bank"][jj].float(), tm_d, ts_d, len(HEIGHTS)) - dep["nlow"][jj]).abs()
+                    j = jj.gather(1, (miss + 0.5 * r[1].to(device)).argmin(1, keepdim=True))[:, 0]
+                if cfg["depart_swap"]:               # dr.42 (no RNG draw when off)
+                    w = on.nonzero()[:, 0]
+                    j[w] = swap_donors(t[w.to(device)], j[w], kk[w] * cfg["depart_swap_classes"] + dep["size"][j[w]], dep, cfg["depart_swap"], cfg["depart_scale"], tm_d, ts_d, M["g"])
                 d = dep["bank"][j.clamp_max(len(dep["bank"]) - 1).to(device)]   # audit S6-001: an empty trailing cell has start == len(bank); its row is masked by `on` anyway
                 if "flow" in dep:                    # T47: wind columns x the row's flow factor
                     d = d.float() * (1.0 + (dep["flow"][idx].to(device).unsqueeze(1) - 1.0) * dep["wmask"])
@@ -1595,30 +2260,44 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                     d = d.float() * (1.0 - Xo[idx].to(device).float().unsqueeze(1) * op_mask)
                 if dcond is not None:                # dr.14: from the row's own ERA5 profile, before the random part is added
                     d = d.float() + depart_cond_shift(t, kk.to(device), dcond, tm_d, ts_d, len(HEIGHTS))
-                t = t + cfg["depart_scale"] * d * on.to(device).unsqueeze(1)
+                if cfg["depart_retie"]:              # dr.44 (no RNG draw)
+                    t = t + retie(t, cfg["depart_scale"] * d, on.to(device), tm_d, ts_d, cfg["depart_retie"]) * on.to(device).unsqueeze(1)
+                else:
+                    t = t + cfg["depart_scale"] * d * on.to(device).unsqueeze(1)
                 if cfg["depart_stab_n2"]:            # V3 s1.44: no statically unstable layers aloft from the random-day departure
                     t_ = stab_adjust(t, tm_d, ts_d, PROFILE.index("T"), len(HEIGHTS), cfg["depart_stab_n2"], cfg["depart_stab_zmin"])
                     t = torch.where(on.to(device).unsqueeze(1), t_, t) if cfg["depart_stab_on_only"] else t_   # dr.25
             top_b = None if Xf is None else Xf[idx].to(device)
+            if Xm is not None:
+                t = fill_apply(t, fop, tm_d, ts_d)
+                top_b = Xm[idx].to(device).long()
+                if anchor is not None:               # the anchored variables have a target of their own up there
+                    top_b[:, [PROFILE.index(v) for v in (cfg["ft_anchor_vars"] or PROFILE)]] = n_h - 1
             x_data["sgn"] = None if Xh is None else Xh[idx].to(device)   # dr.37
             x_data["y"] = phys_std(t) if cfg["cross_on_data"] and anchor is not None else None   # GX22c (t before the splice)
-            if anchor is not None and cfg["layer_weight"]:   # dr.23
+            if anchor is not None and (cfg["layer_weight"] or cfg["layer_cross_weight"] or cfg["tie_pair_weight"]):   # dr.23, mr.33
                 x_data["y_layer"] = phys_std(t)
             if anchor is not None and cfg["ft_anchor_pair"]:   # dr.24: data targets kept, the heights from the seam up leave the score
                 top_b = pair_top.expand(len(t), -1) if top_b is None else torch.minimum(top_b.long(), pair_top)
             elif anchor is not None and anc_gain is not None:   # dr.20
-                A_ = anchor(c[:, :n_anc], cfg["ft_anchor_gain_draws"]).float()
+                A_ = anchor(c_anc[:, :n_anc], cfg["ft_anchor_gain_draws"]).float()
                 j_ = torch.randint(A_.shape[1], (len(A_),), device=A_.device)
                 ts_ = anchor_splice_gain(t, A_, j_, anc_zone[idx].to(device), anc_hi, anc_tm, anc_ts, len(HEIGHTS), anc_gain)
                 t = ts_ if cfg["ft_anchor_frac"] >= 1 else torch.where(torch.rand(len(t), 1, device=t.device) < cfg["ft_anchor_frac"], ts_, t)
             elif anchor is not None:                 # SB11: one draw from a random init member per row
-                ta = anchor(c[:, :n_anc], len(anchor.models)).float()
+                ta = anchor(c_anc[:, :n_anc], len(anchor.models)).float()
                 ta = ta[torch.arange(len(ta), device=ta.device), torch.randint(ta.shape[1], (len(ta),), device=ta.device)]
                 ts_ = anchor_splice(t, ta.to(t.dtype), anc_hi, anc_tm, anc_ts, len(PROFILE), len(HEIGHTS), anc_vi, anc_w)
                 if anc_fade or anc_mix:              # SB11p / SB11r (no extra RNG draw unless ft_anchor_mix is set)
                     ts_ = anchor_fade(t, ts_, anc_tm, anc_ts, len(HEIGHTS), anc_fade + [(fi, (torch.rand(len(t), 1, device=t.device) < p).to(t.dtype)) for fi, p in anc_mix])
                 t = ts_ if cfg["ft_anchor_frac"] >= 1 else torch.where(torch.rand(len(t), 1, device=t.device) < cfg["ft_anchor_frac"], ts_, t)   # no extra RNG draw at the default
+            if Xm is not None and anchor is not None:
+                t = fill_apply(t, fop, tm_d, ts_d)   # again: a gap's upper end may be the first anchored height
             ob = obs_draw(t, norm["ts"][:N_PROF].to(t.device), cfg["obs_cond_p"], sigma_range=cfg["obs_sigma_range"], per_var=cfg["obs_sigma_per_var"], nominal_p=cfg["obs_sigma_nominal_p"]) if cfg["obs_cond"] else None
+            if sim_drop is not None:                 # V4 B6-01: the model alone; the anchor above saw the full conditions
+                c = sim_drop(c, step)
+            if cfg["obs_tokens"]:
+                c = c + model.obs_tok(tok_).to(c.dtype)
             if getattr(model, "own_loss", False):    # New_Plan 25 archs with their own training objective (flow matching, RML chain, EOF split)
                 loss = model.train_loss(c, t, dict(score=score, phys_std=phys_std, cfg=cfg, top=top_b, gpu=gpu))
             else:
@@ -1638,8 +2317,13 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                     akw["eps"] = torch.randn(len(c), cfg["m"], model.noise_dim, device=c.device)
                     if model.noise_t:
                         akw["chi"] = torch.distributions.Chi2(torch.tensor(float(model.noise_t["nu"]), device=c.device)).sample((len(c), cfg["m"], int(model.noise_t["dims"])))
+                if Xp is not None:                   # mr.31
+                    m_ = cfg["m_final"] if (cfg["m_final"] and step > cfg["steps"] - cfg["final_steps"]) else cfg["m"]
+                    akw["eps"] = site_eps(M["site"], Xp[idx].to(device), m_, model.noise_dim, int(model.noise_t["dims"]) if model.noise_t else 0, cfg["site_effect_sd"])
                 with torch.autocast("cuda" if gpu else "cpu", torch.bfloat16, enabled=gpu and cfg["amp"]):
                     s = model(c, cfg["m_final"] if (cfg["m_final"] and step > cfg["steps"] - cfg["final_steps"]) else cfg["m"], **({"obs": ob} if ob is not None else {}), **akw)
+                if Xm is not None:                   # mr.30: the members go through the same report as the data
+                    s = fill_apply(s.float(), fop, tm_d, ts_d)
                 if teacher is not None:
                     with torch.no_grad():
                         ts_ = teacher(c, cfg["distill_m"]).float()
@@ -1653,17 +2337,24 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                         so = low_to_target(so, t, fl)
                     loss = score(so, t, top_b, None if Xa is None else Xa[idx].to(device))
                 else:
-                    loss = score(s.float(), t, top_b, None if Xa is None else Xa[idx].to(device))
+                    sw = (lambda x: x) if Xg is None else (lambda x, k_=Xg[idx].to(device): ground_swap_apply(x, t, k_, gs_tm, gs_ts))   # mr.44
+                    mx = None if Xg is None else ground_swap_mixed(Xg[idx].to(device))
+                    ap = Xg[idx].to(device) == 2 if cfg["airport_low_boost"] else None
+                    loss = score(sw(s.float()), t, top_b, None if Xa is None else Xa[idx].to(device), mx, ap)
+                    if Xhb is not None:          # mr.44
+                        loss = loss + cfg["airport_hour_mean"] * hour_mean_term(*(x[..., ap_cols] * ts_d[ap_cols] + tm_d[ap_cols] for x in (s.float(), t)), Xhb[idx].to(device))
                     if M["aux"] is not None:     # GX17: the same score on each intermediate block's own head
-                        loss = loss + cfg["deep_sup_weight"] * sum(score(hd_(M["aux_h"][i_].float()), t, top_b, None if Xa is None else Xa[idx].to(device)) for i_, hd_ in enumerate(M["aux"])) / len(M["aux"])
+                        loss = loss + cfg["deep_sup_weight"] * sum(score(sw(hd_(M["aux_h"][i_].float())), t, top_b, None if Xa is None else Xa[idx].to(device), mx, ap) for i_, hd_ in enumerate(M["aux"])) / len(M["aux"])
                 if anchor is not None and cfg["ft_anchor_pair"]:   # dr.24
                     with torch.no_grad(), torch.autocast("cuda" if gpu else "cpu", torch.bfloat16, enabled=gpu and cfg["amp"]):
-                        b_ = anchor.models[k % len(anchor.models)](c[:, :n_anc], cfg["m"], **akw)
+                        b_ = anchor.models[k % len(anchor.models)]((c if not cfg["loc_head_l"] else model.loc_head.hide(c))[:, :n_anc], cfg["m"], **akw)
                     loss = loss + cfg["ft_anchor_pair"] * pair_anchor_loss(phys_std(s.float()) * pair_sc, phys_std(b_.float()) * pair_sc, anc_hi, len(HEIGHTS), pair_vi, anc_w)
                 if cfg["antithetic"]:
                     set_pair_mask(None)              # validation and everything else keep all pairs
             if getattr(model, "aux_loss", None) is not None:   # H3: the gate's load-balancing penalty (already weighted by the model)
                 loss = loss + model.aux_loss
+            if Xbl is not None:                      # V4 B5-01
+                loss = loss + cfg["b5_abl_data"] * abl_depth_loss(model.loc_head(c)[1], Xbl[idx].to(device))
             if pair_ab is not None:                  # V3 C5: own RNG draws only when on, so the default keeps its stream
                 pk = torch.randint(0, len(pair_ab[0]), (cfg["pair_batch"],), device=store_dev, generator=M["g"])
                 ia, ib, pdt = pair_ab[0][pk], pair_ab[1][pk], pair_ab[2][pk.to(device)]
@@ -1677,7 +2368,7 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                 Y_ = torch.cat([phys_std(ta_), phys_std(tb_)], -1)
                 loss = loss + cfg["pair_weight"] * energy_score(S_, Y_) / math.sqrt(Y_.shape[-1])
                 M["tau_opt"].zero_grad(set_to_none=True)
-            x_data["y_layer"] = None                 # dr.23
+            x_data["y_layer"] = x_data["t_clean"] = None   # dr.23, dr.40
             x_data["sgn"] = None                     # dr.37: the tie term is off outside training batches
             x_data["y"] = None                       # GX22c: validation and other calls score against their own targets
             M["opt"].zero_grad(set_to_none=True)
@@ -1691,11 +2382,22 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                 with torch.no_grad():
                     for (p_, sl_), q_ in zip(M["widen_amp"], pre_):
                         p_[:, sl_] += (cfg["init_widen_lr"] - 1.0) * (p_[:, sl_] - q_)   # step x k on the widened columns only
+            if cfg["decoupled_sobolev_lambda"]:      # V4 B5-01: after the optimiser step, with this step's learning rate
+                from tempest.geo.sh import sobolev_shrink_
+                for p_ in M["sh_w"]:
+                    sobolev_shrink_(p_, int(round(p_.shape[1] ** 0.5)) - 1, M["sh_g"]["lr"], cfg["decoupled_sobolev_lambda"], cfg["sobolev_s"])
             M["sched"].step()
             if M["ema"] is not None:  # weights averaged over the last ~1/(1-decay) steps; evaluated and saved instead of the raw ones
                 with torch.no_grad():
                     d = min(cfg["ema_decay"], (1 + step) / (10 + step)) if cfg["ema_warmup"] else cfg["ema_decay"]
                     torch._foreach_lerp_(list(M["ema"].parameters()), list(model.parameters()), 1 - d)
+                    if cfg["ema_lag_steps"] and step == cfg["steps"] - cfg["ema_lag_steps"]:
+                        M["ema_lag"] = [p.detach().clone() for p in M["ema"].parameters()]
+                    elif cfg["ema_lag_steps"] and step == cfg["steps"]:      # before the last evaluation, so that is what is checked and saved
+                        w_ = d ** cfg["ema_lag_steps"]
+                        for p_, q_ in zip(M["ema"].parameters(), M["ema_lag"]):
+                            p_.sub_(q_, alpha=w_).div_(1 - w_)
+                        log(f"ema_lag_steps {cfg['ema_lag_steps']}: took {w_:.3f} of the step {step - cfg['ema_lag_steps']} average out of the final one")
             if step % cfg["eval_every"] == 0 or step == cfg["steps"]:
                 if M["ema"] is not None:
                     model = M["ema"]
@@ -1705,14 +2407,24 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                 with torch.no_grad(), torch.random.fork_rng(devices=[torch.device(device)] if gpu else []):
                     torch.manual_seed(M["seed"] + 12345)
                     vb = 8192 if cfg["arch"] == "mlp" else 1024   # the token model holds 44 tokens per sample: smaller chunks
-                    v = float(sum(score(model(vc[i:i + vb], cfg["m"]), vt[i:i + vb], None if vf is None else vf[i:i + vb], None if va is None else va[i:i + vb])
+                    vs_ = (lambda x, i_: x) if vg is None else (lambda x, i_: ground_swap_apply(x, vt[i_:i_ + vb], vg[i_:i_ + vb], gs_tm, gs_ts))   # mr.44
+                    v = float(sum(score(vs_(model(vc[i:i + vb], cfg["m"]), i), vt[i:i + vb], None if vf is None else vf[i:i + vb], None if va is None else va[i:i + vb],
+                                        None if vg is None else ground_swap_mixed(vg[i:i + vb]), vg[i:i + vb] == 2 if cfg["airport_low_boost"] else None)
                                   * len(vc[i:i + vb])
                                   for i in range(0, len(vc), vb)) / len(vc))
                     d = diagnose(model, vc[:vb // 2 if vb < 8192 else 4096], vt[:vb // 2 if vb < 8192 else 4096])
+                    hm = None
+                    if vhb is not None:          # mr.44: printed only, after v and d, so both keep their draws
+                        r_ = (vhb >= 0).nonzero()[:vb, 0]
+                        hm = float(hour_mean_term(*(x[..., ap_cols] * ts_d[ap_cols] + tm_d[ap_cols] for x in (model(vc[r_], cfg["m"]).float(), vt[r_])), vhb[r_]))
                 tag = f"member {k + 1}  " if members > 1 else ""
                 log(f"{tag}step {step:6d}  train {loss.item():.4f}  val {v:.4f}  lr {M['sched'].get_last_lr()[0]:.2e}  "
                     f"grad {gnorm.item():.3f}  {time.time() - t0:.0f}s")
                 log(f"    val by var (standardised; ss = spread/skill, 1 ideal): {d}")
+                if hm is not None:
+                    log(f"    airport_hour_mean on {len(r_)} val rows (not in val): {hm:.5f} = {3 * max(hm, 0) ** .5:.2f} m/s rms per 3-hour bin")
+                if getattr(model, "chart", None) is not None and model.chart.lam_sd is not None:
+                    log(f"    chart: closure shift sd {float(model.chart.lam_sd):.3f} (target < 0.2)")
                 if M["logsig"] is not None:
                     log(f"    obs_op widths (m): " + ", ".join(f"{v} {float(torch.exp(x.detach())):.0f}" for v, x in zip(cfg["obs_op_vars"], M["logsig"])))
                 M["history"].append((step, loss.item(), v))
@@ -1799,6 +2511,45 @@ def load_config(path):
     return base
 
 
+_f = dict(type=float)
+V4_FLAGS = (                                # (flag, config key, argparse keywords); "s25.x" = the arch's own table. Absent flag = the config's value
+    ("--loss-b101", "b101_weight", dict(nargs="?", type=float, const=1.0, help="V4 B1-01: weight of the joint loss (1 without a value)")),
+    ("--w-alpha0", "w_alpha0", _f), ("--w-tf", "w_tf", _f), ("--w-gvs", "w_gvs", _f), ("--w-csig", "w_csig", _f), ("--gvs-k", "gvs_k", dict(type=int)),
+    ("--data-weight", "data_weight", _f), ("--chart-loss-weight", "chart_loss_weight", _f), ("--ashl-clamp", "ashl_clamp", _f),
+    ("--at-sm-crps-gw", "at_sm_crps_gw", _f), ("--film-sa07", "film_sa07", dict(action="store_const", const=True)),
+    ("--shear-n2-detach", "ri_shear", dict(action="store_const", const=True, help="V4 B6-01: Ri-aware wind steps with a detached N^2")),
+    ("--simformer-dropout", "simformer_dropout", _f), ("--arch", "arch", dict(choices=("mlp", "cno_unet_1d_haart"))),
+    ("--base-ch", "s25.base_ch", dict(type=int)), ("--noise-nu", "s25.nu", _f), ("--noise-max-mult", "s25.max_mult", _f),
+    ("--erdm-rho", "s25.rho", _f), ("--erdm-sigma-max", "s25.sigma_max", _f), ("--sampler", "s25.sampler", dict(choices=("heun",))),
+    ("--sampler-steps", "s25.sampler_steps", dict(type=int)), ("--cfg", "s25.cfg", dict(type=float, help="V4 B2-01: guidance; anything but 1.0 is refused")),
+    ("--loc-head-l", "loc_head_l", dict(type=int, help="V4 B5-01: degree of the local head (24-40)")),
+    ("--roughness", "roughness", dict(choices=("era5_fsr", "cgls_lc100"))), ("--satclip", "satclip", dict(choices=("none", "l10"))),
+    ("--raw-mode", "raw_mode", dict(choices=("raw0", "raw1"))), ("--decoupled-sobolev-lambda", "decoupled_sobolev_lambda", _f), ("--b5-abl-data", "b5_abl_data", _f),
+    ("--obs-tokens", "obs_tokens", dict(help="V4 B3-01: observation token store")), ("--dequant-igra", "dequant_igra", dict(nargs="?", type=float, const=0.05)),
+    ("--allow-missing-assets", "allow_missing_assets", dict(action="store_const", const=True, help="smoke checks only")),
+)
+
+
+def apply_v4_flags(cfg, a):
+    s25 = {}
+    for flag, key, _ in V4_FLAGS:
+        v = getattr(a, flag[2:].replace("-", "_"))
+        if v is not None:
+            (s25 if key.startswith("s25.") else cfg)[key.removeprefix("s25.")] = v
+    if s25:
+        if cfg.get("arch") != "cno_unet_1d_haart":
+            raise ValueError(f"{sorted(s25)} act only with --arch cno_unet_1d_haart")
+        cfg["s25"] = {**(cfg.get("s25") or {}), **s25}
+    return cfg
+
+
+def apply_no_splice(cfg, data):
+    """B3-01 --no-splice: no anchor above the seam, and no dataset whose sonde T stops at 1 km."""
+    if "T1k" in os.path.basename(data):
+        raise SystemExit(f"--no-splice: {os.path.basename(data)} keeps ERA5 T above 1 km; use the dataset without that cap")
+    cfg.update(ft_anchor_zmin=0.0, ft_anchor_taper=0.0, ft_anchor_gain="", ft_anchor_pair=0.0, ft_anchor_fade={}, ft_anchor_mix={}, no_splice=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True)
@@ -1823,14 +2574,26 @@ def main():
     ap.add_argument("--max-rows", type=int, help="V3 s1.63 smoke: keep only the first N rows that pass the other filters; default all")
     ap.add_argument("--steps", type=int, help="V3 s1.63 smoke: override the config's steps")
     ap.add_argument("--eval-every", type=int, help="V3 s1.63 smoke: override the config's eval_every")
+    ap.add_argument("--seed", type=int, help="override the config's seed")
+    for flag, _, kw in V4_FLAGS:
+        ap.add_argument(flag, **kw)
+    ap.add_argument("--no-splice", action="store_true", help="V4 B3-01: no anchor splice or taper; refuses a dataset with the 1 km sonde-T cap")
+    ap.add_argument("--lso", action="store_true", help="V4 B5-01: hold out 10 %% of the stations, each >= 50 km from every kept one (holdout.regional_block_50km); "
+                    "their ids go to <out>.lso_points.txt")
     ap.add_argument("--no-amp", action="store_true", help="V3 s1.63: no bf16 autocast on GPU (fp32 throughout); default bf16 on GPU")
     a = ap.parse_args()
     cfg = load_config(a.config)
-    for k, v in (("steps", a.steps), ("eval_every", a.eval_every)):
+    for k, v in (("steps", a.steps), ("eval_every", a.eval_every), ("seed", a.seed)):
         if v is not None:
             cfg[k] = v
+    apply_v4_flags(cfg, a)
     if a.no_amp:
         cfg["amp"] = False
+    if a.no_splice or cfg.get("no_splice"):
+        apply_no_splice(cfg, a.data)
+    a.lso = a.lso or bool(cfg.get("lso"))
+    if a.lso:
+        cfg["lso"] = True
     from tempest import runinfo     # V3 0wi: run record (git, argv, input fingerprints, config) in the log, <out>.run.jsonl and data/kit/runs.jsonl
     with runinfo.record("train", a.out, inputs=(a.data, a.config, cfg.get("init")), config=dict(cfg), seed=cfg.get("seed"),
                         max_year=a.max_year, min_year=a.min_year):
@@ -1849,6 +2612,20 @@ def _main(a, cfg):
         assert hit.any(), f"--exclude-points {a.exclude_points}: no rows at those points (wrong file or store?)"
         m &= ~hit
         print(f"excluding {len(pts)} points ({hit.sum()} rows) -> {m.sum()} of {len(m)} rows", flush=True)
+    if cfg.get("raw_mode") == "raw1" and not cfg.get("allow_missing_assets"):
+        last = int(d["clim_last"]) if "clim_last" in d else None
+        if last is None or last > int(np.asarray(d["year"])[m].max()):
+            raise SystemExit(f"raw1: the climatology inputs of {os.path.basename(a.data)} come from a table with last year {last or 'unknown'}, later than the "
+                             "training rows; rewrite them with scripts/global/refit_clim_columns.py")
+    if a.lso:
+        from tempest.geo.holdout import regional_block_50km
+        n, rp = [str(x) for x in d["cond_names"]], np.asarray(d["row_point"])
+        pts, first = np.unique(rp, return_index=True)
+        la, lo = (np.asarray(d["cond"][first, n.index(k)], float) for k in ("lat", "lon"))
+        held = pts[regional_block_50km(la, lo)]
+        np.savetxt(a.out + ".lso_points.txt", held, fmt="%d")
+        m &= ~np.isin(rp, held)
+        print(f"--lso: {len(held)} of {len(pts)} stations held out -> {m.sum()} of {len(m)} rows", flush=True)
     if a.point_stride > 1 or a.hour_cycle > 1:
         n = [str(x) for x in d["cond_names"]]
         c = lambda k: np.asarray(d["cond"][:, n.index(k)], dtype=np.float64)
@@ -1872,13 +2649,15 @@ def _main(a, cfg):
         meta["ple_edges"] = str(np.asarray(d["ple_edges"]))
     t0 = time.time()
     train(cond, target, np.asarray(year), cfg, out=a.out, meta=meta, members=int(cfg.pop("members", 1)),
-          fill_top_idx=d["fill_top_idx"][keep] if cfg.get("fill_mask") and "fill_top_idx" in d else None,
+          fill_top_idx=d["fill_top_idx"][keep] if (cfg.get("fill_mask") or cfg.get("op_mask")) and "fill_top_idx" in d else None,
           groups=np.asarray(d["row_group"][keep]) if cfg.get("balance_groups") else None,
           obs_era5=np.asarray(d["obs_era5"][keep]) if cfg.get("obs_op") and "obs_era5" in d else None,
           val_only=np.isin(np.asarray(d["row_point"][keep]), np.loadtxt(a.val_points, dtype=np.int64, ndmin=1)) if a.val_points else None,
-          resume=a.resume, ckpt_every=a.ckpt_every,
+          row_point=np.asarray(d["row_point"][keep]) if cfg.get("site_effect") else None,
+          resume=a.resume, ckpt_every=a.ckpt_every, store_rows=np.arange(len(d["year"]))[keep] if cfg.get("obs_tokens") else None,
           row_weight=row_weight_rows(cfg["row_weight_file"], len(d["year"]), keep) if cfg.get("row_weight_file") else None,
           depart_skip=np.asarray(d[cfg["depart_skip_array"]][keep], bool) if cfg.get("depart_skip_array") else None,
+          ground_swap=np.asarray(d[cfg["ground_swap_array"]][keep], np.int8) if cfg.get("ground_swap_array") else None,
           **(dict(zip(("pairs", "pair_dt"), kept_pairs(d, m))) if cfg.get("pair_weight") else {}))
     print(f"trained in {(time.time() - t0) / 60:.1f} min", flush=True)
 

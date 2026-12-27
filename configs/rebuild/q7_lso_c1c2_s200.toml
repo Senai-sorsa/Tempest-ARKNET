@@ -1,0 +1,10 @@
+# V3 mr.32 q7_lso_c1c2_s200 (2026-12-24, sprint plan 2.12.10): mr16_s200 with init, depart_bank, op_mask, site_effect, depart_station_demean
+# Bank cleaned by true site (v3_site_banks.py, 2026-12-24): the demean key alone takes a latitude for a station.
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 200
+init = "models/rebuild/mr16_lso_base.pt"
+depart_bank = "data/train/depart_bank_le2018_ftop_lso_site.npz"
+op_mask = true
+site_effect = 16
+depart_station_demean = ["u", "v", "T"]

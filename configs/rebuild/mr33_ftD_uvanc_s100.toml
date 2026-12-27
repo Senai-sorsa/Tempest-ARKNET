@@ -1,0 +1,6 @@
+# V3 mr.33 mr33_ftD_uvanc_s100 (2026-12-25, sprint plan row s1.145): dr40_ownTraw_s100 (the balloon's own T) with T out of the splice above 11 km, on the start net mr33_siteT10_lw3.
+# The balloon's T is in heights above the grid orography (iss.45, scripts/global/frame_departure.py).
+# Train on rebuild_balloon_ft_Tgrid_ee_tfs_tfd25_ple16_ix_tle2018.npz with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/dr40_ownTraw_s100.toml"
+init = "models/rebuild/mr33_siteT10_lw3.pt"
+ft_anchor_vars = ["u", "v"]

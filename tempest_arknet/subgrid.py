@@ -144,6 +144,63 @@ def cond_mult(u, v, T, lat, month, rng, params=PARAMS_RAW, peak=False):
     return np.nan_to_num(m, nan=1.0)
 
 
+class _Zeros:
+    """stands in for a random stream: cond_mult without its random part"""
+    standard_normal = staticmethod(np.zeros)
+
+
+MEMBER_STREAM = 1249   # mr.49
+T_MEMBER_STREAM = 1109   # mr.49, T'
+MR49_LAW = dict(gain=(1.0291889834997017, 1.0059487902243207, .9230361054732978), patch=(.82265625, .78046875, 1.0),
+                spread=(0.0, 0.0, .10390625000000003))   # fit on raw sondes to 2018 (v3_mr49_subgrid.py fit), PASS 0x4f on 2019
+
+
+class _Streams:
+    """One generator per member behind the numpy calls that draw() makes: row i only ever reads stream i."""
+    def __init__(self, seed, stream, members):
+        self.r = [np.random.default_rng([int(seed), stream, int(m)]) for m in members]
+
+    def standard_normal(self, size):
+        x = np.empty(size)
+        for i, r in enumerate(self.r):
+            r.standard_normal(out=x[i])
+        return x
+
+    def uniform(self, lo, hi, size):
+        return np.concatenate([r.uniform(lo, hi, (1,) + tuple(size[1:])) for r in self.r])
+
+
+def member_parts(u, v, T, lat, month, seed, members=None):
+    """mr.49: the random parts of each member's own fixed stream [seed, MEMBER_STREAM, member] and its state part.
+    -> dict(d (n, 2, len(FINE)) unit u, v detail, base (n, len(H) - 1) state amplitude, xi (n, len(H) - 1) patches, g (n,))"""
+    n = len(u); members = np.arange(n) if members is None else np.asarray(members); one = np.ones((n, len(H) - 1))
+    sl = _sl(); base = cond_mult(u, v, T, lat, month, _Zeros, peak=True) * np.exp(sl ** 2)
+    r = np.asarray(PEAK_R)[BAND_OF_SEG]; rng = _Streams(seed, MEMBER_STREAM, members)
+    g = rng.standard_normal((n, 1))[:, 0]; xi = rng.standard_normal((n, len(H) - 1)); d = np.stack([draw(n, rng, PARAMS_RAW, one) for _ in range(2)], 1)
+    for k in range(1, xi.shape[1]):
+        xi[:, k] = r[k] * xi[:, k - 1] + np.sqrt(1 - r[k] ** 2) * xi[:, k]
+    return dict(d=d, base=base, xi=xi, g=g)
+
+
+def _sl():
+    """random patch size per segment, as cond_mult(peak=True)"""
+    return np.sqrt(np.maximum(np.asarray(PEAK_S)[BAND_OF_SEG] ** 2 - np.asarray(FR4_VAR)[BAND_OF_SEG], 0.0))
+
+
+def member_amp(parts, gain, patch, spread):
+    """(n, len(H) - 1) amplitude from member_parts; gain, patch, spread per band: overall size, share of the patchiness kept,
+    and the size of one fixed roughness factor per member. Mean square 1 before the gain."""
+    a, q, t = (np.asarray(x, float)[BAND_OF_SEG] for x in (gain, patch, spread)); s = q * _sl(); g = parts["g"][:, None]
+    return a * parts["base"] * np.exp(s * parts["xi"] - s ** 2 + t * g - t ** 2)
+
+
+def member_detail(u, v, T, lat, month, seed, law, members=None):
+    """mr.49 opt-in: sub-grid u, v (n, 2, len(FINE)) in m/s, zero at every model height, where member m reads only its own stream and
+    its own profile, so it is the same for every number of members. law: dict(gain, patch, spread), three bands each. Not used unless called."""
+    p = member_parts(u, v, T, lat, month, seed, members)
+    return p["d"] * member_amp(p, law["gain"], law["patch"], law["spread"])[:, None, SEG]
+
+
 def _nz(x):
     return x - _node_interp(x)
 
@@ -155,26 +212,113 @@ def _hilbert(x):
     return np.fft.irfft(F, n=x.shape[-1], axis=-1)
 
 
+def _sheet(u, v, Tl, d2, d3, phi, rng):
+    """per band below T_TOP: (band, its fine levels, shear sheet, incoherent part), both before scaling to a set size"""
+    n = len(u)
+    sc = Tl * np.sqrt(np.maximum(G0 / Tl * (np.gradient(Tl, FINE, axis=-1) + GAMMA_D), 1e-5)) / G0   # T N / g
+    s2 = np.gradient(u, FINE, axis=-1) ** 2 + np.gradient(v, FINE, axis=-1) ** 2
+    sh = _nz(np.cumsum(_nz(s2), -1) * 10.0 * Tl / G0)
+    for b in range(2):
+        sel = BAND_OF_FINE == b
+        if T_BETA[b] is not None:
+            p = PARAMS_RAW[b]; d2[:, sel] = _nz(_spectral(T_BETA[b], n, rng, p[1], p[2]))[:, sel]; inc = sc * d2
+        else:
+            inc = sc * _nz(_hilbert(d2 * np.cos(phi[:, b])[:, None] + d3 * np.sin(phi[:, b])[:, None]))
+        yield b, sel, sh, inc
+
+
 def tprime(u, v, Tl, rng):
     """Opt-in shear-sheet T' (n, len(FINE)) in K below T_TOP, zero at every model height and above. u, v = full fine-grid wind
     (straight-line + raw sub-grid), Tl = straight-line T on FINE. Port of data/kit/rebuild/fr10_tsub.py tprime (sheet arm)."""
     n = len(u); d2 = draw(n, rng, PARAMS_RAW); d3 = draw(n, rng, PARAMS_RAW); phi = rng.uniform(0, np.pi, (n, 3))
-    sc = Tl * np.sqrt(np.maximum(G0 / Tl * (np.gradient(Tl, FINE, axis=-1) + GAMMA_D), 1e-5)) / G0   # T N / g
-    s2 = np.gradient(u, FINE, axis=-1) ** 2 + np.gradient(v, FINE, axis=-1) ** 2
-    sh = _nz(np.cumsum(_nz(s2), -1) * 10.0 * Tl / G0)
     def unit(x, sel):   # audit S1-02: an all-zero part (calm synthetic wind) stays zero instead of 0/0
         rms = np.sqrt(np.mean(x[:, sel] ** 2))
         return x / rms if rms > 1e-12 else np.zeros_like(x)
     out = np.zeros_like(u)
-    for b in range(2):
-        sel = BAND_OF_FINE == b
-        if T_BETA[b] is not None:
-            p = PARAMS_RAW[b]; d2[:, sel] = _nz(_spectral(T_BETA[b], n, rng, p[1], p[2]))[:, sel]; inc = unit(sc * d2, sel)
-        else:
-            inc = unit(sc * _nz(_hilbert(d2 * np.cos(phi[:, b])[:, None] + d3 * np.sin(phi[:, b])[:, None])), sel)
-        out[:, sel] = (T_A[b] * (T_W[b] * unit(sh, sel) + np.sqrt(1 - T_W[b] ** 2) * inc))[:, sel]
+    for b, sel, sh, inc in _sheet(u, v, Tl, d2, d3, phi, rng):
+        out[:, sel] = (T_A[b] * (T_W[b] * unit(sh, sel) + np.sqrt(1 - T_W[b] ** 2) * unit(inc, sel)))[:, sel]
     out[:, FINE >= T_TOP] = 0.0
     return out
+
+
+T_REF = ((0.5497, 0.1740), (0.5014, 5.3678))   # rms (sheet, incoherent) at 0-2 and 2-10 km: v3_mr49_tprime.py fit, 600 sondes 2017-18, 32 seeds, mr.49 wind
+
+
+def member_sheet(u, v, Tl, seed, members=None):
+    """mr.49: _sheet() where member m reads only its own fixed stream [seed, T_MEMBER_STREAM, m]"""
+    n = len(u); rng = _Streams(seed, T_MEMBER_STREAM, np.arange(n) if members is None else members)
+    d2 = draw(n, rng, PARAMS_RAW); d3 = draw(n, rng, PARAMS_RAW); phi = rng.uniform(0, np.pi, (n, 3))
+    return _sheet(u, v, Tl, d2, d3, phi, rng)
+
+
+def member_tprime(u, v, Tl, seed, members=None, ref=None):
+    """mr.49 opt-in: tprime() with a fixed scale (T_REF) in place of the rms over the drawn members, so a member does not change with their
+    number and keeps its own size. u, v must be the 10 m wind on FINE: read back from coarser output the sheet part shrinks (.8 at 50 m, .5 at 250 m)."""
+    ref = T_REF if ref is None else ref; out = np.zeros_like(u)
+    for b, sel, sh, inc in member_sheet(u, v, Tl, seed, members):
+        out[:, sel] = (T_A[b] * (T_W[b] * sh / ref[b][0] + np.sqrt(1 - T_W[b] ** 2) * inc / ref[b][1]))[:, sel]
+    out[:, FINE >= T_TOP] = 0.0
+    return out
+
+
+T_LAW = "sheet"          # mr.49: law of the per-member T'. "theta" = member_theta (opt-in, not released: missed its rule on the fit stations, 0xab)
+T_THETA_STREAM = 1151
+T_THETA = dict(s=(1.1, .8), L=(70.0, 40.0), beta=(.15, .15), e=(.007, .007), tau=(.6, .3))   # 0-2 and 2-10 km
+
+
+def _ar(z, L):
+    """unit AR(1) along the 10 m levels from white z (n, K); L (K,) = length in m at each level"""
+    r = np.exp(-10.0 / L); q = np.sqrt(1 - r ** 2); x = np.empty_like(z); x[:, 0] = z[:, 0]
+    for i in range(1, z.shape[1]):
+        x[:, i] = r[i] * x[:, i - 1] + q[i] * z[:, i]
+    return x
+
+
+def _layer_mean(x):
+    """mean over the 10 m steps of each model layer, spread back to the steps"""
+    g = SEG[:x.shape[1]]; at = NODE[:g[-1] + 1]
+    return (np.add.reduceat(x, at, axis=1) / np.bincount(g))[:, g]
+
+
+def theta_parts(u, v, Tl, seed, members=None):
+    """what member_theta() needs before its constants: bg (K/m to the dry adiabat, per layer), l (log shear^2 minus its layer mean), white draws z1, z2, h"""
+    K = int((FINE < T_TOP).sum()); ns = int(SEG[K - 1]) + 1; n = len(u)
+    bg = np.maximum(np.diff(Tl[:, NODE[:ns + 1]], axis=1) / np.diff(H)[:ns] + GAMMA_D, 0.0)
+    s2 = np.gradient(u, FINE, axis=1) ** 2 + np.gradient(v, FINE, axis=1) ** 2
+    p = np.pad(s2[:, :K + 2], ((0, 0), (2, 0)), mode="edge"); l = np.log(sum(p[:, i:i + K] for i in range(5)) / 5.0 + 1e-6)
+    rng = _Streams(seed, T_THETA_STREAM, np.arange(n) if members is None else members)
+    return dict(bg=bg, l=l - _layer_mean(l), z1=rng.standard_normal((n, K)), z2=rng.standard_normal((n, K)), h=rng.standard_normal((n, ns)))
+
+
+def theta_draw(p, law):
+    """T' (n, K) in K from theta_parts(): the potential temperature step of a 10 m level is the layer's own step times a positive weight of mean 1
+    (thin stable sheets between mixed layers), so this part cannot pass the dry adiabat; e is a small free part. Zero at every model height."""
+    K = p["l"].shape[1]; g = SEG[:K]; s, L, beta, e, tau = (np.asarray(law[k], float)[BAND_OF_FINE[:K]] for k in ("s", "L", "beta", "e", "tau"))
+    w = np.exp(s * np.exp(tau * p["h"][:, g]) * _ar(p["z1"], L) + beta * p["l"]); w /= _layer_mean(w)
+    a = e * _ar(p["z2"], np.full(K, 30.0)); step = p["bg"][:, g] * (w - 1.0) * 10.0 + a - _layer_mean(a)
+    return np.cumsum(step, 1) - step
+
+
+def member_theta(u, v, Tl, seed, members=None, law=None):
+    """mr.49 opt-in (iss.55), in place of member_tprime(): T' sized by each layer's own distance to the dry adiabat. Dry air only: cloud layers not tested."""
+    out = np.zeros_like(u); t = theta_draw(theta_parts(u, v, Tl, seed, members), T_THETA if law is None else law); out[:, :t.shape[1]] = t
+    return out
+
+
+def line(x):
+    """straight lines between the model heights: (n, len(H)) -> (n, len(FINE))"""
+    t = (FINE - H[SEG]) / (H[SEG + 1] - H[SEG]); x = np.asarray(x, float)
+    return x[:, SEG] * (1 - t) + x[:, SEG + 1] * t
+
+
+def add_members(cols, zq, state, seed, temp=False, hydrostatic=None, t_law=None):
+    """mr.49 opt-in, in place of add(..., "raw", state) and add_t(): sub-grid u, v (and T' with temp=True) where member m is the same
+    for every number of members and every output step. state as in add(). t_law: "sheet" or "theta" (None = T_LAW)."""
+    q = [np.asarray(state[k], float) for k in ("u", "v", "T")]; d = member_detail(*q, state["lat"], state["month"], seed, MR49_LAW)
+    zc = np.clip(zq, FINE[0], FINE[-1]); inside = (zq >= FINE[0]) & (zq <= FINE[-1]); out = dict(cols)
+    for k, c in enumerate(("u", "v")):
+        out[c] = cols[c] + np.where(inside, np.stack([np.interp(zc, FINE, r) for r in d[:, k]]), 0.0)
+    return _put_t(out, zq, {"sheet": member_tprime, "theta": member_theta}[T_LAW if t_law is None else t_law](line(q[0]) + d[:, 0], line(q[1]) + d[:, 1], line(q[2]), seed), hydrostatic) if temp else out
 
 
 T_HYDROSTATIC = True   # blueprint P0-2 (V3 0s4): after T' re-integrate p upward (rocketry._reintegrate_p, as spread_scale 0s0);
@@ -186,10 +330,15 @@ def add_t(cols, zq, seed, hydrostatic=None):
     p is re-integrated hydrostatically and rho = p / (Rd Tv) (hydrostatic=None -> T_HYDROSTATIC, 0s4); otherwise / with
     hydrostatic=False rho is rescaled at fixed p (ideal gas). sos ~ sqrt(T). cols needs "u", "v", "temp" (K) on zq (m above ground).
     shortcut: the straight-line base is re-sampled from zq, so zq coarser than the model heights loses node detail; use step_m <= 50."""
-    rng = np.random.default_rng([int(seed), 109]); inside = (zq >= FINE[0]) & (zq < T_TOP)
+    rng = np.random.default_rng([int(seed), 109])
     f = lambda x: np.stack([np.interp(FINE, zq, r) for r in x])
     u, v, Tl = f(cols["u"]), f(cols["v"]), _node_interp(f(cols["temp"]))
-    tp = tprime(u, v, Tl, rng)
+    return _put_t(cols, zq, tprime(u, v, Tl, rng), hydrostatic)
+
+
+def _put_t(cols, zq, tp, hydrostatic=None):
+    """cols with T' (on FINE) added to temp, and p, rho, sos made to match"""
+    inside = (zq >= FINE[0]) & (zq < T_TOP)
     d = np.where(inside, np.stack([np.interp(np.clip(zq, FINE[0], FINE[-1]), FINE, r) for r in tp]), 0.0)
     out = dict(cols); T1 = cols["temp"] + d
     out["temp"] = T1

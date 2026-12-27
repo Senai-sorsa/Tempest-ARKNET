@@ -15,7 +15,7 @@ have_idx = pytest.mark.skipif(not Path("data/raw/indices").exists(), reason="ind
 
 
 def test_default_off():
-    assert api.MONTH_SLIDE is False
+    assert api.MONTH_SLIDE is False and api.MONTH_SLIDE_T is False
 
 
 def test_weights_match_reference_and_keep_means():
@@ -65,6 +65,24 @@ def test_qbo_slide_line_and_mid_month():
     t = last + pd.Timedelta(days=last.days_in_month - 0.01)             # observed month to its first forecast draw
     q2, s2 = ms.qbo(tab, t, 4, 9)
     assert s2.startswith("observed-to-ridge-forecast-1mo") and np.isfinite(q2).all() and q2.shape == (4, 2)
+
+
+@have_idx
+def test_qbo_slide_keeps_forecast_spread():
+    """Between two forecast months the spread must not collapse (a repeated seed in index_forecast.draw left 46 % of the qbo30 variance here)."""
+    from tempest.ingest import index_forecast as fc
+    full = api._qbo_table()
+    for origin, h in (("2023-12-01", 2), ("2021-12-01", 2), ("2020-06-01", 1)):
+        tab = full.loc[:origin]
+        a, b = (tab.index[-1] + pd.DateOffset(months=k) for k in (h, h + 1))
+        ma, mb = (m + pd.Timedelta(days=m.days_in_month / 2.0) for m in (a, b))
+        va, half, vb = (ms.qbo(tab, t, 4000, 5)[0].var(0) for t in (ma, ma + (mb - ma) / 2, mb))
+        assert (half > .85 * (va + vb) / 2).all(), (origin, half / ((va + vb) / 2))
+        z = np.random.default_rng(1).standard_normal((40000, 4))          # same distribution as the served draw
+        p, q = fc.draw_z(tab, tab.index[-1], h, z), fc.draw(tab, tab.index[-1], h, 40000, np.random.default_rng(2))
+        sd = q.std(0)
+        assert (np.abs(p.mean(0) - q.mean(0)) < .04 * sd).all() and np.allclose(p.std(0) / sd, 1, atol=.03)
+        assert np.allclose(np.corrcoef(p.T), np.corrcoef(q.T), atol=.03)
 
 
 @have_idx
@@ -137,3 +155,74 @@ def test_f1a_clim_slide():
     a0 = uf.draws_TUV(B, X, month=2, doy=89.98, with_mean=True, clim_w=None, **{k: v for k, v in kw.items() if k != "hour"}, hour=23.5)
     for x, y in zip(a, a0):
         assert np.array_equal(x, y)
+
+
+# iss.37 / 0xac: the wider flag (day by share of the month, TIDI, tropical wind table, MLS T table)
+have_eq = pytest.mark.skipif(not (Path(api.UPPER_WIND_EQ_BUNDLE) / "upper_wind_eq.npz").exists(), reason="tropical wind bundle not present")
+have_T = pytest.mark.skipif(not (Path(api.UPPER_T_BUNDLE) / "upper_T.npz").exists(), reason="upper T bundle not present")
+
+
+def _steps(monkeypatch, f, times, flag="MONTH_SLIDE"):
+    """Largest step over the given moments, one minute before to one minute after; flag off, then on."""
+    out = []
+    for on in (False, True):
+        monkeypatch.setattr(api, flag, on)
+        d = [np.abs(np.asarray(f(t + pd.Timedelta(minutes=1))) - np.asarray(f(t - pd.Timedelta(minutes=1)))) for t in times]
+        assert np.isfinite(d).all()
+        out.append(float(np.max(d)))
+    monkeypatch.setattr(api, flag, False)
+    return out
+
+
+MONTHS = [pd.Timestamp(year=y, month=k, day=1, tz="UTC") for y in (2020, 2021) for k in range(1, 13)]
+
+
+def test_day_of_year_has_no_jump():
+    for y in (2019, 2020, 2021):
+        for k in range(1, 13):
+            assert ms.doy_of(pd.Timestamp(year=y, month=k, day=1)) == ms.START[k - 1]
+        end, new = ms.doy_of(pd.Timestamp(f"{y}-12-31 23:59:59")), ms.doy_of(pd.Timestamp(f"{y + 1}-01-01"))
+        assert 0 < 365.25 - end + new < 1e-4
+        w = ms.weights(np.array([end, new]), True)
+        assert np.abs(w[1] - w[0]).max() < 1e-4
+    assert [ms.noon_share(h) for h in (0, 12)] == [0.0, 1.0] and abs(ms.noon_share(6) - .5) < 1e-12 and abs(ms.noon_share(24)) < 1e-12
+
+
+@have_wind
+def test_wind_with_tidi_slides_and_has_no_hole(monkeypatch):
+    z = np.arange(36e3, 91e3, 1e3)
+    for lat in (-65.0, -20.0, 40.0, 70.0):
+        site = api.LaunchSite("t", lat, 10.0, 0.0)
+        old, new = _steps(monkeypatch, lambda t: api._upper_wind_clim(site, t)[0](z), MONTHS)
+        assert new < .02 * old
+        monkeypatch.setattr(api, "MONTH_SLIDE", True)
+        for t in pd.date_range("2020-01-05", "2020-12-28", freq="11D", tz="UTC"):
+            assert np.isfinite(np.asarray(api._upper_wind_clim(site, t)[0](z))).all()
+
+
+@have_eq
+def test_tropical_wind_slides_in_month_and_day(monkeypatch):
+    site = api.LaunchSite("t", 5.0, 20.0, 0.0)
+
+    def f(t):
+        return api._upper_wind_eq(site, t)[1:3]
+    old, new = _steps(monkeypatch, f, MONTHS)
+    assert new < .02 * old
+    old, new = _steps(monkeypatch, f, [pd.Timestamp(f"2021-{k:02d}-16 {h:02d}:00", tz="UTC") for k in (1, 7) for h in (6, 18)])
+    assert new < .02 * old
+
+
+@have_T
+def test_upper_T_slides(monkeypatch):
+    z = np.arange(34e3, 91e3, 1e3)
+    for lat in (-70.0, 0.0, 60.0):
+        site = api.LaunchSite("t", lat, 10.0, 0.0)
+        old, new = _steps(monkeypatch, lambda t: api._upper_T_clim(site, t)(z), MONTHS, "MONTH_SLIDE_T")
+        assert new < .02 * old
+
+
+@have_T
+def test_upper_T_off_is_the_calendar_month():
+    b = np.load(Path(api.UPPER_T_BUNDLE) / "upper_T.npz")
+    site, t = api.LaunchSite("t", float(b["lat_c"][5]), 10.0, 0.0), pd.Timestamp("2021-07-20 12:00", tz="UTC")
+    assert np.array_equal(api._upper_T_clim(site, t)(b["z_m"]), b["T"][6, 5].astype(float))

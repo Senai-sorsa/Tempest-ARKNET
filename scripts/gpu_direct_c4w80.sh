@@ -4,7 +4,7 @@
 # shipped stack (spread calibration 2021-23, shear map, shuffle c8, lapse map), then scores DAY seed 0 (--mc) against the shipped stack + lapse map (models/g80lm_lmap_s0, L21b) on the same
 # rows. If it passes it is the candidate tool model for Group E (export_final.sh with --model models/generator_80_c4w). Chained after gpu_direct_l21_stack.sh by its "[L21S] done" line
 # (no queue pattern, B27). Waits for >= 8 GB free RAM before each GPU step. Log: data/l3.log [C4W80]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/pilot80_dpd.npz M=models/generator_80_c4w

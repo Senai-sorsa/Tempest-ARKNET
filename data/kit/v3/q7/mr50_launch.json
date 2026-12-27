@@ -1,0 +1,360 @@
+{
+ "row": "mr.50",
+ "verdict": "FAIL",
+ "would_be": "FAIL",
+ "why": [
+  "6 h balloon only: largest wind change 0-5 km +7.7 % [+3.5, +12.0]",
+  "24 h balloon only: u -0.5 % [-1.4, +0.4]",
+  "24 h balloon only: v -0.8 % [-2.1, +0.5]",
+  "6 h lowest 3 km, sl03v3_scale: u +8.5 % [+6.0, +11.2]",
+  "6 h lowest 3 km, sl03v3_scale: v +6.1 % [+3.3, +9.0]",
+  "6 h lowest 3 km, sl03v3_scale: T +10.6 % [+7.9, +13.5]",
+  "6 h lowest 3 km, sl03v3_scale: largest wind change 0-5 km +18.0 % [+9.6, +26.7]",
+  "12 h lowest 3 km, sl03v3_scale: u +3.5 % [+1.1, +6.1]",
+  "12 h lowest 3 km, sl03v3_scale: v -1.7 % [-4.4, +1.1]",
+  "12 h lowest 3 km, sl03v3_scale: T +3.9 % [+1.6, +6.3]",
+  "24 h lowest 3 km, sl03v3_scale: u +0.5 % [-2.2, +3.5]",
+  "6 h lowest 3 km, sl03v3_covloss: u +9.1 % [+6.5, +11.7]",
+  "6 h lowest 3 km, sl03v3_covloss: v +6.5 % [+3.7, +9.5]",
+  "6 h lowest 3 km, sl03v3_covloss: T +11.3 % [+8.6, +14.3]",
+  "6 h lowest 3 km, sl03v3_covloss: largest wind change 0-5 km +20.2 % [+11.5, +29.0]",
+  "12 h lowest 3 km, sl03v3_covloss: u +4.5 % [+2.1, +7.2]",
+  "12 h lowest 3 km, sl03v3_covloss: v -1.0 % [-3.8, +1.8]",
+  "12 h lowest 3 km, sl03v3_covloss: T +4.8 % [+2.4, +7.2]",
+  "24 h lowest 3 km, sl03v3_covloss: u +1.1 % [-1.7, +4.0]"
+ ],
+ "smoke": false,
+ "cells": {
+  "6 h balloon only u": [
+   -5.538996732796612,
+   -6.964289813170266,
+   -4.104917046058201
+  ],
+  "6 h balloon only v": [
+   -6.094807374888927,
+   -7.773683341304959,
+   -4.4192134601504565
+  ],
+  "6 h balloon only T": [
+   -8.475567918963574,
+   -10.21070181638975,
+   -6.771322192918852
+  ],
+  "6 h balloon only largest wind change 0-5 km": [
+   7.654250410841169,
+   3.535076896554668,
+   12.023073166206037
+  ],
+  "6 h lowest 3 km, sl03v3_scale u": [
+   8.541615635369295,
+   5.99935571417609,
+   11.187463101364985
+  ],
+  "6 h lowest 3 km, sl03v3_scale v": [
+   6.077076039414229,
+   3.2505333846676296,
+   9.040721108107302
+  ],
+  "6 h lowest 3 km, sl03v3_scale T": [
+   10.613007930117707,
+   7.9039590010312795,
+   13.50240150394521
+  ],
+  "6 h lowest 3 km, sl03v3_scale largest wind change 0-5 km": [
+   18.03406030173305,
+   9.588133375435362,
+   26.692445459842208
+  ],
+  "6 h lowest 3 km, sl03v3_covloss u": [
+   9.066356980266631,
+   6.466753565971855,
+   11.67394194344405
+  ],
+  "6 h lowest 3 km, sl03v3_covloss v": [
+   6.538603469370751,
+   3.672326096149435,
+   9.498352000909419
+  ],
+  "6 h lowest 3 km, sl03v3_covloss T": [
+   11.331422246950508,
+   8.582327614351996,
+   14.29679493215544
+  ],
+  "6 h lowest 3 km, sl03v3_covloss largest wind change 0-5 km": [
+   20.1513888410565,
+   11.520697042255085,
+   29.031989373960645
+  ],
+  "12 h balloon only u": [
+   -2.2040800989871805,
+   -3.4023088089034492,
+   -0.9822286548845105
+  ],
+  "12 h balloon only v": [
+   -3.100671875330648,
+   -4.419751864854191,
+   -1.9149489368762425
+  ],
+  "12 h balloon only T": [
+   -8.255718308723223,
+   -9.864904512082225,
+   -6.78215665654286
+  ],
+  "12 h balloon only largest wind change 0-5 km": [
+   0.12908318293397042,
+   -3.7685511107550824,
+   3.916349502048356
+  ],
+  "12 h lowest 3 km, sl03v3_scale u": [
+   3.531047215948399,
+   1.0678443472870012,
+   6.135801865551687
+  ],
+  "12 h lowest 3 km, sl03v3_scale v": [
+   -1.6538012770199606,
+   -4.420636594805027,
+   1.0856147956375315
+  ],
+  "12 h lowest 3 km, sl03v3_scale T": [
+   3.9168308660960767,
+   1.5747910777283722,
+   6.278981018770774
+  ],
+  "12 h lowest 3 km, sl03v3_scale largest wind change 0-5 km": [
+   -8.209126144019066,
+   -14.42948872948232,
+   -1.845147505026949
+  ],
+  "12 h lowest 3 km, sl03v3_covloss u": [
+   4.516959146869828,
+   2.0731430993196907,
+   7.204564462258304
+  ],
+  "12 h lowest 3 km, sl03v3_covloss v": [
+   -1.0289061129538297,
+   -3.8101945849933054,
+   1.7548152736863794
+  ],
+  "12 h lowest 3 km, sl03v3_covloss T": [
+   4.815875602284575,
+   2.39673319509268,
+   7.243955009263673
+  ],
+  "12 h lowest 3 km, sl03v3_covloss largest wind change 0-5 km": [
+   -7.018037666336433,
+   -13.263735807948159,
+   -0.5832653219215714
+  ],
+  "24 h balloon only u": [
+   -0.49255521059061697,
+   -1.4142366936649016,
+   0.4101154316378768
+  ],
+  "24 h balloon only v": [
+   -0.8318559090152684,
+   -2.097727092336273,
+   0.4762324794114285
+  ],
+  "24 h balloon only T": [
+   -3.359752453030725,
+   -4.5098875515556065,
+   -2.2038628910735047
+  ],
+  "24 h balloon only largest wind change 0-5 km": [
+   0.9199858333408637,
+   -2.1945496121894084,
+   4.110548669689738
+  ],
+  "24 h lowest 3 km, sl03v3_scale u": [
+   0.520058332199344,
+   -2.215658141216559,
+   3.4713734614247684
+  ],
+  "24 h lowest 3 km, sl03v3_scale v": [
+   -6.315826070941596,
+   -8.990028000098865,
+   -3.560827803013063
+  ],
+  "24 h lowest 3 km, sl03v3_scale T": [
+   -3.520691959424562,
+   -6.029705935984686,
+   -0.943483908059693
+  ],
+  "24 h lowest 3 km, sl03v3_scale largest wind change 0-5 km": [
+   -7.508394435997882,
+   -13.255032803254503,
+   -1.853823213706798
+  ],
+  "24 h lowest 3 km, sl03v3_covloss u": [
+   1.0644660046369705,
+   -1.7347445562736978,
+   4.047286823861795
+  ],
+  "24 h lowest 3 km, sl03v3_covloss v": [
+   -5.910316453399453,
+   -8.60769017543454,
+   -3.1347809235162076
+  ],
+  "24 h lowest 3 km, sl03v3_covloss T": [
+   -2.8425986950682987,
+   -5.383432802852161,
+   -0.2584141034502323
+  ],
+  "24 h lowest 3 km, sl03v3_covloss largest wind change 0-5 km": [
+   -7.186854917644729,
+   -13.081559832582778,
+   -1.356170215242213
+  ]
+ },
+ "seconds": 2920.2,
+ "passed_fields": [],
+ "cases": {
+  "6 h": {
+   "fit_pairs": 1613,
+   "judge_pairs": 1000,
+   "judge_places": 192
+  },
+  "6 h balloon only": {
+   "cover": 0.8989545454545455,
+   "cover_before_widening": 0.8495833333333334,
+   "cover_reference": 0.8789772727272728,
+   "widening": {
+    "half 1 0-1 km": 1.22,
+    "half 1 1-5 km": 1.14,
+    "half 1 5-12 km": 1.2,
+    "half 1 12-18 km": 1.16,
+    "half 2 0-1 km": 1.34,
+    "half 2 1-5 km": 1.16,
+    "half 2 5-12 km": 1.16,
+    "half 2 12-18 km": 1.14
+   },
+   "gated": 0.006
+  },
+  "6 h lowest 3 km, sl03v3_scale": {
+   "cover": 0.9014222222222222,
+   "cover_before_widening": 0.8444,
+   "cover_reference": 0.9020555555555556,
+   "widening": {
+    "half 1 1-5 km": 1.12,
+    "half 1 5-12 km": 1.22,
+    "half 1 12-18 km": 1.2,
+    "half 2 1-5 km": 1.12,
+    "half 2 5-12 km": 1.2,
+    "half 2 12-18 km": 1.2
+   },
+   "gated": 0.048
+  },
+  "6 h lowest 3 km, sl03v3_covloss": {
+   "cover": 0.9006888888888889,
+   "cover_before_widening": 0.8470222222222222,
+   "cover_reference": 0.9020555555555556,
+   "widening": {
+    "half 1 1-5 km": 1.12,
+    "half 1 5-12 km": 1.2,
+    "half 1 12-18 km": 1.18,
+    "half 2 1-5 km": 1.12,
+    "half 2 5-12 km": 1.18,
+    "half 2 12-18 km": 1.2
+   },
+   "gated": 0.048
+  },
+  "12 h": {
+   "fit_pairs": 3000,
+   "judge_pairs": 1000,
+   "judge_places": 485
+  },
+  "12 h balloon only": {
+   "cover": 0.8997575757575758,
+   "cover_before_widening": 0.8673863636363637,
+   "cover_reference": 0.8647045454545454,
+   "widening": {
+    "half 1 0-1 km": 1.22,
+    "half 1 1-5 km": 1.1,
+    "half 1 5-12 km": 1.04,
+    "half 1 12-18 km": 1.1,
+    "half 2 0-1 km": 1.16,
+    "half 2 1-5 km": 1.1,
+    "half 2 5-12 km": 1.14,
+    "half 2 12-18 km": 1.14
+   },
+   "gated": 0.004
+  },
+  "12 h lowest 3 km, sl03v3_scale": {
+   "cover": 0.8990222222222222,
+   "cover_before_widening": 0.8540222222222222,
+   "cover_reference": 0.8879333333333334,
+   "widening": {
+    "half 1 1-5 km": 1.06,
+    "half 1 5-12 km": 1.14,
+    "half 1 12-18 km": 1.18,
+    "half 2 1-5 km": 1.08,
+    "half 2 5-12 km": 1.16,
+    "half 2 12-18 km": 1.18
+   },
+   "gated": 0.026
+  },
+  "12 h lowest 3 km, sl03v3_covloss": {
+   "cover": 0.8995333333333333,
+   "cover_before_widening": 0.8534444444444444,
+   "cover_reference": 0.8879333333333334,
+   "widening": {
+    "half 1 1-5 km": 1.06,
+    "half 1 5-12 km": 1.14,
+    "half 1 12-18 km": 1.18,
+    "half 2 1-5 km": 1.08,
+    "half 2 5-12 km": 1.16,
+    "half 2 12-18 km": 1.18
+   },
+   "gated": 0.026
+  },
+  "24 h": {
+   "fit_pairs": 3000,
+   "judge_pairs": 1000,
+   "judge_places": 550
+  },
+  "24 h balloon only": {
+   "cover": 0.8991060606060606,
+   "cover_before_widening": 0.8639015151515151,
+   "cover_reference": 0.8597272727272727,
+   "widening": {
+    "half 1 0-1 km": 1.1,
+    "half 1 1-5 km": 1.1,
+    "half 1 5-12 km": 1.1,
+    "half 1 12-18 km": 1.16,
+    "half 2 0-1 km": 1.22,
+    "half 2 1-5 km": 1.14,
+    "half 2 5-12 km": 1.08,
+    "half 2 12-18 km": 1.12
+   },
+   "gated": 0.004
+  },
+  "24 h lowest 3 km, sl03v3_scale": {
+   "cover": 0.8994888888888889,
+   "cover_before_widening": 0.8556888888888889,
+   "cover_reference": 0.8761444444444444,
+   "widening": {
+    "half 1 1-5 km": 1.12,
+    "half 1 5-12 km": 1.12,
+    "half 1 12-18 km": 1.16,
+    "half 2 1-5 km": 1.12,
+    "half 2 5-12 km": 1.14,
+    "half 2 12-18 km": 1.18
+   },
+   "gated": 0.031
+  },
+  "24 h lowest 3 km, sl03v3_covloss": {
+   "cover": 0.8997111111111111,
+   "cover_before_widening": 0.8560222222222222,
+   "cover_reference": 0.8761444444444444,
+   "widening": {
+    "half 1 1-5 km": 1.12,
+    "half 1 5-12 km": 1.12,
+    "half 1 12-18 km": 1.16,
+    "half 2 1-5 km": 1.12,
+    "half 2 5-12 km": 1.12,
+    "half 2 12-18 km": 1.18
+   },
+   "gated": 0.031
+  }
+ }
+}

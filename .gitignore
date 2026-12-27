@@ -36,3 +36,7 @@ results/MF_global/*.pt
 results/MF_global/*.npz
 results/realism/*.npz
 results/MF_global/**/*.npz
+
+# Earth-GRAM per-flight values: on disk only (D-29)
+flight_sim_trial/results/gram_flights_[0-3].csv
+flight_sim_trial/results/gram_flights_[0-3].log

@@ -2,7 +2,7 @@
 # L17 / IL-155 + IL-113: an untouched confirmation window. The IL-76 model (models/l3_il76.pt: trained <= 2018, early stopping 2019-20, never saw 2021-25) is calibrated on 2021-22 only
 # and scored on 2023 (untouched by any calibration or earlier accept/reject decision) and on 2024-25 (the development window used for 20+ decisions), DAY and NIGHT. A headline on 2023 that matches 2024-25 says the 2024-25 numbers are not much optimistic.
 # Waits for no other loop-3 queue, no GPU/build job and >= 6 GB free RAM; every step skips when its output exists, retried once. Log: data/l3.log [IL155]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 A21=data/train/pilot80_l21_all24_dpd.npz DA=data/train/pilot80_l21_day_dpd.npz NI=data/train/pilot80_l21_night_dpd.npz

@@ -1,0 +1,7 @@
+# V3 mr.84 q7_sht050_s100 (2026-12-24, sprint plan 2.12.10): mr16_s100 with shear_tail_weight
+# Train with --min-year 1991 --max-year 2018; scored raw on 2019-21 (rule S).
+base = "configs/rebuild/gxs_lr4nf4k_s100.toml"
+seed = 100
+init = "models/rebuild/mr16_base.pt"
+depart_bank = "data/train/depart_bank_le2018.npz"
+shear_tail_weight = 0.5

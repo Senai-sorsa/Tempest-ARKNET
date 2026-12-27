@@ -436,3 +436,117 @@ def test_depart_skip_rows(tmp_path):     # V3 s1.101b: skipped rows get no depar
     assert (allskip == go({**cfg, "depart_scale": 0.0})).all() and not (allskip == ref).all()
     with pytest.raises(ValueError):
         go({**cfg, "depart_bank": ""}, depart_skip=np.ones(n, bool))
+
+
+def test_depart_pick(tmp_path):     # V3 dr.25: of K departures keep the one that gives the row as many low-Ri layers as the donor had; off by default
+    import sys
+
+    import pytest
+    import torch
+    from tempest.generator.train import file_sha256, load_pick_count, low_ri_count
+    sys.path.insert(0, "scripts/global")
+    from v3_layerstab_read import layers
+    assert DEFAULTS["depart_pick"] == 0 and DEFAULTS["depart_pick_count"] == ""
+    z, nt, rng = np.asarray(HEIGHTS, float), 4 * NH + 3, np.random.default_rng(3)
+    T = np.maximum(290.0 - 0.0065 * z, 215.0) + rng.normal(0, 2.0, (300, NH))
+    u, v = (np.cumsum(rng.normal(0, 3.0, (300, NH)), 1) for _ in "uv")
+    raw = np.zeros((300, nt))
+    for k, x in (("u", u), ("v", v), ("T", T)):
+        i = PROFILE.index(k); raw[:, i * NH:(i + 1) * NH] = np.concatenate([x[:, :1], np.diff(x, axis=1)], 1)
+    mid = 0.5 * (z[1:] + z[:-1])
+    want = np.nansum(layers(u, v, T, z)[0][:, (mid >= 1000) & (mid < 12000)], 1)
+    tm, ts = torch.full((nt,), 0.5, dtype=torch.float64), torch.full((nt,), 2.0, dtype=torch.float64)
+    got = low_ri_count(((torch.as_tensor(raw) - tm) / ts).reshape(3, 100, nt), tm, ts, NH).reshape(-1).numpy()
+    assert (got == want).all() and len(np.unique(want)) > 3        # the reader's own count
+    _bank(tmp_path / "b.npz")
+    good = dict(nlow=np.arange(50, dtype=np.int16), heights=z, bank_sha256=file_sha256(tmp_path / "b.npz"), year_max=2018)
+    np.savez(tmp_path / "n.npz", **good)
+    assert (load_pick_count(tmp_path / "n.npz", tmp_path / "b.npz") == np.arange(50)).all()
+    for i, bad in enumerate((dict(bank_sha256="x"), dict(heights=z[:-1]), dict(year_max=2022))):
+        np.savez(tmp_path / f"bad{i}.npz", **{**good, **bad})
+        with pytest.raises(ValueError):
+            load_pick_count(tmp_path / f"bad{i}.npz", tmp_path / "b.npz")
+    n = 4000
+    doy, year = rng.uniform(0, 365, n), np.repeat(np.arange(2000, 2010), n // 10)
+    cond = np.stack([rng.uniform(-60, 60, n), np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25), year], 1).astype(np.float32)
+    target = rng.normal(size=(n, nt)).astype(np.float32)
+    meta = dict(cond_names=["lat", "doy_sin", "doy_cos", "year"], target_names=[f"c{i}" for i in range(nt)])
+    cfg = dict(width=16, depth=1, noise_dim=4, batch=256, steps=10, eval_every=5, val_years=2, depart_bank=str(tmp_path / "b.npz"))
+
+    def go(**k):
+        torch.manual_seed(0)
+        return np.asarray(train(cond, target, year, {**cfg, **k}, device="cpu", log=lambda *_: None, meta=meta)["history"], float)
+    ref, on = go(), dict(depart_pick=4, depart_pick_count=str(tmp_path / "n.npz"))
+    assert (go(depart_pick=0) == ref).all()
+    a = go(**on)
+    assert np.isfinite(a).all() and not (a == ref).all() and (go(**on) == a).all()
+    for bad in (dict(depart_pick=1), dict(on, depart_pick=0), dict(on, depart_flow_scale=0.5)):
+        with pytest.raises(ValueError):
+            go(**bad)
+
+
+def test_bank_t_shift_reaches_every_draw_at_x1(tmp_path):     # V3 dr.25: depart_bank_recentre.py takes one T profile per |lat| zone out of the bank
+    from tempest.generator.train import depart_tables
+    from tempest.profiles.to_heights import HEIGHTS
+    nh, rg = len(HEIGHTS), np.random.default_rng(0)
+    lat, mon = rg.uniform(-89, 89, 900).astype(np.float32), rg.integers(1, 13, 900).astype(np.int8)
+    dep = rg.normal(0, 2, (900, 4, nh)).cumsum(-1).astype(np.float32) * .2
+    s, z = np.stack([np.sin(np.arange(nh) / (4 + i)) * .5 for i in range(3)]), np.digitize(abs(lat), [30, 60])
+    dep2 = dep.copy(); dep2[:, 2] -= s[z].astype(np.float32)
+    out = []
+    for n, d in (("a", dep), ("b", dep2)):
+        np.savez(tmp_path / f"{n}.npz", depart=d, lat=lat, month=mon, shear15=np.zeros(900, np.float32))
+        out.append(depart_tables(str(tmp_path / f"{n}.npz"), ["u", "v", "T"], np.ones(4 * nh), lat, (mon - 1) * 30.44 + 15, 4 * nh, {"u": 1.5, "v": 1.5, "T": 1.6}, None, False,
+                                 {"u": 1000., "v": 1000.}, True, 16000., None, {"T": [4000., 0., 0.], "u": [1000.] * 3, "v": [1000.] * 3}))
+    a, b = out
+    assert (a["order"] == b["order"]).all()
+    df = (a["bank"].astype(float) - b["bank"].astype(float)).reshape(900, 4, nh)
+    assert abs(df[:, [0, 1, 3]]).max() == 0
+    assert abs(df[:, 2].cumsum(-1) - s[z[a["order"]]]).max() < .02          # float16 steps
+
+
+def test_depart_swap(tmp_path):     # V3 dr.42: rows of one cell and size class exchange donors toward the donors' own low-Ri counts; off by default
+    import pytest
+    import torch
+    from tempest.generator.train import depart_size_class, file_sha256, low_ri_count, swap_donors
+    assert DEFAULTS["depart_swap"] == 0
+    z, nt, rng = np.asarray(HEIGHTS, float), 4 * NH + 3, np.random.default_rng(3)
+    _bank(tmp_path / "b.npz", 900)
+    n = 4000
+    lat, doy, year = rng.uniform(-60, 60, n), rng.uniform(0, 365, n), np.repeat(np.arange(2000, 2010), n // 10)
+    tab = depart_tables(str(tmp_path / "b.npz"), ["u", "v", "T"], np.full(nt, 2.0), lat, doy, nt)
+    ck = np.repeat(np.arange(72), tab["cnt"])
+    size = depart_size_class(tab, np.full(nt, 2.0), 3)
+    num = np.stack([np.bincount(ck[size == c], minlength=72) for c in range(3)])
+    assert size.min() == 0 and size.max() == 2 and (np.ptp(num, axis=0) <= 1).all()          # equal counts in every cell
+    i = PROFILE.index("T")
+    big = ((tab["bank"][:, i * NH:(i + 1) * NH].astype(float) * 2).cumsum(1)[:, (z >= 1000) & (z <= 12000)] ** 2).mean(1)
+    assert big[size == 2].mean() > big[size == 1].mean() > big[size == 0].mean()
+    lev = np.zeros((500, 4, NH))
+    lev[:, i] = np.maximum(290.0 - 0.0065 * z, 215.0)
+    t = torch.as_tensor(np.concatenate([np.diff(lev, axis=2, prepend=0).reshape(500, -1), np.zeros((500, 3))], 1) / 2.0, dtype=torch.float32)
+    t[:, :2 * NH] += torch.as_tensor(rng.normal(0, 1.0, (500, 2 * NH)), dtype=torch.float32)
+    tm, ts = torch.zeros(nt), torch.full((nt,), 2.0)
+    dep = dict(bank=torch.from_numpy(tab["bank"]), nlow=torch.as_tensor(rng.integers(0, 20, 900), dtype=torch.float32))
+    j = torch.as_tensor(rng.integers(0, 900, 500))
+    group = torch.from_numpy(ck * 3 + size)
+    miss = lambda q: float((low_ri_count(t + dep["bank"][q].float(), tm, ts, NH) - dep["nlow"][q]).abs().sum())
+    q = swap_donors(t, j, group[j], dep, 15, 1.0, tm, ts, torch.Generator().manual_seed(0))
+    assert (q.sort()[0] == j.sort()[0]).all() and (group[q] == group[j]).all() and miss(q) < miss(j)   # same donors, same cell and class
+    assert (swap_donors(t[:0], j[:0], group[j[:0]], dep, 2, 1.0, tm, ts, torch.Generator()) == j[:0]).all()
+    np.savez(tmp_path / "n.npz", nlow=rng.integers(0, 9, 900).astype(np.int16), heights=z, bank_sha256=file_sha256(tmp_path / "b.npz"), year_max=2018)
+    cond = np.stack([lat, np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25), year], 1).astype(np.float32)
+    target = rng.normal(size=(n, nt)).astype(np.float32)
+    meta = dict(cond_names=["lat", "doy_sin", "doy_cos", "year"], target_names=[f"c{i}" for i in range(nt)])
+    cfg = dict(width=16, depth=1, noise_dim=4, batch=256, steps=10, eval_every=5, val_years=2, depart_prob=0.7, depart_bank=str(tmp_path / "b.npz"))
+
+    def go(**k):
+        torch.manual_seed(0)
+        return np.asarray(train(cond, target, year, {**cfg, **k}, device="cpu", log=lambda *_: None, meta=meta)["history"], float)
+    ref, on = go(), dict(depart_swap=3, depart_pick_count=str(tmp_path / "n.npz"))
+    assert (go(depart_swap=0, depart_swap_classes=2) == ref).all()
+    a = go(**on)
+    assert np.isfinite(a).all() and not (a == ref).all() and (go(**on) == a).all()
+    for bad in (dict(depart_swap=3), dict(on, depart_swap=0), dict(on, depart_pick=4), dict(on, depart_swap_classes=0), dict(on, depart_flow_scale=0.5)):
+        with pytest.raises((ValueError, OSError)):
+            go(**bad)

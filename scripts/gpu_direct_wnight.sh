@@ -4,7 +4,7 @@
 # (1) train a head on the ALL-HOURS rows (same recipe as whead_clean: max-year 2020, early stop 2019-20); (2) for the old and the new head, fit the w range map on generated profiles of the
 # INSTALLED generator (l3_c4w + its calibration) on 2021-23 and score 2024-25, separately on the DAY and the NIGHT file (scripts/whead_calib.py; copies per case so no file is overwritten);
 # (3) the new head's range map on the all-hours file for the export. Log: data/l3.log [WNIGHT]; tables data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export PYTHONPATH=.
 PY=.venv/Scripts/python

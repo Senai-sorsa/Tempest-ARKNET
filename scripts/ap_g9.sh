@@ -3,7 +3,7 @@
 # the GPU and memory"). Waits for the loop-3 queue and the fill-top rescore, then for an idle GPU (no train/score/
 # calibrate python) and >= 9 GB free RAM before each score. Scores p2f and every loop-3 candidate with --mc at NM/TX
 # and on the fill-top Denver set; model copies are named g9_* so no existing score file is overwritten.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NT0=data/train/pilot80_dpd.npz DEN=data/train/denver_full_fill_dpd.npz

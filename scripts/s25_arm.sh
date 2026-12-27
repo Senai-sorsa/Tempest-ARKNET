@@ -7,7 +7,7 @@
 #      PRE=1 (model already built by another script, e.g. GT2 pool / H5 compose: never train)
 # Train 1991-2023 with the last 3 years held out for validation (val_years = 3 -> 2021-23), verdict years 2024-25 only.
 # Outputs: models/s25/NAME_sSEED.* ; log lines: docs/results/logs/s25.log ; step logs: docs/results/logs/s25_NAME_sSEED_*.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NAME=$1 SEED=$2 DELTA=$3

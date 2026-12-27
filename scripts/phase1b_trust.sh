@@ -1,6 +1,6 @@
 #!/bin/bash
 # Re-score E12 with the refitted trust layer (weights + second range map). Log: data/phase1b.log. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 PY=.venv/Scripts/python; export OMP_NUM_THREADS=12
 P=data/pilot/profiles80.zarr; D=data/train/pilot80_smix.npz
 M=models/generator_80_b0smix.pt; C=models/generator_80_b0smix.calib2021.npz; T=models/generator_80_b0smix.trust2021.npz

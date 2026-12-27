@@ -1,6 +1,6 @@
 """V3 s1.191: copy of the post-stack runtime (v3_post_stack.make) with extra opt-in steps `snap` (tempest.output.member_snap, s1.191),
 `lim` (tempest.output.soft_cap, s1.206) and `pair` (tempest.output.turb_pair, s1.207: wind columns re-paired plus `lim` with a Ri limit) and `inv` (tempest.output.inversion_stretch, s1.208,
-after `pair`) and `site` (tempest.output.site_blend, s1.209, balloon past, after `inv`), meant to run after `cap`. Without `snap`, `lim`, `pair`, `inv` or `site` in the step list the output is that of v3_post_stack.make, bit for bit
+after `pair`) and `site` (tempest.output.site_blend, s1.209, balloon past, after `inv`; `site1` = the same with the kept v1 weights, 0x20), meant to run after `cap`. Without `snap`, `lim`, `pair`, `inv` or `site` in the step list the output is that of v3_post_stack.make, bit for bit
 (the other steps call the same functions). v3_post_stack.py itself is unchanged.
 
   python scripts/global/v3_post_stack_snap.py make R STEPS IN OUT [BANK]   e.g. make a snap lr4nf4k_msw3a_lqm70s50_sshigh_uv_a16blrocap <out tag>
@@ -55,12 +55,12 @@ def make(r, steps, src, out_tag, bank=None):
             assert "pair" in steps[:steps.index("inv")], "inv comes after pair (s1.208 was fitted on paired members)"
             x = {**x, "T": IS.apply(x["T"], cd.lat.to_numpy(), h, *IS.load())}
             print("inv rows", len(x["T"]), flush=True)
-        elif s == "site":
+        elif s in ("site", "site1"):
             from tempest.output import site_blend as SB
-            assert "inv" in steps[:steps.index("site")], "site comes after inv (s1.209 was judged with pair and inv on)"
+            assert "inv" in steps[:steps.index(s)], "site comes after inv (s1.209 was judged with pair and inv on)"
             last = min(2021, int(pd.to_datetime(cd.time_utc).dt.year.min()) - 1)
             P = SB.balloon_past(cd.station.to_numpy(), cd.time_utc, last, h, x["T"].shape[1])
-            Q = SB.apply(np.stack([x[v] for v in "uvT"], 2), P, SB.load())
+            Q = SB.apply(np.stack([x[v] for v in "uvT"], 2), P, SB.load(SB.WEIGHTS_V1 if s == "site1" else SB.WEIGHTS))
             x = {**x, "u": Q[:, :, 0], "v": Q[:, :, 1], "T": Q[:, :, 2]}
             print("site rows", len(x["T"]), "balloon past up to", last, flush=True)
         else:

@@ -19,7 +19,7 @@ measures and writes a log. Putting a result into the tool is always a separate t
 ## Part 1. Rules (hard; do not trade them for speed)
 
 1. **Never use 2026 data. Never run `scripts/final_test_2026h2.sh`.** Fit on 2005-2022 (2021 for map fits), test on 2023-2025.
-2. **Python:** never type `python` or `python3`. Always `PYTHONPATH=. .venv/Scripts/python -W ignore <script>` from the repo root (`C:\Users\Senai\Tempest-ARKNET`), in the Bash tool.
+2. **Python:** never type `python` or `python3`. Always `PYTHONPATH=. .venv/Scripts/python -W ignore <script>` from the repo root (`<repo>`), in the Bash tool.
 3. **CPU:** at most 12 threads in total. Before each run: `export OMP_NUM_THREADS=3` and `. scripts/cap_cpu.sh`. At most three kit scripts at the same time.
 4. **RAM:** 31 GB. Scripts that build sample sets refuse to start under 8 GB free (`K.ram_gate`). If one refuses, wait for another job to end. Do not lower the gate.
 5. **GPU:** one job at a time. All kit scripts run on the CPU (`--device cpu`). Do not run the test suite (`pytest`) while a GPU job runs.
@@ -41,7 +41,7 @@ Every script has the same shape. Open it and read the text at the top first: it 
 the PASS / KILL rule, the exact command, the smoke-test command and the log file.
 
 ```bash
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(git rev-parse --show-toplevel)"
 export OMP_NUM_THREADS=3 PYTHONPATH=.
 . scripts/cap_cpu.sh
 # 1. smoke test first (seconds to 2 minutes; KIT_SMOKE=1 means: write no log)

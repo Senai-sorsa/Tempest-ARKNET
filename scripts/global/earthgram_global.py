@@ -160,12 +160,12 @@ def crps(ens, y):
     return np.where(np.isfinite(y) & (k >= 10), out, np.nan)
 
 
-def clim_bank(c, rng):
+def clim_bank(c, rng, last=2020):
     """station's own 1991-2020 balloons, same month, launch hour within 2 h -> {v: (n, M, 44)}."""
     out = {v: np.full((len(c), M, len(heights())), np.nan, np.float32) for v in VARS}
     for s, g in c.groupby("station"):
         t, *_, p = load_station(os.path.join(ROOT, "data", "igra_heights", s + ".npz"))
-        base = t.year <= 2020
+        base = t.year <= last
         for i, r in zip(g.index, g.itertuples()):
             tc = pd.Timestamp(r.time_utc)
             dh = np.abs(((t.hour - tc.hour) + 12) % 24 - 12)

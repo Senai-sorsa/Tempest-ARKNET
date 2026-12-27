@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 s1.44 diagnosis (2026-12-17): after E13, bench e0_mini through the served path (spread calibration + climatology blend, no --raw)
 # to see whether the 10x excess of statically unstable layers (N2 <= 0, raw benches 2.3 % vs truth 0.2 %; v1.001 dev_model 0.2 %) survives serving.
 L=data/kit/v3/e0/chain_e14.log

@@ -1,4 +1,4 @@
-cd /c/Users/Senai/Tempest-ARKNET
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # V3 s1.70-s1.80 (V3_SPRINT_PLAN 2.6): pre-Grace recipe sweep. Each gxs_<k>_s100 config = gx22le_s100 with one change (rule in each config header).
 # Screen seed 100 vs gx22le_s100; a screen PASS writes gxs_<k>_s200.toml (seed 200) and confirms vs gx22le_s200. Never overwrites a model, bench or log.
 # GXS_BASE (opt-in, V3 s1.84): baseline prefix for screens/confirms, e.g. GXS_BASE=gxs_stkC (default gx22le, as before).

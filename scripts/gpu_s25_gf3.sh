@@ -4,7 +4,7 @@
 # F3 = F1 with the shuffle OFF (maps refit and scored without it; NOSHUF=1 -> *_noshuf files). Sampler cost of the numpy Euler sampler
 # at 4 / 8 / 16 steps -> docs/results/logs/s25_sampler_cost.log. Paired base seeds 0 and 100. Judge gf3 (rule in its docstring).
 #   nohup bash scripts/gpu_s25_gf3.sh > /dev/null 2>&1 &         log: docs/results/logs/s25.log, verdict: docs/results/logs/kit_s25_gf3.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 PY=.venv/Scripts/python
 for s in 0 100; do bash scripts/s25_arm.sh base $s configs/s25/base.toml || exit 2; done
 for s in 0 100; do

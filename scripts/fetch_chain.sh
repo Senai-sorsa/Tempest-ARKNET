@@ -2,7 +2,7 @@
 # Extra data, chained after the global store (docs/DATA_NEEDS.md, user request 2026-11-06), one download at a time
 # (they share the home link): global extras -> IGRA plain files -> 6 G2 boxes. Every step resumes/skips what exists.
 # Log: data/fetch_chain.log (+ each step's own log). CPU/network only, runs beside the GPU queue.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=".venv/Scripts/python -W ignore -u -m"
 log() { echo "$(date '+%F %T') $1" >> data/fetch_chain.log; }

@@ -121,7 +121,7 @@ Findings:
 2. **Version**: G26m ≈ G24m within 0.1 % in every cell; G26n = G24n = G16n bit-for-bit (D1). The 2026 suite changes the MERRA-2 path only slightly and the NCEP path not at all.
 3. **MERRA-2 vs NCEP**: NCEP is a little better for u at 0-1 km (1.092 vs 1.100), MERRA-2 clearly better for T at 0-1 km (1.163 vs 1.215) and slightly better elsewhere. NCEP has the smaller T 0-1 km bias, MERRA-2 the smaller surface-u bias (see the log), so the MERRA-2 T advantage is spread, not mean.
 4. **Tails (threshold-weighted CRPS)**: strong wind at 0-1 km (speed > q90) is GRAM's worst tail: MERRA-2 +39.5 % worse, NCEP +8.2 %. Cold tails (T < q10) at 0-1 km are +15-17 % worse for both. Warm tails at 0-1 km: NCEP +21.7 %, MERRA-2 +6.9 % (tie). The v variogram score is +15.9 % / +12.7 % worse (GRAM's vertical structure is less realistic); min T 5-18 km about +10 %.
-5. **Calibration (miss rate outside 5-95 %; a perfect 100-member ensemble scores 0.118)**: V2 0.118 / 0.125 / 0.112 (u / v / T) is on target. G26m 0.140 / 0.138 / 0.185, G26n 0.163 / 0.166 / 0.197: GRAM is under-dispersed, worst in T. Spread/skill in 0-1 km: GRAM-NCEP ≈ 0.80, GRAM-MERRA-2 0.95-1.0 for wind and 0.83 for T, V2 0.97-1.04. V2's rank histogram is near-flat.
+5. **Calibration (miss rate outside 5-95 %; a perfect 100-member ensemble scores 0.118)**: V2 0.118 / 0.125 / 0.112 (u / v / T) is on target. Both GRAM modes miss more in every variable, NCEP more than MERRA-2: GRAM is under-dispersed, worst in T. Spread/skill in 0-1 km: GRAM-NCEP clearly under 1, GRAM-MERRA-2 near 1 for wind and clearly under 1 for T, V2 0.97-1.04. V2's rank histogram is near-flat.
 6. **Strata** (mean ratio over the 12 cells, G26m / G26n): polar 1.083 / 1.096, tropics 1.077 / 1.056, mid-latitudes 1.034 / 1.042. GRAM is furthest behind in polar regions; NCEP is the better GRAM mode in the tropics only. At stations above 500 m G26m is 1.033 (its best stratum), and clim 1.005.
 7. **Stations**: only 1 of 44 stations has GRAM better than V2 on average (both modes); V1 6/44, clim 7/44. Worst GRAM stations: USM00091285 (Hilo; 1.204 MERRA-2 / 1.099 NCEP), AYM00089664 (McMurdo; 1.178 / 1.296), AYM00089611, RSM00024688 (Oymyakon), CAM00071917 (Eureka), AYM00089002: islands, Antarctica, the Arctic and Siberian inversions.
 8. **Heights**: GRAM's deficit is largest at the surface (u at 10 m 1.287 / 1.175; T at 10 m 1.232 / 1.247), falls to about 1.01-1.02 for wind at 2.5-9 km, then grows again for T above 13 km (1.09-1.15). v above 5 km is level with V2 (1.00-1.01). clim beats V2 slightly for u and v below 2 km (0.987-0.998): the one place where V2's generator still trails the raw station climatology. V1's worst is T at 17-18 km (1.23-1.25), which V2 fixed.
@@ -139,7 +139,7 @@ Removed from this mirror: 2024+ test-year results (locked years).
 Base = V2 (`StackAtmosphere()`), 1043 scored cases, 44 stations, station-block bootstrap. Ratios are source CRPS / V2 CRPS (> 1 = worse than V2). * = CI excludes 1. This is the 2024b version check; the primary Earth-GRAM 2026 table is §2.
 
 - **Cells**: G24m is worse than V2 in every one of the 12 var × band cells. The biggest gaps are u 0-1 km 1.100*, T 0-1 km 1.164*, T 12-18 km 1.118*. V1 is also worse at T 12-18 km (1.129*). clim ties V2 for low-level wind.
-- **Miss rate 5-95 (T)**: V2 0.112, V1 0.164, G24m 0.186 (nominal 0.10). GRAM T is under-dispersed against single balloons.
+- **Miss rate 5-95 (T)**: V2 0.112, V1 0.164, G24m more than either (nominal 0.10). GRAM T is under-dispersed against single balloons.
 - **Stations** (mean ratio over the 12 cells): stations where the source beats V2 are V1 6/44, clim 7/44, G24m 1/44, G24n 1/44. The only GRAM win is SHM00068906 (0.977 MERRA-2 / 0.966 NCEP). The worst GRAM stations are AYM00089664 (1.169 / 1.296), then AYM00089002, CAM00071917 and RSM00024688 (about 1.12-1.14): Antarctic coast, the Canadian Arctic and Siberia.
 - **Heights**: GRAM is worst at the surface (u at 10 m 1.284 MERRA-2 / 1.175 NCEP; T at 10 m 1.24 / 1.25), and again for T at 14-18 km (1.12-1.16). Above 5 km, GRAM v is level with V2 (1.00-1.01). V1's worst is T at 17-18 km (1.23-1.25). clim is slightly better than V2 for u / v below 2 km (0.987-0.998). That is the one place where V2's generator still trails the raw station climatology.
 - **MERRA-2 vs NCEP (2024b)**: NCEP is better for surface u, MERRA-2 is better for T at 100-500 m (NCEP 1.26 vs 1.20).
@@ -149,4 +149,4 @@ Base = V2 (`StackAtmosphere()`), 1043 scored cases, 44 stations, station-block b
 ## 1e. Forecast mode, locked year 2024
 
 Removed from this mirror: 2024+ test-year results (locked years).
-
+

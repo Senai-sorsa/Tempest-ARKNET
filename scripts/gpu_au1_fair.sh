@@ -3,7 +3,7 @@
 # rescored with --fair-baseline at score seeds 0 and 1 (outputs: models/l3_c4wl_s{0,1}_cal2021_smap_shufc8_lmap_fair_*; the plain headlines stay as they are),
 # then one balloon (sonde) run plain and one with --fair-baseline, same inputs. Steps skip when their headline exists. Waits for >= 6 GB free RAM and no other scorer.
 # Log: data/l3.log [AU1].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz C=models/l3_c4w PR=data/pilot/profiles80.zarr

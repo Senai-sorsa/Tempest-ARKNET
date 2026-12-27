@@ -164,8 +164,8 @@ Expected shapes: pilot (latitude 13, longitude 29), Denver (9, 9), level 13, 30 
 1. Wait for `ALL DONE` and the check printing `OK`.
 2. In Google Drive (web), right-click the folder `tempest_wb2_v2` and choose **Download**. Drive zips it, and may split it into several zip files.
 3. Unzip into **new** folders (never into the existing `data/raw/wb2_hres/`):
-   - `tempest_wb2_v2/pilot/*` → `C:\Users\Senai\Tempest-ARKNET\data\raw\wb2_hres_v2\`
-   - `tempest_wb2_v2/denver/*` → `C:\Users\Senai\Tempest-ARKNET\data\raw\wb2_hres_v2_denver\`
+   - `tempest_wb2_v2/pilot/*` → `data\raw\wb2_hres_v2\`
+   - `tempest_wb2_v2/denver/*` → `data\raw\wb2_hres_v2_denver\`
 4. Tell Claude it is there.
 
 ## What the code side then needs (for the session that uses it, not part of the download)

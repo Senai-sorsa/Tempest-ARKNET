@@ -4,7 +4,7 @@
 # Accept for the tool export if the superadiabatic row moves toward ERA5 with skill15 within the paired tolerance (as on the l21 stack: 0.324 -> 0.217, ERA5 0.199).
 # Waits for no other queue (the stuck copy of ap_g_c4b_stack.sh is ignored), no GPU/build/pytest job and >= 6 GB free RAM; steps skip when their output exists, retried once.
 # Log: data/l3.log [LMAP80]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/pilot80_dpd.npz B=models/generator_80_p2f

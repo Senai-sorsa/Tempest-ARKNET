@@ -290,8 +290,8 @@ Expected shapes: pilot (latitude 13, longitude 29), Denver (9, 9), level 3, 7 le
 1. Wait for `ALL DONE` in every part, and for cell 4 to print `OK` with all files present.
 2. In Google Drive (web), right-click `tempest_wb2_ifs_ens_v2` and choose **Download** (from each account if you used more than one).
 3. Unzip into **new** folders:
-   - `tempest_wb2_ifs_ens_v2/pilot/*` → `C:\Users\Senai\Tempest-ARKNET\data\raw\wb2_ifs_ens\`
-   - `tempest_wb2_ifs_ens_v2/denver/*` → `C:\Users\Senai\Tempest-ARKNET\data\raw\wb2_ifs_ens_denver\`
+   - `tempest_wb2_ifs_ens_v2/pilot/*` → `data\raw\wb2_ifs_ens\`
+   - `tempest_wb2_ifs_ens_v2/denver/*` → `data\raw\wb2_ifs_ens_denver\`
 4. Tell Claude it is there.
 
 ## What the code side then needs (not part of the download)

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Full test suite in the GPU gap after a tag's 'done' line (rule: no pytest beside a GPU score). Usage: bash scripts/gpu_gap_tests.sh TAG   (e.g. IL169)
 # Log: data/l3.log [TESTS]; output docs/results/logs/tests_after_<TAG>.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 TAG=${1:?tag}
 log() { echo "$(date '+%F %T') [TESTS] $*" >> data/l3.log; }

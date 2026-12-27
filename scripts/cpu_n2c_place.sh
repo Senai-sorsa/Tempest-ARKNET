@@ -4,7 +4,7 @@
 # the N2 runs already on disk (own model, world, fine-tuned). Same recipe and rows as scripts/cpu_n2_full.sh. 8 runs, about 1 h.
 # Waits for "[N1] done" (N1 scoring holds 11-14 GB RAM; one Mode F job at a time). Verdict: new_plan_kit/b5_modeF_place.py.
 # Launch: powershell Start-Process bash.exe scripts/cpu_n2c_place.sh (detached). Log: data/l3.log [N2P]; per-run logs data/n2p_<name>.log.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export OMP_NUM_THREADS=6 PYTHONPATH=.
 PY=.venv/Scripts/python

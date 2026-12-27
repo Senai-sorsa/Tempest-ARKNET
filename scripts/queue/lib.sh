@@ -4,7 +4,7 @@
 # records, chain.log lines end with idea=<id>, and ledger_build links the pairs to the idea. `idea ""` clears the tag.
 # What it adds to the old helpers: every chain.log line carries rc=, secs= and log=; Q_DRY=1 prints the commands without running them.
 # The old gemq*.sh scripts stay as they are. Outputs are never overwritten: a step whose output exists is skipped.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1   # the repo root, wherever the clone is
 L=${L:-data/kit/v3/gxs/chain.log}; G=${G:-data/kit/v3/gxs}; R=${R:-data/kit/rebuild}
 P=${P:-"PYTHONPATH=. PYTHONIOENCODING=utf-8 .venv/Scripts/python -W ignore"}
 D=${D:-data/train/rebuild_balloon_ft_uvrhT1kdb_ee_tfs_tfd25_ple16_ix_tle.npz}
@@ -55,4 +55,14 @@ score() {  # $1 log name, $2 base, $3.. arms (env E_WORSE_ALL / E_TARGETS as v3_
   qrun $f $P scripts/global/v3_e_score.py $b "$@"
   local rc=$?; [ "${Q_DRY:-0}" = 1 ] && return 0
   qlog "$n scored: $(grep '^DONE' $f | tr '\n' ' ') rc=$rc secs=$Q_SECS log=$f"
+}
+dual() {  # $1 log name, $2.. BASE=ARM, one pair per seed: single-seed veto and seed-mean verdicts side by side, then the seed card. Report only.
+  local n=$1; shift; local f=$G/dual_$n.log
+  test -e $f && { qlog "$n dual(cached): $(grep '^SHADOW thresholds' $f | tr '\n' ' ') log=$f"; return 0; }
+  qrun $f $P scripts/global/v3_verdicts.py "$@"
+  local rc=$?; [ "${Q_DRY:-0}" = 1 ] && return 0
+  qlog "$n dual: $(grep '^SHADOW thresholds' $f | tr '\n' ' ') rc=$rc secs=$Q_SECS log=$f"
+  local a=(); for p in "$@"; do a+=("${p#*=}"); done
+  [ ${#a[@]} -gt 1 ] && { $P scripts/global/v3_shadow_card.py --seeds "${a[@]}" >> $f 2>&1 || qlog "$n seed card failed (report only) log=$f"; }
+  return 0
 }

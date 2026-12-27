@@ -4,7 +4,7 @@
 # 2. NM/TX DAY score seed 0 with the full stack (base = existing g80lm_lmap_s0, p2f with its full stack, same data and flags);
 # 3. Denver zero-shot (denver_full_fill_dpd) seed 0: p2f stack and studt stack; 4. verdict. Steps skip when their output exists.
 # One scorer at a time; waits for >= 6 GB free RAM. Log: data/l3.log [AV19].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/pilot80_dpd.npz DEN=data/train/denver_full_fill_dpd.npz

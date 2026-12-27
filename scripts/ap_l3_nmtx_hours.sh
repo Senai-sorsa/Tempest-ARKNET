@@ -5,7 +5,7 @@
 #   NIGHT seed 0, vs the p2f stack extrapolating into the night
 # Model copies carry run names so headline files never collide. One GPU job at a time, waits for >= 9 GB free RAM.
 # Log: data/l3.log [L3-42]; verdicts: data/l3_verdicts.txt. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 NT=data/train/pilot80_dpd.npz NI=data/train/pilot80_night_dpd.npz

@@ -1,7 +1,7 @@
 """V3 s1.219 check (d): rocketry.landing_dispersion(descent="density") on served climatology runs against an independent
 density-rule drift (the peer's formula, docs/results/scripts_report_2026-12-23/r9_descent.py: 10 m layers, rates x
 sqrt(rho / rho_ground) in time), and the old rule's excess. Rule (plan row s1.219): mean drift within 1 % of the
-reference at every site, month and apogee 3 / 10 / 30 km; off (default) unchanged = the old rule's numbers.
+reference at every site, month and apogee 3 / 10 / 30 km; off (descent="constant", the default until 2026-12-24) unchanged = the old rule's numbers.
 usage: v3_s1219_descent_check.py OUT.json
 """
 import datetime as dt
@@ -35,7 +35,7 @@ def main():
             for ap in (3000.0, 10000.0, 30000.0):
                 kw = dict(apogee_agl_m=ap, main_agl_m=300.0, v_drogue=20.0, v_main=6.0)
                 on = rk.landing_dispersion(mc, descent="density", **kw)[0]
-                off = rk.landing_dispersion(mc, **kw)[0]
+                off = rk.landing_dispersion(mc, descent="constant", **kw)[0]
                 d1 = np.hypot(on["east_m"], on["north_m"]).mean(); d0 = np.hypot(off["east_m"], off["north_m"]).mean()
                 ref = reference(mc, ap).mean(); gap = 100 * (d1 / ref - 1); ok &= abs(gap) <= 1.0
                 rows.append(dict(site=nm, month=mo, apogee_km=ap / 1000, drift_old_km=d0 / 1000, drift_density_km=d1 / 1000,

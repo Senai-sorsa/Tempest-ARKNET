@@ -1,7 +1,7 @@
 #!/bin/bash
 # UR15 (New_Plan 17.2): fetch ECMWF open-data HRES 2023-24 for both boxes, then build the rows. Network only (resumable: finished pieces are kept).
 # User go 2026-11-14 ("try to fetch it if possible"). Launch: nohup bash scripts/net_ur15_fetch.sh > /dev/null 2>&1 &   Log: data/l3.log [UR15F]
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 export PYTHONPATH=.
 PY=.venv/Scripts/python

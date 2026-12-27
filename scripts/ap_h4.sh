@@ -1,6 +1,6 @@
 #!/bin/bash
 # Loop 2 H4: p2fmix = RH-in-loss weight 0.1 + last 1500 steps with m = 6; headline (ERA5 + balloons) and shape vs p2f. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 source scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 VAR=p2fmix FEAT=base DS=pilot80_dpd bash scripts/phase2_variant.sh >> data/ap_h4_chain.log 2>&1

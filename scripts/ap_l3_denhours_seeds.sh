@@ -2,7 +2,7 @@
 # L3-41: the L3-40 Denver all24 stack lost -0.0004 by day on seed 0 (tolerance 0.0006, the seed's held-out rows alone span
 # 0.0025), so day is re-scored on seeds 1 and 2 for both stacks (paired, same held-out rows), as L3-39 did for NM/TX.
 # Model copies carry the seed in their name so headline files never collide. Never edit while running.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DEN=data/train/denver_full_fill_dpd.npz

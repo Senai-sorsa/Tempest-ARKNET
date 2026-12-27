@@ -2,7 +2,7 @@
 # Confirmation of C4W80 (2026-11-09): the shipped stack + lapse map (generator_80_p2f, L21b) and the C4w retrain of the shipped model with its own stack + lapse map, both scored on DAY score
 # seeds 1 and 2 on data/train/pilot80_dpd.npz, paired. Chained after gpu_direct_c4w80.sh by its "[C4W80] done" line (B27). Waits for >= 8 GB free RAM before each score (they hold ~14 GB).
 # Log: data/l3.log [C4W80C]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 D=data/train/pilot80_dpd.npz B=models/generator_80_p2f M=models/generator_80_c4w

@@ -476,8 +476,13 @@ class AnalogGenerator(Tables):
 _CLASSES = dict(flow=FlowGenerator, rml=RMLGenerator, har=HARGenerator, moe=MoEGenerator, eof=EOFGenerator, prior=PriorResidual,
                 analog=AnalogGenerator, refine=RefineGenerator)
 
+CNO = "cno_unet_1d_haart"
+
 
 def build(arch, n_cond, n_out, noise_dim=32, width=512, depth=4, **kw):
+    if arch == CNO:                                   # V4 B2-01; imported here because cno_haart imports this module
+        from tempest.generator.cno_haart import CnoHaarT
+        return CnoHaarT(n_cond, n_out, noise_dim, width, depth, **kw)
     if arch not in _CLASSES:
         raise ValueError(f"unknown generator arch {arch!r}; known: mlp, tokens, {', '.join(_CLASSES)}")
     return _CLASSES[arch](n_cond, n_out, noise_dim, width, depth, **kw)
@@ -495,7 +500,7 @@ def prepare(cfg, d, log=print):
     """-> (model_kw additions, tables for model.set_tables). d: train.py's training-only arrays (cond, ref, tref, tr_idx, targets, cm, cs,
     tm, ts, names, n_prof, year). Nothing here sees validation or test rows."""
     arch, o = cfg["arch"], dict(cfg.get("s25") or {})
-    if arch not in _CLASSES:
+    if arch not in _CLASSES and arch != CNO:
         raise ValueError(f"unknown generator arch {arch!r}")
     if arch != "flow" and not d["n_prof"]:
         raise ValueError(f"arch {arch} needs the 179-column profile targets")
@@ -509,6 +514,8 @@ def prepare(cfg, d, log=print):
     if arch == "refine":
         raise ValueError("arch refine is composed from two trained checkpoints by scripts/s25_compose_refine.py, not trained")
     tabs, ph = _space_tables(d, "space." if arch != "moe" else "head.1.space.")
+    if arch == CNO:
+        return {"cno": dict(o)}, tabs
     if arch == "moe":
         dc = [names.index("doy_sin"), names.index("doy_cos")]
         return {"moe": dict(E=int(o.get("E", 3)), balance=float(o.get("balance", 0.01)), doy_cols=dc)}, tabs

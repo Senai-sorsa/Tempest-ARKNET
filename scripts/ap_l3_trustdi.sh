@@ -3,7 +3,7 @@
 # (DI 21-36 vs threshold 2.5) and every NM/TX point inside (0), so the gate is binary here: NM/TX keeps p2f as is,
 # Denver gets the trust layer fitted on Denver 2021-23 (scored on 2024-25). The model copy l3_p2fden keeps p2f's own
 # trust2021 file untouched.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DEN=data/train/denver_full_fill_dpd.npz C=models/generator_80_p2f.calib2021.npz M=models/l3_p2fden.pt

@@ -6,7 +6,7 @@
 # Denver: C4w trained on the all-hours Denver file (denver_full_fill_all24_dpd, 1991-2023) on training seeds 0 and 100, calibration 2021-23 on the same file; scored DAY on denver_full_dpd
 #        paired with the installed day model (l3_blocal_c4w / _s1, same settings as their headlines) and NIGHT on denver_full_fill_night_dpd against the installed day model extrapolating.
 # Waits for the gap test run ([TESTS] done) and >= 6 GB free RAM before each GPU step (one GPU job, B27). Log: data/l3.log [A24]; verdicts data/l3_verdicts.txt.
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 log() { echo "$(date '+%F %T') [A24] $*" >> data/l3.log; }

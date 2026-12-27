@@ -4,7 +4,7 @@
 # 6000 steps on seeds 0 and 100 against the paired base (seeds 0 and 100); judge gf1 (also writes s25_gf1_moved.txt for GX1).
 # Rules: new_plan_kit/s25_judges.py gf1_screen / gf1 docstrings.
 #   nohup bash scripts/gpu_s25_gf1.sh > /dev/null 2>&1 &         log: docs/results/logs/s25.log, verdicts: docs/results/logs/kit_s25_gf1*.log
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 PY=.venv/Scripts/python
 J() { env "PYTHONPATH=.;new_plan_kit;scripts" $PY -W ignore new_plan_kit/s25_judges.py "$@"; }
 ARMS="gf1_es0 gf1_es03 gf1_es1 gf1_b05 gf1_b15 gf1_vario002 gf1_vario005 gf1_vario01 gf1_svec005 gf1_svec01 gx2"

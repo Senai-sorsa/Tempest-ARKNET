@@ -2,7 +2,7 @@
 # AU-9 (New_Plan 15.3): the shipped l3_c4wl seed 0 balloon (sonde) run, same flags as the AU-6 plain run (whose score.csv equals the shipped one),
 # now with the full dew-point-kept humidity site shift (to_site, RH_SHIFT_BLEND = False). Pass: RH 0-1 km and 1-5 km skill15 not worse than
 # models/l3_c4wl_s0_sonde_cal2021_smap_headline.csv by more than the seed noise (0.003). Model copied to models/au9_l3_c4wl_s0.pt. Log: data/l3.log [AU9].
-cd /c/Users/Senai/Tempest-ARKNET || exit 1
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . scripts/cap_cpu.sh
 PY=.venv/Scripts/python
 DA=data/train/pilot80_l21_day_dpd.npz C=models/l3_c4w PR=data/pilot/profiles80.zarr

@@ -1,7 +1,7 @@
 import numpy as np
 import torch
 
-from tempest.generator.features import FEATURES, features
+from tempest.generator.features import BASE_FEATURES, FEATURES, features, set_active
 from tempest.generator.model import energy_score
 from tempest.generator.sample import Sampler
 from tempest.generator.train import train
@@ -15,6 +15,7 @@ def test_diff_roundtrip():
 
 
 def test_features_shape():
+    set_active(BASE_FEATURES)                               # an earlier test may have loaded a model with other columns
     f = features(32.99, -106.97, 1400, 1350, np.arange(10), 9.5, 2027, np.zeros(10), 0, 5.0, -3.0)
     assert f.shape == (10, len(FEATURES)) and np.isfinite(f).all()
 

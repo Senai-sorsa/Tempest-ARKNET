@@ -30,6 +30,15 @@ def fit(X, D, key, ridge):
     return W
 
 
+def fine_gain(d, key, f, z0, z1, half):
+    """d (n, NH) departures of one wind part: cell mean + a + (f - 1) k (a - running mean of a over +-half m); k rises from 0 at z0 to 1 at z1. The cell mean is kept."""
+    h = np.asarray(HEIGHTS, float)
+    S = (np.abs(h[:, None] - h[None, :]) <= half).astype(float)
+    S /= S.sum(1, keepdims=True)
+    an = d - cell_mean(d, key, 72)[key]
+    return d + (f - 1) * np.clip((h - z0) / (z1 - z0), 0, 1) * (an - an @ S.T)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pairs", default="data/train/balloon_pairs.npz")
@@ -38,13 +47,21 @@ def main():
     ap.add_argument("--out-bank", required=True)
     ap.add_argument("--patterns", type=int, default=20)
     ap.add_argument("--ridge", type=float, default=0.01)
+    ap.add_argument("--year-max", type=int, default=YMAX, help="last year of the fit; must be the one of --bank")
+    ap.add_argument("--wind-from", type=float, nargs=2, metavar=("Z0", "Z1"), help="iss.51: u and v only, 0 below Z0 m, full from Z1 m, T never")
+    ap.add_argument("--fine-gain", type=float, nargs=4, metavar=("F", "Z0", "Z1", "HALF"),
+                    help="iss.51: in the written bank, factor F on the u, v detail finer than +-HALF m, 1 below Z0 m, full from Z1 m; use with depart_scale_zmax u, v = Z0")
+    ap.add_argument("--tropics-first-year", type=int, help="dr.14 on a bank of v3_site_banks.py --banks-t (siteT10): redo its row choice (within 30 deg only this year "
+                    "and later, sites with 20 or more soundings), check u and v only since its T was cleaned by site, keep its other arrays; needs --wind-from")
     a = ap.parse_args()
+    if a.tropics_first_year and not a.wind_from:
+        raise SystemExit("--tropics-first-year needs --wind-from: T of a site-cleaned bank must stay as it is")
     for f in (a.out_table, a.out_bank):
         if os.path.exists(f):
             raise SystemExit(f"{f} exists; give a new name")
     pr = _load_one(a.pairs)                                # memory maps: only the chosen rows are read into RAM
     year = np.asarray(pr["time"]).astype("datetime64[Y]").astype(int) + 1970
-    cand = np.flatnonzero(year <= YMAX)                    # year mask first
+    cand = np.flatnonzero(year <= min(a.year_max, YMAX))                    # year mask first
     ok = np.zeros(len(cand), bool)
     for i in range(0, len(cand), 20000):                   # the rule of balloon_cov.bank
         r = cand[i:i + 20000]
@@ -52,8 +69,16 @@ def main():
     idx = cand[ok]
     if len(idx) > CAP:
         idx = np.sort(np.random.default_rng(0).choice(idx, CAP, replace=False))
+    nv = 3
+    if a.tropics_first_year:
+        from tempest.geo.global_store import STORE, points
+        site, nv = np.asarray(pr["point"])[idx], 2
+        k = (np.abs(points(STORE)["lat"][site]) >= 30) | (year[idx] >= a.tropics_first_year)
+        k &= np.bincount(site[k], minlength=site.max() + 1)[site] >= 20
+        idx = idx[k]
     with np.load(a.bank) as d:
         bank, lat, mon = d["depart"], d["lat"], d["month"]
+        more = {k: d[k] for k in d.files if k not in ("depart", "lat", "month")} if a.tropics_first_year else {}
     m2 = np.asarray(pr["time"])[idx].astype("datetime64[M]").astype(int) % 12 + 1
     if len(idx) != len(bank) or not np.array_equal(m2, mon):
         raise SystemExit("the selection does not reproduce the bank (rows or months differ)")
@@ -63,8 +88,8 @@ def main():
         r = idx[i:i + 20000]
         e = pr["era"][r][:, :3]
         dd = pr["obs"][r][:, :3] - e
-        f = np.isfinite(dd)
-        worst = max(worst, float(np.abs(dd[f] - bank[i:i + 20000, :3][f]).max()))
+        f = np.isfinite(dd[:, :nv])
+        worst = max(worst, float(np.abs(dd[:, :nv][f] - bank[i:i + 20000, :nv][f]).max()))
         era[i:i + 20000] = e.reshape(len(r), -1)
     if worst > 1e-4:
         raise SystemExit(f"the selection does not reproduce the bank (departure differs by {worst})")
@@ -87,6 +112,9 @@ def main():
         h = np.asarray(HEIGHTS, float)
         t = 2 * NH + np.flatnonzero((h >= 15000) & (h <= 16000))
         W[np.ix_([2, 3], range(a.patterns), t)] = 0        # off for tropical T at 15-16 km (dr.14)
+        if a.wind_from:
+            ramp = np.clip((h - a.wind_from[0]) / (a.wind_from[1] - a.wind_from[0]), 0, 1)
+            W *= np.concatenate([ramp, ramp, 0 * ramp])
         return cm, W
     early, late = good & (yr <= 2014), good & (yr > 2014)  # report on years not used in the fit
     cm, W = solve(early)
@@ -105,7 +133,11 @@ def main():
         res[r] -= np.einsum("np,nph->nh", X[r] - cm[key[r]], W[key[r] // 12])
     out = bank.copy()
     out[:, :3] = res.reshape(-1, 3, NH)
-    np.savez(a.out_bank, depart=out, lat=lat, month=mon)
+    if a.fine_gain:
+        for i in (0, 1):
+            out[:, i] = fine_gain(res[:, i * NH:(i + 1) * NH], key, *a.fine_gain)
+        res = out[:, :3].reshape(-1, 3 * NH).astype(np.float64)
+    np.savez(a.out_bank, depart=out, lat=lat, month=mon, **more)
     with open(a.out_bank, "rb") as f:
         sha = hashlib.file_digest(f, "sha256").hexdigest()
     np.savez(a.out_table, mu=mu, sd=sd, P=P, cmean=cm, W=W, heights=np.asarray(HEIGHTS), year_max=int(yr.max()), bank_sha256=sha, ridge=a.ridge, n_rows=int(good.sum()))

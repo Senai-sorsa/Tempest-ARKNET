@@ -59,7 +59,7 @@ def test_realisation_is_one_atmosphere():
 
 def test_landing_hand_case():
     mc = with_wind(mc_fake(), 10.0, -4.0)
-    pts, ell = rk.landing_dispersion(mc, apogee_agl_m=1000, main_agl_m=300, v_drogue=20, v_main=5, apogee_offset_m=(50, 0))
+    pts, ell = rk.landing_dispersion(mc, apogee_agl_m=1000, main_agl_m=300, v_drogue=20, v_main=5, apogee_offset_m=(50, 0), descent="constant")
     want_t = 700 / 20 + 300 / 5                                         # 95 s of descent
     assert np.allclose(pts["east_m"], 10 * want_t + 50) and np.allclose(pts["north_m"], -4 * want_t)
     assert np.allclose(ell["semi_major_m"], 0, atol=1e-6)
@@ -74,7 +74,7 @@ def test_landing_ellipse_coverage():
     nlev = len(mc.mean)
     r["u"] = np.repeat(rng.normal(5, 3, 2000), nlev); r["v"] = np.repeat(rng.normal(0, 1, 2000), nlev)
     mc = api.MonteCarlo(mc.site, mc.time_utc, mc.mean, mc.info, r)
-    pts, ell = rk.landing_dispersion(mc, apogee_agl_m=1000, main_agl_m=300, v_drogue=20, v_main=5)
+    pts, ell = rk.landing_dispersion(mc, apogee_agl_m=1000, main_agl_m=300, v_drogue=20, v_main=5, descent="constant")
     e90 = ell.set_index("q").loc[0.9]
     assert abs(e90["azimuth_deg"] - 90) < 5                             # major axis east-west (u spread larger)
     th = np.radians(e90["azimuth_deg"])
