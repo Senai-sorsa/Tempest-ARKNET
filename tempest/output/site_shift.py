@@ -154,3 +154,10 @@ def most_safe_0_50m_closure(z, z0, ustar, L, theta0=None, thstar=0.0, clamp=True
     if theta0 is not None:
         T = theta0 + np.asarray(thstar) / MOST_K * (np.log(ze / z0h) - psi_h(zt(ze)) + psi_h(zt(z0h))) - MOST_LAPSE * z
     return (np.maximum(U, 0) if clamp else U), T
+
+
+try:
+    from tempest.output.efb_closure import efb_safe_0_50m_closure, h_bl_unfloored  # Track 1 B-T2 EFB closure
+except ImportError:
+    efb_safe_0_50m_closure = None
+    h_bl_unfloored = None

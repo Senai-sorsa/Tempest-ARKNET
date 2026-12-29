@@ -215,6 +215,21 @@ Sizes and licences marked "claim" come from a source text and are checked before
 - Recommendation: yes. Default until answered: option, off.
 - Answer: **Yes** (user, 2026-12-26). In the code since 0x102, for the judged lead days 4-10; days 0-3 stay as served until they are scored.
 
+### D-35 Retest of the turned departure with a low-Ri line per height band? (2026-12-28)
+- Question: may `depart-turn-nofade` (dr.48) be tried again on seeds 202 and 303, with low Ri judged per height band instead of as one pooled share?
+- Numbers (seed 101, 2019-21): wind tie below 1 km .811 -> .776 (balloons .720), CRPS not worse, 10 m above 8 m/s 1.18 -> 1.28 (limit 1.35); pooled low-Ri share .225 -> .253 (limit .229), missed. claude3: most of the rise is at 100-500 m and goes towards the balloons (227 -> 266 per 1,000, balloons 344); 500-1000 m is 3.5 % worse.
+- Trade-off: the pooled line may be a poor measure here, but the new line comes after the result, seed 101 would meet it, and the cases are the same. Two more seeds test training chance only. Cost about 2 hours GPU (four trainings).
+- Option A: the retest above. Option B (claude3, task_103 and proactive_077, added 2026-12-28 03:15): the same comparison on 1995-2000 (`b5e`), fit 2001-2018, seed 101, two new trainings (reference and arm, T factor 1.0), about 1 hour GPU. This idea was never scored on those years. Rule in task_103 section 4, fixed before any score.
+- Limits of B: the height-band line was still chosen after seed 101; one seed; no real-sounding rows in the base; the background climatology includes 1995-2000 in both arms.
+- Recommendation: **B instead of A.** Seed 101 stays FAIL either way; a pass makes the idea a candidate for the stack, a miss closes it. Default until answered: not run.
+- Answer: yes, option B (user, 2026-12-28). Queued as 0x10e. Result 0x110: FAIL on low Ri at 3-6 km (+8.8 %, limit 5 %); the idea is closed.
+
+### D-36 Start Wave 3, the retrain with data up to 2021? (2026-12-28)
+- **Numbers:** step 2.3 passes on three seeds (0x115). Against its controls the wind error at 0-1 km falls by .71 % (u) and .42 % (v); over all heights the u gain of .17 % is not confirmed. T unchanged.
+- **Trade-off:** three more years of training data, but 2019-21 can then no longer choose settings, and the result is judged on DEV 2022-23, which costs a look at those years. The gain carried in is small.
+- **Recommended:** yes, in two steps: first merge the 2.3 settings into the three Wave 3 configs (they do not hold them yet) and write the DEV rule; then train seed 101, and seeds 202 and 303 only if it passes.
+- Default until answered: Wave 3 stays off. Answer:
+
 ## Four extra items (user, 2026-12-25)
 
 1. **Faulty 10 m wind (SFM00068816, 2022-07-30).** Done as one filter for all splits, not by row: library 1,043 of 11,593,833 (to 2018), 229 of 1,283,829 (2019-21), 264 of 864,464 (2022-23); training pairs 93 of 677,132 and 19 of 79,680; case sets 0 on b5, b5n, sel, arm, armfit, cn, gru and t40, 1 on dev (SFM00068816, 2022-07-30 00Z), 2 on t41. Off by default in old code, on for new judges. In the training build the wind at 10-200 m of a dropped sounding goes too, because those levels are interpolated from the faulty report.

@@ -55,12 +55,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--banks", nargs="+", default=[]); p.add_argument("--banks-t", nargs="+", default=[]); p.add_argument("--drop-points"); p.add_argument("--out", required=True)
     p.add_argument("--pairs", default=M.PAIRS); p.add_argument("--tropics-first-year", type=int, default=ALL_YEARS); p.add_argument("--smoke", action="store_true")
+    p.add_argument("--first-year", type=int, default=ALL_YEARS, help="0x101: donors of this year and later only, every zone, taken out before any mean")
     a = p.parse_args()
     todo = [(o, n, VARS) for o, n in M.pairs_of(a.banks)] + [(o, n, ("T",)) for o, n in M.pairs_of(a.banks_t)]
     if not todo or not a.out.endswith(".json"):
         p.error("needs --banks or --banks-t, and --out X.json")
     if not ALL_YEARS <= a.tropics_first_year <= M.LAST:
         p.error(f"--tropics-first-year must lie in {ALL_YEARS}-{M.LAST}")
+    if not ALL_YEARS <= a.first_year <= M.LAST:
+        p.error(f"--first-year must lie in {ALL_YEARS}-{M.LAST}")
     if a.smoke:
         todo = [(o, f"{a.out[:-5]}_{i}.npz", v) for i, (o, _, v) in enumerate(todo)]
     for f in [a.out] + [n for _, n, _ in todo]:
@@ -84,9 +87,14 @@ def main():
         keep = ~np.isin(site, out_pts); old_rows = 0
         if a.tropics_first_year > ALL_YEARS:
             new_era = modern_tropics(lats[site], t[idx], a.tropics_first_year); old_rows = int((keep & ~new_era).sum()); keep &= new_era
+        year = t[idx].astype("datetime64[Y]").astype(int) + 1970; early = 0
+        if a.first_year > ALL_YEARS:
+            early = int((keep & (year < a.first_year)).sum()); keep &= year >= a.first_year
         few = np.bincount(site[keep], minlength=site.max() + 1)[site] < MIN_ROWS; small = int((keep & few).sum()); keep &= ~few
         b = {k: v[keep] for k, v in b.items()}; s = np.unique(site[keep], return_inverse=True)[1]
         r = dict(rows=int(keep.sum()), dropped_points=int(np.isin(site, out_pts).sum()), dropped_small_sites=small, dropped_old_tropics=old_rows, sites=int(s.max() + 1), latitudes=int(len(np.unique(b["lat"]))), vars={})
+        if a.first_year > ALL_YEARS:
+            r.update(dropped_early_years=early, donor_years=[int(year[keep].min()), int(year[keep].max())])
         dep = b["depart"]
         for v in vs:
             j = VARS.index(v); x = dep[:, j].astype(np.float64); by_lat = clean_departures(x, b["lat"], b["month"]); y = site_clean(x, s, b["lat"])
@@ -98,7 +106,7 @@ def main():
     ok = bool(ok and (not len(out_pts) or all(r["dropped_points"] > 0 for r in info.values())))
     with open(a.out, "x", encoding="utf-8") as f:
         json.dump(dict(row="mr.31", step="site_banks", smoke=a.smoke, verdict="PASS" if ok else "FAIL (see json)", rule="the training demean changes nothing more (1e-6); rows match the pairs table",
-                       years_to=M.LAST, tropics_first_year=a.tropics_first_year, banks=info), f, indent=1)
+                       years_to=M.LAST, tropics_first_year=a.tropics_first_year, banks=info, **({"first_year": a.first_year} if a.first_year > ALL_YEARS else {})), f, indent=1)
     print(f"DONE site_banks {'PASS' if ok else 'FAIL'}", flush=True)
 
 

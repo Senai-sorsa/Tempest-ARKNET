@@ -102,7 +102,8 @@ def swap_means(x, y, H, d):
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument("--base", required=True); p.add_argument("--arm", required=True); p.add_argument("--out", required=True)
-    p.add_argument("--need-ri36", type=float); p.add_argument("--need", help="band=share,band=share"); p.add_argument("--guards", action="store_true"); p.add_argument("--swap", action="store_true"); a = p.parse_args()
+    p.add_argument("--need-ri36", type=float); p.add_argument("--need", help="band=share,band=share"); p.add_argument("--guards", action="store_true"); p.add_argument("--swap", action="store_true")
+    p.add_argument("--cases", choices=("b5", "b5e"), default="b5", help="b5e = 0x101, 1995-2000, for nets trained with --min-year 2001"); a = p.parse_args()
     need = {k.strip(): float(f) for k, f in (q.split("=") for q in a.need.split(","))} if a.need else {}
     if a.need_ri36 is not None:
         need["3-6 km"] = a.need_ri36
@@ -114,9 +115,9 @@ def main():
     if os.path.exists(a.out):
         raise SystemExit(f"{a.out} exists")
     form = RB.oni_form([a.base, a.arm])      # D-30: base and arm on the same ONI
-    fc, ft = RB.case_files("b5"); c = pd.read_csv(fc); z = np.load(ft)
-    if list(z["case"]) != c.case.tolist() or not c.year.between(*SS.YEARS).all():
-        raise SystemExit("b5 cases: truth order or years are not 2019-21")
+    years = SS.CASE_YEARS[a.cases]; fc, ft = RB.case_files(a.cases); c = pd.read_csv(fc); z = np.load(ft)
+    if list(z["case"]) != c.case.tolist() or not c.year.between(*years).all():
+        raise SystemExit(f"{a.cases} cases: truth order or years are not {years[0]}-{years[1]}")
     H = np.asarray(RE.H, float); y = {k: z[k].astype(float) for k in "uvT"}; lat = np.abs(c.lat.to_numpy(float)); st = c.station.to_numpy(str)
     X = list(SS.load([a.base, a.arm], c, np.ones(len(c), bool))); b, r = (case_means(x, y, H) for x in X); R = {}
     for belt, (lo, hi) in BELTS.items():
@@ -158,7 +159,7 @@ def main():
         verdict = "PASS" if all(met.values()) else "FAIL"
     print(verdict, met)
     with open(a.out, "x", encoding="utf-8") as f:
-        json.dump(dict(row="dr.40 layer stability", verdict=verdict, base=a.base, arm=a.arm, oni_form=form, need_ri36=a.need_ri36, need=need, met=met, guards=dict(base=gb, arm=gr), years=list(SS.YEARS), shares=R, **({"calm_tie": calm} if a.guards else {}), **({"swap": swap} if a.swap else {})), f, indent=1)
+        json.dump(dict(row="dr.40 layer stability", verdict=verdict, base=a.base, arm=a.arm, oni_form=form, need_ri36=a.need_ri36, need=need, met=met, guards=dict(base=gb, arm=gr), years=list(years), shares=R, **({"calm_tie": calm} if a.guards else {}), **({"swap": swap} if a.swap else {})), f, indent=1)
 
 
 if __name__ == "__main__":

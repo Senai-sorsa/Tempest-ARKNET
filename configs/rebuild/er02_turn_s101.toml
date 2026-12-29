@@ -1,0 +1,8 @@
+# D-35 option B (0x10e), arm: er02_ref_s101 with each donor's wind departure turned to the row's own 300 m wind and no fade at the ground.
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_2001_2018_siteT10_turn.npz"
+depart_turn = true
+depart_var_zmin = { u = 0.0, v = 0.0 }
+depart_var_scale = { u = 1.3, v = 1.3, T = 1.0 }
+layer_weight = 0.3
+seed = 101

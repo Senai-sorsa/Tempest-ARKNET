@@ -99,8 +99,8 @@ def ratio(parts, A, C, st):
 def verdict(r, lo, hi):
     return ("W" if r <= .95 else "better") if hi < 1 else "L" if lo > 1 else "T" if r <= 1.01 else "undecided"
 
-def load(name, c, ok):
-    with np.load(os.path.join(RB.OUT, f"b5_{name}.npz")) as z:
+def load(name, c, ok, cases="b5"):
+    with np.load(os.path.join(RB.OUT, f"{cases}_{name}.npz")) as z:
         assert z["case"].astype(str).tolist() == c.case.astype(str).tolist(), f"{name}: other case order"
         x = {k: z[k][ok].astype(float) for k in "uvT"}
     gap = ~np.isfinite(x["u"] + x["v"] + x["T"]).all(-1)

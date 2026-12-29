@@ -113,14 +113,14 @@ def gw_log_energy(x, dz, band=GW_BAND_M):
     return torch.log((f.real ** 2 + f.imag ** 2).sum(-1) * 2 / n ** 2 + 1e-6)
 
 
-def at_sm_crps(x, y, z, lam_m=1.0, smooth_m=8000.0):
-    """x (B, M, N), y (B, N) temperatures on uniform heights z (N,) that cover 35-80.5 km. Fair energy score of the profiles smoothed over smooth_m
-    (a single station cannot time the waves) + lam_m x CRPS of log wave energy."""
+def at_sm_crps(x, y, z, lam_m=1.0, smooth_m=8000.0, zmin=AT_ZMIN, zmax=AT_ZMAX):
+    """x (B, M, N), y (B, N) temperatures on uniform heights z (N,) covering [zmin, zmax] (default 35-80.5 km; Track 2 supports up to 90 km).
+    Fair energy score of the profiles smoothed over smooth_m + lam_m x CRPS of log wave energy."""
     z = torch.as_tensor(z, dtype=x.dtype, device=x.device)
     dz = float(z[1] - z[0])
-    if float(z[0]) > AT_ZMIN + 1 or float(z[-1]) < AT_ZMAX - 1 or not torch.allclose(torch.diff(z), z[1] - z[0], rtol=1e-3):
-        raise ValueError("at_sm_crps needs uniform heights over 35-80.5 km")
-    on = (z >= AT_ZMIN - 1) & (z <= AT_ZMAX + 1)
+    if float(z[0]) > zmin + 1 or float(z[-1]) < zmax - 1 or not torch.allclose(torch.diff(z), z[1] - z[0], rtol=1e-3):
+        raise ValueError(f"at_sm_crps needs uniform heights over {zmin/1000:.1f}-{zmax/1000:.1f} km")
+    on = (z >= zmin - 1) & (z <= zmax + 1)
     x, y, M = x[..., on], y[..., on], x.shape[1]
     d2 = (z[on][:, None] - z[on][None]) ** 2
     B = torch.exp(-0.5 * d2 / (smooth_m / 2.355) ** 2)

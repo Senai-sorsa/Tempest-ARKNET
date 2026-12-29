@@ -120,6 +120,49 @@ def column_ties(table, served, group, lat, rough=None, mirror=False, noise_share
     return c
 
 
+
+# V3 fc.04 (opt-in, GlobalForecast.set_tropical_t_shift): rolling 180-day tropical T bias correction
+# (truth >= 5 days old at run start) plus a fixed balloon offset fitted on <= 2020. Tropics only (|lat| < 23.5),
+# T only; every other zone and variable is bit-for-bit unchanged. Off by default.
+FC04_WINDOW_DAYS = 180
+FC04_LAG_DAYS = 5
+FC04_MIN_SAMPLES = 5
+FC04_MAX_TABLE_AGE_DAYS = 30
+
+
+def tropical_t_shift(table, start_utc, lead_day, lat, max_table_age_days=FC04_MAX_TABLE_AGE_DAYS):
+    """V3 fc.04: -> (NH,) K to subtract from T mean, or None outside the tropics (|lat| >= TROPICS).
+    Uses only table rows with valid_h <= start_utc - 5 days (120 h) and > start_utc - 5 days - 180 days.
+    Raises LookupError if the table is stale or has fewer than min_samples rows in the 180-day window."""
+    if abs(float(lat)) >= TROPICS:
+        return None
+    lead_idx = int(np.clip(int(round(lead_day)) - 1, 0, table["err_t"].shape[1] - 1))
+    start_h = int(np.datetime64(_utc(start_utc), "h").astype("int64"))
+    cutoff_h = start_h - FC04_LAG_DAYS * 24
+    lo_h = cutoff_h - FC04_WINDOW_DAYS * 24
+    vh = np.asarray(table["valid_h"], np.int64)
+    if vh.size == 0:
+        raise LookupError("fc.04 tropical T error table is empty")
+    elig = vh <= cutoff_h
+    if not elig.any():
+        raise LookupError(f"fc.04 tropical T error table has no rows at or before cutoff {cutoff_h} h")
+    newest_elig_h = int(vh[elig].max())
+    if cutoff_h - newest_elig_h > int(max_table_age_days) * 24:
+        raise LookupError(
+            f"fc.04 tropical T error table is too old: newest eligible row is {(cutoff_h - newest_elig_h) / 24.0:.1f} days "
+            f"before the 5-day lag cutoff (limit {max_table_age_days} days)"
+        )
+    win = (vh <= cutoff_h) & (vh > lo_h)
+    min_n = int(table.get("min_samples", FC04_MIN_SAMPLES))
+    if int(win.sum()) < min_n:
+        raise LookupError(f"fc.04 tropical T error table has only {int(win.sum())} rows in the 180-day window (need >= {min_n})")
+    err_win = np.asarray(table["err_t"][win, lead_idx], np.float64)
+    roll = np.nanmean(err_win, axis=0)
+    if not np.isfinite(roll).all():
+        raise LookupError("fc.04 rolling tropical T mean contains non-finite heights")
+    offset = np.asarray(table["offset"][lead_idx], np.float64)
+    return (roll + offset).astype(np.float64)
+
 def _utc(t):
     if isinstance(t, str):
         t = datetime.fromisoformat(t)
@@ -251,6 +294,7 @@ def bundle_sha256(bundle):
 
 class GlobalForecast:
     ties = None   # V3 fc.02 + fc.06, opt-in: set_ties()
+    tropical_t = None   # V3 fc.04, opt-in: set_tropical_t_shift()
 
     def __init__(self, bundle="models/global/modeF_v1", override=False):
         import onnxruntime as ort
@@ -310,6 +354,34 @@ class GlobalForecast:
             raise ValueError("this table was fitted for another bundle (its residuals are in units of that bundle's spread)")
         self.ties = dict(table=table, rough=rough, mirror=bool(mirror), patches=bool(patches), day_from=int(day_from), chol={})
         self.ties["name"] = "+".join([f"fc02{rough}"] * bool(rough) + ["fc06-mirror"] * bool(mirror) + ["fc02-patches"] * bool(patches)) + f"-fit{table['years']}"
+        return self
+
+    def set_tropical_t_shift(self, table=None, day_from=4, max_table_age_days=FC04_MAX_TABLE_AGE_DAYS):
+        """V3 fc.04 (opt-in): rolling 180-day tropical T shift (truth >= 5 days old at run start) + fixed balloon offset.
+        Live use reads the running ERA5/ERA5T tropical error table (.npz written by scripts/global/v3_fc04_tropical_t_judge.py fit
+        and refreshed operationally from ERA5T with >= 5-day lag). Refuses to run when table is missing, wrong bundle, or too old.
+        Tropics only (|lat| < 23.5), T only, lead day >= day_from; None turns it off (bit-for-bit identical to served)."""
+        if table is None:
+            self.tropical_t = None
+            return self
+        if isinstance(table, (str, os.PathLike)):
+            if not os.path.exists(table):
+                raise FileNotFoundError(f"fc.04 tropical T table missing: {table}")
+            with np.load(table, allow_pickle=False) as t:
+                table = {k: t[k] for k in t.files}
+        req = ("valid_h", "err_t", "offset", "bundle_sha256")
+        if not isinstance(table, dict) or any(k not in table for k in req):
+            raise ValueError(f"fc.04 table must contain {req}")
+        if table["err_t"].ndim != 3 or table["err_t"].shape[2] != NH or table["offset"].shape != table["err_t"].shape[1:]:
+            raise ValueError(f"fc.04 table shapes invalid: err_t {table['err_t'].shape}, offset {table['offset'].shape}")
+        if str(table["bundle_sha256"]) != self.sha256:
+            raise ValueError("fc.04 table was fitted for another bundle (bundle_sha256 mismatch)")
+        self.tropical_t = dict(
+            table=table,
+            day_from=int(day_from),
+            max_table_age_days=int(max_table_age_days),
+            fit_years=str(table.get("fit_years", "unknown")),
+        )
         return self
 
     def _column_noise(self, e, size, b, lat, sd):
@@ -396,6 +468,19 @@ class GlobalForecast:
                              "levels stop at 50 hPa, below the profile top 18 km above ground, so training had no rows "
                              "above ~3 km ground)")
         mu, sd = self.correct(fc, lat, lon, oro, np.datetime64(t_hr, "h"), lead_h)
+        if self.tropical_t is not None and round(lead_h / 24) >= self.tropical_t["day_from"]:
+            shift_t = tropical_t_shift(
+                self.tropical_t["table"],
+                start,
+                round(lead_h / 24),
+                lat,
+                max_table_age_days=self.tropical_t["max_table_age_days"],
+            )
+            if shift_t is not None:
+                iT0 = PROFILE.index("T") * NH
+                mu = mu.copy()
+                mu[iT0:iT0 + NH] = mu[iT0:iT0 + NH] - shift_t
+                flags.append(f"modeF-fc04-tropical-t-fit{self.tropical_t['fit_years']}")
         rng = np.random.default_rng(seed)
         b = int(lead_bin_index(np.array([round(lead_h / 24)]))[0])
         e = rng.standard_normal((n, D)) if eps is None else eps[:, :D]

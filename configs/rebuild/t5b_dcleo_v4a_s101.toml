@@ -1,0 +1,9 @@
+# Phase 0 Priority-0: Track 5B DC-LEO 1-seed (101) smoke on <=2018 (scored 2019-21 raw, --oni causal)
+# Enforces 094 lock (T_factor=1.0), rh_spread=1.0, cfg=1.0.
+base = "configs/rebuild/i5e_base.toml"
+arch = "track5b_dcleo"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+depart_var_scale = { u = 1.3, v = 1.3, T = 1.0 }
+seed = 101
+# v4a: level score in the loss
+model_kw_extra = { level_score = 8.0 }

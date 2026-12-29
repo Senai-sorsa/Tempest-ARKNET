@@ -16,6 +16,7 @@ CASES = os.path.join(OUT, "dev_cases.csv")
 YEARS = (2022, 2023)   # V3 s1.03: DEV only; 2024 is locked
 SEL_YEARS = (2021,)   # T15 selection set (--tag sel): before DEV, never 2025/26
 B5_YEARS = (2019, 2020, 2021)   # B5-lite (--tag b5): out-of-time check of a <= 2018 fine-tune; never DEV, never 2024-26
+B5E_YEARS = (1995, 1996, 1997, 1998, 1999, 2000)   # 0x101 (--tag b5e): the b5 stations before the first training year of a --min-year 2001 pair
 from tempest.output.site_shift import METHODS as SHIFTS
 T40_SEED, T40_N = 1195, 40   # V3 s1.195 (--tag t40, opt-in): 40 new tropical stations drawn by this fixed seed, DEV years 2022-23 only
 
@@ -136,7 +137,7 @@ def cmd_cases(a):
     for r in st.itertuples():
         t, la, lo, el, p = EG.load_station(os.path.join(ROOT, "data", "igra_heights", r.station + ".npz"))
         k = EG.good(p)
-        for yr in (YEARS if a.tag.startswith("dev") or a.tag == "t40" else B5_YEARS if a.tag in ("b5", "b5n") else SEL_YEARS):
+        for yr in (YEARS if a.tag.startswith("dev") or a.tag == "t40" else B5_YEARS if a.tag in ("b5", "b5n") else B5E_YEARS if a.tag == "b5e" else SEL_YEARS):
             idx = np.flatnonzero(k & (t.year == yr))
             if len(idx) == 0:
                 continue
@@ -148,6 +149,9 @@ def cmd_cases(a):
                 for v in EG.VARS:
                     truth[v].append(p[v][i])
     c = pd.DataFrame(rows)
+    if a.tag == "b5e":      # old rows carry their own coordinates: a moved station must not sit in a holdout circle, and no launch may reach 2001
+        check_not_holdout(c)
+        assert c.year.isin(B5E_YEARS).all() and (pd.to_datetime(c.time_utc).dt.year == c.year).all(), "b5e holds 1995-2000 only"
     assert c.year.isin(YEARS).all() if a.tag.startswith("dev") or a.tag == "t40" else (c.year <= 2021).all()   # V3 s1.03: no 2024 rows in a rebuilt bench
     os.makedirs(OUT, exist_ok=True)
     fc, ft = case_files(a.tag)
@@ -543,7 +547,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("cases", "model", "gram"))
     ap.add_argument("--per-year", type=int, default=12)
-    ap.add_argument("--tag", default="dev", choices=("dev", "dev2", "sel", "b5", "gru", "cn", "arm", "armfit", "t40", "t41", "b5n"), help="b5n = V3 mr.36 120 new stations 2019-21 (--stations); t40 = V3 s1.195 40 new tropical stations 2022-23 (t40_stations); armfit = DP4 ARM SGP lidar 2016-21 fit set (dp5_cloudnet_cases.py --armfit); case set: dev = 2022-24 bench (default; built before V3, never rebuilt); dev2 = 2022-23 rebuild (V3 s1.03); sel = 2021 T15 checkpoint-selection set; b5 = 2019-21 out-of-time set; gru = DEV 2022-23 GRUAN flights, GRUAN truth (GR1); cn = DP5 Cloudnet lidar sites 2022-23 (model only; cases from dp5_cloudnet_cases.py); arm = DP3 ARM SGP lidar 2022-23 (dp5_cloudnet_cases.py --arm)")
+    ap.add_argument("--tag", default="dev", choices=("dev", "dev2", "sel", "b5", "gru", "cn", "arm", "armfit", "t40", "t41", "b5n", "b5e"), help="b5e = 0x101 the b5 stations in 1995-2000, only for nets trained with --min-year 2001; b5n = V3 mr.36 120 new stations 2019-21 (--stations); t40 = V3 s1.195 40 new tropical stations 2022-23 (t40_stations); armfit = DP4 ARM SGP lidar 2016-21 fit set (dp5_cloudnet_cases.py --armfit); case set: dev = 2022-24 bench (default; built before V3, never rebuilt); dev2 = 2022-23 rebuild (V3 s1.03); sel = 2021 T15 checkpoint-selection set; b5 = 2019-21 out-of-time set; gru = DEV 2022-23 GRUAN flights, GRUAN truth (GR1); cn = DP5 Cloudnet lidar sites 2022-23 (model only; cases from dp5_cloudnet_cases.py); arm = DP3 ARM SGP lidar 2022-23 (dp5_cloudnet_cases.py --arm)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--stations", help="cases --tag b5n: station list (v3_mr36_newstations.py list)")
     ap.add_argument("--bundle", default=os.path.join(ROOT, "models", "global", "bundle_v3"))

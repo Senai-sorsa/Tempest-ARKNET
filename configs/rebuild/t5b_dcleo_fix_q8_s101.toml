@@ -1,0 +1,5 @@
+# Phase 0 Pre-Built Fallback: Track 5B DC-LEO 1-seed (101) with Q8 bulk-CRPS decouple
+base = "configs/rebuild/t5b_dcleo_smoke_s101.toml"
+layer_weight = 0.0
+tie_pair_weight = 0.0
+seed = 101

@@ -1,10 +1,10 @@
 # Snapshot manifest
 
-- Made: 2026-12-27T00:15-06:00
-- Source commit: `896cf0f108808f2c73819cab0a4e14d1ac1369b1` (`earthgram-comparison`), plus untracked queue, card and agent-bridge files as they were on disk
-- C: free: 108 GB
-- D: free: 68 GB
-- Branch: 4509 files, 36.45 MB (without this file)
+- Made: 2026-12-28T23:50-06:00
+- Source commit: `4d145806015615944eee298f7e1c885f28b0d15a` (`earthgram-comparison`), plus uncommitted working-tree code, configs, tests and docs, and outbox receipts
+- C: free: 84 GB
+- D: free: 24 GB
+- Branch: 4624 files, 37.27 MB (without this file)
 - `.npz`, `.png`, `.pdf` and similar files were dropped at this snapshot; `DATA_GUIDE.md` still names them, they are in the previous commit `3b512df2`
 - `[GRAM value removed]` = absolute Earth-GRAM value; ratios, percentages, intervals and win / tie / loss counts are kept. `[removed: test-year result]` = 2024+ result. `<REPO>`, `<HOME>`, `<private>`, `<email>` = scrubbed text
 
@@ -89,63 +89,66 @@
 | dl_gruan |  | locked, not measured |
 | empty_cds | 0.000 |  |
 | igra2_data | 0.000 |  |
-| locked_2024_26 |  | locked, not measured |
 | nexrad_nvw_t3 |  | locked, not measured |
 
 ## Branch contents
 
 | Folder | Files | MB |
 | --- | --- | --- |
-| docs/results | 117 | 6.39 |
-| data/kit | 624 | 5.67 |
-| docs/ideas | 945 | 4.68 |
-| configs/rebuild | 612 | 3.09 |
-| scripts/global | 419 | 2.77 |
-| docs/plans | 22 | 1.85 |
-| scripts | 441 | 1.46 |
-| tests | 282 | 1.17 |
+| docs/results | 118 | 6.40 |
+| data/kit | 638 | 5.78 |
+| docs/ideas | 965 | 4.76 |
+| configs/rebuild | 639 | 3.11 |
+| scripts/global | 430 | 2.87 |
+| docs/plans | 22 | 1.86 |
+| scripts | 441 | 1.47 |
+| tests | 294 | 1.24 |
 | data/condensed | 10 | 1.14 |
 | new_plan_kit | 150 | 0.99 |
 | (root) | 24 | 0.84 |
 | archive/docs | 74 | 0.69 |
-| scripts/queue | 11 | 0.63 |
-| tempest/generator | 16 | 0.41 |
+| scripts/queue | 11 | 0.68 |
+| tempest/generator | 17 | 0.47 |
 | configs/scoring | 5 | 0.38 |
 | docs/notes | 11 | 0.32 |
-| tempest_arknet | 12 | 0.29 |
+| tempest_arknet | 12 | 0.30 |
+| tempest/output | 42 | 0.29 |
 | docs/reviews | 14 | 0.29 |
 | tempest_weather_v2 | 24 | 0.29 |
-| tempest/output | 36 | 0.26 |
 | docs | 13 | 0.25 |
 | docs/assets | 3 | 0.20 |
 | tempest/scoring | 15 | 0.19 |
 | results/H9 | 30 | 0.19 |
 | docs/pages | 7 | 0.16 |
 | tempest_weather | 15 | 0.16 |
+| docs/gemini | 11 | 0.15 |
 | tempest/calibrate | 20 | 0.15 |
 | docs/data | 12 | 0.13 |
 | docs/labs | 4 | 0.12 |
+| scripts/track5b | 6 | 0.12 |
 | tempest_weather_v2/tests | 20 | 0.12 |
 | tempest/ingest | 21 | 0.11 |
 | tempest/forecast | 9 | 0.11 |
 | configs | 78 | 0.11 |
 | results/G4_v3 | 5 | 0.10 |
-| docs/gemini | 10 | 0.07 |
 | archive | 3 | 0.07 |
 | tempest/geo | 13 | 0.06 |
 | tempest_weather/flight | 5 | 0.05 |
 | tempest | 7 | 0.05 |
 | tempest_arknet/tests | 2 | 0.04 |
+| scripts/wave12 | 8 | 0.04 |
 | tempest/profiles | 9 | 0.04 |
 | docs/research | 4 | 0.04 |
 | docs/specs | 3 | 0.04 |
 | configs/s25 | 111 | 0.03 |
+| scripts/track5a | 2 | 0.02 |
+| tempest/physics | 7 | 0.02 |
 | tempest/ops | 4 | 0.02 |
 | archive/Code-Modifications | 11 | 0.02 |
-| tempest/physics | 6 | 0.02 |
 | results/G2 | 12 | 0.02 |
-| configs/v4 | 14 | 0.01 |
+| configs/v4 | 14 | 0.02 |
 | tempest_weather/distributions | 8 | 0.01 |
+| scripts/track1 | 3 | 0.01 |
 | docs/global | 3 | 0.01 |
 | tempest_weather/sources | 3 | 0.01 |
 | tempest/gust | 3 | 0.01 |
@@ -160,6 +163,7 @@
 | notebooks | 3 | 0.00 |
 | results/G3_v2 | 2 | 0.00 |
 | examples | 2 | 0.00 |
+| scripts/track2 | 2 | 0.00 |
 | results | 2 | 0.00 |
 | results/G1 | 2 | 0.00 |
 | tempest_weather_v2/data | 2 | 0.00 |

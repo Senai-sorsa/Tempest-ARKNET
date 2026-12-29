@@ -1,0 +1,9 @@
+# Wave 2 / Phase 3 Track 2 Stage 3 (34-90 km): + SH-iT-BSpline (5-pass SLP) + CF-WKB-MIL + RG-SolarEPP-76 (seed 101)
+# Strictly <= 2018, --oni causal, <= 10.0 GiB VRAM. Hard gate: g_76(<=74 km) == 0.0, MLS <= +2.0%, 2km var in [0.70, 1.30].
+# BLOCKED: this trainer's targets end at 18 km, so all three stages would train the same 0-18 km net. The core patch adds UPPER_V5_TRACK2 (default False), which refuses to start.
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+depart_var_scale = { u = 1.3, v = 1.3, T = 1.0 }
+layer_weight = 0.3
+seed = 101
+UPPER_V5_TRACK2 = false

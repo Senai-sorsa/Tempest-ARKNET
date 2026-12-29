@@ -70,6 +70,9 @@ class Block(nn.Module):
         return (h + self.ff[2](self.ff[1](self.ff[0](x)) * mask)) * mask
 
 
+SOLAR_LAGS = (2, 4, 6)   # h, solar_inertia
+
+
 class Generator(nn.Module):
     """depth: number of residual blocks. linear_cols: indices of inputs kept out of the main network (year and
     the ENSO/QBO indices). Each enters as output += slope_k(other inputs) * input_k, a straight-line effect whose
@@ -79,6 +82,7 @@ class Generator(nn.Module):
 
     def __init__(self, n_cond: int, n_out: int, noise_dim: int = 32, width: int = 512, depth: int = 4,
                  linear_cols: list[int] | None = None, interactions: bool = False, product_pairs: list | None = None,
+                 solar_inertia: dict | None = None,
                  geo: dict | None = None, context_cols: list[int] | None = None, terrain_head: dict | None = None,
                  ctx_sep: bool = False, noise_t: dict | None = None, jump: dict | None = None, conv: dict | None = None,
                  nest: dict | None = None, anom: dict | None = None, lowrank: dict | None = None, obs_head: dict | None = None, ddm: dict | None = None,
@@ -128,6 +132,11 @@ class Generator(nn.Module):
         noise_local = dict(cols=[output columns]) (V3 dr.43): one more N(0, 1) number per listed output, out[j] += g_j * softplus(net(inputs))[j]. The size
           sees the inputs only, never the member's own noise. noise_dim grows by len(cols); the trunk still reads the first ones only."""
         super().__init__()
+        self.solar_inertia = dict(solar_inertia) if solar_inertia else None   # W2 2.2: dict(cols=[lat, doy_sin, doy_cos, hour_sin, hour_cos], mu, sd): SOLAR_LAGS cos(zenith) inputs; the trunk never sees lat
+        if self.solar_inertia:
+            keep = torch.ones(n_cond); keep[self.solar_inertia["cols"][0]] = 0.0
+            for k, v in (("mu", self.solar_inertia["mu"]), ("sd", self.solar_inertia["sd"]), ("keep", keep)):
+                self.register_buffer(f"solar_{k}", torch.as_tensor(v, dtype=torch.float32))
         self.linear_cols = list(linear_cols or [])
         self.geo = dict(geo) if geo else None
         self.context_cols = list(context_cols or [])
@@ -160,7 +169,7 @@ class Generator(nn.Module):
                 if self.siren_w0 != 1.0:
                     nn.init.uniform_(self.siren[0].weight, -1 / n_geo, 1 / n_geo)
                 n_geo = w
-        n_in = len(self.keep_cols) + (0 if self.context_cols else n_geo)
+        n_in = len(self.keep_cols) + (0 if self.context_cols else n_geo) + (len(SOLAR_LAGS) + 1 if self.solar_inertia else 0)
         emb = 128
         self.embed = nn.Sequential(nn.Linear(noise_dim, emb), nn.SiLU(), nn.Linear(emb, emb), nn.LayerNorm(emb))
         if self.context_cols:
@@ -300,6 +309,9 @@ class Generator(nn.Module):
         """cond (B, F) normalised -> m samples per row, (B, m, n_out) normalised. eps (B * m, noise_dim) overrides the Gaussian
         noise draw (L3-37 quasi-random sampling, sample.sobol_normal); None = the usual torch.randn. chi (B * m, dims) overrides
         the Student-t Chi2(nu) draw of noise_t models (G5 ONNX export: no random ops in the graph); None = drawn here."""
+        if self.solar_inertia:
+            sol = self._solar(cond)
+            cond = cond * self.solar_keep
         raw = cond
         if self.loc_head is not None:
             cond = self.loc_head.hide(cond)
@@ -319,6 +331,8 @@ class Generator(nn.Module):
             cond = torch.cat([cond, g], -1)
         if self.linear_cols and not self.interactions:
             slope_in = torch.cat([full[:, self.keep_cols]] + place, -1) if place else cond
+        if self.solar_inertia:
+            cond = torch.cat([cond, sol], -1)
         c = cond.unsqueeze(1).expand(-1, m, -1)
         if eps is None:
             eps = torch.randn(*c.shape[:2], self.noise_dim, device=cond.device, dtype=cond.dtype)
@@ -471,6 +485,15 @@ class Generator(nn.Module):
         add = torch.einsum("...kv,...kh->...vh", a, step).reshape(*h.shape[:-1], nv * nh) * self.jump_inv_ts
         return torch.cat([add, add.new_zeros(*add.shape[:-1], n_out - nv * nh)], -1)
 
+    def _solar(self, cond):
+        """(B, 4): max(cos zenith, 0) 2, 4 and 6 h ago and the weighted sum of now to 6 h ago, as efb_closure.analytic_solar_inertia_features."""
+        from tempest.geo.solar import solar_clock
+        with torch.autocast(cond.device.type, enabled=False):
+            lat, ds, dc, hs, hc = (cond[:, self.solar_inertia["cols"]].float() * self.solar_sd + self.solar_mu).unbind(-1)
+            a = torch.atan2(hs, hc)
+            c = [solar_clock(lat, ds, dc, torch.sin(b), torch.cos(b))[..., 1].clamp(min=0) for b in (a - h * math.pi / 12 for h in (0, *SOLAR_LAGS))]
+            return torch.stack([*c[1:], 0.4 * c[0] + 0.3 * c[1] + 0.2 * c[2] + 0.1 * c[3]], -1).to(cond.dtype)
+
     def _geo(self, full):
         from tempest.geo.sh import sh
         raw = full[:, self.geo["cols"]].float() * self.geo_sd + self.geo_mu      # back to degrees
@@ -553,7 +576,17 @@ class TokenGenerator(nn.Module):
 
 
 def make_generator(arch, *args, **kw):
-    """arch "mlp" (default, the adopted model) or "tokens" (IL-8); any other arch is a New_Plan 25 model (s25_models.build)."""
+    """arch "mlp" (default, the adopted model), "tokens" (IL-8), "track5b_dcleo" (Track 5B DC-LEO), or New_Plan 25 (s25_models.build)."""
+    if arch == "track5b_dcleo":
+        from tempest.generator.track5b_dcleo import UnifiedTrack5BGenerator, build_tempest_channel_specs
+        n_cond = kw.pop("n_cond", args[0] if len(args) > 0 else 16)
+        n_out = kw.pop("n_out", args[1] if len(args) > 1 else 179)
+        specs = kw.pop("specs", None) or build_tempest_channel_specs(n_out)
+        allowed = ("cond_dim", "linear_cols", "cfg", "use_os_itcks", "use_extremal_latent", "use_epigraph", "step_mean", "step_sd", "level_score", "height_heads")
+        clean_kw = {k: kw[k] for k in allowed if k in kw}
+        if any(sp.name == "T_step" and sp.epigraph_src is not None for sp in specs) and clean_kw.get("step_mean") is None:
+            raise ValueError("track5b_dcleo with 179 outputs needs step_mean / step_sd: its shear-stability parts work in physical units")
+        return UnifiedTrack5BGenerator(n_cond=n_cond, specs=specs, **clean_kw)
     if arch not in ("mlp", "tokens"):
         from tempest.generator import s25_models
         return s25_models.build(arch, *args, **kw)

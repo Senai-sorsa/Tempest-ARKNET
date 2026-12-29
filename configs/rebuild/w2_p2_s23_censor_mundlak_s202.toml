@@ -1,0 +1,12 @@
+# Wave 2 / Phase 2 Step 2.3 (0-34 km): + Censoring + Detached EMA Mundlak + Exposure-Stratified Surface (T1_A2 + T5A-2, seed 202)
+# Spine: V4 MLP + 094 T_factor=1.0 lock. Enforces C1 (kind in ctx) and C2 (10m high-wind <= 1.35x observed).
+# NEEDS the core patch: it adds solar_inertia and the calm-wind kind (ground_swap_array = "ground_swap_censored"). Until then airport rows are surface-only (kind 3), uncensored.
+# Not wired: Mundlak station offsets (no trainer hook takes them; the serve-time table of scripts/track1 is separate). mr.44 trained airport rows before.
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_le2018_siteT10.npz"
+depart_var_scale = { u = 1.3, v = 1.3, T = 1.0 }
+layer_weight = 0.3
+seed = 202
+depart_skip_array = "depart_skip"
+ground_swap_array = "ground_swap_censored"
+solar_inertia = true

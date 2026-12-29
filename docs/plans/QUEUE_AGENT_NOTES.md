@@ -31,7 +31,7 @@ python scripts/queue/validate_queue.py             # checks every job, starts no
 - The old queue (`enqueue.sh`, `keep.sh`, `jobs.txt`, `status.sh`) is retired legacy. **Never run it alongside `dispatch.py`:** they do not see each other's jobs. The steps it held up to 2026-12-24 (laneE, nm_*, bold_*) are finished or have a row in the plan.
 
 **Fluid queue.** Urgent fixes and `_v2` runs go to `0_NOW`, additions to the end of their section. `99_BACKLOG` (the mr.84 dose map, about 19.6 h) only fills idle time; structural waves and Section Integration Gates go before it. Keep 12 to 24 h or more on the GPU and on the CPU lanes.
-`cancel` is for extreme cases: a nearly certain dead end that would waste hours, with the numbers that prove it in the reason. A cancelled job closes no idea.
+`cancel` is only for broken or outdated inputs, a duplicate, a lock, danger to the machine, or the user's order; never because a job will probably fail (user, 2026-12-27; rulebook §2). Put the reason in `--reason`. A cancelled job closes no idea.
 
 **Live code.** Never edit a `tempest/` module that a running job imports, and no `git stash` or `checkout` while lanes run. For a core edit: `stop`, wait until `status` shows no running job, edit, test, `start`.
 

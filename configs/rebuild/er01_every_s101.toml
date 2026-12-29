@@ -1,0 +1,7 @@
+# 0x101 arm A as registered: R with a balloon departure on every row. The target check (v3_every_row_pair.py target) fails on low Ri at 0-3 km.
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_2001_2018_siteT10.npz"
+layer_weight = 0.3
+seed = 101
+depart_prob = 1.0
+depart_var_scale = { u = 1.09, v = 1.09, T = 1.17 }

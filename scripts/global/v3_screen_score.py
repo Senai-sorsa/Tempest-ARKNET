@@ -30,6 +30,7 @@ ROOT = os.getcwd(); sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts", "global"
 SIGNAL = "raw: climatology blend off, calibration and post steps off"
 TRACE = "the clim_* inputs and the diagnostic blend read the served 1991-2023 climatology table, which holds the scored years; same table for base and arm"
 YEARS = (2019, 2021)
+CASE_YEARS = {"b5": YEARS, "b5e": (1995, 2000)}      # --cases; b5e (0x101) only for nets trained from 2001 on
 W_GRID = np.linspace(0, 1, 21)
 FOLDS = 4
 ZTROP = os.path.join("data", "kit", "v3", "q7", "tropo_clim_le2018.npz")
@@ -275,13 +276,18 @@ FLIGHT = (("landing 3 km energy m", "landing|3 km|energy_m"), ("10 km", "landing
           ("peak shear 0-3 km CRPS /s", "peak_shear|0-3 km|crps_per_s"), ("Max-Q load CRPS Pa rad", "max_q|q_alpha_0.5-3km|crps"))
 
 
-def card(arm, x, y, c, files, tag):
+def bare(name):
+    """a bench name without the mark of its case set"""
+    return re.sub(r"^b5e?_", "", name)
+
+
+def card(arm, x, y, c, files, tag, span="2019-21"):
     """part A of the shadow card, saved under the arm's name so the digest finds it"""
     import v3_shadow_card as SC
     name = arm + tag; dig = SC.digest(SC.VERSION, *files, tag, len(c)); d, path = SC.cached(name, dig)
     if d is None:
         r = SC.part_a(x, y, c)
-        d = dict(card=SC.VERSION, arm=name, digest=dig, data=f"2019-21 balloons, n {len(c)}", report_only=True, part_a=r, lines=SC.lines_a(r))
+        d = dict(card=SC.VERSION, arm=name, digest=dig, data=f"{span} balloons, n {len(c)}", report_only=True, part_a=r, lines=SC.lines_a(r))
         try:
             d = SC.save(path, d)
         except FileExistsError:             # a score job running beside this one saved the same card first
@@ -313,10 +319,15 @@ def run(a):
     from tempest.scoring import tail_thresholds as TT
     if [n for n in a.base + a.arm if POST_TAG.search(n)]:
         raise SystemExit(f"{[n for n in a.base + a.arm if POST_TAG.search(n)]}: a post step is in this bench; rule S reads bare nets")
+    early, first, last = a.cases == "b5e", *CASE_YEARS[a.cases]; span = f"{first}-{last % 100:02d}"
+    if [n for n in a.base + a.arm if n.startswith("b5e_") != early]:
+        raise SystemExit(f"--cases {a.cases}: a bench of another case set is named")
+    if early and a.reported:
+        raise SystemExit("--reported holds 2019-21 levels only, not --cases b5e")
     form = RB.oni_form(a.base + a.arm)      # D-30: base and arm on the same ONI
-    t0 = time.time(); fc, ft = RB.case_files("b5"); c = pd.read_csv(fc); z = np.load(ft)
-    if list(z["case"]) != c.case.tolist() or not c.year.between(*YEARS).all():
-        raise SystemExit("b5 cases: truth order or years are not 2019-21")
+    t0 = time.time(); fc, ft = RB.case_files(a.cases); c = pd.read_csv(fc); z = np.load(ft)
+    if list(z["case"]) != c.case.tolist() or not c.year.between(first, last).all():
+        raise SystemExit(f"{a.cases} cases: truth order or years are not {span}")
     if len(a.base) != len(a.arm) or set(a.base) & set(a.arm) or len(set(a.arm)) != len(a.arm):
         raise SystemExit("--base and --arm need the same number of different names, paired by seed")
     keep = np.ones(len(c), bool); tag = ""
@@ -325,7 +336,7 @@ def run(a):
             s = [q["station"] if isinstance(q, dict) else q for q in json.load(f)["stations"]]
         keep = np.array(c.station.isin(s)); tag = "_lso"
         if len(set(c.station[keep])) != len(set(s)):
-            raise SystemExit("--stations: not all of them are in the b5 cases")
+            raise SystemExit(f"--stations: not all of them are in the {a.cases} cases")
     if a.smoke:
         keep &= np.random.default_rng(1).random(len(c)) < .2; tag += "_smoke"
     whole, c = c, c[keep].reset_index(drop=True); y = {v: z[v].astype(float)[keep] for v in "uvT"}; st = c.station.to_numpy(str); sel = np.ones(len(c), bool); H = np.asarray(RE.H, float); low = H <= 1000
@@ -335,9 +346,9 @@ def run(a):
         import reported_wind as RW
         mask = RW.load(a.reported); yd, thd = RW.apply(mask, c.case, y, H, thr)
     cells15 = [f"crps {v} {b}" for v in "uvT" for b in band] + [f"vario {v}" for v in "uvT"]; lab = [stem([n[3:] if n.startswith("b5_") else n for n in q]) + tag for q in (a.base, a.arm)]
-    print(f"### V3 E: {lab[1]} vs {lab[0]} - 2019-21 balloons, {len(c)} cases, {len(set(st))} stations, row {a.row}", flush=True); print(f"signal {SIGNAL}", flush=True)
+    print(f"### V3 E: {lab[1]} vs {lab[0]} - {span} balloons, {len(c)} cases, {len(set(st))} stations, row {a.row}", flush=True); print(f"signal {SIGNAL}", flush=True)
     q = clim_quantiles(c, H, 100); fold = folds(st)
-    lk = ([], []); raw, mix, ws, cards, side, srv, sws, notes = ([], []), ([], []), ([], []), ([], []), ([], []), ([], []), ([], []), set(); rep, near = ([], []), ([], []); partners = list(load(["b5_" + n for n in PARTNERS], whole, keep))
+    lk = ([], []); raw, mix, ws, cards, side, srv, sws, notes = ([], []), ([], []), ([], []), ([], []), ([], []), ([], []), ([], []), set(); rep, near = ([], []), ([], []); partners = None if early else list(load(["b5_" + n for n in PARTNERS], whole, keep))      # the partner nets trained on 1995-2000 and have no b5e bench
     for k, names in enumerate((a.base, a.arm)):
         for name, x in zip(names, load(names, whole, keep)):
             if x["u"].shape[1] != 100 or not all(np.isfinite(x[v]).all() for v in "uvT"):
@@ -347,8 +358,8 @@ def run(a):
             if mask:
                 s = score(x, yd, thd); rep[k].append({**raw[k][-1], **{m: s[m] for m in RW.CELLS}}); near[k].append(RW.near_ground(x, yd, st, H, thd))
             lk[k].append(tropic_link(x, c.lat.to_numpy(float), H)); e, w = blend_arm(x, q, y, fold, band); mix[k].append(score(e)); ws[k].append(w)
-            e, m = served_stack(x, y, c, fold, H, partners); srv[k].append(score(e)); sws[k].append(blend_arm(e, q, y, fold, band)[1]); notes |= set(m)
-            cards[k].append(card(name[3:] if name.startswith("b5_") else name, x, y, c, [os.path.join(RB.OUT, name + ".npz")] + ([a.stations] if a.stations else []), tag))
+            e, m = (x, ()) if early else served_stack(x, y, c, fold, H, partners); srv[k].append(score(e)); sws[k].append(blend_arm(e, q, y, fold, band)[1]); notes |= set(m)
+            cards[k].append(card(name[3:] if name.startswith("b5_") else name, x, y, c, [os.path.join(RB.OUT, name + ".npz")] + ([a.stations] if a.stations else []), tag, span))
             side[k].append(dict(spread=spread(x, low), cover=cover90(x, yd, low), share=balloon_share(x, yd, st, low)))
             print(f"  scored {name} ({time.time() - t0:.0f} s)", flush=True)
 
@@ -366,10 +377,10 @@ def run(a):
         for k in (0, 1):
             dig = SC.digest(SC.VERSION, *[d["digest"] for d in cards[k]]); d, path = SC.cached(lab[k], dig)
             if d is None:
-                SC.save(path, dict(card=SC.VERSION, arm=lab[k], digest=dig, data=f"2019-21 balloons, n {len(c)}, mean of {len(cards[k])} seeds", report_only=True, part_a=mean_card[k], lines=SC.lines_a(mean_card[k])))
+                SC.save(path, dict(card=SC.VERSION, arm=lab[k], digest=dig, data=f"{span} balloons, n {len(c)}, mean of {len(cards[k])} seeds", report_only=True, part_a=mean_card[k], lines=SC.lines_a(mean_card[k])))
 
     def share():
-        pts = [os.path.join(a.models, RB.ONI_MARK.sub("", n[3:] if n.startswith("b5_") else n) + ".pt") for n in a.arm]
+        pts = [os.path.join(a.models, RB.ONI_MARK.sub("", bare(n)) + ".pt") for n in a.arm]
         return mean_side[1]["share"], leaf_mean([model_share(p, c, low, a.ztrop, cases=6 if a.smoke else 30, oni=form) for p in pts])
     R = dict(rel=lambda n: boot(T, n), cells15=cells15, bands=list(band), within=a.rule == "within2pct", cards=mean_card, tlink=lambda: link_change(*lk, st), share=share, spread=lambda: [s["spread"] for s in mean_side], cover=lambda: [s["cover"] for s in mean_side])
     got, named = clauses(a.target, R)
@@ -390,7 +401,9 @@ def run(a):
              served=dict(note="diagnostic only, never in the verdict; fitted steps read other stations; partner nets are trained through 2021", steps=STACK, left_out=sorted(notes), cells=scells,
                          mean_of_15=dict(zip(("mean", "lo", "hi"), s15)), blend_w=dict(base=SW[0], arm=SW[1]), blend_w_mean=mean_w(SW)),
              flight=dict(note="report only, raw members: density-descent landing, 0-30 m rail wind, peak shear, Max-Q proxy", base=mean_card[0]["flight"], arm=mean_card[1]["flight"]),
-             trace=TRACE, seconds=round(time.time() - t0))
+             trace=TRACE, **(dict(case_set=a.cases, years=[first, last]) if early else {}), seconds=round(time.time() - t0))
+    if early:       # its columns below repeat the raw score
+        d["served"] = dict(note="not run on b5e: the partner nets trained on these years"); print("served stack not run on b5e, its column repeats the raw score")
     if mask:
         O, N = table(old), table(near); ocells = {m: boot(O, [m]) for m in O}; size = {m: (int(np.isfinite(t).sum()), len(set(st[np.isfinite(t)]))) for m, t in N.items()}
         d["reported"] = dict(note="the cells above and the verdict read 100-300 m wind on reported levels only", version=mask["version"], sha256=mask["sha256"], masked_cells=list(RW.CELLS), levels=RW.counts(mask, z, whole.station.to_numpy(str), H),
@@ -420,6 +433,7 @@ def main(argv=None):
     p.add_argument("--row", default="smoke"); p.add_argument("--base", nargs="+"); p.add_argument("--arm", nargs="+"); p.add_argument("--target", default="crps 0-1 km -.5 %")
     p.add_argument("--stations"); p.add_argument("--rule", choices=("within2pct",)); p.add_argument("--models", default=os.path.join("models", "rebuild")); p.add_argument("--ztrop", default=ZTROP)
     p.add_argument("--reported", metavar="FILE", help="judge 100-300 m wind on reported balloon levels only (D-27), e.g. configs/scoring/reported_wind_2019-21_v1.json")
+    p.add_argument("--cases", choices=tuple(CASE_YEARS), default="b5", help="b5e = 0x101, 1995-2000, for nets trained with --min-year 2001 (no served stack, no --reported)")
     p.add_argument("--out", required=True); p.add_argument("--smoke", action="store_true", help="a fifth of the cases; without --base / --arm two finished nets")
     a = p.parse_args(argv)
     if a.smoke and not a.arm:

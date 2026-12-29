@@ -1,0 +1,10 @@
+# V3 depart-turn-nofade (proactive_074 + 075) on the 2.1 recipe, seed 101: each donor's wind departure is turned to the row's own 300 m ERA5 wind direction,
+# drawn from the same third of 300 m speed in the zone x month (216 cells), and no longer halved at the ground. Everything else as w2_p2_s21_sonde_v1_s101.
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_le2018_siteT10_turn.npz"
+depart_turn = true
+depart_var_zmin = { u = 0.0, v = 0.0 }
+depart_var_scale = { u = 1.3, v = 1.3, T = 1.0 }
+layer_weight = 0.3
+seed = 101
+depart_skip_array = "depart_skip"

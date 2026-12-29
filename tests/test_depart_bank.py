@@ -550,3 +550,48 @@ def test_depart_swap(tmp_path):     # V3 dr.42: rows of one cell and size class 
     for bad in (dict(depart_swap=3), dict(on, depart_swap=0), dict(on, depart_pick=4), dict(on, depart_swap_classes=0), dict(on, depart_flow_scale=0.5)):
         with pytest.raises((ValueError, OSError)):
             go(**bad)
+
+
+def test_depart_turn(tmp_path):     # V3 depart-turn-nofade: donors turned to the row's 300 m wind, same third of speed; off by default
+    import pytest
+    import torch
+    from tempest.generator.train import turn_of_target, turn_wind
+    assert DEFAULTS["depart_turn"] is False
+    rng = np.random.default_rng(3)
+    n, nt, iu, iv = 90, 4 * NH + 3, PROFILE.index("u"), PROFILE.index("v")
+    dp = np.zeros((n, 4, NH), np.float32); dp[:, :3] = rng.normal(size=(n, 3, NH))
+    ang, spd = rng.uniform(-np.pi, np.pi, n).astype(np.float32), rng.uniform(0, 20, n).astype(np.float32)
+    np.savez(tmp_path / "b.npz", depart=dp, lat=np.full(n, 45., np.float32), month=np.full(n, 3, np.int8), turn_angle=ang, turn_speed=spd)
+    k300 = list(HEIGHTS).index(300)
+    tgt = rng.normal(size=(6, nt)).astype(np.float32)
+    ra, rs = turn_of_target(tgt)
+    u, v = (np.cumsum(tgt[:, i * NH:(i + 1) * NH], 1)[:, k300] for i in (iu, iv))
+    assert np.allclose(ra, np.arctan2(v, u), atol=1e-5) and np.allclose(rs, np.hypot(u, v), atol=1e-5)
+    ts = rng.uniform(.5, 2, nt)
+    rs = np.linspace(1, 19, 6)
+    tab = depart_tables(tmp_path / "b.npz", ["u", "v", "T"], ts, np.full(6, 45.), np.full(6, 75.), nt, row_turn=(ra, rs))
+    e = np.quantile(spd.astype(float), [1 / 3, 2 / 3]); third, rt = np.searchsorted(e, spd), np.searchsorted(e, rs)
+    order = np.argsort(third, kind="stable")
+    assert (tab["key"] % 3 == rt).all() and tab["cnt"][tab["key"]].tolist() == [30] * 6
+    for r in range(6):                                      # the row gets the donor's departure, turned by the angle between the two winds, at every level
+        j = tab["start"][tab["key"][r]] + 4
+        i = order[j]; assert third[i] == rt[r]
+        got = turn_wind(torch.from_numpy(np.asarray(tab["bank"][j:j + 1], np.float32)), torch.tensor([ra[r]], dtype=torch.float32), torch.from_numpy(ts.astype(np.float32)), NH)[0].numpy() * ts
+        z = (dp[i, iu] + 1j * dp[i, iv]) * np.exp(1j * (ra[r] - ang[i]))
+        assert np.allclose(np.cumsum(got[iu * NH:(iu + 1) * NH]), z.real, atol=2e-2) and np.allclose(np.cumsum(got[iv * NH:(iv + 1) * NH]), z.imag, atol=2e-2)
+        t = PROFILE.index("T"); assert np.allclose(np.cumsum(got[t * NH:(t + 1) * NH]), dp[i, t], atol=2e-2)
+    with pytest.raises(ValueError, match="same settings"):
+        depart_tables(tmp_path / "b.npz", ["u", "v"], ts, np.full(6, 45.), np.full(6, 75.), nt, {"u": 1.3}, row_turn=(ra, rs))
+    _bank(tmp_path / "old.npz")
+    with pytest.raises(ValueError, match="turn_angle"):
+        depart_tables(tmp_path / "old.npz", ["u", "v"], ts, np.full(6, 45.), np.full(6, 75.), nt, row_turn=(ra, rs))
+    m = 4000
+    year, doy = np.repeat(np.arange(2000, 2010), m // 10), rng.uniform(0, 365, m)
+    cond = np.stack([rng.uniform(30, 60, m), np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25), year], 1).astype(np.float32)
+    target, meta = rng.normal(size=(m, nt)).astype(np.float32), dict(cond_names=["lat", "doy_sin", "doy_cos", "year"], target_names=[f"c{i}" for i in range(nt)])
+    cfg = dict(width=16, depth=1, noise_dim=4, batch=256, steps=20, eval_every=10, val_years=2, depart_bank=str(tmp_path / "b.npz"))
+    log = []
+    ck = train(cond, target, year, {**cfg, "depart_turn": True}, device="cpu", log=log.append, meta=meta)
+    assert any("depart_turn: donors turned" in s for s in log) and np.isfinite(np.asarray(ck["history"][-1], float)).all()
+    with pytest.raises(ValueError, match="depart_turn"):
+        train(cond, target, year, {**cfg, "depart_turn": True, "depart_flow_scale": True}, device="cpu", log=log.append, meta=meta)

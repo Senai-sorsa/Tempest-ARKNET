@@ -73,8 +73,8 @@ def test_off_is_the_old_run_and_a_swap_changes_it():
 
 
 def test_refuses_bad_values_and_combinations():
-    for bad in (np.full(4000, 3), np.zeros(3999, np.int8)):
-        with pytest.raises(ValueError, match="one value 0, 1 or 2 per row"):
+    for bad in (np.full(4000, 6), np.zeros(3999, np.int8)):
+        with pytest.raises(ValueError, match="one value 0, 1, 2, 3, 4 or 5 per row"):
             go(CFG, ground_swap=bad)
     for extra in ({"ft_anchor_zmin": 11000.0}, {"distill_teacher": "x.pt"}, {"pair_weight": .1}):
         with pytest.raises(ValueError, match="plain profile loss only"):

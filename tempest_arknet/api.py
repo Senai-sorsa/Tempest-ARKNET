@@ -466,6 +466,7 @@ def _atmospheres(site: LaunchSite, t: pd.Timestamp, n, seed, mode, obs, kw):
     balloon_form = kw.pop("balloon_form", "s1200")   # "s1200" (12 or 24 h old) or "dr31" (up to 72 h); only for the global climate set
     if balloon is not None and balloon_form not in ("s1200", "dr31"):
         raise ValueError('balloon_form must be "s1200" or "dr31"')
+    pad_wind = kw.pop("pad_wind", None)   # mr.51 opt-in: one launch-pad wind reading {u, v, sd, time_utc[, height_m]} for pads without a wind record
     if mode not in (None, *MODES):
         raise ValueError(f"mode must be one of {MODES}")
     mode = None if mode == "auto" else mode
@@ -500,9 +501,10 @@ def _atmospheres(site: LaunchSite, t: pd.Timestamp, n, seed, mode, obs, kw):
             asked_climate = mode == "ai" and tw.region_assets(site.lat, site.lon) is None   # mr.17: "ai" = the climate generator; outside the regional areas that is the global one
             if not asked_climate and (mode is not None or tw.region_assets(site.lat, site.lon) is not None or GLOBAL_LEAD_D[0] <= lead <= GLOBAL_LEAD_D[1]):
                 raise                                       # inside the forecast range a climatology is never a silent stand-in
-            atm, info = (_global_climate_set(site, t, n, seed) if balloon is None       # outside every regional area, no forecast: as earthgram, a climatology
-                         else _global_climate_set(site, t, n, seed, balloon=balloon, balloon_form=balloon_form))
+            atm, info = (_global_climate_set(site, t, n, seed) if balloon is None and pad_wind is None
+                         else _global_climate_set(site, t, n, seed, balloon=balloon, balloon_form=balloon_form, pad_wind=pad_wind))
             balloon = None
+            pad_wind = None
             info = dict(info, quality=info["quality"] + notes)
             notes = []
         if mode is None and in_ens and not notes and info["mode"] == "ai" and "fallback-mode" in info["quality"]:
@@ -513,6 +515,8 @@ def _atmospheres(site: LaunchSite, t: pd.Timestamp, n, seed, mode, obs, kw):
                 notes.append(f"ensemble-unavailable:{e}")
     if balloon is not None:
         notes.append("launch-day-balloon-update-not-applied-not-the-global-climate-set")
+    if pad_wind is not None:
+        notes.append("pad-wind-update-not-applied-not-the-global-climate-set")
     if notes:
         info = dict(info, quality=list(info["quality"]) + notes)
     if obs is True or (obs == "auto" and -nearterm.PAST_DAYS <= lead <= nearterm.OBS_MAX_AGE_H / 24):
@@ -665,7 +669,7 @@ def _global_reorder(x, lat=None, t=None, seed=None):
     return y, f"global-member-reorder-{tag}-simschaake-full" if used else f"global-member-reorder-{tag}-skipped"
 
 
-def _global_climate_set(site: LaunchSite, t: pd.Timestamp, n, seed, bundle: str = GLOBAL_BUNDLE, balloon=None, balloon_form="s1200"):
+def _global_climate_set(site: LaunchSite, t: pd.Timestamp, n, seed, bundle: str = GLOBAL_BUNDLE, balloon=None, balloon_form="s1200", pad_wind=None):
     """Auto mode, outside every regional area and past the forecast range: the global climate generator (G5 bundle) at the
     site elevation, as an atmosphere set -> (atm, info) as atmosphere_set. Its G4 unseen-place gate failed (flagged)."""
     try:
@@ -686,6 +690,9 @@ def _global_climate_set(site: LaunchSite, t: pd.Timestamp, n, seed, bundle: str 
     bflag = None
     if balloon is not None:
         atm, bflag = _launch_day(atm, ga, site, t, seed, balloon, balloon_form)
+    pflag = None
+    if pad_wind is not None:
+        atm, pflag = _apply_pad_wind(atm, t, seed, pad_wind)
     th = _core.thermo_column(_core.HEIGHTS, atm["T"], atm["RH"], atm["sp"], t_sfc=atm["t2m"], rh_sfc=atm["rh2m"], z_sfc=site.elev_m)
     gmu, gbeta = _global_gust(site.lat, site.lon, t, atm["u"][:, 0], atm["v"][:, 0])
     atm.update(p=th["p"], rho=th["rho"], a=th["a"], w=None, gust_mu=gmu, gust_beta=gbeta)
@@ -700,6 +707,8 @@ def _global_climate_set(site: LaunchSite, t: pd.Timestamp, n, seed, bundle: str 
         q.append(rflag)
     if bflag:
         q.append(bflag)
+    if pflag:
+        q.append(pflag)
     return atm, dict(info, mode="climate", source=f"global climate generator ({Path(bundle).name})", quality=q)
 
 
@@ -719,6 +728,83 @@ def _launch_day(atm, ga, site, t, seed, balloon, form):
         z = np.asarray(_pad_wind(z, zi.get("dz_m")) if PAD_WIND_SHIFT else z, np.float64)
         return z[:, :3 * nh].reshape(len(z), 3, nh)
     return ld.apply(atm, balloon, site.lat, site.lon, t.tz_convert("UTC").tz_localize(None), form, M, normal_at=normal_at, H=_core.HEIGHTS)
+
+
+PAD_WIND_SD_RANGE = (0.3, 5.0)
+PAD_WIND_MAX_SPEED = 60.0
+PAD_WIND_MAX_AGE_S = 3600.0
+PAD_WIND_HEIGHT_RANGE = (2.0, 200.0)
+PAD_WIND_GATE_SD = 4.0
+PAD_WIND_FADE_M = (3000.0, 6000.0)
+
+
+def _apply_pad_wind(atm, t, seed, pad_wind):
+    """mr.51 (task_072 / task_078): opt-in EnKF update of the global climate set on one launch-pad wind reading.
+
+    Helps at pads without their own wind record (0.861x vs nearest-site climatology with the same reading).
+    Where a pad has years of its own wind records, station climatology given the same reading is still better
+    near the ground (1.095x at 10 m). Scores with pad_wind stay in their own table and never enter the raw table.
+
+    Ordering with balloon=: when both balloon= and pad_wind= are supplied, balloon= runs FIRST (updating the
+    0-18 km synoptic state from the 6-24 h sounding) and pad_wind= runs SECOND (refining 0-6 km using the <= 1 h
+    pad anemometer reading against the balloon-updated posterior and covariance).
+
+    pad_wind: dict {u, v, sd, time_utc[, height_m]} (height_m defaults to 10.0 m AGL).
+    Returns (atm, quality_flag). When gated, returns atm bit-for-bit unchanged with "pad-wind-refused-gate".
+    """
+    from tempest.calibrate.engmf import enkf_update
+    if not isinstance(pad_wind, dict):
+        raise ValueError("pad_wind must be a dict {u, v, sd, time_utc[, height_m]}")
+    for k in ("u", "v", "sd", "time_utc"):
+        if k not in pad_wind:
+            raise ValueError(f"pad_wind missing required key {k!r}")
+    u_obs = float(pad_wind["u"])
+    v_obs = float(pad_wind["v"])
+    sd_obs = float(pad_wind["sd"])
+    h_obs = float(pad_wind.get("height_m", 10.0))
+    if not all(np.isfinite([u_obs, v_obs, sd_obs, h_obs])):
+        raise ValueError("pad_wind values (u, v, sd, height_m) must be finite")
+    if not (PAD_WIND_SD_RANGE[0] <= sd_obs <= PAD_WIND_SD_RANGE[1]):
+        raise ValueError(f"pad_wind sd={sd_obs} m/s outside allowed range {PAD_WIND_SD_RANGE}")
+    if np.hypot(u_obs, v_obs) > PAD_WIND_MAX_SPEED or abs(u_obs) > PAD_WIND_MAX_SPEED or abs(v_obs) > PAD_WIND_MAX_SPEED:
+        raise ValueError(f"pad_wind speed exceeds {PAD_WIND_MAX_SPEED} m/s")
+    if not (PAD_WIND_HEIGHT_RANGE[0] <= h_obs <= PAD_WIND_HEIGHT_RANGE[1]):
+        raise ValueError(f"pad_wind height_m={h_obs} m outside allowed range {PAD_WIND_HEIGHT_RANGE}")
+    t_obs = pd.Timestamp(pad_wind["time_utc"])
+    t_obs = t_obs.tz_localize("UTC") if t_obs.tzinfo is None else t_obs.tz_convert("UTC")
+    t_ref = pd.Timestamp(t)
+    t_ref = t_ref.tz_localize("UTC") if t_ref.tzinfo is None else t_ref.tz_convert("UTC")
+    if abs((t_ref - t_obs).total_seconds()) > PAD_WIND_MAX_AGE_S:
+        raise ValueError(f"pad_wind reading is more than {int(PAD_WIND_MAX_AGE_S // 60)} min from launch time")
+
+    H = np.asarray(_core.HEIGHTS, float)
+    nh = len(H)
+    u_arr = np.asarray(atm["u"], float)
+    v_arr = np.asarray(atm["v"], float)
+    t_arr = np.asarray(atm["T"], float)
+    n = len(u_arr)
+
+    hu = np.array([np.interp(h_obs, H, row) for row in u_arr])
+    hv = np.array([np.interp(h_obs, H, row) for row in v_arr])
+    for y_val, h_col in ((u_obs, hu), (v_obs, hv)):
+        mu_c = float(np.nanmean(h_col))
+        var_c = float(np.nanvar(h_col, ddof=1)) if n > 1 else 0.0
+        if abs(y_val - mu_c) > PAD_WIND_GATE_SD * np.sqrt(var_c + sd_obs ** 2):
+            return atm, "pad-wind-refused-gate"
+
+    X = np.concatenate([u_arr, v_arr, t_arr, hu[:, None], hv[:, None]], axis=1)
+    z0, z1 = PAD_WIND_FADE_M
+    taper_h = np.where(H <= z0, 1.0, np.where(H >= z1, 0.0, 0.5 * (1.0 + np.cos(np.pi * (H - z0) / (z1 - z0)))))
+    loc_vec = np.concatenate([taper_h, taper_h, taper_h, [1.0, 1.0]])
+    loc = np.column_stack([loc_vec, loc_vec])
+    rng = np.random.default_rng([0 if seed is None else int(seed), 51])
+    X_new = enkf_update(X, [3 * nh, 3 * nh + 1], [u_obs, v_obs], [sd_obs, sd_obs], rng, loc=loc)
+
+    hi = H >= z1
+    u_new = X_new[:, :nh].copy(); u_new[:, hi] = u_arr[:, hi]
+    v_new = X_new[:, nh:2 * nh].copy(); v_new[:, hi] = v_arr[:, hi]
+    t_new = X_new[:, 2 * nh:3 * nh].copy(); t_new[:, hi] = t_arr[:, hi]
+    return dict(atm, u=u_new, v=v_new, T=t_new), "pad-wind-update-mr51"
 
 
 def _sample(site: LaunchSite, when, tz, n, seed, top_m, step_m, kw):

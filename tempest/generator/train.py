@@ -158,7 +158,11 @@ DEFAULTS = dict(noise_dim=32, width=512, depth=4, m=4, crps_alpha=0.95, es_weigh
                 depart_demean_zmin={},      # SB7: per-variable height (m) above which each cell's mean departure profile is removed (faded in over 2 km), e.g. {"T": 10000}; {} = off
                 depart_demean=False,        # T6c: subtract each zone x month cell's mean departure, so the bank adds spread only and never shifts the mean (bank T is +0.4 K in the troposphere, -1 K at the tropical tropopause)
                 depart_by_shear=False,      # T6b: key departures also by the ERA5 1-5 km bulk-shear tercile (bank shear15 vs the row's own target)
+                depart_turn=False,          # V3 depart-turn-nofade, opt-in: turn each donor's u, v departure from its own ERA5 300 m wind direction to the row's, and draw it from the same
+                                            # third of 300 m ERA5 speed inside the zone x month (216 cells). Bank needs turn_angle, turn_speed (scripts/global/depart_bank_turn.py)
                 depart_skip_array=None,     # V3 s1.101b, opt-in: name of a bool dataset array; its True rows (e.g. is_balloon in a mixed base) never get a depart_bank departure (their targets are already balloon); None = off (as before)
+                UPPER_V5_TRACK2=False,      # W2 phase 3, opt-in: refuses to start unless the targets reach UPPER_MIN_TOP_M (these end at 18 km)
+                solar_inertia=False,        # W2 2.2, opt-in: cos(zenith) 2, 4, 6 h ago and their weighted sum as trunk inputs, worked out from lat, doy, hour; lat itself stays hidden
                 ground_swap_array=None,     # V3 mr.44, opt-in: name of an int8 dataset array: heights whose ERA5 value must not teach the row's score (0 none, 1 u, v at 10 m, 2 u, v, T, RH from 100 m up);
                                             # there every member takes the target's value in level space, see ground_swap_apply; None = off (as before)
                 airport_low_boost=0.0,      # V3 mr.44, opt-in: extra weight of the CRPS of u, v at 10 m on the airport rows only (ground_swap_array kind 2); 9 = x10 there; 0 = off (as before)
@@ -554,19 +558,26 @@ def layer_matrix(heights=HEIGHTS):
     return np.stack([lo, mid, top, col, mid + top, mid - top, lo + top, lo - top])
 
 
+UPPER_MIN_TOP_M = 34_000.0
+CALM_MS = 1.543   # 3 kt: a weaker 10 m wind is reported as calm; kind 5 rows know only "below this"
+
+
 def ground_swap_levels(kind):
-    """V3 mr.44: kind (B,) -> {variable: (B, n_h) bool, True where the row's level is the target's (kind 0 none, 1 u, v at 10 m, 2 all from 100 m up)}"""
+    """V3 mr.44 + Integrated Track 1/5A: kind (B,) -> {variable: (B, n_h) bool, True where the row's level is the target's
+    (0 none, 1 u,v at 10 m, 2 all from 100 m up, 3 surface-only all from 100 m up + T/RH keep 10 m, 4 buoy/tower wind > 100 m)}."""
     z = torch.as_tensor(np.asarray(HEIGHTS), device=kind.device)
-    hit = {v: (kind[:, None] == 2) & (z >= 100) for v in PROFILE}
+    hit = {v: ((kind[:, None] == 2) | (kind[:, None] == 3) | (kind[:, None] == 5)) & (z >= 100) for v in PROFILE}
     for v in ("u", "v"):
-        hit[v] = hit[v] | ((kind[:, None] == 1) & (z <= 10))
+        hit[v] = hit[v] | ((kind[:, None] == 1) & (z <= 10)) | ((kind[:, None] == 4) & (z > 100))
     return hit
 
 
 def ground_swap_mixed(kind):
     """(B, n_h - 1) bool: wind layers with one swapped and one own end. Their shear is |own - true|, a nonlinear mix that a narrow ensemble wins (0xa1)."""
     h = ground_swap_levels(kind)["u"]
-    return h[:, 1:] != h[:, :-1]
+    x = h[:, 1:] != h[:, :-1]
+    x[:, 0] |= kind == 5       # its 10 m wind may be swapped member by member
+    return x
 
 
 def ground_swap_apply(s, t, kind, tm, ts):
@@ -577,8 +588,14 @@ def ground_swap_apply(s, t, kind, tm, ts):
     n = len(HEIGHTS)
     hit = ground_swap_levels(kind)
     out = s.clone()
+    ui, vi = (PROFILE.index(v) * n for v in ("u", "v"))
+    calm = lambda x: torch.hypot(x[..., ui] * ts[ui] + tm[ui], x[..., vi] * ts[vi] + tm[vi]) < CALM_MS   # the first step is the 10 m level
+    dead = (kind == 5)[:, None] & calm(t)[:, None] & calm(s)     # kind 5: a member that is calm too has no error, a windier one pays in full
     for i, v in enumerate(PROFILE):
         sl, h = slice(i * n, (i + 1) * n), hit[v][:, None]
+        if v in ("u", "v"):
+            h = h.expand(-1, s.shape[1], -1).clone()
+            h[..., 0] |= dead
         ls = torch.cumsum(s[..., sl] * ts[sl] + tm[sl], -1)
         lt = torch.cumsum(t[:, None, sl] * ts[sl] + tm[sl], -1).expand_as(ls)
         lv = torch.where(h, lt, ls)
@@ -641,6 +658,22 @@ def shear15_of_target(target):
     return np.hypot(target[:, iu + k1 + 1:iu + k5 + 1].sum(1, dtype=np.float64), target[:, iv + k1 + 1:iv + k5 + 1].sum(1, dtype=np.float64))
 
 
+def turn_of_target(target):
+    """(n, D) raw profile-difference targets -> direction (rad, atan2(v, u)) and speed (m/s) of the ERA5 wind at 300 m, for depart_turn."""
+    nh, k = len(HEIGHTS), int(np.flatnonzero(np.asarray(HEIGHTS) == 300)[0]) + 1
+    u, v = (target[:, PROFILE.index(x) * nh:PROFILE.index(x) * nh + k].sum(1, dtype=np.float64) for x in ("u", "v"))
+    return np.arctan2(v, u), np.hypot(u, v)
+
+
+def turn_wind(d, angle, ts, nh):
+    """Rotate the u, v columns of (b, D) normalised departure differences by (b,) angles; one angle per row, so it holds for differences too."""
+    a, b = (slice(PROFILE.index(x) * nh, (PROFILE.index(x) + 1) * nh) for x in ("u", "v"))
+    c, s = torch.cos(angle)[:, None], torch.sin(angle)[:, None]
+    u, v, out = d[:, a] * ts[a], d[:, b] * ts[b], d.clone()
+    out[:, a], out[:, b] = (c * u - s * v) / ts[a], (s * u + c * v) / ts[b]
+    return out
+
+
 def cell_mean(x, key, n):
     """(rows, k) values and an integer cell per row -> each row's cell mean."""
     c = np.maximum(np.bincount(key, minlength=n), 1)[:, None]
@@ -692,10 +725,15 @@ def depart_cond_shift(t, key, tab, tm, ts, nh):
     return out
 
 
-def depart_tables(path, variables, ts, lat, doy, n_target, var_scale=None, row_shear=None, demean=False, var_zmin=None, scale_anom=False, scale_zmax=0.0, zone_scale=None, scale_zmin=None, scale_smooth=None, var_zmax=None, demean_zmin=None, smooth_ramp=None, station_demean=None, col_trim=0.0, lowmode_gain=None):
+def depart_tables(path, variables, ts, lat, doy, n_target, var_scale=None, row_shear=None, demean=False, var_zmin=None, scale_anom=False, scale_zmax=0.0, zone_scale=None, scale_zmin=None, scale_smooth=None, var_zmax=None, demean_zmin=None, smooth_ramp=None, station_demean=None, col_trim=0.0, lowmode_gain=None, row_turn=None):
     """T6a: balloon_cov bank file (depart (n, 4, 44) balloon - ERA5, lat, month 1-12) -> per-row key, per-key start / count into
     the bank sorted by key, and the bank as normalised target vectors (height differences / ts; untouched variables 0).
-    row_shear (T6b): per-row 1-5 km bulk shear; the key gains its tercile (edges from the bank's shear15), 216 cells."""
+    row_shear (T6b): per-row 1-5 km bulk shear; the key gains its tercile (edges from the bank's shear15), 216 cells.
+    row_turn (depart_turn): per-row (angle, speed) of the 300 m wind; the bank's u, v are turned to angle 0 before every fade, mean and factor (turn the drawn
+    row back with turn_wind), and the key gains the third of 300 m speed, edges from the bank inside each zone x month, 216 cells."""
+    if row_turn is not None and (row_shear is not None or station_demean or not {"u", "v"} <= set(variables)
+                                 or any((o or {}).get("u") != (o or {}).get("v") for o in (var_scale, var_zmin, var_zmax, zone_scale, scale_zmin, scale_smooth, demean_zmin, lowmode_gain))):
+        raise ValueError("depart_turn: needs u and v in depart_vars with the same settings; not together with depart_by_shear or depart_station_demean")
     assert set(var_scale or {}) <= set(variables), f"depart_var_scale keys {set(var_scale)} not in depart_vars {variables}"
     assert set(var_zmin or {}) <= set(variables), f"depart_var_zmin keys {set(var_zmin)} not in depart_vars {variables}"
     assert set(var_zmax or {}) <= set(variables), f"depart_var_zmax keys {set(var_zmax)} not in depart_vars {variables}"
@@ -719,7 +757,14 @@ def depart_tables(path, variables, ts, lat, doy, n_target, var_scale=None, row_s
     with np.load(path) as d:
         dp, blat, bmon = np.asarray(d["depart"], np.float64), np.asarray(d["lat"]), np.asarray(d["month"])
         bsh = np.asarray(d["shear15"], np.float64) if row_shear is not None else None
+        if row_turn is not None:
+            if "turn_angle" not in d.files:
+                raise ValueError(f"depart_turn: {path} has no turn_angle / turn_speed; build it with scripts/global/depart_bank_turn.py")
+            bang, bspd = np.asarray(d["turn_angle"], np.float64), np.asarray(d["turn_speed"], np.float64)
     nh = len(HEIGHTS)
+    if row_turn is not None:
+        iu, iv, c, s = PROFILE.index("u"), PROFILE.index("v"), np.cos(bang)[:, None], np.sin(bang)[:, None]
+        dp[:, iu], dp[:, iv] = c * dp[:, iu] + s * dp[:, iv], c * dp[:, iv] - s * dp[:, iu]
     for v in station_demean or []:   # dr.22: before every fade and factor
         dp[:, PROFILE.index(v)] = clean_departures(dp[:, PROFILE.index(v)], blat, bmon, col_trim)
     vec = np.zeros((len(dp), n_target))
@@ -739,6 +784,12 @@ def depart_tables(path, variables, ts, lat, doy, n_target, var_scale=None, row_s
     if row_shear is not None:
         edges = np.quantile(bsh, [1 / 3, 2 / 3])
         bkey, rkey, nk = bkey * 3 + np.searchsorted(edges, bsh), rkey * 3 + np.searchsorted(edges, np.asarray(row_shear)), 216
+    if row_turn is not None:
+        edges = np.zeros((72, 2))
+        for k in np.unique(bkey):
+            edges[k] = np.quantile(bspd[bkey == k], [1 / 3, 2 / 3])
+        bkey, rkey = (k * 3 + (np.asarray(x)[:, None] > edges[k]).sum(1) for k, x in ((bkey, bspd), (rkey, row_turn[1])))
+        nk = 216
     cnt = np.bincount(bkey, minlength=nk)
     if scale_anom:   # T24: mean + scale * (departure - mean) per cell (linear, so the same on the height differences)
         zrow = np.array([2, 1, 0, 0, 1, 2])[depart_key(blat, np.zeros(len(blat))) // 12]   # T27: from the bank's 30-deg cell (cell mean stays exact): 0 tropics |lat| < 30, 1 mid 30-60, 2 polar
@@ -1215,7 +1266,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
     ref = np.sort(rng.choice(tr_idx, min(len(tr_idx), 1_000_000), replace=False))  # stats from 1M rows: avoids copying the full set
     cm, cs = cond[ref].mean(0), safe(cond[ref].std(0))
     for k in cfg["ignore_inputs"]:  # L3: a huge scale makes the normalised column 0 everywhere (training and Sampler alike)
-        cs[names.index(k)] = 1e30
+        if not (cfg["solar_inertia"] and k == "lat"):   # W2 2.2: the solar inputs need its real scale; the network hides it itself
+            cs[names.index(k)] = 1e30
     tref = targets(ref)
     tm, ts = tref.mean(0), safe(tref.std(0))
     norm = {k: torch.tensor(v, dtype=torch.float32) for k, v in dict(cm=cm, cs=cs, tm=tm, ts=ts).items()}
@@ -1259,7 +1311,15 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
     pp = [[lin_names.index(a_), lin_names.index(b_)] for a_, b_ in (cfg["product_pairs"] or [])]
     n_prof = N_PROF if len(tnames) == N_PROF + 3 else 0
     check_profile_layout(cfg, tnames, target.shape[1], n_prof)
+    if cfg["UPPER_V5_TRACK2"] and HEIGHTS[-1] < UPPER_MIN_TOP_M:
+        raise ValueError(f"UPPER_V5_TRACK2: the targets end at {HEIGHTS[-1] / 1000:.0f} km, the 34-90 km stages need their own dataset")
     model_kw = {}                                     # L3 options; empty = the adopted network
+    if cfg["solar_inertia"]:
+        bad_ = [k for k in ("init", "geo_sh", "loc_head", "context_inputs", "anom_clim", "own_loss") if cfg.get(k)]
+        if bad_ or "lat" not in cfg["ignore_inputs"] or cfg["arch"] != "mlp":
+            raise ValueError(f"solar_inertia is built for a fresh plain mlp with lat in ignore_inputs (set: {bad_}, arch {cfg['arch']})")
+        sc_ = [names.index(k) for k in ("lat", "doy_sin", "doy_cos", "hour_sin", "hour_cos")]
+        model_kw["solar_inertia"] = dict(cols=sc_, mu=[float(cm[i]) for i in sc_], sd=[float(cs[i]) for i in sc_])
     if cfg["geo_sh"]:
         assert not {"lat", "lon"} & set(cfg["ignore_inputs"]), "geo_sh drops lat/lon itself and needs their real scale; do not also ignore them"
         gc = [names.index("lat"), names.index("lon")]
@@ -1400,11 +1460,13 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
         model_kw["nest"] = dict(col=li, mu=float(cm[li]), sd=float(cs[li]), widths=[int(w) for w in cfg["nest_widths"]])
 
     s25_tables = None
-    if cfg["arch"] not in ("mlp", "tokens"):          # New_Plan 25 archs: data-fitted options (EOF basis, prior, analog table) from training rows only
+    if cfg["arch"] not in ("mlp", "tokens", "track5b_dcleo"):          # New_Plan 25 archs: data-fitted options (EOF basis, prior, analog table) from training rows only
         from tempest.generator import s25_models
         kw25, s25_tables = s25_models.prepare(cfg, dict(cond=cond, ref=ref, tref=tref, tr_idx=tr_idx, targets=targets, cm=cm, cs=cs, tm=tm, ts=ts,
                                                          names=names, n_prof=n_prof, year=year), log)
         model_kw.update(kw25)
+    if cfg["arch"] == "track5b_dcleo":                # its shear-stability parts need the steps in physical units
+        model_kw.update(step_mean=[float(x) for x in tm], step_sd=[float(x) for x in ts])
     if cfg["model_kw_extra"]:
         model_kw.update(cfg["model_kw_extra"])
     anom_tab = None
@@ -1879,8 +1941,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                     for i_, d_ in ((tr_idx, store_dev), (va_idx, device)))
     if ground_swap is not None:                       # V3 mr.44
         gs_ = np.asarray(ground_swap)
-        if len(gs_) != len(target) or not np.isin(gs_, (0, 1, 2)).all():
-            raise ValueError("ground_swap: one value 0, 1 or 2 per row")
+        if len(gs_) != len(target) or not np.isin(gs_, (0, 1, 2, 3, 4, 5)).all():
+            raise ValueError("ground_swap: one value 0, 1, 2, 3, 4 or 5 per row")
         if not n_prof or cfg["obs_op"] or cfg["pair_weight"] or cfg["fill_mask"] or cfg["distill_teacher"] or cfg["ft_anchor_zmin"]:
             raise ValueError("ground_swap_array is built for the plain profile loss only (no obs_op, pair_weight, fill_mask, anchor, teacher or own-loss arch)")
         bad = [k for k in ("ri_weight", "ss_link_weight", "tie_pair_weight", "inv_tail_weight", "spec_pow_weight", "trop_z_weight", "superadiabatic_weight", "chart_loss_weight",
@@ -1995,7 +2057,7 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             opt.add_param_group(dict(params=sh_w, weight_decay=0.0))
         if logsig is not None:
             opt.add_param_group(dict(params=[logsig], weight_decay=0.0))
-        if Xg is not None and getattr(model, "own_loss", False):
+        if Xg is not None and getattr(model, "own_loss", False) and not getattr(model, "handles_kind", False):
             raise ValueError("ground_swap_array needs an arch trained by the plain score")
         if Xm is not None and getattr(model, "own_loss", False):
             raise ValueError(f"op_mask does not work with arch {cfg['arch']} (it has its own training loss)")
@@ -2120,16 +2182,25 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
     if cfg["depart_retie"] and (not 0 < cfg["depart_retie"] <= 1 or not cfg["depart_bank"] or not {"u", "v", "T"} <= set(cfg["depart_vars"])
                                 or any(cfg[k] for k in ("obs_op", "depart_flow_scale", "depart_cond", "depart_stab_n2"))):   # dr.44
         raise ValueError("depart_retie: a power above 0 and at most 1, with depart_bank and u, v, T in depart_vars; not together with obs_op, depart_flow_scale, depart_cond or depart_stab_n2")
+    if cfg["depart_turn"] and not cfg["depart_bank"]:
+        raise ValueError("depart_turn needs depart_bank")
     if cfg["depart_bank"]:                           # T6a: targets become ERA5 + a sampled balloon departure (representativeness spread)
         if not n_prof:
             raise ValueError("depart_bank needs a profile dataset (u, v, T, RH at the 44 heights)")
         lat = np.asarray(cond[tr_idx, names.index("lat")], np.float64)
         doy = np.mod(np.arctan2(cond[tr_idx, names.index("doy_sin")], cond[tr_idx, names.index("doy_cos")]) / (2 * np.pi) * 365.25, 365.25)
+        turn = None
+        if cfg["depart_turn"]:
+            if cfg["init"] or any(cfg[k] for k in ("obs_op", "depart_flow_scale", "depart_cond", "depart_pick", "depart_swap", "depart_retie")):
+                raise ValueError("depart_turn: base stage only (no init); not together with obs_op, depart_flow_scale, depart_cond, depart_pick, depart_swap or depart_retie")
+            turn = turn_of_target(target[tr_idx])
+            if not np.isfinite(turn[1]).all():
+                raise ValueError(f"depart_turn: {int((~np.isfinite(turn[1])).sum())} training rows have no wind up to 300 m")
         dep = depart_tables(cfg["depart_bank"], cfg["depart_vars"], ts, lat, doy, target.shape[1], cfg["depart_var_scale"],
                             shear15_of_target(target)[tr_idx] if cfg["depart_by_shear"] else None, cfg["depart_demean"],
                             cfg["depart_var_zmin"], cfg["depart_scale_anom"], cfg["depart_scale_zmax"], cfg["depart_zone_scale"], cfg["depart_scale_zmin"],
                             cfg["depart_scale_smooth"], cfg["depart_var_zmax"], cfg["depart_demean_zmin"], cfg["depart_scale_smooth_ramp"],
-                            cfg["depart_station_demean"], cfg["depart_col_trim"], cfg["depart_lowmode_gain"])
+                            cfg["depart_station_demean"], cfg["depart_col_trim"], cfg["depart_lowmode_gain"], turn)
         dcond = None
         if cfg["depart_cond"]:                       # dr.14
             if cfg["depart_by_shear"] or cfg["init"] or cfg["obs_op"]:
@@ -2153,6 +2224,10 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
             raise ValueError(f"depart_pick must be 0 (off) or at least 2 and depart_swap 0 (off) or more, with depart_pick_count; got {cfg['depart_pick']}, {cfg['depart_swap']}, {cfg['depart_pick_count']!r}")
         dep = dict(key=torch.from_numpy(dep["key"]).to(store_dev), start=torch.from_numpy(dep["start"]).to(store_dev),
                    cnt=torch.from_numpy(dep["cnt"]).to(store_dev), bank=torch.from_numpy(dep["bank"]).to(device))
+        if turn is not None:
+            dep["turn"] = torch.from_numpy(turn[0].astype(np.float32)).to(store_dev)
+            log(f"depart_turn: donors turned to the row's 300 m wind, 216 cells; rows per speed third {np.round(np.bincount(dep['key'].cpu().numpy() % 3, minlength=3) / len(tr_idx), 3).tolist()}, "
+                f"share of rows in cells under 20 donors {float((dep['cnt'][dep['key']] < 20).float().mean()):.4f}")
         if pick is not None:
             dep["nlow"] = torch.from_numpy(pick).to(device)
         if size is not None:
@@ -2254,6 +2329,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                     w = on.nonzero()[:, 0]
                     j[w] = swap_donors(t[w.to(device)], j[w], kk[w] * cfg["depart_swap_classes"] + dep["size"][j[w]], dep, cfg["depart_swap"], cfg["depart_scale"], tm_d, ts_d, M["g"])
                 d = dep["bank"][j.clamp_max(len(dep["bank"]) - 1).to(device)]   # audit S6-001: an empty trailing cell has start == len(bank); its row is masked by `on` anyway
+                if "turn" in dep:                    # depart_turn (no RNG draw)
+                    d = turn_wind(d.float(), dep["turn"][idx].to(device), ts_d, len(HEIGHTS))
                 if "flow" in dep:                    # T47: wind columns x the row's flow factor
                     d = d.float() * (1.0 + (dep["flow"][idx].to(device).unsqueeze(1) - 1.0) * dep["wmask"])
                 if Xo is not None:                   # I7: ERA5 rows get no departure in the operator's variables (the operator models that gap)
@@ -2298,8 +2375,8 @@ def train(cond, target, year, cfg=None, out=None, device=None, log=print, meta=N
                 c = sim_drop(c, step)
             if cfg["obs_tokens"]:
                 c = c + model.obs_tok(tok_).to(c.dtype)
-            if getattr(model, "own_loss", False):    # New_Plan 25 archs with their own training objective (flow matching, RML chain, EOF split)
-                loss = model.train_loss(c, t, dict(score=score, phys_std=phys_std, cfg=cfg, top=top_b, gpu=gpu))
+            if getattr(model, "own_loss", False):    # New_Plan 25 / Track 5B own-loss archs (Collision C1: pass ground_swap kind)
+                loss = model.train_loss(c, t, dict(score=score, phys_std=phys_std, cfg=cfg, top=top_b, gpu=gpu, kind=None if Xg is None else Xg[idx].to(device)))
             else:
                 akw = {}
                 if cfg["antithetic"]:                # FIN-4: +/- noise pairs (Student-t chi shared within a pair), cross-pair spread in the loss
@@ -2660,6 +2737,8 @@ def _main(a, cfg):
           ground_swap=np.asarray(d[cfg["ground_swap_array"]][keep], np.int8) if cfg.get("ground_swap_array") else None,
           **(dict(zip(("pairs", "pair_dt"), kept_pairs(d, m))) if cfg.get("pair_weight") else {}))
     print(f"trained in {(time.time() - t0) / 60:.1f} min", flush=True)
+    if torch.cuda.is_available():
+        print(f"peak vram {torch.cuda.max_memory_reserved() / 2**30:.2f} GiB", flush=True)
 
 
 if __name__ == "__main__":

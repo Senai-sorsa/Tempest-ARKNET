@@ -1,0 +1,7 @@
+# Proposed in answer 094, not registered: er01_every_s101 with the T departure at its own size, which holds low Ri in the target.
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_2001_2018_siteT10.npz"
+layer_weight = 0.3
+seed = 101
+depart_prob = 1.0
+depart_var_scale = { u = 1.09, v = 1.09, T = 1.0 }

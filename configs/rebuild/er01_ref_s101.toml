@@ -1,0 +1,5 @@
+# 0x101 reference R: settings of mr33_siteT10_lw3, donors 2001-2018. Train with --min-year 2001; judged on b5e (1995-2000).
+base = "configs/rebuild/i5e_base.toml"
+depart_bank = "data/train/depart_bank_2001_2018_siteT10.npz"
+layer_weight = 0.3
+seed = 101

@@ -133,3 +133,41 @@ def wind_below_10m(U10, T10, T2, h, z0=0.03):
     L = 10.0 / np.where(np.abs(zeta) < 1e-6, 1e-6, np.clip(zeta, -10, 10))
     a, b = (most_safe_0_50m_closure(x, z0, 1.0, L)[0] for x in (float(min(h, 10.0)), 10.0))
     return U10 * a / b
+
+
+def yearly_mean_slope(pred, obs, site, min_n=20):
+    """Site-level yearly mean regression slope (pred mean vs obs mean) for Track 1 Mundlak / censoring diagnostics."""
+    pred, obs, site = np.asarray(pred, float), np.asarray(obs, float), np.asarray(site)
+    p = pred.mean(1) if pred.ndim == 2 else pred
+    ok = np.isfinite(p) & np.isfinite(obs)
+    if not ok.any():
+        return None
+    p, o, s = p[ok], obs[ok], site[ok]
+    pm, om = [], []
+    for sid in np.unique(s):
+        m = s == sid
+        if m.sum() >= min_n:
+            pm.append(float(p[m].mean()))
+            om.append(float(o[m].mean()))
+    if len(om) < 2 or np.var(om) < 1e-12:
+        return None
+    om_a, pm_a = np.asarray(om), np.asarray(pm)
+    slope = float(np.cov(om_a, pm_a, ddof=0)[0, 1] / np.var(om_a))
+    return dict(slope=slope, sites=len(om), pred_sd=float(pm_a.std()), obs_sd=float(om_a.std()))
+
+
+def hour_anomaly_rmse(pred, obs, hour, site, nbin=8, min_n=5):
+    """RMSE of per-site diurnal-cycle anomalies (mean removed per site) across solar-hour bins."""
+    pred, obs = np.asarray(pred, float), np.asarray(obs, float)
+    p = pred.mean(1) if pred.ndim == 2 else pred
+    ok = np.isfinite(p) & np.isfinite(obs)
+    if not ok.any():
+        return None
+    hour, site = np.asarray(hour, float)[ok], np.asarray(site)[ok]
+    P, O = (_mean_day(a[ok], hour, site, nbin, min_n) for a in (p, obs))
+    full = np.isfinite(P).all(1) & np.isfinite(O).all(1)
+    if not full.any():
+        return None
+    Pa = P[full] - P[full].mean(1, keepdims=True)
+    Oa = O[full] - O[full].mean(1, keepdims=True)
+    return dict(rmse=float(np.sqrt(np.mean((Pa - Oa) ** 2))), sites=int(full.sum()))

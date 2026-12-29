@@ -60,7 +60,7 @@ def test_every_queued_target_is_known():
     for j in queue():
         if "v3_screen_score.py" in j["cmd"]:
             w = shlex.split(j["cmd"].split("v3_screen_score.py", 1)[1]); t = w[w.index("--target") + 1]; got, _ = S.clauses(t, R); assert len(got) == len([q for q in t.split(";") if q.strip()]), t; n += 1
-    assert n == 162
+    assert n == 163
     with pytest.raises(SystemExit):
         S.clauses("something new -3 %", R)
 
@@ -78,11 +78,12 @@ def test_queued_trainings_stop_at_2018():
                 assert "le2018" in re.search(r"--data (\S+)", j["cmd"])[1], j["cmd"]
                 continue
             c = j["cmd"]; f = re.search(r"--config (\S+)", c)[1]; n += 1
-            assert os.path.exists(f) and "--min-year 1991 --max-year 2018" in c, c
+            pair = "configs/rebuild/er01_" in f    # 0x101 / 0x107: trained on 2001-2018, judged on 1995-2000
+            assert os.path.exists(f) and f"--min-year {2001 if pair else 1991} --max-year 2018" in c, c
             text = c + "\n" + "\n".join(q for q in open(f, encoding="utf-8").read().splitlines() if not q.lstrip().startswith("#"))
             assert not re.search(r"(?:le|to|max_year\s*=\s*)(?:2019|202\d)", text), f
-            assert all("le2018" in p for p in re.findall(r"data/train/\S+?\.npz", text)), f
-    assert n == 156
+            assert all("le2018" in p or pair and "2001_2018" in p for p in re.findall(r"data/train/\S+?\.npz", text)), f
+    assert n == 158
 
 
 def test_leaf_mean_and_stem():
