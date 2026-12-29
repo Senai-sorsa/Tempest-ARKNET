@@ -9,6 +9,8 @@ This is a short list of ideas already tried on the local bench, so reviewers do 
   - **rejected:** worse in at least one gated cell.
 - **Order:** the newest decisions come first. The sections after them are older (2026-12-01 to 12-12) and keep the wording of their date.
 
+**Verdicts after 2026-12-23** are not in the tables below. See [CURRENT_STATE.md](CURRENT_STATE.md) section 3 and [the verdict index](docs/results/VERDICT_INDEX.md). The "Running or queued on 2026-12-23" table is out of date for the same reason.
+
 ## Decided after 2026-12-12
 
 Sources: [MASTER_PLAN](docs/plans/MASTER_PLAN.md) section 7 (ids like 0wp) and [the V3 plan](docs/plans/V3_SPRINT_PLAN.md) (ids like s1.135). Older closed lines with reasons: [V3_CLOSED_IDEAS](docs/plans/V3_CLOSED_IDEAS.md). All scores are from 2022-23 or earlier. "Recipe" is the tested 0-18 km stack that users do not get yet (see [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) section 3). "Opt-in" means a switch that is off by default.

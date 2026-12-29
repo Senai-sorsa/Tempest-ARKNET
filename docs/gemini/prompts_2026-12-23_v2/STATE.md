@@ -1,5 +1,7 @@
 # Tempest-ARKNET: state on 2026-12-23
 
+> Out of date since 2026-12-23. Give the research agent `CURRENT_STATE.md` (repo root) in place of this file.
+
 This is the short form of `RESEARCH_BRIEF.md` (rewritten the same day) with more numbers per problem. Both win over the older documents where they disagree. For verdicts, the newest row in `docs/plans/V3_SPRINT_PLAN.md` wins. Changes are in % or shares. CRPS: lower is better.
 
 ## A. The tool

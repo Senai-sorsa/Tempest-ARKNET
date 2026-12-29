@@ -3,29 +3,22 @@
 Tempest-ARKNET generates weather for Monte Carlo flight simulation, with amateur and research rocketry first. Give it a place anywhere on Earth and a time. It returns an ensemble of profiles of wind, temperature, humidity, pressure and density, from the ground to 80 km (the default top is 30 km). A generator covers 0-18 km at 44 heights; a chain of smaller models covers 18-80 km. It does the job NASA's Earth-GRAM does, but its spread follows the weather and is calibrated against real balloon soundings.
 
 This branch is the external-review copy: the current code plus the full research record. On it you can find:
-- the current code, in sync with the working tree on 2026-12-23;
+- the current code, in step with the working tree on 2026-12-29;
 - the research record, so reviewers can check the decisions.
 
-## Where things stand (2026-12-23)
+**Start here:** [CURRENT_STATE.md](CURRENT_STATE.md) (goals, recipe, newest verdicts, open problems, rules). Then [TRIED.md](TRIED.md) and the [verdict index](docs/results/VERDICT_INDEX.md) (do not propose closed lines again), [DATA_GUIDE.md](DATA_GUIDE.md) (which data is here and how to load it), [the plan](docs/plans/V3_SPRINT_PLAN.md), [the handover of 2026-12-24](docs/plans/V3_HANDOVER_2026-12-24.md) and [the rulebook](docs/plans/HANDOVER_RULES_AND_LOCKS.md).
 
-- **Goal:** one continuous 0-80 km prediction from one call and one setting, with no visible join (row s1.211: rules set, not built yet).
-- **0-18 km recipe of record:** a generator with 32 random numbers per member, fine-tuned on balloons for 4000 steps; then the ensemble mean of 3 seeds, a lapse-rate map, member re-ordering aloft, and blends with two base nets aloft. The gains are small; a verdict needs all three seeds.
-- **Users do not get this recipe yet.** The api still loads the older model, and every repair since then is a switch that is off by default.
-- **Biggest open problems:** the 10 m wind has no daily cycle; profiles are too smooth across 13-20 km; too many turbulent layers; the parts above and below 18 km do not act as one draw; the whole 0-80 km profile has never been scored. All of them: [issue report](docs/results/report-2026-12-23.md).
-- **Newest verdicts:** s1.196, s1.198 pass, s1.197 passes for 0-18 km only, s1.199 fails (near miss), s1.219 passes (landing drift).
-- **Running or queued, no verdict yet:** s1.199v2, s1.200, s1.201, s1.206 to s1.209 and s1.212 to s1.216.
-
-**Start here:** [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) (current state), [TRIED.md](TRIED.md) (do not propose these again) and [DATA_GUIDE.md](DATA_GUIDE.md) (which data is here and how to load it). Then [the plan](docs/plans/V3_SPRINT_PLAN.md) (goals and state in section 1.0), [the handover](docs/plans/V3_HANDOVER_2026-12-21.md) and [the rulebook](docs/plans/HANDOVER_RULES_AND_LOCKS.md). Newest research: `docs/ideas/deep_research_2026-12-21`, `docs/ideas/forecast_research_2026-12-22`, `docs/ideas/upper_levels_2026-12-22`.
-
-Files sit at the same paths as in the working repo. Run logs and queue scripts are packed in `bundles/` (find any of them in `bundles/INDEX.csv`). The branch is kept under 100 MB and 5,000 files: large arrays are replaced by summaries in `data/condensed/`. Left out: raw data, training sets, model weights, locked years (2024 on), MERRA-2 data, and Earth-GRAM absolute values.
+Files sit at the same paths as in the working repo. The branch is kept under 100 MB and 5,000 files: large arrays are replaced by summaries in `data/condensed/`. Left out: raw data, training sets, model weights, run logs, locked years (2024 on), MERRA-2 data, and Earth-GRAM absolute values.
 
 ## Reading guide
 
 | Document | What it gives |
 |---|---|
-| [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) | **Start here.** State on 2026-12-23: goal, recipe, strengths, open problems, what is queued, limits |
+| [CURRENT_STATE.md](CURRENT_STATE.md) | **Start here.** State on 2026-12-29 |
+| [docs/results/VERDICT_INDEX.md](docs/results/VERDICT_INDEX.md) | One line per verdict record, newest first |
+| [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) | Longer background, state on 2026-12-23 |
 | [TRIED.md](TRIED.md) | Every idea with a verdict, and separately the ideas that never got a real test |
-| [docs/results/report-2026-12-23.md](docs/results/report-2026-12-23.md) | **Newest results.** Every known issue with evidence, cause and possible fix. Scripts and logs: `docs/results/scripts_report_2026-12-23/` |
+| [docs/results/report-2026-12-23.md](docs/results/report-2026-12-23.md) | Issue report of 2026-12-23. Every known issue with evidence, cause and possible fix. Scripts and logs: `docs/results/scripts_report_2026-12-23/` |
 | [docs/plans/V3_SPRINT_PLAN.md](docs/plans/V3_SPRINT_PLAN.md) | The live plan: goals (section 1.0), change log (section 1.2), one row per experiment |
 | [docs/plans/V3_CLOSED_IDEAS.md](docs/plans/V3_CLOSED_IDEAS.md) | Closed lines and why |
 | [docs/results/LEDGER_REPORT.md](docs/results/LEDGER_REPORT.md) | Patterns over all paired runs: which levers move which scores, and gate noise |

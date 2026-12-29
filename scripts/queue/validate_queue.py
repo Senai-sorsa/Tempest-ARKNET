@@ -10,7 +10,7 @@ usage: python scripts/queue/validate_queue.py [--queue FILE] [--no-parse]       
 import argparse, collections, concurrent.futures as cf, json, os, re, runpy, shlex, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FORBIDDEN = ("TEMPEST_FINAL_GLOBAL", "--confirm-test", "locked_2024_26", "nexrad_nvw_t3", "STRAT_strat_v1", "s6_condition_eval", "holdout", "GRACE_SCALE",
+FORBIDDEN = ("TEMPEST_FINAL_GLOBAL", "--confirm-test", "<locked-years>", "nexrad_nvw_t3", "STRAT_strat_v1", "s6_condition_eval", "holdout", "GRACE_SCALE",
              "dl_gruan", ".cdsapirc", "earthdata_token")
 PATH = re.compile(r"^(?:data|models|configs|scripts|tests|tempest|tempest_arknet)(?:/[\w.\-+]+)*$")
 OUTPUT = {"--out", "--model-out", "--table", "--stations", "--points"}         # --table: an output of `fit` only; --stations / --points: of `--step lso` only
@@ -207,7 +207,7 @@ def check(jobs, parse=True):
                     for w in a[a.index(f) + 1:]:
                         if w.startswith("--"):
                             break
-                        n = os.path.basename(w).replace(".npz", ""); n = n if n.startswith("b5_") else "b5_" + n
+                        n = os.path.basename(w).replace(".npz", ""); n = n if n.startswith(("b5_", "b5e_")) else "b5_" + n
                         if not any(os.path.basename(by[u].get("artifact") or "") == n + ".npz" for u in up) and not os.path.exists(os.path.join(ROOT, "data/kit/rebuild", n + ".npz")):
                             say("a", f"{f} {w}: no job of its chain makes {n}.npz")
     bad += [(v[0], "d", f"--model-out {k} is written by {v}") for k, v in mo.items() if len(v) > 1]

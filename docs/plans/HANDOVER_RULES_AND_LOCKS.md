@@ -54,6 +54,7 @@ These rules are the user's research method. They matter most when the agent work
 **Variant ladders, not one-shot verdicts**
 - "Only stop a idea once it shows to be a 100% dead end (nothing has worked over and over - possibly for up to 5 to 10 runs of variations ...). Typically try to look into why something failed, make a better variation of it ... Even if it fails its gate, consider it, and consider moving forward with it depending on its impacts. Work autonomously like this (put this in your rules)." (2026-12-05)
 - "Even if it fails or misses, I want to continue on this path of idea and fine tune it until it shows to work completely." (2026-11-20)
+- **An expected failure never blocks a test (user, 2026-12-27).** "I don't care that it's a near certain fail, I want to test it for their results ANYWAYS. Never use this reason to block tests." (2026-12-27) No agent holds, cancels, skips or advises against a test because it will probably fail. Write the expected result down as a prediction and run the test. Valid reasons to hold or cancel a job: broken or outdated inputs, a duplicate, a lock, danger to the machine, or the user's order. The closing rule below still works on measured results.
 - After a FAIL or MISS, find the cause: wrong metric, unfair gate, too-short training, a missing input, or a bug. Then queue the next variant. **Closing (user, 2026-12-24):** a screen below .25 of its target closes fast, unless a distinct structural mechanism explains the miss. From .25 on, run 5-10 variants. After three variants in a row without movement, run a ceiling check before any other variant; close if the ceiling is below any useful gain. Then move it to `V3_CLOSED_IDEAS.md` with the evidence.
 - Judge impact, not only the gate. "Are there any FAILS that honestly only failed due to odd rules and should be added anyways?" (2026-11-20). "Does losing by this much even matter?" (2026-11-20).
 
@@ -89,7 +90,7 @@ These rules are the user's research method. They matter most when the agent work
 ## 3. Hard locks (never break these)
 
 - "Dont break anything." New options are opt-in; defaults stay bit-for-bit until evidence plus a test supports a flip; new logic gets a self-check or a test.
-- **Years.** DEV is 2022-23 only. Fit on data up to 2021 only (`build_obsop_mix.py` enforces it). Never score 2024, 2025 or 2026. Never read 2026 data, the 2025-11/12 ERA5 files, `data/raw/locked_2024_26` or `nexrad_nvw_t3`. `tempest.geo.holdout.CUTOFF` is 2026-07-01: do not bypass it.
+- **Years.** DEV is 2022-23 only. Fit on data up to 2021 only (`build_obsop_mix.py` enforces it). Never score 2024, 2025 or 2026. Never read 2026 data, the 2025-11/12 ERA5 files, `data/raw/<locked-years>` or `nexrad_nvw_t3`. `tempest.geo.holdout.CUTOFF` is 2026-07-01: do not bypass it.
 - **Holdout.** No holdout stations (`tempest.geo.holdout.locked_mask`). The station-holdout split and `scripts/s6_condition_eval.py` are locked. Do not read `results/STRAT_strat_v1` (test-year results).
 - **Final.** Never set `TEMPEST_FINAL_GLOBAL=1`. No `--confirm-test`, no G6, no freeze, no final test until the user says go. When the final test runs, it runs once; a MISS or FAIL is recorded as a result. A "horrible" result means hunt for pipeline mistakes; retry only after finding and fixing a real one.
 - **GRUAN.** Never re-download it. Never touch `data/raw/dl_gruan/*.nc`.
@@ -152,6 +153,7 @@ Downloads only when needed. Anything that needs more than 2 GB of new data goes 
 
 ## 10. Change log of this file
 
+- 2026-12-27 (user): §2 new line "An expected failure never blocks a test". Replaces the "near-certain dead end" reason for `cancel` in `.claude/loop.md` and `QUEUE_AGENT_NOTES.md`.
 - 2026-12-24 (Step 11, user): §6.10 calls the old queue scripts retired legacy (before: fallback). A personal folder path was taken out of the introduction. No rule changed otherwise.
 - 2026-12-24: §2 blend rule, new lines "Screens: the raw model decides" (user, 2026-12-24): raw score is the primary selection signal in every screen; blended score and fitted `blend_w` are a secondary diagnostic. Replaces "both numbers, neither first" for screens; the served model keeps its blend.
 - 2026-12-23: §2 "Blend: keep it served, judge through it and around it" added (user's permanent rule: score blend on and raw off, track blend weights, ask fix-vs-hide before every new blend or fade).

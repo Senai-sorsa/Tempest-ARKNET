@@ -1,4 +1,6 @@
 > **Superseded (2026-12-27).** This brief is a snapshot of 2026-12-23 and is no longer the entry point.
+
+> Newer state (2026-12-29): [CURRENT_STATE.md](CURRENT_STATE.md).
 > Start with `SNAPSHOT_MANIFEST.md`: source commit, contents, disk and data sizes.
 > Then read `docs/plans/V3_HANDOVER_2026-12-24.md`: current state and next steps.
 > The newest records are at the end of section 7 in `docs/plans/MASTER_PLAN.md`; the live plan is `docs/plans/V3_SPRINT_PLAN.md`.

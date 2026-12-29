@@ -74,7 +74,7 @@ wrong output or a crash. Restating the general concern is not enough.
 28. **`train.py` `derived_weight` defaults to 0.** It is an opt-in loss term under test, so the default
     training is unchanged.
 29. **`ROADMAP.md` is the plan this code is built towards.** Results and logs are in
-    `docs/results/` and `bundles/`. Only locked years, held-out places, Earth-GRAM values, MERRA-2 data and large files are left out.
+    `docs/results/`. Only locked years, held-out places, Earth-GRAM values, MERRA-2 data and large files are left out.
 
 ## From the 2026-12-01 blueprint review (reported as bugs; checked; not bugs, or only partly)
 30. **`energy_score` `.norm()` NaN gradient on equal members** (`tempest/generator/model.py`). The gradient of a
